@@ -1,0 +1,1335 @@
+/*
+ * Hatchlings design language — shared stylesheet, v1
+ *
+ * Copy this file into an app's folder as hatchlings.css and load it BEFORE the
+ * app's own stylesheet:
+ *
+ *   <link rel="stylesheet" href="hatchlings.css" />
+ *   <link rel="stylesheet" href="styles.css" />
+ *
+ * - Plain CSS, no build step. Every value lives in a --hl-* custom property.
+ * - Element defaults (button, select, input, ...) use :where(), so they weigh
+ *   nothing: any rule in the app's own stylesheet wins without a fight.
+ * - Components are opt-in classes prefixed hl- so they never clash with an
+ *   app's own .row, .tile, .board and so on.
+ * - The page frame keeps the names every app already uses: .app-container,
+ *   .header, .container.
+ *
+ * Source of truth: hatchlings/design/hatchlings.css. See design/README.md.
+ */
+
+/* ======================================================================
+   1. Tokens
+   ====================================================================== */
+
+:root {
+  /* Neutrals: a slightly cool grey, so the boards and pieces carry the colour. */
+  --hl-ink: #23282d;           /* headings, strong text */
+  --hl-text: #33393f;          /* body text */
+  --hl-muted: #677079;         /* labels, hints, secondary text (4.9:1 on white) */
+  --hl-faint: #9aa1a8;         /* placeholders, disabled text */
+  --hl-line: #d6dadf;          /* hairlines, card borders */
+  --hl-line-strong: #b5bcc3;   /* control borders */
+  --hl-surface: #ffffff;       /* page and cards */
+  --hl-surface-2: #f3f4f6;     /* buttons, sunken areas, empty cells */
+  --hl-surface-3: #e7eaed;     /* hover on sunken things */
+  --hl-surface-4: #dce0e4;     /* pressed */
+
+  /* The one accent. Use it for the main action, selection and focus only. */
+  --hl-accent: #3d6a8c;
+  --hl-accent-hover: #4a7a9e;
+  --hl-accent-press: #315a78;
+  --hl-accent-soft: #e7eff5;   /* selected / suggested fill */
+  --hl-accent-text: #ffffff;   /* text on accent */
+  --hl-focus: #5d8fb5;
+
+  /* The header bar: calm slate rather than bright blue. */
+  --hl-header-bg: #2f3b47;
+  --hl-header-text: #ffffff;
+  --hl-header-muted: #b9c3cc;
+
+  /* Meaning. One of each, everywhere. */
+  --hl-success: #2f8556;       /* solved, correct, complete */
+  --hl-success-soft: #e4f2ea;
+  --hl-warning: #b98a1e;       /* present-but-elsewhere, caution */
+  --hl-warning-soft: #faf1dc;
+  --hl-danger: #c0443c;        /* clash, wrong, remove */
+  --hl-danger-soft: #fbe9e8;
+
+  /* Game pieces and players: muted so they read on white and side by side. */
+  --hl-piece-red: #c9554c;
+  --hl-piece-orange: #d98236;
+  --hl-piece-yellow: #ddb53c;
+  --hl-piece-lime: #8fbf3f;
+  --hl-piece-green: #4b9668;
+  --hl-piece-teal: #3f9a9a;
+  --hl-piece-blue: #4d7fb3;
+  --hl-piece-purple: #8763a8;
+  --hl-piece-pink: #d0779b;
+  --hl-piece-dark: #3a3f45;
+  --hl-piece-light: #f2efe8;
+
+  /* Type */
+  --hl-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --hl-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+  --hl-text-xs: 12px;
+  --hl-text-sm: 13px;
+  --hl-text-md: 14px;          /* controls, body */
+  --hl-text-lg: 16px;          /* inputs (16px stops phones zooming in) */
+  --hl-text-xl: 18px;          /* tile letters, emphasis */
+  --hl-text-2xl: 20px;
+  --hl-text-3xl: 24px;         /* app title */
+  --hl-leading: 1.4;
+
+  /* Space: a 4px step. */
+  --hl-space-1: 4px;
+  --hl-space-2: 8px;
+  --hl-space-3: 12px;
+  --hl-space-4: 16px;
+  --hl-space-5: 24px;
+  --hl-space-6: 32px;
+
+  /* Shape */
+  --hl-radius-sm: 4px;         /* tiles, cells */
+  --hl-radius: 6px;            /* controls */
+  --hl-radius-lg: 10px;        /* panels */
+  --hl-radius-xl: 18px;        /* app thumbnails */
+  --hl-radius-round: 999px;    /* pills, dots */
+  --hl-shadow: 0 1px 2px rgb(20 30 40 / 0.06), 0 1px 1px rgb(20 30 40 / 0.04);
+  --hl-shadow-raised: 0 2px 6px rgb(20 30 40 / 0.12);
+
+  /* Size */
+  --hl-width: 352px;           /* the column every app is built for */
+  --hl-control-h: 32px;
+  --hl-control-h-sm: 26px;
+  --hl-tile: 40px;             /* letter tile; apps may resize per board */
+  --hl-cell: 36px;             /* number-grid cell */
+
+  /* Motion */
+  --hl-ease: 120ms ease;
+}
+
+/* ======================================================================
+   2. Base (zero specificity: the app's own rules always win)
+   ====================================================================== */
+
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(html, body) {
+  background: var(--hl-surface);
+  color: var(--hl-text);
+  font-family: var(--hl-font);
+  font-size: var(--hl-text-md);
+  line-height: var(--hl-leading);
+  margin: 0;
+  padding: 0;
+  -webkit-text-size-adjust: 100%;
+}
+
+:where([hidden]) {
+  display: none !important;
+}
+
+:where(h2) {
+  color: var(--hl-ink);
+  font-size: var(--hl-text-xl);
+  font-weight: 600;
+  margin: var(--hl-space-4) 0 var(--hl-space-2);
+}
+
+:where(h3) {
+  color: var(--hl-ink);
+  font-size: var(--hl-text-lg);
+  font-weight: 600;
+  margin: var(--hl-space-3) 0 var(--hl-space-2);
+}
+
+:where(p) {
+  margin: 0 0 var(--hl-space-2);
+}
+
+:where(a) {
+  color: var(--hl-accent);
+}
+
+:where(a:hover) {
+  color: var(--hl-accent-hover);
+}
+
+:where(small) {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+}
+
+:where(button, select, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+/* Buttons */
+:where(button) {
+  align-items: center;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  color: var(--hl-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--hl-text-md);
+  gap: var(--hl-space-1);
+  height: var(--hl-control-h);
+  justify-content: center;
+  padding: 0 var(--hl-space-3);
+  transition: background-color var(--hl-ease), border-color var(--hl-ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+:where(button:hover:not(:disabled)) {
+  background: var(--hl-surface-3);
+}
+
+:where(button:active:not(:disabled)) {
+  background: var(--hl-surface-4);
+}
+
+:where(button:disabled) {
+  color: var(--hl-faint);
+  cursor: default;
+}
+
+/* Text fields */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  color: var(--hl-text);
+  font-size: var(--hl-text-lg);
+  min-height: var(--hl-control-h);
+  padding: 0 var(--hl-space-2);
+}
+
+:where(textarea) {
+  line-height: var(--hl-leading);
+  padding: var(--hl-space-2);
+  resize: vertical;
+  width: 100%;
+}
+
+:where(select) {
+  cursor: pointer;
+  padding-right: var(--hl-space-1);
+}
+
+:where(input:focus, select:focus, textarea:focus) {
+  border-color: var(--hl-focus);
+  outline: none;
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--hl-faint);
+}
+
+:where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: var(--hl-accent);
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  height: 16px;
+  margin: 0;
+  width: 16px;
+}
+
+/* One focus ring for everything you can tab to. */
+:where(button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible, [tabindex]:focus-visible, input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible) {
+  outline: 2px solid var(--hl-focus);
+  outline-offset: 2px;
+}
+
+:where(fieldset) {
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  margin: 0 0 var(--hl-space-3);
+  padding: var(--hl-space-2) var(--hl-space-3) var(--hl-space-3);
+}
+
+:where(legend) {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  padding: 0 var(--hl-space-1);
+}
+
+/* ======================================================================
+   3. Page frame (the names every app already uses)
+   ====================================================================== */
+
+.app-container {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.header {
+  align-items: center;
+  background: var(--hl-header-bg);
+  color: var(--hl-header-text);
+  display: flex;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--hl-space-2) 48px;
+  position: relative;
+  text-align: center;
+}
+
+.header > h1 {
+  color: inherit;
+  font-size: var(--hl-text-3xl);
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* Optional: a quiet way home, at the left of the header. */
+.header > .hl-home {
+  align-items: center;
+  border-radius: var(--hl-radius);
+  color: var(--hl-header-muted);
+  display: flex;
+  font-size: 22px;
+  height: 32px;
+  justify-content: center;
+  left: var(--hl-space-2);
+  line-height: 1;
+  position: absolute;
+  text-decoration: none;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+}
+
+.header > .hl-home:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--hl-header-text);
+}
+
+/* Optional: a second header line (the directory's tagline). */
+.header > .hl-subtitle {
+  color: var(--hl-header-muted);
+  font-size: var(--hl-text-md);
+  font-weight: 400;
+  margin: 2px 0 0;
+}
+
+.header.hl-header--stacked {
+  flex-direction: column;
+}
+
+.container {
+  margin: 0 auto;
+  max-width: calc(100% - 16px);
+  padding: var(--hl-space-4) 0 48px;
+  width: var(--hl-width);
+}
+
+/* Optional footer line: credits, links, version. */
+.hl-footer {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-xs);
+  margin-top: var(--hl-space-5);
+  text-align: center;
+}
+
+/* ======================================================================
+   4. Layout helpers
+   ====================================================================== */
+
+.hl-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin: var(--hl-space-3) 0;
+}
+
+.hl-row--start { justify-content: flex-start; }
+.hl-row--between { justify-content: space-between; }
+.hl-row--nowrap { flex-wrap: nowrap; }
+
+.hl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hl-space-2);
+}
+
+.hl-grow { flex: 1 1 0; min-width: 0; }
+
+.hl-divider {
+  border: 0;
+  border-top: 1px solid var(--hl-line);
+  margin: var(--hl-space-4) 0;
+}
+
+/* ======================================================================
+   5. Text
+   ====================================================================== */
+
+/* A small heading over a group of controls: "Your dogs", "AI suggestion". */
+.hl-label {
+  color: var(--hl-muted);
+  display: block;
+  font-size: var(--hl-text-sm);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  margin: var(--hl-space-4) 0 var(--hl-space-2);
+}
+
+.hl-label:first-child { margin-top: 0; }
+
+/* One line of help under a control. */
+.hl-hint {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  line-height: 1.35;
+  margin: var(--hl-space-1) 0 var(--hl-space-2);
+}
+
+.hl-mono { font-family: var(--hl-font-mono); }
+.hl-muted { color: var(--hl-muted); }
+.hl-center { text-align: center; }
+
+/* ======================================================================
+   6. Buttons
+   ====================================================================== */
+
+/* Use .hl-btn on anything that should look like a button (a <label>, an <a>,
+   or the <div>s some older apps use). Plain <button>s already look like this. */
+.hl-btn {
+  align-items: center;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  color: var(--hl-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--hl-text-md);
+  gap: var(--hl-space-1);
+  height: var(--hl-control-h);
+  justify-content: center;
+  padding: 0 var(--hl-space-3);
+  text-decoration: none;
+  transition: background-color var(--hl-ease), border-color var(--hl-ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hl-btn:hover { background: var(--hl-surface-3); color: var(--hl-text); }
+.hl-btn:active { background: var(--hl-surface-4); }
+
+/* The one main action on a screen: Solve, Suggest, Go. */
+.hl-btn--primary,
+button.hl-btn--primary {
+  background: var(--hl-accent);
+  border-color: var(--hl-accent-press);
+  color: var(--hl-accent-text);
+  font-weight: 600;
+  min-width: 72px;
+}
+
+.hl-btn--primary:hover:not(:disabled),
+button.hl-btn--primary:hover:not(:disabled) {
+  background: var(--hl-accent-hover);
+  color: var(--hl-accent-text);
+}
+
+.hl-btn--primary:active:not(:disabled),
+button.hl-btn--primary:active:not(:disabled) {
+  background: var(--hl-accent-press);
+}
+
+/* Quiet: no box until you point at it. Clear, Reset, Copy. */
+.hl-btn--quiet,
+button.hl-btn--quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--hl-muted);
+}
+
+.hl-btn--quiet:hover:not(:disabled),
+button.hl-btn--quiet:hover:not(:disabled) {
+  background: var(--hl-surface-2);
+  color: var(--hl-text);
+}
+
+/* Destructive: remove, clear everything. */
+.hl-btn--danger,
+button.hl-btn--danger {
+  color: var(--hl-danger);
+}
+
+.hl-btn--danger:hover:not(:disabled),
+button.hl-btn--danger:hover:not(:disabled) {
+  background: var(--hl-danger-soft);
+  border-color: var(--hl-danger);
+}
+
+.hl-btn--sm,
+button.hl-btn--sm {
+  font-size: var(--hl-text-sm);
+  height: var(--hl-control-h-sm);
+  padding: 0 var(--hl-space-2);
+}
+
+/* Square, for a single symbol: ◀ ▶ × − + */
+.hl-btn--icon,
+button.hl-btn--icon {
+  padding: 0;
+  width: var(--hl-control-h);
+}
+
+.hl-btn--icon.hl-btn--sm,
+button.hl-btn--icon.hl-btn--sm {
+  width: var(--hl-control-h-sm);
+}
+
+.hl-btn--block,
+button.hl-btn--block {
+  width: 100%;
+}
+
+.hl-btn.is-disabled,
+.hl-btn:disabled,
+button.hl-btn--primary:disabled {
+  cursor: default;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ======================================================================
+   7. Choosing: segmented control, chips, switch
+   ====================================================================== */
+
+/* One of a few: Short / Long, 4×4 / 5×5, Easy / Hard.
+   <div class="hl-segmented" role="radiogroup">
+     <button role="radio" aria-checked="true">Short</button> ... </div> */
+.hl-segmented {
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+}
+
+.hl-segmented > button,
+.hl-segmented > label {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--hl-radius) - 2px);
+  color: var(--hl-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1 1 0;
+  font-size: var(--hl-text-md);
+  height: calc(var(--hl-control-h) - 6px);
+  justify-content: center;
+  padding: 0 var(--hl-space-3);
+  white-space: nowrap;
+}
+
+.hl-segmented > button:hover:not(:disabled),
+.hl-segmented > label:hover {
+  background: var(--hl-surface-3);
+  color: var(--hl-text);
+}
+
+.hl-segmented > [aria-checked="true"],
+.hl-segmented > [aria-pressed="true"],
+.hl-segmented > .is-selected,
+.hl-segmented > label:has(input:checked) {
+  background: var(--hl-surface);
+  box-shadow: var(--hl-shadow-raised);
+  color: var(--hl-ink);
+  cursor: default;
+  font-weight: 600;
+}
+
+.hl-segmented > [aria-checked="true"]:hover,
+.hl-segmented > [aria-pressed="true"]:hover,
+.hl-segmented > .is-selected:hover,
+.hl-segmented > label:has(input:checked):hover {
+  background: var(--hl-surface);
+}
+
+.hl-segmented > label > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hl-segmented--block { display: flex; width: 100%; }
+
+/* Any number of: used combos, tags, filters.
+   <label class="hl-chip"><input type="checkbox"> Full house</label>
+   or <button class="hl-chip" aria-pressed="true">Full house</button> */
+.hl-chip {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius-round);
+  color: var(--hl-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--hl-text-sm);
+  gap: var(--hl-space-1);
+  height: 28px;
+  padding: 0 var(--hl-space-3);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hl-chip:hover { background: var(--hl-surface-2); }
+
+.hl-chip > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hl-chip:has(input:checked),
+.hl-chip[aria-pressed="true"],
+.hl-chip.is-selected {
+  background: var(--hl-accent-soft);
+  border-color: var(--hl-accent);
+  color: var(--hl-accent-press);
+}
+
+.hl-chip:has(input:focus-visible) {
+  outline: 2px solid var(--hl-focus);
+  outline-offset: 2px;
+}
+
+/* Done / used: struck through, still clickable to undo. */
+.hl-chip.is-done,
+.hl-chip--done:has(input:checked) {
+  background: var(--hl-surface-2);
+  border-color: var(--hl-line);
+  color: var(--hl-faint);
+  text-decoration: line-through;
+}
+
+.hl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-1) var(--hl-space-2);
+}
+
+/* On / off: <label class="hl-switch"><input type="checkbox"> Allow self-mapping</label> */
+.hl-switch {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--hl-text-md);
+  gap: var(--hl-space-2);
+  user-select: none;
+}
+
+.hl-switch > input {
+  appearance: none;
+  background: var(--hl-surface-4);
+  border-radius: var(--hl-radius-round);
+  cursor: pointer;
+  flex: none;
+  height: 20px;
+  margin: 0;
+  position: relative;
+  transition: background-color var(--hl-ease);
+  width: 34px;
+}
+
+.hl-switch > input::after {
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  content: "";
+  height: 16px;
+  left: 2px;
+  position: absolute;
+  top: 2px;
+  transition: transform var(--hl-ease);
+  width: 16px;
+}
+
+.hl-switch > input:checked { background: var(--hl-accent); }
+.hl-switch > input:checked::after { transform: translateX(14px); }
+
+/* Plain checkbox or radio with its text. */
+.hl-check {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  gap: var(--hl-space-2);
+  user-select: none;
+}
+
+/* ======================================================================
+   8. Numbers: stepper, plus/minus
+   ====================================================================== */
+
+/* − 3 +   <div class="hl-stepper"><button>−</button><output>3</output><button>+</button></div>
+   Add .hl-stepper--vertical for the ▲ 3 ▼ look of "Think N moves ahead". */
+.hl-stepper {
+  align-items: stretch;
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  display: inline-flex;
+  height: var(--hl-control-h);
+  overflow: hidden;
+  user-select: none;
+}
+
+.hl-stepper > button {
+  background: var(--hl-surface-2);
+  border: 0;
+  border-radius: 0;
+  height: auto;
+  padding: 0;
+  width: 30px;
+}
+
+.hl-stepper > output,
+.hl-stepper > input,
+.hl-stepper > .hl-stepper__value {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 0;
+  border-left: 1px solid var(--hl-line);
+  border-right: 1px solid var(--hl-line);
+  border-radius: 0;
+  display: flex;
+  font-size: var(--hl-text-lg);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 0;
+  min-width: 40px;
+  padding: 0 var(--hl-space-1);
+  text-align: center;
+  width: 40px;
+}
+
+.hl-stepper > input::-webkit-inner-spin-button,
+.hl-stepper > input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.hl-stepper > input { -moz-appearance: textfield; appearance: textfield; }
+
+.hl-stepper--vertical {
+  flex-direction: column;
+  height: auto;
+}
+
+.hl-stepper--vertical > button {
+  font-size: var(--hl-text-sm);
+  height: 26px;
+  width: 52px;
+}
+
+.hl-stepper--vertical > output,
+.hl-stepper--vertical > input,
+.hl-stepper--vertical > .hl-stepper__value {
+  border: 0;
+  border-bottom: 1px solid var(--hl-line);
+  border-top: 1px solid var(--hl-line);
+  font-size: var(--hl-text-3xl);
+  height: 40px;
+  width: 52px;
+}
+
+/* Small coloured − / + used beside rows (Wordle, Mastermind). */
+.hl-plusminus {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.hl-plusminus > button {
+  font-size: var(--hl-text-lg);
+  font-weight: 600;
+  height: var(--hl-control-h-sm);
+  padding: 0;
+  width: var(--hl-control-h-sm);
+}
+
+.hl-plusminus > .hl-plus { color: var(--hl-success); }
+.hl-plusminus > .hl-minus { color: var(--hl-danger); }
+
+/* ======================================================================
+   9. Fields
+   ====================================================================== */
+
+/* A label over its control, with optional help:
+   <label class="hl-field"><span class="hl-field__label">Word length</span><input>
+     <span class="hl-hint">Leave blank for any</span></label> */
+.hl-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hl-space-1);
+  margin: 0 0 var(--hl-space-3);
+}
+
+.hl-field__label {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+}
+
+.hl-field > .hl-hint { margin: 0; }
+
+/* Label at the left, control at the right, on one line. */
+.hl-field--inline {
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+/* For boards typed as text: puzzles, letters in hand, hangman boards. */
+.hl-input-puzzle {
+  font-family: var(--hl-font-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hl-input-puzzle::placeholder {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+input.is-invalid,
+textarea.is-invalid,
+select.is-invalid {
+  background: var(--hl-danger-soft);
+  border-color: var(--hl-danger);
+}
+
+/* ======================================================================
+   10. Feedback: status line, progress, panel, notice
+   ====================================================================== */
+
+/* One line saying what's going on. Add a state: is-busy, is-done, is-error. */
+.hl-status {
+  align-items: center;
+  background: var(--hl-surface-2);
+  border-radius: var(--hl-radius);
+  color: var(--hl-text);
+  display: flex;
+  font-size: var(--hl-text-md);
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin: var(--hl-space-2) 0;
+  min-height: var(--hl-control-h);
+  padding: var(--hl-space-1) var(--hl-space-3);
+  text-align: center;
+}
+
+.hl-status.is-busy { color: var(--hl-muted); }
+.hl-status.is-busy::before {
+  animation: hl-spin 0.8s linear infinite;
+  border: 2px solid var(--hl-line-strong);
+  border-radius: 50%;
+  border-top-color: var(--hl-accent);
+  content: "";
+  flex: none;
+  height: 12px;
+  width: 12px;
+}
+.hl-status.is-done { background: var(--hl-success-soft); color: var(--hl-success); font-weight: 600; }
+.hl-status.is-error { background: var(--hl-danger-soft); color: var(--hl-danger); }
+.hl-status.is-quiet { background: transparent; color: var(--hl-muted); }
+
+@keyframes hl-spin { to { transform: rotate(360deg); } }
+
+/* A bar that fills: <div class="hl-progress"><span style="width: 40%"></span></div> */
+.hl-progress {
+  background: var(--hl-surface-3);
+  border-radius: var(--hl-radius-round);
+  height: 6px;
+  overflow: hidden;
+}
+
+.hl-progress > span {
+  background: var(--hl-accent);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transition: width 200ms ease;
+}
+
+.hl-progress.is-done > span { background: var(--hl-success); }
+
+/* A grouped box: the AI suggestion, a summary, an answer. */
+.hl-panel {
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  box-shadow: var(--hl-shadow);
+  margin: var(--hl-space-3) 0;
+  padding: var(--hl-space-3);
+}
+
+.hl-panel > .hl-label:first-child { margin-top: 0; }
+
+/* The panel that holds the app's advice: a soft accent edge. */
+.hl-panel--advice {
+  background: var(--hl-accent-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.hl-panel--sunken {
+  background: var(--hl-surface-2);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* A short message inside the flow. */
+.hl-notice {
+  border-left: 3px solid var(--hl-line-strong);
+  color: var(--hl-text);
+  font-size: var(--hl-text-sm);
+  margin: var(--hl-space-2) 0;
+  padding: var(--hl-space-1) var(--hl-space-3);
+}
+
+.hl-notice--success { border-color: var(--hl-success); }
+.hl-notice--warning { border-color: var(--hl-warning); }
+.hl-notice--danger { border-color: var(--hl-danger); }
+
+/* Collapsible extras: rules, settings, the key. */
+.hl-details {
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  margin: var(--hl-space-3) 0;
+}
+
+.hl-details > summary {
+  color: var(--hl-text);
+  cursor: pointer;
+  font-size: var(--hl-text-md);
+  font-weight: 600;
+  list-style: none;
+  padding: var(--hl-space-2) var(--hl-space-3);
+  user-select: none;
+}
+
+.hl-details > summary::-webkit-details-marker { display: none; }
+
+.hl-details > summary::before {
+  color: var(--hl-muted);
+  content: "▸";
+  display: inline-block;
+  margin-right: var(--hl-space-2);
+  transition: transform var(--hl-ease);
+}
+
+.hl-details[open] > summary::before { transform: rotate(90deg); }
+.hl-details[open] > summary { border-bottom: 1px solid var(--hl-line); }
+
+.hl-details > :not(summary) {
+  margin-left: var(--hl-space-3);
+  margin-right: var(--hl-space-3);
+}
+
+.hl-details > :last-child { margin-bottom: var(--hl-space-3); }
+
+/* ======================================================================
+   11. Lists and tables
+   ====================================================================== */
+
+/* Ranked answers: words found, best moves. */
+.hl-results {
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  list-style: none;
+  margin: var(--hl-space-2) 0;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.hl-results > li {
+  align-items: baseline;
+  display: flex;
+  gap: var(--hl-space-2);
+  justify-content: space-between;
+  padding: 6px var(--hl-space-3);
+}
+
+.hl-results > li + li { border-top: 1px solid var(--hl-line); }
+.hl-results > li.is-best { background: var(--hl-accent-soft); font-weight: 600; }
+
+.hl-results .hl-results__meta {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Several short results in columns (word lists). */
+.hl-results--columns {
+  column-gap: var(--hl-space-4);
+  columns: 3;
+  padding: var(--hl-space-2) var(--hl-space-3);
+}
+
+.hl-results--columns > li { padding: 1px 0; }
+.hl-results--columns > li + li { border-top: 0; }
+
+.hl-table {
+  border-collapse: collapse;
+  font-size: var(--hl-text-md);
+  width: 100%;
+}
+
+.hl-table th {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.hl-table th,
+.hl-table td {
+  border-bottom: 1px solid var(--hl-line);
+  padding: 6px var(--hl-space-2);
+}
+
+.hl-table td.hl-num,
+.hl-table th.hl-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hl-table tr.is-best td { background: var(--hl-accent-soft); font-weight: 600; }
+
+/* ======================================================================
+   12. Game pieces: letter tiles, keys, grid cells, dots
+   ====================================================================== */
+
+/* A letter in a box: Wordle guesses, Bananagrams board, word finder.
+   Works on <div>, <span> or <input>. */
+.hl-tile {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 2px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius-sm);
+  color: var(--hl-ink);
+  display: inline-flex;
+  font-family: var(--hl-font);
+  font-size: calc(var(--hl-tile) * 0.5);
+  font-weight: 700;
+  height: var(--hl-tile);
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  text-align: center;
+  text-transform: uppercase;
+  user-select: none;
+  width: var(--hl-tile);
+}
+
+input.hl-tile {
+  caret-color: transparent;
+  cursor: pointer;
+  min-height: 0;
+}
+
+input.hl-tile:focus { border-color: var(--hl-accent); background: var(--hl-accent-soft); }
+
+.hl-tile.is-empty { border-color: var(--hl-line); color: var(--hl-faint); }
+.hl-tile.is-filled { border-color: var(--hl-ink); }
+.hl-tile.is-correct { background: var(--hl-success); border-color: var(--hl-success); color: #fff; }
+.hl-tile.is-present { background: var(--hl-warning); border-color: var(--hl-warning); color: #fff; }
+.hl-tile.is-absent { background: var(--hl-muted); border-color: var(--hl-muted); color: #fff; }
+.hl-tile.is-suggested { background: var(--hl-accent-soft); border-color: var(--hl-accent); color: var(--hl-accent-press); }
+.hl-tile.is-error { background: var(--hl-danger-soft); border-color: var(--hl-danger); color: var(--hl-danger); }
+
+/* A wooden-tile look for physical letter games (Bananagrams). */
+.hl-tile--wood {
+  background: var(--hl-piece-light);
+  border: 1px solid #d8d0bf;
+  box-shadow: 0 1px 0 #cfc6b3;
+}
+
+/* A letter on a line, for fill-in puzzles (Cryptogram, Hangman board). */
+.hl-blank {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--hl-line-strong);
+  border-radius: 0;
+  color: var(--hl-ink);
+  font-size: var(--hl-text-xl);
+  font-weight: 700;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  text-align: center;
+  text-transform: uppercase;
+  width: 22px;
+}
+
+input.hl-blank { caret-color: transparent; }
+.hl-blank:focus { background: var(--hl-accent-soft); border-bottom-color: var(--hl-accent); outline: none; }
+.hl-blank.is-hint { color: var(--hl-accent); font-weight: 400; }
+.hl-blank.is-error { background: var(--hl-danger-soft); border-bottom-color: var(--hl-danger); color: var(--hl-danger); }
+
+/* A whole alphabet you can tap: Hangman letters, Cryptogram key.
+   <div class="hl-keys"><button class="hl-key"><b>A</b><small>12%</small></button>... */
+.hl-keys {
+  display: grid;
+  gap: var(--hl-space-1);
+  grid-template-columns: repeat(var(--hl-keys-cols, 7), 1fr);
+}
+
+.hl-key {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  color: var(--hl-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--hl-text-xl);
+  font-weight: 700;
+  gap: 0;
+  height: auto;
+  justify-content: center;
+  line-height: 1.1;
+  min-height: 44px;
+  padding: var(--hl-space-1) 0;
+  text-transform: uppercase;
+}
+
+.hl-key > small {
+  color: var(--hl-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.hl-key:hover { background: var(--hl-surface-2); }
+
+/* Already used: on the board, or tried and missed. */
+.hl-key.is-used {
+  background: var(--hl-surface-2);
+  border-color: var(--hl-line);
+  color: var(--hl-faint);
+  cursor: default;
+}
+
+.hl-key.is-crossed {
+  background: var(--hl-surface-2);
+  border-color: var(--hl-line);
+  color: var(--hl-faint);
+  text-decoration: line-through;
+}
+
+/* The app's advice: one key at a time. */
+.hl-key.is-suggested {
+  background: var(--hl-accent);
+  border-color: var(--hl-accent-press);
+  color: var(--hl-accent-text);
+}
+
+.hl-key.is-suggested > small { color: var(--hl-accent-soft); }
+
+/* A square of a puzzle grid: Skyscrapers, Pathfinder, Criss-Cross, Calendar.
+   <div class="hl-grid" style="--hl-cols: 5"> <div class="hl-cell">3</div> ... */
+.hl-grid {
+  display: grid;
+  gap: var(--hl-grid-gap, 2px);
+  grid-template-columns: repeat(var(--hl-cols, 5), var(--hl-cell));
+  justify-content: center;
+}
+
+.hl-cell {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius-sm);
+  color: var(--hl-ink);
+  display: flex;
+  font-size: calc(var(--hl-cell) * 0.5);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  height: var(--hl-cell);
+  justify-content: center;
+  padding: 0;
+  text-align: center;
+  width: var(--hl-cell);
+}
+
+input.hl-cell { min-height: 0; }
+.hl-cell:is(button, input, [tabindex]) { cursor: pointer; }
+.hl-cell:is(button, [tabindex]):hover { background: var(--hl-surface-2); }
+
+.hl-cell.is-blocked { background: var(--hl-piece-dark); border-color: var(--hl-piece-dark); }
+.hl-cell.is-given { background: var(--hl-surface-2); }
+.hl-cell.is-solved { color: var(--hl-accent); font-weight: 400; }
+.hl-cell.is-suggested { background: var(--hl-accent-soft); border-color: var(--hl-accent); }
+.hl-cell.is-selected { box-shadow: inset 0 0 0 2px var(--hl-accent); }
+.hl-cell.is-error { background: var(--hl-danger-soft); border-color: var(--hl-danger); color: var(--hl-danger); }
+.hl-cell.is-clue { background: transparent; border-color: transparent; color: var(--hl-muted); font-size: calc(var(--hl-cell) * 0.4); }
+
+/* A round piece or marker. Set --hl-dot to a piece colour. */
+.hl-dot {
+  background: var(--hl-dot, var(--hl-piece-dark));
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  height: var(--hl-dot-size, 20px);
+  width: var(--hl-dot-size, 20px);
+}
+
+.hl-dot--hollow {
+  background: transparent;
+  border: 3px solid var(--hl-dot, var(--hl-piece-dark));
+}
+
+.hl-dot--red { --hl-dot: var(--hl-piece-red); }
+.hl-dot--orange { --hl-dot: var(--hl-piece-orange); }
+.hl-dot--yellow { --hl-dot: var(--hl-piece-yellow); }
+.hl-dot--lime { --hl-dot: var(--hl-piece-lime); }
+.hl-dot--green { --hl-dot: var(--hl-piece-green); }
+.hl-dot--teal { --hl-dot: var(--hl-piece-teal); }
+.hl-dot--blue { --hl-dot: var(--hl-piece-blue); }
+.hl-dot--purple { --hl-dot: var(--hl-piece-purple); }
+.hl-dot--pink { --hl-dot: var(--hl-piece-pink); }
+.hl-dot--light { --hl-dot: var(--hl-piece-light); box-shadow: inset 0 0 0 1px var(--hl-line-strong); }
+
+/* The board area: a soft sunken tray that frames a game board. */
+.hl-board {
+  background: var(--hl-surface-2);
+  border-radius: var(--hl-radius-lg);
+  display: flex;
+  justify-content: center;
+  margin: var(--hl-space-3) 0;
+  padding: var(--hl-space-3);
+}
+
+/* ======================================================================
+   13. Thinking orb (Minnie Max apps, and anything that "thinks")
+   ====================================================================== */
+
+.hl-orb {
+  background: var(--hl-surface-3);
+  border-radius: 50%;
+  flex: none;
+  height: 36px;
+  overflow: hidden;
+  position: relative;
+  transition: background-color 0.6s ease, transform 0.6s ease;
+  width: 36px;
+}
+
+.hl-orb::before {
+  animation: hl-spin 3s linear infinite paused;
+  background: conic-gradient(from 0deg, var(--hl-accent), var(--hl-accent-press), var(--hl-focus), var(--hl-accent));
+  border-radius: 50%;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  transition: opacity 0.6s ease;
+}
+
+.hl-orb.is-active {
+  animation: hl-pulse 3s ease-in-out infinite;
+  background: var(--hl-accent);
+}
+
+.hl-orb.is-active::before {
+  animation-play-state: running;
+  opacity: 0.5;
+}
+
+@keyframes hl-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-orb.is-active,
+  .hl-orb::before,
+  .hl-status.is-busy::before { animation: none; }
+}
+
+/* ======================================================================
+   14. The directory (Hatchlings index)
+   ====================================================================== */
+
+.hl-apps {
+  display: grid;
+  gap: var(--hl-space-5) var(--hl-space-4);
+  grid-template-columns: repeat(2, 1fr);
+  user-select: none;
+}
+
+.hl-app {
+  color: var(--hl-ink);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--hl-text-md);
+  font-weight: 600;
+  gap: var(--hl-space-2);
+  text-align: center;
+  text-decoration: none;
+}
+
+.hl-app > img {
+  aspect-ratio: 444 / 550;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-xl);
+  box-shadow: var(--hl-shadow);
+  display: block;
+  object-fit: cover;
+  transition: transform var(--hl-ease), box-shadow var(--hl-ease), border-color var(--hl-ease);
+  width: 100%;
+}
+
+.hl-app:hover { color: var(--hl-accent); }
+
+.hl-app:hover > img {
+  border-color: var(--hl-line-strong);
+  box-shadow: var(--hl-shadow-raised);
+  transform: translateY(-2px);
+}
+
+.hl-app:active > img {
+  box-shadow: var(--hl-shadow);
+  transform: none;
+}
+
+.hl-app:focus-visible { outline: none; }
+.hl-app:focus-visible > img { outline: 2px solid var(--hl-focus); outline-offset: 2px; }
+
+.hl-app > small {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-xs);
+  font-weight: 400;
+  margin-top: -6px;
+}
+
+/* ======================================================================
+   15. Phones
+   ====================================================================== */
+
+@media (max-width: 380px) {
+  .header > h1 { font-size: var(--hl-text-2xl); }
+  .hl-results--columns { columns: 2; }
+}

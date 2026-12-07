@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hatchlings Design</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <meta name="theme-color" content="#2f3b47" />
+    <style>
+      /* Specimen-only layout. Nothing here is part of the design language. */
+      .spec { border-top: 1px solid var(--hl-line); margin-top: var(--hl-space-5); padding-top: var(--hl-space-2); }
+      .spec > h2 { margin-top: var(--hl-space-2); }
+      .spec code { background: var(--hl-surface-2); border-radius: 3px; font-family: var(--hl-font-mono); font-size: 12px; padding: 1px 4px; }
+      .swatches { display: grid; gap: 6px; grid-template-columns: repeat(4, 1fr); }
+      .swatch { border: 1px solid var(--hl-line); border-radius: var(--hl-radius); font-size: 11px; overflow: hidden; }
+      .swatch > div { height: 34px; }
+      .swatch > span { color: var(--hl-muted); display: block; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .type-row { align-items: baseline; display: flex; gap: var(--hl-space-3); }
+      .type-row > span:first-child { color: var(--hl-muted); font-size: 11px; width: 40px; }
+      .words { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+      .word { display: flex; gap: 2px; }
+      .word > span { align-items: center; display: flex; flex-direction: column; }
+      .word small { font-family: var(--hl-font-mono); font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../" title="All Hatchlings" aria-label="All Hatchlings">‹</a>
+        <h1>Hatchlings Design</h1>
+      </div>
+      <div class="container">
+        <p class="hl-hint">Every piece of the shared stylesheet, at the 352px width the apps are built for. Read <a href="README.md">README.md</a> for when to use each.</p>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="colour">
+          <h2>Colour</h2>
+          <span class="hl-label">Neutrals</span>
+          <div class="swatches" data-swatches="ink text muted faint line line-strong surface-2 surface-3"></div>
+          <span class="hl-label">Accent and frame</span>
+          <div class="swatches" data-swatches="accent accent-hover accent-soft focus header-bg header-muted"></div>
+          <span class="hl-label">Meaning</span>
+          <div class="swatches" data-swatches="success success-soft warning warning-soft danger danger-soft"></div>
+          <span class="hl-label">Pieces</span>
+          <div class="swatches" data-swatches="piece-red piece-orange piece-yellow piece-lime piece-green piece-teal piece-blue piece-purple piece-pink piece-dark piece-light"></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="type">
+          <h2>Type</h2>
+          <div class="hl-stack">
+            <div class="type-row"><span>24</span><span style="font-size: 24px">App title</span></div>
+            <div class="type-row"><span>18</span><span style="font-size: 18px; font-weight: 600">Section heading</span></div>
+            <div class="type-row"><span>16</span><span style="font-size: 16px">Typed input</span></div>
+            <div class="type-row"><span>14</span><span>Body and controls</span></div>
+            <div class="type-row"><span>13</span><span class="hl-hint" style="margin: 0">Hints and labels</span></div>
+            <div class="type-row"><span>mono</span><span class="hl-mono">QWE RTY UIOP</span></div>
+          </div>
+          <span class="hl-label">Label</span>
+          <p class="hl-hint">A hint: one line of help under a control, never more than two.</p>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="buttons">
+          <h2>Buttons</h2>
+          <div class="hl-row">
+            <button class="hl-btn--primary">Solve</button>
+            <button>Hint</button>
+            <button>Check</button>
+            <button class="hl-btn--quiet">Clear</button>
+          </div>
+          <div class="hl-row">
+            <button class="hl-btn--icon" aria-label="Previous">◀</button>
+            <span class="hl-muted">2 of 5</span>
+            <button class="hl-btn--icon" aria-label="Next">▶</button>
+            <button class="hl-btn--sm">Small</button>
+            <button class="hl-btn--danger">Remove</button>
+            <button disabled>Disabled</button>
+          </div>
+          <div class="hl-row"><button class="hl-btn--primary hl-btn--block">Suggest a move</button></div>
+          <div class="hl-row"><div class="hl-btn" role="button" tabindex="0">New Game</div><div class="hl-btn" role="button" tabindex="0">Undo Move</div></div>
+          <p class="hl-hint">One primary button per screen. Plain <code>&lt;button&gt;</code>s get the grey look for free; <code>.hl-btn</code> dresses up a <code>&lt;div&gt;</code> or <code>&lt;a&gt;</code>.</p>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="choosing">
+          <h2>Choosing</h2>
+          <span class="hl-label">Segmented: one of a few</span>
+          <div class="hl-segmented hl-segmented--block" role="radiogroup" data-demo="segmented">
+            <button role="radio" aria-checked="true">Short</button>
+            <button role="radio" aria-checked="false">Long</button>
+          </div>
+          <div class="hl-row hl-row--start">
+            <div class="hl-segmented" role="radiogroup" data-demo="segmented">
+              <button role="radio" aria-checked="false">4×4</button>
+              <button role="radio" aria-checked="true">5×5</button>
+              <button role="radio" aria-checked="false">6×6</button>
+            </div>
+            <select><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+          </div>
+          <span class="hl-label">Chips: any number of</span>
+          <div class="hl-chips">
+            <label class="hl-chip"><input type="checkbox" checked /> Full house</label>
+            <label class="hl-chip"><input type="checkbox" /> Small straight</label>
+            <label class="hl-chip hl-chip--done"><input type="checkbox" checked /> Chance</label>
+            <label class="hl-chip"><input type="checkbox" /> Yahtzee</label>
+          </div>
+          <span class="hl-label">Switch and checkbox</span>
+          <div class="hl-stack">
+            <label class="hl-switch"><input type="checkbox" checked /> Allow a letter to stand for itself</label>
+            <label class="hl-check"><input type="checkbox" /> Show the key</label>
+            <label class="hl-check"><input type="radio" name="r" checked /> Words</label>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="numbers">
+          <h2>Numbers</h2>
+          <div class="hl-row hl-row--start">
+            <div class="hl-stepper" data-demo="stepper"><button aria-label="Less">−</button><output>3</output><button aria-label="More">+</button></div>
+            <div class="hl-plusminus"><button class="hl-minus" aria-label="Remove a row">−</button><button class="hl-plus" aria-label="Add a row">+</button></div>
+            <input type="number" value="7" min="1" max="15" style="width: 64px" />
+          </div>
+          <span class="hl-label">Think ahead (Minnie Max)</span>
+          <div class="hl-row">
+            <span>Think</span>
+            <div class="hl-stepper hl-stepper--vertical" data-demo="stepper"><button aria-label="More">▲</button><output>4</output><button aria-label="Less">▼</button></div>
+            <span>moves ahead</span>
+            <div class="hl-orb" id="orb"></div>
+          </div>
+          <div class="hl-row"><button data-demo="orb">Think</button><button>New Game</button><button>Undo Move</button></div>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="fields">
+          <h2>Fields</h2>
+          <label class="hl-field">
+            <span class="hl-field__label">The puzzle</span>
+            <textarea class="hl-input-puzzle" rows="2" placeholder="Type or paste the coded text"></textarea>
+            <span class="hl-hint">Letters only; punctuation stays where it is.</span>
+          </label>
+          <label class="hl-field hl-field--inline">
+            <span class="hl-field__label">Word length</span>
+            <input type="number" value="5" style="width: 72px" />
+          </label>
+          <label class="hl-field">
+            <span class="hl-field__label">Letters in hand</span>
+            <input class="hl-input-puzzle is-invalid" value="QZXJ" />
+            <span class="hl-hint" style="color: var(--hl-danger)">No words use these letters.</span>
+          </label>
+          <fieldset>
+            <legend>Search</legend>
+            <label class="hl-check"><input type="radio" name="s" checked /> Starts with</label>
+            <label class="hl-check" style="margin-left: 12px"><input type="radio" name="s" /> Contains</label>
+          </fieldset>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="feedback">
+          <h2>Feedback</h2>
+          <div class="hl-status">Your move</div>
+          <div class="hl-status is-busy">Thinking…</div>
+          <div class="hl-status is-done">Solved!</div>
+          <div class="hl-status is-error">That board can't be solved</div>
+          <div class="hl-status is-quiet">Type a board to start</div>
+          <span class="hl-label">Progress</span>
+          <div class="hl-progress"><span style="width: 62%"></span></div>
+          <div class="hl-progress is-done" style="margin-top: 8px"><span style="width: 100%"></span></div>
+          <div class="hl-panel hl-panel--advice">
+            <span class="hl-label">Suggestion</span>
+            <strong>Guess E</strong> — it's in 87% of the words that fit.
+          </div>
+          <div class="hl-panel">
+            <span class="hl-label">Mars</span>
+            Oxygen 9%, temperature −12 °C, oceans 6 of 9.
+          </div>
+          <div class="hl-notice hl-notice--warning">Two answers fit equally well.</div>
+          <details class="hl-details">
+            <summary>How it works</summary>
+            <p>The solver scores every word that fits and picks the letter most likely to be on the board.</p>
+          </details>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="lists">
+          <h2>Lists</h2>
+          <ul class="hl-results">
+            <li class="is-best"><span>STARE</span><span class="hl-results__meta">2.1 left</span></li>
+            <li><span>CRANE</span><span class="hl-results__meta">2.3 left</span></li>
+            <li><span>SLATE</span><span class="hl-results__meta">2.4 left</span></li>
+          </ul>
+          <ul class="hl-results hl-results--columns">
+            <li>ACE</li><li>ACT</li><li>ARC</li><li>CAT</li><li>EAT</li><li>RAT</li><li>TAR</li><li>TEA</li><li>CART</li>
+          </ul>
+          <table class="hl-table">
+            <thead><tr><th>Combo</th><th class="hl-num">Odds</th><th class="hl-num">Points</th></tr></thead>
+            <tbody>
+              <tr class="is-best"><td>Full house</td><td class="hl-num">33%</td><td class="hl-num">25</td></tr>
+              <tr><td>Three of a kind</td><td class="hl-num">21%</td><td class="hl-num">17</td></tr>
+              <tr><td>Chance</td><td class="hl-num">100%</td><td class="hl-num">17</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="pieces">
+          <h2>Game pieces</h2>
+          <span class="hl-label">Letter tiles</span>
+          <div class="hl-row hl-row--start" style="gap: 4px">
+            <span class="hl-tile is-correct">C</span><span class="hl-tile is-present">R</span><span class="hl-tile is-absent">A</span><span class="hl-tile is-filled">N</span><span class="hl-tile is-empty"></span>
+          </div>
+          <div class="hl-row hl-row--start" style="gap: 4px">
+            <input class="hl-tile" maxlength="1" value="S" aria-label="Letter 1" /><span class="hl-tile is-suggested">T</span><span class="hl-tile is-error">A</span><span class="hl-tile hl-tile--wood">R</span><span class="hl-tile hl-tile--wood">E</span>
+          </div>
+          <span class="hl-label">Fill-in letters</span>
+          <div class="words">
+            <div class="word"><span><input class="hl-blank" value="T" /><small>X</small></span><span><input class="hl-blank is-hint" value="H" /><small>B</small></span><span><input class="hl-blank" value="E" /><small>Q</small></span></div>
+            <div class="word"><span><input class="hl-blank is-error" value="E" /><small>M</small></span><span><input class="hl-blank" /><small>F</small></span><span><input class="hl-blank" /><small>F</small></span></div>
+          </div>
+          <span class="hl-label">Alphabet</span>
+          <div class="hl-keys" data-demo="keys">
+            <button class="hl-key is-used">a<small>–</small></button>
+            <button class="hl-key">b<small>4.1%</small></button>
+            <button class="hl-key">c<small>12%</small></button>
+            <button class="hl-key">d<small>9.0%</small></button>
+            <button class="hl-key is-suggested">e<small>87%</small></button>
+            <button class="hl-key is-crossed">f<small>–</small></button>
+            <button class="hl-key">g<small>3.3%</small></button>
+          </div>
+          <span class="hl-label">Number grid</span>
+          <div class="hl-board">
+            <div class="hl-grid" style="--hl-cols: 6">
+              <div class="hl-cell is-clue"></div><div class="hl-cell is-clue">2</div><div class="hl-cell is-clue">1</div><div class="hl-cell is-clue">3</div><div class="hl-cell is-clue">2</div><div class="hl-cell is-clue"></div>
+              <div class="hl-cell is-clue">2</div><div class="hl-cell is-given">3</div><div class="hl-cell is-solved">4</div><div class="hl-cell is-solved">1</div><div class="hl-cell" tabindex="0"></div><div class="hl-cell is-clue">3</div>
+              <div class="hl-cell is-clue">1</div><div class="hl-cell is-solved">4</div><div class="hl-cell is-selected" tabindex="0"></div><div class="hl-cell is-blocked"></div><div class="hl-cell is-suggested">3</div><div class="hl-cell is-clue">2</div>
+              <div class="hl-cell is-clue">3</div><div class="hl-cell" tabindex="0"></div><div class="hl-cell is-error">4</div><div class="hl-cell is-given">2</div><div class="hl-cell" tabindex="0"></div><div class="hl-cell is-clue">1</div>
+            </div>
+          </div>
+          <span class="hl-label">Pieces and players</span>
+          <div class="hl-row hl-row--start">
+            <span class="hl-dot hl-dot--red"></span><span class="hl-dot hl-dot--orange"></span><span class="hl-dot hl-dot--yellow"></span><span class="hl-dot hl-dot--lime"></span><span class="hl-dot hl-dot--green"></span><span class="hl-dot hl-dot--teal"></span><span class="hl-dot hl-dot--blue"></span><span class="hl-dot hl-dot--purple"></span><span class="hl-dot hl-dot--pink"></span><span class="hl-dot"></span><span class="hl-dot hl-dot--light"></span>
+          </div>
+          <div class="hl-row hl-row--start">
+            <span class="hl-dot hl-dot--hollow hl-dot--orange" style="--hl-dot-size: 28px"></span><span class="hl-dot hl-dot--lime" style="--hl-dot-size: 28px"></span><span class="hl-dot hl-dot--hollow" style="--hl-dot-size: 28px"></span>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <section class="spec" id="directory">
+          <h2>Directory tiles</h2>
+          <div class="hl-apps">
+            <a class="hl-app" href="https://bracketdash.github.io/cryptogram/"><img src="../images/cryptogram.png" alt="" /><span>Cryptogram Solver</span></a>
+            <a class="hl-app" href="https://bracketdash.github.io/quixo/"><img src="../images/quixo.png" alt="" /><span>Quixo Helper</span></a>
+          </div>
+        </section>
+
+        <p class="hl-footer">Hatchlings design language · v1</p>
+      </div>
+    </main>
+    <script>
+      // Specimen-only demos.
+      document.querySelectorAll("[data-swatches]").forEach((box) => {
+        box.innerHTML = box.dataset.swatches.split(" ").map((n) =>
+          `<div class="swatch"><div style="background: var(--hl-${n})"></div><span>${n}</span></div>`).join("");
+      });
+      document.querySelectorAll('[data-demo="segmented"]').forEach((group) => {
+        group.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          group.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x === b));
+        });
+      });
+      document.querySelectorAll('[data-demo="stepper"]').forEach((s) => {
+        const [first, , last] = s.children;
+        const out = s.querySelector("output");
+        const up = s.classList.contains("hl-stepper--vertical") ? first : last;
+        s.addEventListener("click", (e) => {
+          if (e.target.tagName !== "BUTTON") return;
+          out.value = Math.max(1, Math.min(9, +out.value + (e.target === up ? 1 : -1)));
+        });
+      });
+      document.querySelector('[data-demo="orb"]').addEventListener("click", (e) => {
+        const on = document.getElementById("orb").classList.toggle("is-active");
+        e.target.textContent = on ? "Stop" : "Think";
+      });
+      document.querySelector('[data-demo="keys"]').addEventListener("click", (e) => {
+        const k = e.target.closest(".hl-key");
+        if (k && !k.classList.contains("is-used")) k.classList.toggle("is-crossed");
+      });
+    </script>
+  </body>
+</html>
