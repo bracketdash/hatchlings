@@ -1,15 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-hl-theme="light">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hatchlings Design</title>
     <link rel="stylesheet" href="hatchlings.css" />
     <meta name="theme-color" content="#28343f" />
-    <script>
-      // Apply the saved theme before the page paints.
-      document.documentElement.dataset.hlTheme = localStorage.getItem("hl-spec-theme") || "light";
-    </script>
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
     <style>
       /* ------------------------------------------------------------------
          Specimen-only layout (sp- prefix). Not part of the design language.
@@ -96,7 +94,7 @@
       @media (max-width: 900px) {
         .sp-layout { display: block; padding: 0 12px 64px; }
         .sp-nav { background: var(--hl-surface); border-bottom: 1px solid var(--hl-line); display: flex; gap: 4px; margin: 0 -12px 24px; overflow-x: auto; padding: 8px 12px; position: sticky; top: 0; z-index: 5; }
-        .sp-nav h4, .sp-nav .sp-theme { display: none; }
+        .sp-nav h4 { display: none; }
         .sp-nav a { flex: none; }
         .sp-demo { padding: 16px; }
         .sp-section { scroll-margin-top: 64px; }
@@ -131,14 +129,6 @@
           <a href="#grids">Grids &amp; pieces</a>
           <a href="#thinking">Thinking</a>
           <a href="#directory">Directory</a>
-          <div class="sp-theme">
-            <h4>Theme</h4>
-            <div class="hl-segmented" role="radiogroup" aria-label="Theme" id="theme">
-              <button role="radio" data-theme="light">Light</button>
-              <button role="radio" data-theme="dark">Dark</button>
-              <button role="radio" data-theme="auto">Auto</button>
-            </div>
-          </div>
         </nav>
 
         <div class="sp-main">
@@ -619,17 +609,11 @@
       document.getElementById("spacing").innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) =>
         `<code>space-${n} · ${css("space-" + n)}</code><div class="sp-bar" style="width: var(--hl-space-${n})"></div>`).join("");
 
-      // Theme switch, remembered between visits.
-      const themes = document.getElementById("theme");
-      function setTheme(t) {
-        root.dataset.hlTheme = t;
-        localStorage.setItem("hl-spec-theme", t);
-        themes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b.dataset.theme === t));
-        drawSwatches();
-      }
-      themes.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setTheme(b.dataset.theme); });
+      // The light / dark switch is the shared one in the header (hatchlings.js).
+      // The swatches print each colour's value, so redraw them whenever the theme changes.
+      new MutationObserver(drawSwatches).observe(root, { attributes: true, attributeFilter: ["data-hl-theme"] });
       matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawSwatches);
-      setTheme(root.dataset.hlTheme);
+      drawSwatches();
 
       // Markup panels: show each example's own HTML, tidied up.
       function tidy(html) {
