@@ -107,6 +107,14 @@ How it's built:
 - **Opt-in components.** Every component is a class starting `hl-`, so it can't clash with an app's own `.row`, `.tile`, `.board` or `.cell`.
 - **Same frame names.** The page frame keeps `.app-container`, `.header` and `.container`, so the markup doesn't change.
 
+**Theme switching.** Every Hatchlings app shares one origin (bracketdash.github.io), so one saved choice can drive them all. Put this one line right after the stylesheets, before anything paints:
+
+```html
+<script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+```
+
+With nothing saved, the app follows the device. The Hatchlings index has the light / dark toggle that saves `hl-theme`.
+
 **Dark mode** is opt-in. Add `data-hl-theme="auto"` to `<html>` to follow the device setting, or `"dark"` to force it. Without it the page is always light. Turn it on for an app only after checking its own board colours in dark mode: anything the app hard-codes, such as Tiwanaku's terrain, won't change by itself.
 
 When the shared file changes, copy it again into each app. The copy in `hatchlings/design/` is the master; never edit an app's copy. Put app-specific changes in the app's own stylesheet.

@@ -357,7 +357,7 @@
   background-repeat: no-repeat;
   background-size: 5px 5px;
   cursor: pointer;
-  font-size: var(--hl-text-md);
+  font-size: var(--hl-text-lg); /* 16px, so phones don't zoom in when it opens */
   padding-right: 28px;
 }
 
