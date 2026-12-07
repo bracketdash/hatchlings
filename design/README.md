@@ -351,7 +351,7 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | Word Finder | `word-finder` | `fieldset` already matches; results → `.hl-results--columns`; `small` hints → `.hl-hint` |
 | Wordle Helper | `wordle` | Inputs → `input.hl-tile` (green → `.is-correct`, yellow → `.is-present`); ± → `.hl-plusminus`; `.ai-suggestion` → `.hl-panel--advice`; copy → `.hl-btn--quiet` |
 | Yhatzee Helper | `yhatzee` | Dice inputs → `input.hl-tile`; used combos → `.hl-chip.hl-chip--done`; combos table → `.hl-table` with `tr.is-best` |
-| Hatchlings directory | `hatchlings` | Tiles → `.hl-apps` / `.hl-app`; header → `.hl-header--stacked` with `.hl-subtitle` |
+| Hatchlings directory | `hatchlings` | Done: loads `design/hatchlings.css` directly, with categories and search |
 
 ### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro)
 

@@ -1718,6 +1718,7 @@ input.hl-cell { min-height: 0; }
   border-radius: var(--hl-radius);
   box-shadow: var(--hl-shadow-sm);
   display: block;
+  height: auto;
   object-fit: cover;
   transition: border-color var(--hl-ease);
   width: 100%;

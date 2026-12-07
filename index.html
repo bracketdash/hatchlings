@@ -4,105 +4,196 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hatchlings - Little Apps by Michael Hatch</title>
+    <meta name="description" content="Little helper apps for word puzzles, logic puzzles, strategy games and tabletop games." />
+    <link rel="stylesheet" href="design/hatchlings.css" />
     <link rel="stylesheet" href="styles.css" />
-    <meta name="theme-color" content="#369" />
+    <meta name="theme-color" content="#28343f" />
   </head>
   <body>
     <main class="app-container">
-      <div class="header">
+      <div class="header hl-header--stacked">
         <h1>Hatchlings</h1>
-        <h2>Little Apps by Michael Hatch</h2>
+        <p class="hl-subtitle">Little apps by Michael Hatch</p>
       </div>
       <div class="container">
-        <a href="http://bracketdash.github.io/bananagrams/">
-          <img src="images/bananagrams.png" />
-          <span>Bananagrams Solver</span>
-        </a>
-        <a href="http://bracketdash.github.io/boop/">
-          <img src="images/boop.png" />
-          <span>Boop Helper</span>
-        </a>
-        <a href="http://bracketdash.github.io/box-off/">
-          <img src="images/boxoff.png" />
-          <span>BoxOff Automator</span>
-        </a>
-        <a href="https://bracketdash.github.io/criss-cross/">
-          <img src="images/crisscross.png" />
-          <span>Criss-Cross Solver</span>
-        </a>
-        <a href="https://bracketdash.github.io/cryptogram/">
-          <img src="images/cryptogram.png" />
-          <span>Cryptogram Solver</span>
-        </a>
-        <a href="https://bracketdash.github.io/dice-sandbox/">
-          <img src="images/dice.png" />
-          <span>Dice Sandbox</span>
-        </a>
-        <a href="http://bracketdash.github.io/hangman-helper/">
-          <img src="images/hangman.png" />
-          <span>Hangman Helper</span>
-        </a>
-        <a href="https://bracketdash.github.io/mancala-helper/">
-          <img src="images/mancala.png" />
-          <span>Mancala Helper</span>
-        </a>
-        <a href="https://bracketdash.github.io/mastermind-helper/">
-          <img src="images/mastermindhelper.png" />
-          <span>Mastermind Helper</span>
-        </a>
-        <a href="https://bracketdash.github.io/mastermind-plus/">
-          <img src="images/mastermindplus.png" />
-          <span>Mastermind+</span>
-        </a>
-        <a href="https://bracketdash.github.io/pathfinder/">
-          <img src="images/pathfinder.png" />
-          <span>Pathfinder Solver</span>
-        </a>
-        <a href="https://bracketdash.github.io/puzzle-calendar/">
-          <img src="images/calendar.png" />
-          <span>Puzzle Calendar</span>
-        </a>
-        <a href="https://bracketdash.github.io/quarto/">
-          <img src="images/quarto.png" />
-          <span>Quarto Helper</span>
-        </a>
-        <a href="https://bracketdash.github.io/quixo/">
-          <img src="images/quixo.png" />
-          <span>Quixo Helper</span>
-        </a>
-        <a href="https://bracketdash.github.io/skyscrapers/">
-          <img src="images/skyscrapers.png" />
-          <span>Skyscrapers Solver</span>
-        </a>
-        <a href="https://bracketdash.github.io/spots/">
-          <img src="images/spots.png" />
-          <span>Spots Helper</span>
-        </a>
-        <a href="https://bracketdash.github.io/squadro/">
-          <img src="images/squadro.png" />
-          <span>Squadro Helper</span>
-        </a>
-        <a href="https://bracketdash.github.io/terraforming-mars/">
-          <img src="images/terraformingmars.png" />
-          <span>Terraforming Mars Tracker</span>
-        </a>
-        <a href="https://bracketdash.github.io/tiwanaku/">
-          <img src="images/tiwanaku.png" />
-          <span>Tiwanaku Solver</span>
-        </a>
-        <a href="https://bracketdash.github.io/word-finder/">
-          <img src="images/wordfinder.png" />
-          <span>Word Finder</span>
-        </a>
-        <a href="https://bracketdash.github.io/wordle/">
-          <img src="images/wordle.png" />
-          <span>Wordle Helper</span>
-        </a>
-        <a href="https://bracketdash.github.io/yhatzee/">
-          <img src="images/yhatzee.png" />
-          <span>Yhatzee Companion</span>
-        </a>
+        <div class="search" role="search">
+          <label class="hl-sr-only" for="search">Search the apps</label>
+          <input id="search" type="search" placeholder="Search 22 apps" autocomplete="off" spellcheck="false" />
+          <kbd class="hl-kbd" aria-hidden="true">/</kbd>
+        </div>
+        <nav class="jump hl-chips" aria-label="Categories">
+          <a class="hl-chip" href="#word">Word puzzles</a>
+          <a class="hl-chip" href="#logic">Logic puzzles</a>
+          <a class="hl-chip" href="#strategy">Strategy games</a>
+          <a class="hl-chip" href="#tabletop">Tabletop companions</a>
+        </nav>
+        <p class="hl-status is-quiet" id="no-results" aria-live="polite" hidden></p>
+
+        <section class="category" id="word" aria-labelledby="word-title">
+          <div class="category-head">
+            <h2 id="word-title">Word puzzles</h2>
+            <span class="hl-badge">5</span>
+          </div>
+          <p class="hl-hint">Solvers and helpers for games played with letters.</p>
+          <div class="hl-apps">
+            <a class="hl-app" href="https://bracketdash.github.io/bananagrams/" data-keywords="anagram tiles crossword">
+              <img src="images/bananagrams.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Bananagrams Solver</span>
+              <small>Builds a full grid from your tiles</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/cryptogram/" data-keywords="cipher quote code">
+              <img src="images/cryptogram.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Cryptogram Solver</span>
+              <small>Cracks letter-substitution puzzles</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/hangman-helper/" data-keywords="guess letters">
+              <img src="images/hangman.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Hangman Helper</span>
+              <small>The best letter to guess next</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/word-finder/" data-keywords="crossword clue pattern anagram">
+              <img src="images/wordfinder.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Word Finder</span>
+              <small>Words that fit the letters you know</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/wordle/" data-keywords="five letters guess">
+              <img src="images/wordle.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Wordle Helper</span>
+              <small>Narrows down the answer from your guesses</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="category" id="logic" aria-labelledby="logic-title">
+          <div class="category-head">
+            <h2 id="logic-title">Logic puzzles</h2>
+            <span class="hl-badge">7</span>
+          </div>
+          <p class="hl-hint">Grids, codes and brain-teasers, worked out step by step.</p>
+          <div class="hl-apps">
+            <a class="hl-app" href="https://bracketdash.github.io/box-off/" data-keywords="solitaire colours">
+              <img src="images/boxoff.png" alt="" width="444" height="550" loading="lazy" />
+              <span>BoxOff Automator</span>
+              <small>Generates and solves BoxOff boards</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/criss-cross/" data-keywords="math numbers operators">
+              <img src="images/crisscross.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Criss-Cross Solver</span>
+              <small>Fills in arithmetic criss-cross grids</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/mastermind-helper/" data-keywords="pegs pins code breaker">
+              <img src="images/mastermindhelper.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Mastermind Helper</span>
+              <small>Works out the code from your guesses</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/mastermind-plus/" data-keywords="pegs pins code breaker game">
+              <img src="images/mastermindplus.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Mastermind+</span>
+              <small>Mastermind where luck can&#x27;t win</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/pathfinder/" data-keywords="grid numbers">
+              <img src="images/pathfinder.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Pathfinder Solver</span>
+              <small>Finds the path from the grid&#x27;s clues</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/puzzle-calendar/" data-keywords="pentomino date pieces">
+              <img src="images/calendar.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Puzzle Calendar</span>
+              <small>Any day&#x27;s answer for the puzzle calendar</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/skyscrapers/" data-keywords="towers latin square numbers">
+              <img src="images/skyscrapers.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Skyscrapers Solver</span>
+              <small>Solves skyscraper grids from edge clues</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="category" id="strategy" aria-labelledby="strategy-title">
+          <div class="category-head">
+            <h2 id="strategy-title">Strategy games</h2>
+            <span class="hl-badge">5</span>
+          </div>
+          <p class="hl-hint">Play a two-player game as normal; an AI suggests the best move.</p>
+          <div class="hl-apps">
+            <a class="hl-app" href="https://bracketdash.github.io/boop/" data-keywords="cats kittens ai minimax">
+              <img src="images/boop.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Boop Helper</span>
+              <small>Best moves for boop</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/mancala-helper/" data-keywords="kalah stones pits ai minimax">
+              <img src="images/mancala.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Mancala Helper</span>
+              <small>Best moves for Mancala</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/quarto/" data-keywords="ai minimax">
+              <img src="images/quarto.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Quarto Helper</span>
+              <small>Best placements and pieces to hand over</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/quixo/" data-keywords="cubes tic tac toe ai minimax">
+              <img src="images/quixo.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Quixo Helper</span>
+              <small>Best pushes for Quixo</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/squadro/" data-keywords="race ai minimax">
+              <img src="images/squadro.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Squadro Helper</span>
+              <small>Best moves for Squadro</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="category" id="tabletop" aria-labelledby="tabletop-title">
+          <div class="category-head">
+            <h2 id="tabletop-title">Tabletop companions</h2>
+            <span class="hl-badge">5</span>
+          </div>
+          <p class="hl-hint">Trackers, dice and planners to keep beside a board game.</p>
+          <div class="hl-apps">
+            <a class="hl-app" href="https://bracketdash.github.io/dice-sandbox/" data-keywords="one deck dungeon roll">
+              <img src="images/dice.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Dice Sandbox</span>
+              <small>Coloured dice to roll, keep and tweak</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/spots/" data-keywords="dogs dice">
+              <img src="images/spots.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Spots Helper</span>
+              <small>Where your dice will score best</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/terraforming-mars/" data-keywords="megacredits score">
+              <img src="images/terraformingmars.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Terraforming Mars Tracker</span>
+              <small>Resources, production and the generation</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/tiwanaku/" data-keywords="board crops deduction">
+              <img src="images/tiwanaku.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Tiwanaku Solver</span>
+              <small>Deduces the hidden terrain</small>
+            </a>
+            <a class="hl-app" href="https://bracketdash.github.io/yhatzee/" data-keywords="yahtzee dice score">
+              <img src="images/yhatzee.png" alt="" width="444" height="550" loading="lazy" />
+              <span>Yhatzee Companion</span>
+              <small>Odds and the best combo for your roll</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="about" aria-labelledby="design-title">
+          <div class="hl-panel hl-panel--sunken">
+            <span class="hl-label" id="design-title">Behind the apps</span>
+            <p class="hl-answer">Hatchlings design language</p>
+            <p>The shared look every app is built on: colours, type, controls and game pieces, with live examples and markup.</p>
+            <a class="hl-btn" href="design/">See the design language</a>
+          </div>
+        </section>
+
+        <p class="hl-footer">
+          Each app is free and open source.
+          <a href="https://github.com/bracketdash">See them on GitHub</a>
+        </p>
       </div>
     </main>
+    <script src="search.js"></script>
   </body>
 </html>
