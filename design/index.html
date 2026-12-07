@@ -1,273 +1,656 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-hl-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hatchlings Design</title>
     <link rel="stylesheet" href="hatchlings.css" />
-    <meta name="theme-color" content="#2f3b47" />
+    <meta name="theme-color" content="#28343f" />
+    <script>
+      // Apply the saved theme before the page paints.
+      document.documentElement.dataset.hlTheme = localStorage.getItem("hl-spec-theme") || "light";
+    </script>
     <style>
-      /* Specimen-only layout. Nothing here is part of the design language. */
-      .spec { border-top: 1px solid var(--hl-line); margin-top: var(--hl-space-5); padding-top: var(--hl-space-2); }
-      .spec > h2 { margin-top: var(--hl-space-2); }
-      .spec code { background: var(--hl-surface-2); border-radius: 3px; font-family: var(--hl-font-mono); font-size: 12px; padding: 1px 4px; }
-      .swatches { display: grid; gap: 6px; grid-template-columns: repeat(4, 1fr); }
-      .swatch { border: 1px solid var(--hl-line); border-radius: var(--hl-radius); font-size: 11px; overflow: hidden; }
-      .swatch > div { height: 34px; }
-      .swatch > span { color: var(--hl-muted); display: block; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .type-row { align-items: baseline; display: flex; gap: var(--hl-space-3); }
-      .type-row > span:first-child { color: var(--hl-muted); font-size: 11px; width: 40px; }
-      .words { display: flex; flex-wrap: wrap; gap: 10px 14px; }
-      .word { display: flex; gap: 2px; }
-      .word > span { align-items: center; display: flex; flex-direction: column; }
-      .word small { font-family: var(--hl-font-mono); font-size: 12px; }
+      /* ------------------------------------------------------------------
+         Specimen-only layout (sp- prefix). Not part of the design language.
+         ------------------------------------------------------------------ */
+      .sp-layout {
+        display: grid;
+        gap: 48px;
+        grid-template-columns: 188px minmax(0, 760px);
+        justify-content: center;
+        margin: 0 auto;
+        padding: 32px 24px 96px;
+      }
+
+      .sp-nav { position: sticky; top: 24px; align-self: start; }
+      .sp-nav h4 { color: var(--hl-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; margin: 20px 0 6px; text-transform: uppercase; }
+      .sp-nav h4:first-child { margin-top: 0; }
+      .sp-nav a { border-radius: 6px; color: var(--hl-text); display: block; font-size: 14px; padding: 4px 10px; text-decoration: none; }
+      .sp-nav a:hover { background: var(--hl-surface-2); }
+      .sp-nav a.is-current { background: var(--hl-accent-soft); color: var(--hl-accent-ink); font-weight: 500; }
+      .sp-nav .hl-segmented { margin-top: 6px; width: 100%; }
+      .sp-nav .hl-segmented > button { font-size: 12px; padding: 0 6px; }
+
+      .sp-intro h1 { color: var(--hl-ink); font-size: 32px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 10px; }
+      .sp-intro p { color: var(--hl-muted); font-size: 16px; margin: 0 0 8px; max-width: 600px; }
+      .sp-version { margin-left: 8px; vertical-align: middle; }
+
+      .sp-group { border-top: 1px solid var(--hl-line); margin-top: 56px; padding-top: 8px; }
+      .sp-group > .sp-eyebrow { color: var(--hl-accent); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; margin: 0 0 4px; text-transform: uppercase; }
+      .sp-section { margin-top: 40px; scroll-margin-top: 24px; }
+      .sp-section > h2 { font-size: 22px; margin: 0 0 6px; }
+      .sp-section > .sp-desc { color: var(--hl-muted); margin: 0 0 16px; max-width: 620px; }
+      .sp-section h3 { font-size: 14px; margin: 24px 0 8px; }
+
+      .sp-example { border: 1px solid var(--hl-line); border-radius: 12px; margin: 0 0 16px; overflow: hidden; }
+      .sp-demo { background: var(--hl-surface); padding: 24px; }
+      .sp-demo--app > * { margin-left: auto; margin-right: auto; max-width: 352px; }
+      .sp-demo--dots { background-color: var(--hl-surface); background-image: radial-gradient(var(--hl-line) 1px, transparent 1px); background-size: 16px 16px; }
+      .sp-caption { border-top: 1px solid var(--hl-line); color: var(--hl-muted); font-size: 13px; margin: 0; padding: 10px 16px; }
+      .sp-code { border-top: 1px solid var(--hl-line); }
+      .sp-code > summary { color: var(--hl-muted); cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; list-style: none; padding: 8px 16px; text-transform: uppercase; user-select: none; }
+      .sp-code > summary::-webkit-details-marker { display: none; }
+      .sp-code > summary::before { content: "</> "; font-family: var(--hl-font-mono); letter-spacing: 0; }
+      .sp-code > summary:hover { background: var(--hl-surface-2); color: var(--hl-text); }
+      .sp-code pre { background: var(--hl-surface-2); color: var(--hl-text); font-size: 12px; line-height: 1.55; margin: 0; max-height: 320px; overflow: auto; padding: 12px 16px; tab-size: 2; }
+
+      .sp-cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+      .sp-cols > div > .hl-label:first-child { margin-top: 0; }
+
+      .sp-principles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 24px; }
+      .sp-principle { background: var(--hl-surface-2); border-radius: 12px; padding: 16px; }
+      .sp-principle b { color: var(--hl-ink); display: block; font-size: 15px; margin-bottom: 4px; }
+      .sp-principle span { color: var(--hl-muted); font-size: 13px; }
+
+      .sp-swatches { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+      .sp-swatch { border: 1px solid var(--hl-line); border-radius: 10px; overflow: hidden; }
+      .sp-swatch > div { height: 52px; border-bottom: 1px solid var(--hl-line); }
+      .sp-swatch > p { font-size: 12px; line-height: 1.35; margin: 0; padding: 6px 10px 8px; }
+      .sp-swatch > p b { color: var(--hl-ink); display: block; font-weight: 500; }
+      .sp-swatch > p code { color: var(--hl-muted); font-size: 11px; }
+      .sp-swatch > p span { color: var(--hl-muted); display: block; font-size: 11px; }
+
+      .sp-scale { display: grid; gap: 4px 16px; grid-template-columns: 84px 1fr; align-items: center; }
+      .sp-scale > code { color: var(--hl-muted); font-size: 11px; }
+      .sp-bar { background: var(--hl-accent-soft); border: 1px solid var(--hl-accent-line); border-radius: 3px; height: 14px; }
+      .sp-radii { display: flex; flex-wrap: wrap; gap: 16px; }
+      .sp-radii > div { align-items: center; background: var(--hl-surface-2); border: 1px solid var(--hl-line-strong); display: flex; font-size: 11px; color: var(--hl-muted); height: 72px; justify-content: center; text-align: center; width: 96px; }
+      .sp-shadows { display: flex; flex-wrap: wrap; gap: 20px; }
+      .sp-shadows > div { align-items: center; background: var(--hl-surface); border-radius: 10px; color: var(--hl-muted); display: flex; font-size: 11px; height: 72px; justify-content: center; width: 132px; }
+      .sp-type > div { align-items: baseline; border-bottom: 1px solid var(--hl-line); display: grid; gap: 16px; grid-template-columns: 120px 1fr; padding: 10px 0; }
+      .sp-type > div:last-child { border-bottom: 0; }
+      .sp-type code { color: var(--hl-muted); font-size: 11px; }
+
+      .sp-words { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+      .sp-word { display: flex; gap: 3px; }
+      .sp-word > span { align-items: center; display: flex; flex-direction: column; gap: 2px; }
+      .sp-word small { font-family: var(--hl-font-mono); font-size: 11px; }
+
+      /* "In context": whole screens in a phone frame. */
+      .sp-phones { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+      .sp-phone { background: var(--hl-surface); border: 1px solid var(--hl-line-strong); border-radius: 28px; box-shadow: var(--hl-shadow-raised); overflow: hidden; width: min(360px, 100%); }
+      .sp-phone .container { max-width: calc(100% - 24px); }
+      .sp-phone-caption { color: var(--hl-muted); font-size: 13px; margin-top: 10px; text-align: center; }
+
+      @media (max-width: 900px) {
+        .sp-layout { display: block; padding: 0 12px 64px; }
+        .sp-nav { background: var(--hl-surface); border-bottom: 1px solid var(--hl-line); display: flex; gap: 4px; margin: 0 -12px 24px; overflow-x: auto; padding: 8px 12px; position: sticky; top: 0; z-index: 5; }
+        .sp-nav h4, .sp-nav .sp-theme { display: none; }
+        .sp-nav a { flex: none; }
+        .sp-demo { padding: 16px; }
+        .sp-section { scroll-margin-top: 64px; }
+      }
     </style>
   </head>
   <body>
     <main class="app-container">
       <div class="header">
-        <a class="hl-home" href="../" title="All Hatchlings" aria-label="All Hatchlings">‹</a>
+        <a class="hl-home" href="../" aria-label="All Hatchlings"></a>
         <h1>Hatchlings Design</h1>
       </div>
-      <div class="container">
-        <p class="hl-hint">Every piece of the shared stylesheet, at the 352px width the apps are built for. Read <a href="README.md">README.md</a> for when to use each.</p>
 
-        <!-- ================================================================ -->
-        <section class="spec" id="colour">
-          <h2>Colour</h2>
-          <span class="hl-label">Neutrals</span>
-          <div class="swatches" data-swatches="ink text muted faint line line-strong surface-2 surface-3"></div>
-          <span class="hl-label">Accent and frame</span>
-          <div class="swatches" data-swatches="accent accent-hover accent-soft focus header-bg header-muted"></div>
-          <span class="hl-label">Meaning</span>
-          <div class="swatches" data-swatches="success success-soft warning warning-soft danger danger-soft"></div>
-          <span class="hl-label">Pieces</span>
-          <div class="swatches" data-swatches="piece-red piece-orange piece-yellow piece-lime piece-green piece-teal piece-blue piece-purple piece-pink piece-dark piece-light"></div>
-        </section>
-
-        <!-- ================================================================ -->
-        <section class="spec" id="type">
-          <h2>Type</h2>
-          <div class="hl-stack">
-            <div class="type-row"><span>24</span><span style="font-size: 24px">App title</span></div>
-            <div class="type-row"><span>18</span><span style="font-size: 18px; font-weight: 600">Section heading</span></div>
-            <div class="type-row"><span>16</span><span style="font-size: 16px">Typed input</span></div>
-            <div class="type-row"><span>14</span><span>Body and controls</span></div>
-            <div class="type-row"><span>13</span><span class="hl-hint" style="margin: 0">Hints and labels</span></div>
-            <div class="type-row"><span>mono</span><span class="hl-mono">QWE RTY UIOP</span></div>
-          </div>
-          <span class="hl-label">Label</span>
-          <p class="hl-hint">A hint: one line of help under a control, never more than two.</p>
-        </section>
-
-        <!-- ================================================================ -->
-        <section class="spec" id="buttons">
-          <h2>Buttons</h2>
-          <div class="hl-row">
-            <button class="hl-btn--primary">Solve</button>
-            <button>Hint</button>
-            <button>Check</button>
-            <button class="hl-btn--quiet">Clear</button>
-          </div>
-          <div class="hl-row">
-            <button class="hl-btn--icon" aria-label="Previous">◀</button>
-            <span class="hl-muted">2 of 5</span>
-            <button class="hl-btn--icon" aria-label="Next">▶</button>
-            <button class="hl-btn--sm">Small</button>
-            <button class="hl-btn--danger">Remove</button>
-            <button disabled>Disabled</button>
-          </div>
-          <div class="hl-row"><button class="hl-btn--primary hl-btn--block">Suggest a move</button></div>
-          <div class="hl-row"><div class="hl-btn" role="button" tabindex="0">New Game</div><div class="hl-btn" role="button" tabindex="0">Undo Move</div></div>
-          <p class="hl-hint">One primary button per screen. Plain <code>&lt;button&gt;</code>s get the grey look for free; <code>.hl-btn</code> dresses up a <code>&lt;div&gt;</code> or <code>&lt;a&gt;</code>.</p>
-        </section>
-
-        <!-- ================================================================ -->
-        <section class="spec" id="choosing">
-          <h2>Choosing</h2>
-          <span class="hl-label">Segmented: one of a few</span>
-          <div class="hl-segmented hl-segmented--block" role="radiogroup" data-demo="segmented">
-            <button role="radio" aria-checked="true">Short</button>
-            <button role="radio" aria-checked="false">Long</button>
-          </div>
-          <div class="hl-row hl-row--start">
-            <div class="hl-segmented" role="radiogroup" data-demo="segmented">
-              <button role="radio" aria-checked="false">4×4</button>
-              <button role="radio" aria-checked="true">5×5</button>
-              <button role="radio" aria-checked="false">6×6</button>
-            </div>
-            <select><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
-          </div>
-          <span class="hl-label">Chips: any number of</span>
-          <div class="hl-chips">
-            <label class="hl-chip"><input type="checkbox" checked /> Full house</label>
-            <label class="hl-chip"><input type="checkbox" /> Small straight</label>
-            <label class="hl-chip hl-chip--done"><input type="checkbox" checked /> Chance</label>
-            <label class="hl-chip"><input type="checkbox" /> Yahtzee</label>
-          </div>
-          <span class="hl-label">Switch and checkbox</span>
-          <div class="hl-stack">
-            <label class="hl-switch"><input type="checkbox" checked /> Allow a letter to stand for itself</label>
-            <label class="hl-check"><input type="checkbox" /> Show the key</label>
-            <label class="hl-check"><input type="radio" name="r" checked /> Words</label>
-          </div>
-        </section>
-
-        <!-- ================================================================ -->
-        <section class="spec" id="numbers">
-          <h2>Numbers</h2>
-          <div class="hl-row hl-row--start">
-            <div class="hl-stepper" data-demo="stepper"><button aria-label="Less">−</button><output>3</output><button aria-label="More">+</button></div>
-            <div class="hl-plusminus"><button class="hl-minus" aria-label="Remove a row">−</button><button class="hl-plus" aria-label="Add a row">+</button></div>
-            <input type="number" value="7" min="1" max="15" style="width: 64px" />
-          </div>
-          <span class="hl-label">Think ahead (Minnie Max)</span>
-          <div class="hl-row">
-            <span>Think</span>
-            <div class="hl-stepper hl-stepper--vertical" data-demo="stepper"><button aria-label="More">▲</button><output>4</output><button aria-label="Less">▼</button></div>
-            <span>moves ahead</span>
-            <div class="hl-orb" id="orb"></div>
-          </div>
-          <div class="hl-row"><button data-demo="orb">Think</button><button>New Game</button><button>Undo Move</button></div>
-        </section>
-
-        <!-- ================================================================ -->
-        <section class="spec" id="fields">
-          <h2>Fields</h2>
-          <label class="hl-field">
-            <span class="hl-field__label">The puzzle</span>
-            <textarea class="hl-input-puzzle" rows="2" placeholder="Type or paste the coded text"></textarea>
-            <span class="hl-hint">Letters only; punctuation stays where it is.</span>
-          </label>
-          <label class="hl-field hl-field--inline">
-            <span class="hl-field__label">Word length</span>
-            <input type="number" value="5" style="width: 72px" />
-          </label>
-          <label class="hl-field">
-            <span class="hl-field__label">Letters in hand</span>
-            <input class="hl-input-puzzle is-invalid" value="QZXJ" />
-            <span class="hl-hint" style="color: var(--hl-danger)">No words use these letters.</span>
-          </label>
-          <fieldset>
-            <legend>Search</legend>
-            <label class="hl-check"><input type="radio" name="s" checked /> Starts with</label>
-            <label class="hl-check" style="margin-left: 12px"><input type="radio" name="s" /> Contains</label>
-          </fieldset>
-        </section>
-
-        <!-- ================================================================ -->
-        <section class="spec" id="feedback">
-          <h2>Feedback</h2>
-          <div class="hl-status">Your move</div>
-          <div class="hl-status is-busy">Thinking…</div>
-          <div class="hl-status is-done">Solved!</div>
-          <div class="hl-status is-error">That board can't be solved</div>
-          <div class="hl-status is-quiet">Type a board to start</div>
-          <span class="hl-label">Progress</span>
-          <div class="hl-progress"><span style="width: 62%"></span></div>
-          <div class="hl-progress is-done" style="margin-top: 8px"><span style="width: 100%"></span></div>
-          <div class="hl-panel hl-panel--advice">
-            <span class="hl-label">Suggestion</span>
-            <strong>Guess E</strong> — it's in 87% of the words that fit.
-          </div>
-          <div class="hl-panel">
-            <span class="hl-label">Mars</span>
-            Oxygen 9%, temperature −12 °C, oceans 6 of 9.
-          </div>
-          <div class="hl-notice hl-notice--warning">Two answers fit equally well.</div>
-          <details class="hl-details">
-            <summary>How it works</summary>
-            <p>The solver scores every word that fits and picks the letter most likely to be on the board.</p>
-          </details>
-        </section>
-
-        <!-- ================================================================ -->
-        <section class="spec" id="lists">
-          <h2>Lists</h2>
-          <ul class="hl-results">
-            <li class="is-best"><span>STARE</span><span class="hl-results__meta">2.1 left</span></li>
-            <li><span>CRANE</span><span class="hl-results__meta">2.3 left</span></li>
-            <li><span>SLATE</span><span class="hl-results__meta">2.4 left</span></li>
-          </ul>
-          <ul class="hl-results hl-results--columns">
-            <li>ACE</li><li>ACT</li><li>ARC</li><li>CAT</li><li>EAT</li><li>RAT</li><li>TAR</li><li>TEA</li><li>CART</li>
-          </ul>
-          <table class="hl-table">
-            <thead><tr><th>Combo</th><th class="hl-num">Odds</th><th class="hl-num">Points</th></tr></thead>
-            <tbody>
-              <tr class="is-best"><td>Full house</td><td class="hl-num">33%</td><td class="hl-num">25</td></tr>
-              <tr><td>Three of a kind</td><td class="hl-num">21%</td><td class="hl-num">17</td></tr>
-              <tr><td>Chance</td><td class="hl-num">100%</td><td class="hl-num">17</td></tr>
-            </tbody>
-          </table>
-        </section>
-
-        <!-- ================================================================ -->
-        <section class="spec" id="pieces">
-          <h2>Game pieces</h2>
-          <span class="hl-label">Letter tiles</span>
-          <div class="hl-row hl-row--start" style="gap: 4px">
-            <span class="hl-tile is-correct">C</span><span class="hl-tile is-present">R</span><span class="hl-tile is-absent">A</span><span class="hl-tile is-filled">N</span><span class="hl-tile is-empty"></span>
-          </div>
-          <div class="hl-row hl-row--start" style="gap: 4px">
-            <input class="hl-tile" maxlength="1" value="S" aria-label="Letter 1" /><span class="hl-tile is-suggested">T</span><span class="hl-tile is-error">A</span><span class="hl-tile hl-tile--wood">R</span><span class="hl-tile hl-tile--wood">E</span>
-          </div>
-          <span class="hl-label">Fill-in letters</span>
-          <div class="words">
-            <div class="word"><span><input class="hl-blank" value="T" /><small>X</small></span><span><input class="hl-blank is-hint" value="H" /><small>B</small></span><span><input class="hl-blank" value="E" /><small>Q</small></span></div>
-            <div class="word"><span><input class="hl-blank is-error" value="E" /><small>M</small></span><span><input class="hl-blank" /><small>F</small></span><span><input class="hl-blank" /><small>F</small></span></div>
-          </div>
-          <span class="hl-label">Alphabet</span>
-          <div class="hl-keys" data-demo="keys">
-            <button class="hl-key is-used">a<small>–</small></button>
-            <button class="hl-key">b<small>4.1%</small></button>
-            <button class="hl-key">c<small>12%</small></button>
-            <button class="hl-key">d<small>9.0%</small></button>
-            <button class="hl-key is-suggested">e<small>87%</small></button>
-            <button class="hl-key is-crossed">f<small>–</small></button>
-            <button class="hl-key">g<small>3.3%</small></button>
-          </div>
-          <span class="hl-label">Number grid</span>
-          <div class="hl-board">
-            <div class="hl-grid" style="--hl-cols: 6">
-              <div class="hl-cell is-clue"></div><div class="hl-cell is-clue">2</div><div class="hl-cell is-clue">1</div><div class="hl-cell is-clue">3</div><div class="hl-cell is-clue">2</div><div class="hl-cell is-clue"></div>
-              <div class="hl-cell is-clue">2</div><div class="hl-cell is-given">3</div><div class="hl-cell is-solved">4</div><div class="hl-cell is-solved">1</div><div class="hl-cell" tabindex="0"></div><div class="hl-cell is-clue">3</div>
-              <div class="hl-cell is-clue">1</div><div class="hl-cell is-solved">4</div><div class="hl-cell is-selected" tabindex="0"></div><div class="hl-cell is-blocked"></div><div class="hl-cell is-suggested">3</div><div class="hl-cell is-clue">2</div>
-              <div class="hl-cell is-clue">3</div><div class="hl-cell" tabindex="0"></div><div class="hl-cell is-error">4</div><div class="hl-cell is-given">2</div><div class="hl-cell" tabindex="0"></div><div class="hl-cell is-clue">1</div>
+      <div class="sp-layout">
+        <nav class="sp-nav" aria-label="Sections">
+          <h4>Start</h4>
+          <a href="#principles">Principles</a>
+          <a href="#in-context">In context</a>
+          <h4>Foundations</h4>
+          <a href="#colour">Colour</a>
+          <a href="#type">Type</a>
+          <a href="#space">Space &amp; shape</a>
+          <h4>Components</h4>
+          <a href="#frame">Page frame</a>
+          <a href="#buttons">Buttons</a>
+          <a href="#choosing">Choosing</a>
+          <a href="#numbers">Numbers</a>
+          <a href="#fields">Fields</a>
+          <a href="#feedback">Feedback</a>
+          <a href="#lists">Lists &amp; tables</a>
+          <a href="#letters">Letters</a>
+          <a href="#grids">Grids &amp; pieces</a>
+          <a href="#thinking">Thinking</a>
+          <a href="#directory">Directory</a>
+          <div class="sp-theme">
+            <h4>Theme</h4>
+            <div class="hl-segmented" role="radiogroup" aria-label="Theme" id="theme">
+              <button role="radio" data-theme="light">Light</button>
+              <button role="radio" data-theme="dark">Dark</button>
+              <button role="radio" data-theme="auto">Auto</button>
             </div>
           </div>
-          <span class="hl-label">Pieces and players</span>
-          <div class="hl-row hl-row--start">
-            <span class="hl-dot hl-dot--red"></span><span class="hl-dot hl-dot--orange"></span><span class="hl-dot hl-dot--yellow"></span><span class="hl-dot hl-dot--lime"></span><span class="hl-dot hl-dot--green"></span><span class="hl-dot hl-dot--teal"></span><span class="hl-dot hl-dot--blue"></span><span class="hl-dot hl-dot--purple"></span><span class="hl-dot hl-dot--pink"></span><span class="hl-dot"></span><span class="hl-dot hl-dot--light"></span>
-          </div>
-          <div class="hl-row hl-row--start">
-            <span class="hl-dot hl-dot--hollow hl-dot--orange" style="--hl-dot-size: 28px"></span><span class="hl-dot hl-dot--lime" style="--hl-dot-size: 28px"></span><span class="hl-dot hl-dot--hollow" style="--hl-dot-size: 28px"></span>
-          </div>
-        </section>
+        </nav>
 
-        <!-- ================================================================ -->
-        <section class="spec" id="directory">
-          <h2>Directory tiles</h2>
-          <div class="hl-apps">
-            <a class="hl-app" href="https://bracketdash.github.io/cryptogram/"><img src="../images/cryptogram.png" alt="" /><span>Cryptogram Solver</span></a>
-            <a class="hl-app" href="https://bracketdash.github.io/quixo/"><img src="../images/quixo.png" alt="" /><span>Quixo Helper</span></a>
-          </div>
-        </section>
+        <div class="sp-main">
+          <!-- =========================================================== -->
+          <section class="sp-intro sp-section" id="principles">
+            <h1>Hatchlings design language <span class="hl-badge hl-badge--accent sp-version">v2</span></h1>
+            <p>One quiet, consistent look for the Hatchlings directory and every helper app it links to. The frame stays neutral so each game's board and pieces carry the colour.</p>
+            <p>Copy <code>hatchlings.css</code> into an app, load it before the app's own stylesheet, and reach for the pieces below. <a href="README.md">The guide</a> covers the details and each app's move.</p>
+            <div class="sp-principles">
+              <div class="sp-principle"><b>Familiar first</b><span>Fresh paint, same rooms. Layouts, controls and words stay where people expect them.</span></div>
+              <div class="sp-principle"><b>Neutral frame, colourful game</b><span>Greys for the page; colour for pieces and the one thing the app wants you to do.</span></div>
+              <div class="sp-principle"><b>One accent, used sparingly</b><span>Steel blue means main action, suggestion, selection or focus. Nothing else.</span></div>
+              <div class="sp-principle"><b>Colour means the same everywhere</b><span>Green is right, amber is close, red is wrong, accent is "try this".</span></div>
+              <div class="sp-principle"><b>Quiet until needed</b><span>Hints are small, extras fold away, status takes one line.</span></div>
+              <div class="sp-principle"><b>Fits a phone, works by keyboard</b><span>352px column, 34px controls, real buttons, one focus ring.</span></div>
+            </div>
+          </section>
 
-        <p class="hl-footer">Hatchlings design language · v1</p>
+          <!-- =========================================================== -->
+          <section class="sp-section" id="in-context">
+            <h2>In context</h2>
+            <p class="sp-desc">Whole screens built only from the shared pieces, at phone size.</p>
+            <div class="sp-phones">
+              <div>
+                <div class="sp-phone">
+                  <div class="header"><a class="hl-home" href="#in-context" aria-label="All Hatchlings"></a><h1>Hangman Helper</h1></div>
+                  <div class="container">
+                    <label class="hl-field">
+                      <span class="hl-field__label">The board</span>
+                      <textarea class="hl-input-puzzle" rows="2">H?LL? W?RLD</textarea>
+                      <span class="hl-hint">Type ? or _ for each blank.</span>
+                    </label>
+                    <div class="hl-panel hl-panel--advice">
+                      <span class="hl-label">Suggestion</span>
+                      <p class="hl-answer">Guess O</p>
+                      <span class="hl-muted">In 94% of the phrases that fit.</span>
+                    </div>
+                    <div class="hl-row hl-row--between" style="margin: 20px 0 8px"><span class="hl-label" style="margin: 0">Letters</span><span class="hl-hint" style="margin: 0">Tap a letter to cross it off</span></div>
+                    <div class="hl-keys">
+                      <button class="hl-key">a<small>21%</small></button><button class="hl-key">b<small>2%</small></button><button class="hl-key">c<small>3%</small></button><button class="hl-key is-used">d<small>–</small></button><button class="hl-key">e<small>38%</small></button><button class="hl-key is-crossed">f<small>–</small></button><button class="hl-key">g<small>1%</small></button>
+                      <button class="hl-key is-used">h<small>–</small></button><button class="hl-key">i<small>19%</small></button><button class="hl-key">j<small>0%</small></button><button class="hl-key">k<small>1%</small></button><button class="hl-key is-used">l<small>–</small></button><button class="hl-key">m<small>2%</small></button><button class="hl-key">n<small>4%</small></button>
+                      <button class="hl-key is-suggested">o<small>94%</small></button><button class="hl-key">p<small>1%</small></button><button class="hl-key">q<small>0%</small></button><button class="hl-key is-used">r<small>–</small></button><button class="hl-key">s<small>3%</small></button><button class="hl-key">t<small>2%</small></button><button class="hl-key">u<small>9%</small></button>
+                    </div>
+                    <div class="hl-row"><button class="hl-btn--quiet">Clear board</button></div>
+                  </div>
+                </div>
+                <p class="sp-phone-caption">A puzzle helper</p>
+              </div>
+              <div>
+                <div class="sp-phone">
+                  <div class="header"><a class="hl-home" href="#in-context" aria-label="All Hatchlings"></a><h1>Skyscrapers Solver</h1></div>
+                  <div class="container">
+                    <div class="hl-row hl-row--between" style="margin-top: 0">
+                      <div class="hl-segmented" role="radiogroup" aria-label="Size">
+                        <button role="radio" aria-checked="true">4×4</button><button role="radio" aria-checked="false">5×5</button><button role="radio" aria-checked="false">6×6</button>
+                      </div>
+                      <button aria-pressed="false">Edit clues</button>
+                    </div>
+                    <div class="hl-board">
+                      <div class="hl-grid" style="--hl-cols: 6">
+                        <div class="hl-cell is-clue"></div><div class="hl-cell is-clue">2</div><div class="hl-cell is-clue">1</div><div class="hl-cell is-clue">3</div><div class="hl-cell is-clue">2</div><div class="hl-cell is-clue"></div>
+                        <div class="hl-cell is-clue">2</div><div class="hl-cell is-solved">3</div><div class="hl-cell is-given">4</div><div class="hl-cell is-solved">1</div><div class="hl-cell is-solved">2</div><div class="hl-cell is-clue">3</div>
+                        <div class="hl-cell is-clue">1</div><div class="hl-cell is-given">4</div><div class="hl-cell is-solved">2</div><div class="hl-cell is-solved">3</div><div class="hl-cell is-solved">1</div><div class="hl-cell is-clue">2</div>
+                        <div class="hl-cell is-clue">3</div><div class="hl-cell is-solved">1</div><div class="hl-cell is-solved">3</div><div class="hl-cell is-given">2</div><div class="hl-cell is-solved">4</div><div class="hl-cell is-clue">1</div>
+                        <div class="hl-cell is-clue">2</div><div class="hl-cell is-solved">2</div><div class="hl-cell is-solved">1</div><div class="hl-cell is-solved">4</div><div class="hl-cell is-given">3</div><div class="hl-cell is-clue">2</div>
+                        <div class="hl-cell is-clue"></div><div class="hl-cell is-clue">3</div><div class="hl-cell is-clue">2</div><div class="hl-cell is-clue">1</div><div class="hl-cell is-clue">2</div><div class="hl-cell is-clue"></div>
+                      </div>
+                    </div>
+                    <div class="hl-status is-done">Solved in 12 ms</div>
+                    <div class="hl-row"><button class="hl-btn--primary">Solve</button><button>Step</button><button class="hl-btn--quiet">Reset</button></div>
+                    <p class="hl-footer">Numbers in blue were filled in by the solver.</p>
+                  </div>
+                </div>
+                <p class="sp-phone-caption">A grid solver</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================== -->
+          <div class="sp-group">
+            <p class="sp-eyebrow">Foundations</p>
+
+            <section class="sp-section" id="colour">
+              <h2>Colour</h2>
+              <p class="sp-desc">A cool slate scale for everything structural, one steel-blue accent, three meaning colours and a set of muted piece colours. Switch the theme in the sidebar to see the dark set.</p>
+              <h3>Neutrals</h3>
+              <div class="sp-swatches" data-swatches="ink:Headings, tile letters|text:Body text|muted:Labels, hints|faint:Placeholders, used-up|line:Hairlines|line-strong:Control borders|surface:Page, buttons|surface-2:Sunken, hover|surface-3:Pressed, tracks|surface-4:Switch track"></div>
+              <h3>Accent and frame</h3>
+              <div class="sp-swatches" data-swatches="accent:Main action, focus|accent-hover:Hover|accent-soft:Selected fill|accent-line:Selected outline|accent-ink:Text on soft fill|header-bg:Header bar|header-muted:Header details"></div>
+              <h3>Meaning</h3>
+              <div class="sp-swatches" data-swatches="success:Right, solved|success-soft:Its background|warning:Close, caution|warning-soft:Its background|danger:Wrong, clash|danger-soft:Its background"></div>
+              <h3>Pieces and players</h3>
+              <div class="sp-swatches" data-swatches="piece-red|piece-orange|piece-yellow|piece-lime|piece-green|piece-teal|piece-blue|piece-purple|piece-pink|piece-dark|piece-light|wood:Letter tiles"></div>
+            </section>
+
+            <section class="sp-section" id="type">
+              <h2>Type</h2>
+              <p class="sp-desc">The device's own interface font, so apps feel native everywhere. Medium (500) for controls, semibold (600) for headings and answers, bold (700) only for letters on tiles.</p>
+              <div class="sp-example"><div class="sp-demo sp-type">
+                <div><code>2xl · 22 / 500</code><span style="font-size: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--hl-ink)">App title</span></div>
+                <div><code>xl · 18 / 600</code><span style="font-size: 18px; font-weight: 600; color: var(--hl-ink)">Section heading, answer</span></div>
+                <div><code>lg · 16</code><span style="font-size: 16px">Anything you type into</span></div>
+                <div><code>md · 14</code><span>Body text and controls</span></div>
+                <div><code>sm · 13</code><span style="font-size: 13px; color: var(--hl-muted)">Hints and secondary numbers</span></div>
+                <div><code>xs · 12 caps</code><span class="hl-label" style="margin: 0">Group label</span></div>
+                <div><code>mono</code><span class="hl-mono">XLQ QZR — typed puzzles</span></div>
+              </div></div>
+            </section>
+
+            <section class="sp-section" id="space">
+              <h2>Space &amp; shape</h2>
+              <p class="sp-desc">A 4px spacing step. Corners grow with the size of the thing: small tiles are barely rounded, panels more, thumbnails most. Shadows are hairlines, never gloss.</p>
+              <div class="sp-cols">
+                <div class="sp-example"><div class="sp-demo">
+                  <span class="hl-label">Spacing</span>
+                  <div class="sp-scale" id="spacing"></div>
+                </div></div>
+                <div class="sp-example"><div class="sp-demo">
+                  <span class="hl-label">Sizes</span>
+                  <div class="sp-scale">
+                    <code>column</code><span>352px, at most screen − 24px</span>
+                    <code>control</code><span>34px · small 28px</span>
+                    <code>tile</code><span>40px letter tile</span>
+                    <code>cell</code><span>36px grid cell</span>
+                    <code>touch</code><span>44px rows and keys</span>
+                  </div>
+                </div></div>
+              </div>
+              <div class="sp-example"><div class="sp-demo sp-demo--dots">
+                <span class="hl-label">Corners</span>
+                <div class="sp-radii">
+                  <div style="border-radius: var(--hl-radius-sm)">sm · 5<br />tiles, cells</div>
+                  <div style="border-radius: var(--hl-radius)">md · 8<br />controls</div>
+                  <div style="border-radius: var(--hl-radius-lg)">lg · 12<br />panels</div>
+                  <div style="border-radius: var(--hl-radius-xl)">xl · 20<br />thumbnails</div>
+                  <div style="border-radius: var(--hl-radius-round)">round<br />pills</div>
+                </div>
+                <span class="hl-label">Depth</span>
+                <div class="sp-shadows">
+                  <div style="box-shadow: var(--hl-shadow-sm)">shadow-sm<br /></div>
+                  <div style="box-shadow: var(--hl-shadow)">shadow</div>
+                  <div style="box-shadow: var(--hl-shadow-raised)">shadow-raised</div>
+                </div>
+              </div></div>
+            </section>
+          </div>
+
+          <!-- =========================================================== -->
+          <div class="sp-group">
+            <p class="sp-eyebrow">Components</p>
+
+            <section class="sp-section" id="frame">
+              <h2>Page frame</h2>
+              <p class="sp-desc">The slate header with the app's name, an optional way home, and the centred 352px column. Same class names as today.</p>
+              <div class="sp-example">
+                <div class="sp-demo" style="padding: 0">
+                  <div class="header"><a class="hl-home" href="#frame" aria-label="All Hatchlings"></a><h1>Quixo Helper</h1></div>
+                  <div class="container" style="padding-bottom: 16px"><p class="hl-lead">X to move. Tap a cube on the edge, then where to push it.</p><p class="hl-footer">Word list: FrequencyWords (CC BY-SA 4.0)</p></div>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre data-code="frame"></pre></details>
+              </div>
+              <div class="sp-example">
+                <div class="sp-demo" style="padding: 0">
+                  <div class="header hl-header--stacked"><h1>Hatchlings</h1><p class="hl-subtitle">Little apps by Michael Hatch</p></div>
+                </div>
+                <p class="sp-caption">The directory's stacked header with its tagline.</p>
+              </div>
+            </section>
+
+            <section class="sp-section" id="buttons">
+              <h2>Buttons</h2>
+              <p class="sp-desc">Plain <code>&lt;button&gt;</code>s get the default look with no class. One primary button per screen at most.</p>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <div class="hl-row">
+                    <button class="hl-btn--primary">Solve</button>
+                    <button>Hint</button>
+                    <button>Check</button>
+                    <button class="hl-btn--quiet">Clear</button>
+                  </div>
+                  <div class="hl-row">
+                    <div class="hl-btn-group"><button class="hl-btn--icon" aria-label="Previous answer">◀</button><button disabled>2 of 5</button><button class="hl-btn--icon" aria-label="Next answer">▶</button></div>
+                    <button aria-pressed="true">Edit board</button>
+                  </div>
+                  <div class="hl-row">
+                    <button class="hl-btn--sm">Small</button>
+                    <button class="hl-btn--danger hl-btn--sm">Remove</button>
+                    <button class="hl-btn--sm" disabled>Disabled</button>
+                    <a class="hl-btn hl-btn--sm" href="#buttons">A link</a>
+                  </div>
+                  <div class="hl-row"><button class="hl-btn--primary hl-btn--block">Suggest a move</button></div>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+            </section>
+
+            <section class="sp-section" id="choosing">
+              <h2>Choosing</h2>
+              <p class="sp-desc">Segmented controls for one of a few, chips for any number of, switches for on and off, and a tidy options list when there are several settings.</p>
+              <div class="sp-cols">
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <span class="hl-label">One of a few</span>
+                    <div class="hl-segmented hl-segmented--block" role="radiogroup" aria-label="Game length" data-demo="segmented">
+                      <button role="radio" aria-checked="true">Short</button>
+                      <button role="radio" aria-checked="false">Long</button>
+                    </div>
+                    <span class="hl-label">Long lists</span>
+                    <select aria-label="Breed"><option>Beagle</option><option selected>Border collie</option><option>Dachshund</option></select>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                </div>
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <span class="hl-label">Any number of</span>
+                    <div class="hl-chips">
+                      <label class="hl-chip"><input type="checkbox" checked /> Full house</label>
+                      <label class="hl-chip"><input type="checkbox" /> Small straight</label>
+                      <label class="hl-chip hl-chip--done"><input type="checkbox" checked /> Chance</label>
+                      <label class="hl-chip"><input type="checkbox" /> Yahtzee</label>
+                    </div>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                </div>
+              </div>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <div class="hl-options">
+                    <label>Let a letter stand for itself <span class="hl-switch"><input type="checkbox" /></span></label>
+                    <label>Show the cipher key <span class="hl-switch"><input type="checkbox" checked /></span></label>
+                  </div>
+                  <div class="hl-row hl-row--start" style="gap: 16px">
+                    <label class="hl-check"><input type="checkbox" checked /> Common words</label>
+                    <label class="hl-check"><input type="radio" name="sp-r" checked /> Starts with</label>
+                    <label class="hl-check"><input type="radio" name="sp-r" /> Contains</label>
+                  </div>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+            </section>
+
+            <section class="sp-section" id="numbers">
+              <h2>Numbers</h2>
+              <p class="sp-desc">Steppers for small counts, the vertical stepper for "think N moves ahead", and a small green-plus red-minus pair for adding and removing rows.</p>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <div class="hl-row hl-row--start" style="gap: 12px">
+                    <div class="hl-stepper" data-demo="stepper"><button aria-label="Fewer">−</button><output>3</output><button aria-label="More">+</button></div>
+                    <div class="hl-plusminus"><button class="hl-minus" aria-label="Remove a row">−</button><button class="hl-plus" aria-label="Add a row">+</button></div>
+                    <input type="number" value="7" min="1" max="15" style="width: 72px" aria-label="Length" />
+                  </div>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+            </section>
+
+            <section class="sp-section" id="fields">
+              <h2>Fields</h2>
+              <p class="sp-desc">A label over the control and one line of help under it. Typed puzzles use the monospace style. 16px text so phones don't zoom.</p>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <label class="hl-field">
+                    <span class="hl-field__label">The puzzle</span>
+                    <textarea class="hl-input-puzzle" rows="2" placeholder="Type or paste the coded text"></textarea>
+                    <span class="hl-hint">Letters only; punctuation stays where it is.</span>
+                  </label>
+                  <label class="hl-field hl-field--inline">
+                    <span class="hl-field__label">Word length</span>
+                    <input type="number" value="5" style="width: 80px" />
+                  </label>
+                  <label class="hl-field">
+                    <span class="hl-field__label">Letters in hand</span>
+                    <input class="hl-input-puzzle is-invalid" value="QZXJ" />
+                    <span class="hl-hint is-error">No words use these letters.</span>
+                  </label>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+            </section>
+
+            <section class="sp-section" id="feedback">
+              <h2>Feedback</h2>
+              <p class="sp-desc">A single status line, a suggestion panel for the app's advice, meters, notices, badges and folding extras.</p>
+              <div class="sp-cols">
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <div class="hl-status">X to move</div>
+                    <div class="hl-status is-busy">Thinking…</div>
+                    <div class="hl-status is-done">Solved!</div>
+                    <div class="hl-status is-error">This board can't be solved</div>
+                    <div class="hl-status is-quiet">Type a board to start</div>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                </div>
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <div class="hl-meter"><span>Oxygen</span><span>9 of 14%</span><div class="hl-progress"><span style="width: 64%"></span></div></div>
+                    <div class="hl-meter"><span>Oceans</span><span>9 of 9</span><div class="hl-progress is-done"><span style="width: 100%"></span></div></div>
+                    <div class="hl-row hl-row--start">
+                      <span class="hl-badge">3 left</span><span class="hl-badge hl-badge--accent">best</span><span class="hl-badge hl-badge--success">done</span><span class="hl-badge hl-badge--warning">close</span><span class="hl-badge hl-badge--danger">clash</span>
+                    </div>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                </div>
+              </div>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <div class="hl-panel hl-panel--advice">
+                    <span class="hl-label">Suggestion</span>
+                    <p class="hl-answer">Guess E</p>
+                    <span class="hl-muted">It's in 87% of the words that fit.</span>
+                  </div>
+                  <div class="hl-panel">
+                    <span class="hl-label">Mars</span>
+                    Oxygen 9%, temperature −12 °C, oceans 6 of 9.
+                  </div>
+                  <div class="hl-notice hl-notice--warning">Two answers fit equally well.</div>
+                  <details class="hl-details">
+                    <summary>How it works</summary>
+                    <p>The solver scores every word that fits and picks the letter most likely to be on the board.</p>
+                  </details>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+            </section>
+
+            <section class="sp-section" id="lists">
+              <h2>Lists &amp; tables</h2>
+              <p class="sp-desc">Ranked answers with the best one highlighted, short words in columns, and plain tables with right-aligned numbers.</p>
+              <div class="sp-cols">
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <ul class="hl-results">
+                      <li class="is-best"><span>STARE</span><span class="hl-results__meta">2.1 left</span></li>
+                      <li><span>CRANE</span><span class="hl-results__meta">2.3 left</span></li>
+                      <li><span>SLATE</span><span class="hl-results__meta">2.4 left</span></li>
+                    </ul>
+                    <ul class="hl-results hl-results--columns">
+                      <li>ACE</li><li>ACT</li><li>ARC</li><li>CAT</li><li>EAT</li><li>RAT</li><li>TAR</li><li>TEA</li><li>CART</li>
+                    </ul>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                </div>
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <table class="hl-table">
+                      <thead><tr><th>Combo</th><th class="hl-num">Odds</th><th class="hl-num">Pts</th></tr></thead>
+                      <tbody>
+                        <tr class="is-best"><td>Full house</td><td class="hl-num">33%</td><td class="hl-num">25</td></tr>
+                        <tr><td>Three of a kind</td><td class="hl-num">21%</td><td class="hl-num">17</td></tr>
+                        <tr class="is-done"><td>Chance</td><td class="hl-num">–</td><td class="hl-num">22</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                </div>
+              </div>
+            </section>
+
+            <section class="sp-section" id="letters">
+              <h2>Letters</h2>
+              <p class="sp-desc">Letter tiles with their states, fill-in letters on a line for cipher-style puzzles, and the tappable alphabet with odds.</p>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <span class="hl-label">Tiles</span>
+                  <div class="hl-tiles">
+                    <span class="hl-tile is-correct">C</span><span class="hl-tile is-present">R</span><span class="hl-tile is-absent">A</span><span class="hl-tile is-filled">N</span><span class="hl-tile is-empty"></span>
+                  </div>
+                  <div class="hl-tiles" style="margin-top: 6px">
+                    <input class="hl-tile" maxlength="1" value="S" aria-label="Letter 1" /><span class="hl-tile is-suggested">T</span><span class="hl-tile is-error">A</span><span class="hl-tile hl-tile--wood">R</span><span class="hl-tile hl-tile--wood">E</span>
+                  </div>
+                  <span class="hl-label">Fill-in letters</span>
+                  <div class="sp-words">
+                    <div class="sp-word"><span><input class="hl-blank" value="T" aria-label="X" /><small>X</small></span><span><input class="hl-blank is-hint" value="H" aria-label="B" /><small>B</small></span><span><input class="hl-blank" value="E" aria-label="Q" /><small>Q</small></span></div>
+                    <div class="sp-word"><span><input class="hl-blank is-error" value="E" aria-label="M" /><small>M</small></span><span><input class="hl-blank" aria-label="F" /><small>F</small></span><span><input class="hl-blank" aria-label="F" /><small>F</small></span></div>
+                  </div>
+                  <span class="hl-label">Alphabet</span>
+                  <div class="hl-keys" data-demo="keys">
+                    <button class="hl-key is-used">a<small>–</small></button>
+                    <button class="hl-key">b<small>4.1%</small></button>
+                    <button class="hl-key">c<small>12%</small></button>
+                    <button class="hl-key">d<small>9.0%</small></button>
+                    <button class="hl-key is-suggested">e<small>87%</small></button>
+                    <button class="hl-key is-crossed">f<small>–</small></button>
+                    <button class="hl-key">g<small>3.3%</small></button>
+                  </div>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                <p class="sp-caption">Tiles: correct, present, absent, filled, empty; focused input, suggested, error, wooden. Fill-ins: typed, solver's, clash. Keys: on the board, open, suggested, crossed off.</p>
+              </div>
+            </section>
+
+            <section class="sp-section" id="grids">
+              <h2>Grids &amp; pieces</h2>
+              <p class="sp-desc">Number grids on a soft tray, and round pieces in the muted piece colours.</p>
+              <div class="sp-cols">
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <div class="hl-board" style="margin: 0">
+                      <div class="hl-grid" style="--hl-cols: 4">
+                        <div class="hl-cell is-given">3</div><div class="hl-cell is-solved">4</div><div class="hl-cell is-solved">1</div><div class="hl-cell" tabindex="0"></div>
+                        <div class="hl-cell is-solved">4</div><div class="hl-cell is-selected" tabindex="0"></div><div class="hl-cell is-blocked"></div><div class="hl-cell is-suggested">3</div>
+                        <div class="hl-cell" tabindex="0"></div><div class="hl-cell is-error">4</div><div class="hl-cell is-given">2</div><div class="hl-cell" tabindex="0"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                  <p class="sp-caption">Given, solved, empty, selected, blocked, suggested, error.</p>
+                </div>
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <div class="hl-row hl-row--start" style="margin-top: 0">
+                      <span class="hl-dot hl-dot--red"></span><span class="hl-dot hl-dot--orange"></span><span class="hl-dot hl-dot--yellow"></span><span class="hl-dot hl-dot--lime"></span><span class="hl-dot hl-dot--green"></span><span class="hl-dot hl-dot--teal"></span>
+                    </div>
+                    <div class="hl-row hl-row--start">
+                      <span class="hl-dot hl-dot--blue"></span><span class="hl-dot hl-dot--purple"></span><span class="hl-dot hl-dot--pink"></span><span class="hl-dot"></span><span class="hl-dot hl-dot--light"></span>
+                    </div>
+                    <div class="hl-row hl-row--start" style="margin-bottom: 0">
+                      <span class="hl-dot hl-dot--hollow hl-dot--orange" style="--hl-dot-size: 32px"></span><span class="hl-dot hl-dot--lime" style="--hl-dot-size: 32px"></span><span class="hl-dot hl-dot--hollow" style="--hl-dot-size: 32px"></span>
+                    </div>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                </div>
+              </div>
+            </section>
+
+            <section class="sp-section" id="thinking">
+              <h2>Thinking</h2>
+              <p class="sp-desc">The Minnie Max control: how far ahead to look, the orb that pulses while the AI thinks, and the game buttons.</p>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <div class="hl-row" style="gap: 14px">
+                    <span>Think</span>
+                    <div class="hl-stepper hl-stepper--vertical" data-demo="stepper"><button aria-label="More">▲</button><output>4</output><button aria-label="Fewer">▼</button></div>
+                    <span>moves ahead</span>
+                    <div class="hl-orb" id="orb"></div>
+                  </div>
+                  <div class="hl-row"><button data-demo="orb">Think</button><button>New game</button><button>Undo move</button></div>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+            </section>
+
+            <section class="sp-section" id="directory">
+              <h2>Directory</h2>
+              <p class="sp-desc">App tiles for the Hatchlings index: soft-framed thumbnails that lift a little when you point at them.</p>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <div class="hl-apps">
+                    <a class="hl-app" href="https://bracketdash.github.io/cryptogram/"><img src="../images/cryptogram.png" alt="" /><span>Cryptogram Solver</span></a>
+                    <a class="hl-app" href="https://bracketdash.github.io/quixo/"><img src="../images/quixo.png" alt="" /><span>Quixo Helper</span></a>
+                  </div>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+            </section>
+          </div>
+
+          <p class="hl-footer">Hatchlings design language v2 · <a href="hatchlings.css">hatchlings.css</a> · <a href="README.md">guide</a></p>
+        </div>
       </div>
     </main>
+
     <script>
-      // Specimen-only demos.
-      document.querySelectorAll("[data-swatches]").forEach((box) => {
-        box.innerHTML = box.dataset.swatches.split(" ").map((n) =>
-          `<div class="swatch"><div style="background: var(--hl-${n})"></div><span>${n}</span></div>`).join("");
+      // ---------- Specimen-only behaviour ----------
+      const root = document.documentElement;
+      const css = (name) => getComputedStyle(root).getPropertyValue("--hl-" + name).trim();
+
+      function drawSwatches() {
+        document.querySelectorAll("[data-swatches]").forEach((box) => {
+          box.innerHTML = box.dataset.swatches.split("|").map((entry) => {
+            const [name, use = ""] = entry.split(":");
+            return `<div class="sp-swatch"><div style="background: var(--hl-${name})"></div>` +
+              `<p><b>${name}</b><code>${css(name)}</code>${use ? `<span>${use}</span>` : ""}</p></div>`;
+          }).join("");
+        });
+      }
+
+      document.getElementById("spacing").innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) =>
+        `<code>space-${n} · ${css("space-" + n)}</code><div class="sp-bar" style="width: var(--hl-space-${n})"></div>`).join("");
+
+      // Theme switch, remembered between visits.
+      const themes = document.getElementById("theme");
+      function setTheme(t) {
+        root.dataset.hlTheme = t;
+        localStorage.setItem("hl-spec-theme", t);
+        themes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b.dataset.theme === t));
+        drawSwatches();
+      }
+      themes.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setTheme(b.dataset.theme); });
+      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawSwatches);
+      setTheme(root.dataset.hlTheme);
+
+      // Markup panels: show each example's own HTML, tidied up.
+      function tidy(html) {
+        const lines = html.replace(/ data-demo="[^"]*"/g, "").replace(/ id="orb"/g, "").split("\n");
+        while (lines.length && !lines[0].trim()) lines.shift();
+        while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+        const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
+        return lines.map((l) => l.slice(indent)).join("\n");
+      }
+      const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      document.querySelectorAll(".sp-code").forEach((d) => {
+        const demo = d.parentElement.querySelector(".sp-demo");
+        d.querySelector("pre").innerHTML = escape(tidy(demo.innerHTML));
       });
-      document.querySelectorAll('[data-demo="segmented"]').forEach((group) => {
+
+      // Little demos.
+      document.querySelectorAll('[data-demo="segmented"], .sp-phone .hl-segmented').forEach((group) => {
         group.addEventListener("click", (e) => {
           const b = e.target.closest("button");
-          if (!b) return;
-          group.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x === b));
+          if (b) group.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x === b));
         });
       });
       document.querySelectorAll('[data-demo="stepper"]').forEach((s) => {
@@ -275,18 +658,30 @@
         const out = s.querySelector("output");
         const up = s.classList.contains("hl-stepper--vertical") ? first : last;
         s.addEventListener("click", (e) => {
-          if (e.target.tagName !== "BUTTON") return;
-          out.value = Math.max(1, Math.min(9, +out.value + (e.target === up ? 1 : -1)));
+          const b = e.target.closest("button");
+          if (b) out.value = Math.max(1, Math.min(9, +out.value + (b === up ? 1 : -1)));
         });
       });
       document.querySelector('[data-demo="orb"]').addEventListener("click", (e) => {
         const on = document.getElementById("orb").classList.toggle("is-active");
         e.target.textContent = on ? "Stop" : "Think";
       });
-      document.querySelector('[data-demo="keys"]').addEventListener("click", (e) => {
+      document.querySelectorAll(".hl-keys").forEach((keys) => keys.addEventListener("click", (e) => {
         const k = e.target.closest(".hl-key");
-        if (k && !k.classList.contains("is-used")) k.classList.toggle("is-crossed");
-      });
+        if (k && !k.classList.contains("is-used") && !k.classList.contains("is-suggested")) k.classList.toggle("is-crossed");
+      }));
+      document.querySelectorAll("button[aria-pressed]:not(.hl-chip)").forEach((b) =>
+        b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
+
+      // Highlight the section in view.
+      const links = [...document.querySelectorAll(".sp-nav a")];
+      const seen = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          links.forEach((a) => a.classList.toggle("is-current", a.hash === "#" + en.target.id));
+        });
+      }, { rootMargin: "-20% 0px -70% 0px" });
+      document.querySelectorAll(".sp-section[id]").forEach((s) => seen.observe(s));
     </script>
   </body>
 </html>

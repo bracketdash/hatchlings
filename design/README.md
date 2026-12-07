@@ -5,7 +5,7 @@ One look for the Hatchlings directory and every app it links to. This folder hol
 | File | What it is |
 | --- | --- |
 | `hatchlings.css` | The shared stylesheet. Copy it into each app as-is. |
-| `index.html` | A specimen page that shows every piece. Open it to see the look. |
+| `index.html` | The specimen page: principles, sample screens, foundations and every component with its markup, in light and dark. |
 | `README.md` | This guide: what the apps do today, the rules, and how to move each app over. |
 
 No build step, no npm. `hatchlings.css` is plain CSS with custom properties, and it works when you open a page straight from disk.
@@ -38,6 +38,33 @@ What's drifted:
 - **Labels are styled differently in each app:** italic grey in some, bold blue in others, plain `<h2>` in the rest.
 - **Some layouts break on phones,** because only some containers have `max-width: calc(100% - 16px)`.
 
+## What changed in v2, and why
+
+v1 standardised what was already there. v2 is a finishing pass, aimed at making the apps feel complete and ready for people who've never seen them, without changing how anything works.
+
+| Area | v1 | v2 | Why |
+| --- | --- | --- | --- |
+| Greys | Mixed cool greys | One slate scale, ink to page | Every grey belongs to the same family, so borders, hints and panels never look slightly off. |
+| Buttons | Grey face | White face, hairline border, faint shadow, medium weight | Grey buttons look disabled next to white boards; white ones look clickable and quieter. |
+| Main button | Accent with a darker border | Solid accent, semibold; hover darkens | Clearer as "the" action, with no outline fighting the fill. |
+| Control height | 32px | 34px (small 28px); rows and keys 44px | Easier to hit with a thumb, and still fits the 352px column. |
+| Corners | 4 / 6 / 10 / 18 | 5 / 8 / 12 / 20 | One family that grows with size. Slightly softer reads friendlier without going bubbly. |
+| Header | 48px, title 24 / regular | 52px, title 22 / medium, darker slate | A smaller, firmer title looks deliberate rather than default. |
+| Group labels | 13px grey semibold | 12px grey caps, letter-spaced | Clearly a label rather than body text, and takes less room. |
+| Focus | Outline only | Outline on buttons; soft accent ring on fields | Typing fields show focus the way people expect from good forms. |
+| Selects | Each browser's own arrow | One flat chevron | Looks the same on every phone and computer. |
+| Segmented | Bordered box | Sunken track with a raised white thumb | The familiar phone-settings look, so it reads as a switch between options. |
+| Chips | Colour only when chosen | Colour plus a small tick | The chosen state doesn't rely on colour alone. |
+| Status | Plain text states | Spinner while busy, tick when done | State is visible at a glance, again not by colour alone. |
+| Panels | Border and shadow | Border only; the advice panel is a soft accent fill | Flatter and calmer; the suggestion stands out by tint, not by shadow. |
+| Notices | Coloured edge | Coloured edge on a matching soft fill | Easier to spot in a busy screen. |
+| Disclosures | ▸ triangle at left | Chevron at right, 44px tap row | Matches what people know from phone settings screens. |
+| Home link | "‹" character | CSS-drawn chevron, 36px target | Crisp at any size, and identical on every device. |
+| Dark mode | none | Opt-in with `data-hl-theme` | Many people browse in dark mode, especially beside a game at night. Opt-in, so an app turns it on only once its own board colours have been checked. |
+| Motion | Fixed | Every transition respects "reduce motion" | Accessibility. |
+
+New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badge`, `.hl-kbd`, `.hl-lead`, `.hl-tiles`, `.hl-header-end` and `.hl-sr-only`. A plain `<button aria-pressed="true">` now shows as "on".
+
 ## 2. Principles
 
 1. **Familiar first.** Keep each app's layout, controls and wording. This is a fresh coat of paint, so nobody has to learn an app again.
@@ -56,11 +83,11 @@ What's drifted:
    - Accent: "the app suggests this".
 5. **Quiet until needed.** Hints are small and grey. Extras (rules, keys, settings) live in a collapsed `details` box. Status messages sit in one line.
 6. **Touchable and keyboardable.**
-   - Controls are at least 32px tall, 26px for small ones.
+   - Controls are at least 34px tall, 28px for small ones; list rows and keys are 44px.
    - Every control is a real `<button>`, `<input>` or `<select>`, or has `role` and `tabindex`.
    - Every control shows the same focus ring.
 7. **Fits a 375px phone.**
-   - The column is 352px and never wider than the screen minus 16px.
+   - The column is 352px and never wider than the screen minus 24px.
    - Nothing may spill past the edge. Each app's tests already check this.
 
 ## 3. Using the stylesheet
@@ -70,7 +97,7 @@ Copy `hatchlings.css` into the app's folder, next to its own stylesheet, and loa
 ```html
 <link rel="stylesheet" href="hatchlings.css" />
 <link rel="stylesheet" href="styles.css" />
-<meta name="theme-color" content="#2f3b47" />
+<meta name="theme-color" content="#28343f" />
 ```
 
 How it's built:
@@ -80,6 +107,8 @@ How it's built:
 - **Opt-in components.** Every component is a class starting `hl-`, so it can't clash with an app's own `.row`, `.tile`, `.board` or `.cell`.
 - **Same frame names.** The page frame keeps `.app-container`, `.header` and `.container`, so the markup doesn't change.
 
+**Dark mode** is opt-in. Add `data-hl-theme="auto"` to `<html>` to follow the device setting, or `"dark"` to force it. Without it the page is always light. Turn it on for an app only after checking its own board colours in dark mode: anything the app hard-codes, such as Tiwanaku's terrain, won't change by itself.
+
 When the shared file changes, copy it again into each app. The copy in `hatchlings/design/` is the master; never edit an app's copy. Put app-specific changes in the app's own stylesheet.
 
 ## 4. Tokens
@@ -88,43 +117,45 @@ When the shared file changes, copy it again into each app. The copy in `hatchlin
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--hl-ink` | `#23282d` | Headings, letters on tiles |
-| `--hl-text` | `#33393f` | Body text |
-| `--hl-muted` | `#677079` | Labels, hints, secondary numbers |
-| `--hl-faint` | `#9aa1a8` | Placeholders, disabled, used-up |
-| `--hl-line` | `#d6dadf` | Hairlines, panel borders |
-| `--hl-line-strong` | `#b5bcc3` | Control and tile borders |
-| `--hl-surface` | `#ffffff` | Page, panels, empty tiles |
-| `--hl-surface-2/3/4` | `#f3f4f6` / `#e7eaed` / `#dce0e4` | Button face / hover / pressed; sunken trays |
-| `--hl-accent` | `#3d6a8c` | Main action, suggestion, selection |
-| `--hl-accent-hover` / `-press` | `#4a7a9e` / `#315a78` | |
-| `--hl-accent-soft` | `#e7eff5` | Suggested or selected fill |
-| `--hl-focus` | `#5d8fb5` | Focus ring |
-| `--hl-header-bg` | `#2f3b47` | Header bar (slate, replaces `#369`) |
-| `--hl-success` / `-soft` | `#2f8556` / `#e4f2ea` | Right, solved, done |
-| `--hl-warning` / `-soft` | `#b98a1e` / `#faf1dc` | Present elsewhere, caution |
-| `--hl-danger` / `-soft` | `#c0443c` / `#fbe9e8` | Wrong, clash, remove |
+| `--hl-ink` | `#1d2733` | Headings, letters on tiles |
+| `--hl-text` | `#2f3b48` | Body text |
+| `--hl-muted` | `#5f6c7a` | Labels, hints, secondary numbers |
+| `--hl-faint` | `#98a3af` | Placeholders, disabled, used-up |
+| `--hl-line` | `#e2e6ea` | Hairlines, panel borders |
+| `--hl-line-strong` | `#c6cdd5` | Control and tile borders |
+| `--hl-surface` | `#ffffff` | Page, panels, buttons, empty tiles |
+| `--hl-surface-2/3/4` | `#f4f6f8` / `#e9edf1` / `#dde2e8` | Hover and sunken trays / pressed and tracks / switch track |
+| `--hl-accent` | `#36658c` | Main action, suggestion, selection, focus |
+| `--hl-accent-hover` / `-press` | `#2e5878` / `#274b67` | |
+| `--hl-accent-soft` / `-line` / `-ink` | `#e8f0f6` / `#a9c2d6` / `#284d6a` | Suggested or selected fill, its outline, its text |
+| `--hl-ring` | 3px accent halo | Focus on text fields |
+| `--hl-header-bg` | `#28343f` | Header bar (slate, replaces `#369`) |
+| `--hl-success` / `-soft` | `#2b7a50` / `#e3f1e8` | Right, solved, done |
+| `--hl-warning` / `-soft` | `#a8780f` / `#fbf1d9` | Present elsewhere, caution |
+| `--hl-danger` / `-soft` | `#b73b34` / `#fbe8e6` | Wrong, clash, remove |
+| `--hl-on-color` | `#ffffff` | Text on solid green, amber or red |
 
-Piece colours, for players, dice, pegs and markers: `--hl-piece-red`, `-orange`, `-yellow`, `-lime`, `-green`, `-teal`, `-blue`, `-purple`, `-pink`, `-dark` and `-light`. They are muted versions of the colours the apps use now, so they sit together on white without buzzing.
+Piece colours, for players, dice, pegs and markers: `--hl-piece-red`, `-orange`, `-yellow`, `-lime`, `-green`, `-teal`, `-blue`, `-purple`, `-pink`, `-dark` and `-light`. They are muted versions of the colours the apps use now, so they sit together on white without buzzing. `--hl-wood` and `--hl-wood-edge` colour physical letter tiles.
 
 ### Type
 
 - **Font:** `--hl-font`, the system UI font (San Francisco, Segoe UI or Roboto), falling back to Helvetica and Arial. It is crisper on every device than forcing Helvetica, and looks much the same.
 - **Mono:** `--hl-font-mono`, for typed puzzle text and cipher letters.
-- **Sizes:** 12 / 13 / 14 / 16 / 18 / 20 / 24px (`--hl-text-xs` … `--hl-text-3xl`).
+- **Sizes:** 12 / 13 / 14 / 16 / 18 / 22 / 28px (`--hl-text-xs` … `--hl-text-3xl`).
   - Body and controls are 14px.
   - Anything you type into is 16px, which stops phones zooming in.
-  - The app title is 24px.
-- **Weights:** 400 for most text; 600 for headings, labels, main buttons and the best answer; 700 for letters on tiles.
+  - The app title is 22px; 28px is for big numbers such as the stepper value.
+- **Weights:** 400 for text; 500 for controls and the app title; 600 for headings, labels, main buttons and answers; 700 only for letters on tiles.
 
 ### Space, shape, size
 
 | Group | Values |
 | --- | --- |
-| Space | 4 / 8 / 12 / 16 / 24 / 32px (`--hl-space-1` … `-6`) |
-| Corners | 4px tiles and cells; 6px controls; 10px panels; 18px app thumbnails; round pills |
-| Column | `--hl-width: 352px`, never wider than the screen minus 16px |
-| Controls | 32px tall, 26px for small ones |
+| Space | 4 / 8 / 12 / 16 / 24 / 32 / 48px (`--hl-space-1` … `-7`) |
+| Corners | 5px tiles and cells; 8px controls; 12px panels; 20px app thumbnails; round pills |
+| Depth | `--hl-shadow-sm` on buttons and keys, `--hl-shadow` on raised things, `--hl-shadow-raised` on hover lifts. Hairlines only, never glossy. |
+| Column | `--hl-width: 352px`, never wider than the screen minus 24px |
+| Controls | 34px tall, 28px for small ones; list rows and keys 44px |
 | Tiles | `--hl-tile: 40px` for letter tiles, `--hl-cell: 36px` for grid cells. Apps can resize these to fit their board. |
 
 ## 5. Components
@@ -136,15 +167,17 @@ Each one is shown on the specimen page (`index.html`).
 ```html
 <main class="app-container">
   <div class="header">
-    <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings">‹</a>
+    <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
     <h1>Quixo Helper</h1>
   </div>
   <div class="container"> … </div>
 </main>
 ```
 
-- The **`‹` home link** is new and optional: a quiet way back to the directory, in the header's left corner.
+- The **home link** is new and optional (leave it empty; the chevron is drawn in CSS): a quiet way back to the directory, in the header's left corner.
 - The **directory's tagline** uses `<p class="hl-subtitle">` with `class="header hl-header--stacked"`.
+- **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one.
+- **`.hl-lead`** is one centred grey line under the header saying what the app does.
 - **`.hl-footer`** is a small grey line for credits and word-list attributions. Cryptogram and Hangman already have them in their READMEs.
 
 ### Text
@@ -153,6 +186,8 @@ Each one is shown on the specimen page (`index.html`).
 | --- | --- | --- |
 | `.hl-label` | A small heading over a group: "Your dogs", "Mars", "Suggestion". Grey, 13px, semibold. | The italic grey and bold blue labels |
 | `.hl-hint` | One line of help under a control | The various `small`, `.note` and `.hint` styles |
+| `.hl-kbd` | A key in a shortcut hint | |
+| `.hl-sr-only` | Text for screen readers only | |
 | `<h2>` | Section headings in longer apps (Terraforming Mars, Word Finder) | |
 
 ### Buttons
@@ -165,6 +200,8 @@ Each one is shown on the specimen page (`index.html`).
 | `.hl-btn--danger` | Remove a die or a row, clear everything |
 | `.hl-btn--sm`, `.hl-btn--icon`, `.hl-btn--block` | Small, square for one symbol (◀ ▶ × − +), full width |
 | `.hl-btn` | The same look on a `<div>`, `<a>` or `<label>`. Better: change the `<div>` to a `<button>`. |
+| `.hl-btn-group` | Buttons joined into one bar: ◀ 2 of 5 ▶ |
+| `aria-pressed="true"` | Shows a toggle button as on, such as Edit board |
 
 Disabled buttons fade. Hover and press darken the face one step. Nothing jumps or changes size.
 
@@ -176,6 +213,7 @@ Disabled buttons fade. Hover and press darken the face one step. Nothing jumps o
 | `.hl-chip` in `.hl-chips` | Pick any number: Yhatzee's used combos, filters. Wrap a checkbox, or use `aria-pressed`. `.hl-chip--done` crosses a chip out once it's checked. |
 | `.hl-switch` | On/off settings, such as "allow self-mapping" |
 | `.hl-check` | A plain checkbox or radio button with its text |
+| `.hl-options` | A short list of settings, one per 44px row, each with a switch or checkbox at the right |
 | `<select>` | Already styled; use it for long lists such as dog breeds or word lengths |
 
 ### Numbers
@@ -201,6 +239,9 @@ Disabled buttons fade. Hover and press darken the face one step. Nothing jumps o
 | --- | --- |
 | `.hl-status` | One line saying what's going on. States: `.is-busy` (spinner), `.is-done` (green), `.is-error` (red), `.is-quiet` (no box). Pathfinder's status bar, Quixo's turn line and the Spots and Wordle "Solved!" all become this. |
 | `.hl-progress` | A thin bar that fills; it turns green with `.is-done`. Replaces the `#0b0` bars. |
+| `.hl-meter` | A name, a value and a progress bar together, for Terraforming Mars' parameters |
+| `.hl-answer` | The big line inside the advice panel: "Guess E" |
+| `.hl-badge` | A small count or tag; `--accent`, `--success`, `--warning`, `--danger` |
 | `.hl-panel` | A grouped box. `.hl-panel--advice` is the soft accent box for the app's suggestion; `.hl-panel--sunken` is grey. |
 | `.hl-notice` | A short note with a coloured left edge: `--success`, `--warning` or `--danger` |
 | `.hl-details` | Collapsible extras, such as rules, the cipher key or advanced settings |
@@ -210,13 +251,13 @@ Disabled buttons fade. Hover and press darken the face one step. Nothing jumps o
 | Class | Use |
 | --- | --- |
 | `.hl-results` | Ranked answers, one per row, with `.hl-results__meta` for scores. `.is-best` highlights the top row. `.hl-results--columns` lays short words out in 3 columns. |
-| `.hl-table` | Tables such as Yhatzee's combos. `.hl-num` right-aligns numbers; `tr.is-best` highlights a row. |
+| `.hl-table` | Tables such as Yhatzee's combos. `.hl-num` right-aligns numbers; `tr.is-best` highlights a row and `tr.is-done` crosses one out. |
 
 ### Game pieces
 
 The look that ties the puzzle apps together.
 
-**`.hl-tile`** is a letter in a box. It works on `div`, `span` or `input`. States:
+**`.hl-tile`** is a letter in a box. It works on `div`, `span` or `input`; `.hl-tiles` lines them up. States:
 
 | State | Look |
 | --- | --- |
@@ -273,9 +314,9 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 **Every app:**
 
 1. Add `hatchlings.css` and load it first.
-2. Set the `theme-color` meta to `#2f3b47`.
+2. Set the `theme-color` meta to `#28343f`.
 3. Delete the frame rules the shared file now covers from the app's stylesheet: `html, body`, `.app-container`, `.header`, `.header > h1`, `.container` and `[hidden]`.
-4. Add the `‹` home link.
+4. Add the home link.
 5. Re-run the app's tests, and its 375px phone check if it has one.
 6. Retake its directory thumbnail afterwards (see section 7).
 
@@ -294,7 +335,7 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | Criss-Cross Solver | `criss-cross` | Grid → `.hl-grid`/`.hl-cell` with `.is-blocked` |
 | Cryptogram Solver | `cryptogram` | `input.plain` → `.hl-blank` (`.solver` → `.is-hint`, clash → `.is-error`); key → `.hl-details` + `.hl-keys` (13 columns); allow-self → `.hl-switch`; `.label` → `.hl-label`; Solve stays primary |
 | Dice Sandbox | `dice-sandbox` | Dice colours (yellow, blue, pink, black) → piece tokens; the add and remove controls → `.hl-btn--icon` / `.hl-btn--danger` |
-| Hangman Helper | `hangman-helper` | `.letterbox` → `.hl-key` (`.on-board` → `.is-used`, `.crossed-off` → `.is-crossed`, `.suggested` → `.is-suggested`), 7 columns; textarea → `.hl-input-puzzle` |
+| Hangman Helper | `hangman-helper` | The specimen page's "In context" sample shows the target. `.letterbox` → `.hl-key` (`.on-board` → `.is-used`, `.crossed-off` → `.is-crossed`, `.suggested` → `.is-suggested`), 7 columns; textarea → `.hl-input-puzzle` |
 | Mancala Helper | `mancala-helper` | Minnie Max; pits → `.hl-cell` or `.hl-dot`-style pits on a `.hl-board` tray |
 | Mastermind Helper | `mastermind-helper` | Peg colours → piece tokens; ± → `.hl-plusminus` |
 | Mastermind Plus | `mastermind-plus` | Peg colours `.a`–`.g` → piece tokens; red/white key pegs → `--hl-danger` and `--hl-piece-light`; `.actions > div` → `<button>` |
@@ -305,7 +346,7 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | Skyscrapers Solver | `skyscrapers` | Grid → `.hl-grid` with `.is-clue` edges |
 | Spots Helper | `spots` | `.note` → `.hl-hint`; selects already match; completed dogs → `--hl-success` |
 | Squadro Helper | `squadro` | Minnie Max; player colours → piece tokens |
-| Terraforming Mars | `terraforming-mars` | Many sections: `h2` + `.hl-label`; numbers → `.hl-stepper`; parameter bars → `.hl-progress` |
+| Terraforming Mars | `terraforming-mars` | Many sections: `h2` + `.hl-label`; numbers → `.hl-stepper`; parameter bars → `.hl-meter` |
 | Tiwanaku Helper | `tiwanaku` | `.sizes` → `.hl-segmented`; the board keeps its own earthy palette (it's a picture of the game) |
 | Word Finder | `word-finder` | `fieldset` already matches; results → `.hl-results--columns`; `small` hints → `.hl-hint` |
 | Wordle Helper | `wordle` | Inputs → `input.hl-tile` (green → `.is-correct`, yellow → `.is-present`); ± → `.hl-plusminus`; `.ai-suggestion` → `.hl-panel--advice`; copy → `.hl-btn--quiet` |
@@ -345,10 +386,11 @@ The new `.hl-app` frame shows them at the same 444:550 ratio.
 ## 8. Checklist for a restyled app
 
 - [ ] `hatchlings.css` copied from `hatchlings/design/` and loaded before the app's own stylesheet
-- [ ] Frame rules removed from the app's stylesheet; header is slate; `‹` home link added
+- [ ] Frame rules removed from the app's stylesheet; header is slate; home link added
 - [ ] No `#369` family left except where it's deliberately a piece colour
 - [ ] One primary button at most; every control a real button or input, or given a role and `tabindex`
 - [ ] Success, danger and warning use the shared tokens
 - [ ] Nothing spills past a 375px screen
+- [ ] If dark mode is turned on, the board checked in dark too
 - [ ] App tests pass
 - [ ] Thumbnail retaken
