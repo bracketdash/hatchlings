@@ -6,10 +6,10 @@ See it live: https://bracketdash.github.io/hatchlings/
 
 ## Adding an app
 
-1. Take a 444×550 thumbnail of the app and save it as `images/<name>.png`. [design/README.md](design/README.md) (section 7, "Thumbnails") says how.
+1. Add the app to the list in `tools/thumbnails.mjs` (with a few lines that put it in a good state), push the app, then run `node tools/thumbnails.mjs images <name>`. That saves a light `images/<name>.png` and a dark `images/<name>-dark.png`.
 2. In `index.html`, copy an existing `<a class="hl-app">` block into the right category, in alphabetical order:
    - the link;
-   - the thumbnail;
+   - the two thumbnails (`thumb-light` and `thumb-dark`); the page shows the one that matches the theme;
    - the app's name;
    - a one-line description in the `<small>`;
    - a few extra search words in `data-keywords`, such as the game's other names or what the app works with.

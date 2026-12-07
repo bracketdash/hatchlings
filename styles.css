@@ -88,3 +88,29 @@
 #elsewhere .category-head {
   margin-bottom: var(--hl-space-4);
 }
+
+/* ---------- thumbnails ---------- */
+
+/* Each app has a light and a dark thumbnail; show the one that matches the theme.
+   The hidden one is lazy-loaded, so it isn't fetched until the theme changes. */
+.hl-app > .thumb-dark {
+  display: none;
+}
+
+:root[data-hl-theme="dark"] .hl-app > .thumb-light {
+  display: none;
+}
+
+:root[data-hl-theme="dark"] .hl-app > .thumb-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-hl-theme="auto"] .hl-app > .thumb-light {
+    display: none;
+  }
+
+  :root[data-hl-theme="auto"] .hl-app > .thumb-dark {
+    display: block;
+  }
+}

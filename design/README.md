@@ -389,11 +389,11 @@ Some boards copy the real game's look, such as Tiwanaku's terrain colours or Qui
 
 ## 7. Thumbnails
 
-Retake each directory thumbnail after its app is restyled, the same way as before:
+Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mjs images` takes them from the live site:
 
-1. Load the app in headless Chrome at 500×550, with `.header{display:none}` and sample state seeded into localStorage.
-2. Crop to x = 28, 444×550.
-3. Save to `hatchlings/images/<name>.png`.
+1. Loads each app in headless Chrome at 444×550 and runs a few lines that put it in a typical state.
+2. Hides the header (the tile already shows the app's name).
+3. Saves `images/<name>.png` in light mode and `images/<name>-dark.png` in dark mode.
 
 The new `.hl-app` frame shows them at the same 444:550 ratio.
 

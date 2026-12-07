@@ -1,0 +1,137 @@
+// Take a light and a dark 444x550 thumbnail of each live Hatchlings app,
+// with the app set up in a typical state first (see APPS below).
+//   node tools/thumbnails.mjs images            every app
+//   node tools/thumbnails.mjs images wordle     just one (by image name)
+// Needs Node 22+ (for WebSocket) and Chrome. Saves <name>.png and <name>-dark.png.
+import { spawn } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const OUT = process.argv[2];
+const ONLY = process.argv.slice(3);
+const BASE = "https://bracketdash.github.io";
+const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const PORT = 9333;
+
+// Each app: repo path, image name, and a setup script run in the page (may be async).
+const APPS = [
+  ["bananagrams", "bananagrams", `
+    const t = document.getElementById('tiles'); t.value = 'HATCHLINGSAREFUN'; t.dispatchEvent(new Event('input', {bubbles:true}));
+    document.getElementById('solve').click();
+    for (let i = 0; i < 60 && !document.querySelector('.message.is-done, .message.is-error'); i++) await wait(250);`],
+  ["cryptogram", "cryptogram", `document.getElementById('example').click(); await wait(500); document.getElementById('solve').click(); await wait(2500);`],
+  ["hangman-helper", "hangman", `
+    const ta = document.querySelector('textarea'); ta.value = "?NE FLE? ?VER THE CUCK??'S NEST"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
+  ["word-finder", "wordfinder", `
+    const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new KeyboardEvent('keyup', {bubbles:true})); await wait(2500);`],
+  ["wordle", "wordle", ``],
+  ["box-off", "boxoff", ``],
+  ["criss-cross", "crisscross", `
+    // 8 1 6 / 3 5 7 / 4 9 2 with only + and -, so the order of operations can't matter.
+    const vals = ['+','-','3', '-','+','+', '+','+','15', '+','+','-', '+','-','11', '9','15','11'];
+    const ins = [...document.querySelectorAll('.grid input')];
+    ins.forEach((el, i) => { el.value = vals[i]; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new KeyboardEvent('keyup', {key: vals[i], bubbles:true})); });
+    await wait(4000);`],
+  ["mastermind-helper", "mastermindhelper", `
+    const s = [...document.querySelectorAll('.rows > div:first-child .colors > div')];
+    s[1].querySelector('.c').click(); s[2].querySelector('.d').click(); s[3].querySelector('.e').click();
+    const p = document.querySelectorAll('.pins input'); p[0].value = 1; p[1].value = 2;
+    p.forEach(x => { x.dispatchEvent(new Event('input', {bubbles:true})); x.dispatchEvent(new Event('change', {bubbles:true})); });
+    document.querySelector('.controls button:last-child').click(); await wait(1500);`],
+  ["mastermind-plus", "mastermindplus", `
+    const col = i => document.querySelectorAll('.column')[i];
+    col(1).children[2].click(); col(3).children[4].click(); document.getElementById('btn-submit').click();
+    col(0).children[5].click(); col(2).children[1].click(); document.getElementById('btn-submit').click();
+    col(1).children[3].click(); document.getElementById('btn-submit').click(); await wait(500);`],
+  ["pathfinder", "pathfinder", `
+    const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => i[k].value = v);
+    document.querySelector('.button').click(); await wait(5000);`],
+  ["puzzle-calendar", "calendar", `await wait(800);`],
+  ["skyscrapers", "skyscrapers", `
+    const i = [...document.querySelectorAll('input')]; const set = (k, v) => { i[k].value = v; i[k].dispatchEvent(new KeyboardEvent('keyup', {bubbles:true})); };
+    set(0, 5); set(4, 1); await wait(3000);`],
+  ["boop", "boop", `
+    await wait(1500);
+    document.querySelector('.pieces > div:nth-child(1) .little').click(); document.querySelectorAll('.row')[2].children[2].click(); await wait(3000);
+    document.querySelector('.pieces > div:nth-child(2) .little').click(); document.querySelectorAll('.row')[3].children[4].click(); await wait(3000);`],
+  ["mancala-helper", "mancala", `await wait(1500); document.querySelectorAll('.row')[1].children[2].click(); await wait(3000);`],
+  ["quarto", "quarto", `
+    await wait(1500); document.querySelectorAll('.pool .row')[2].children[1].click(); await wait(2500);
+    document.querySelector('.board .row').children[0].click(); await wait(3000);`],
+  ["quixo", "quixo", `
+    await wait(1500); document.querySelector('.cube.takeable').click(); await wait(300); document.querySelector('.slot.active').click(); await wait(3000);`],
+  ["squadro", "squadro", `await wait(3000);`],
+  ["dice-sandbox", "dice", `
+    const b = document.querySelectorAll('.add-button'); [0,0,0,1,1,2,3,3,3].forEach(i => b[i].click()); await wait(600);`],
+  ["spots", "spots", `
+    const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
+    document.querySelector('.space').click(); await wait(1500);`],
+  ["terraforming-mars", "terraformingmars", `await wait(500);`],
+  ["tiwanaku", "tiwanaku", `document.getElementById('example-btn').click(); await wait(800);`],
+  ["yhatzee", "yhatzee", `
+    document.querySelectorAll('.used label')[1].click();
+    const d = [...document.querySelectorAll('.dice input')];
+    [3,3,4,5,6].forEach((v, i) => { d[i].focus(); d[i].dispatchEvent(new KeyboardEvent('keydown', {key: String(v), bubbles:true, cancelable:true})); d[i].value ||= String(v);
+      d[i].dispatchEvent(new Event('input', {bubbles:true})); d[i].dispatchEvent(new KeyboardEvent('keyup', {key: String(v), bubbles:true})); });
+    d[4].blur(); await wait(800);`],
+];
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const profile = mkdtempSync(join(tmpdir(), "hl-thumbs-"));
+const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${PORT}`,
+  `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+
+async function connect() {
+  for (let i = 0; i < 50; i++) {
+    try { const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json(); const page = list.find((t) => t.type === "page"); if (page) return page.webSocketDebuggerUrl; } catch {}
+    await sleep(200);
+  }
+  throw new Error("chrome did not start");
+}
+
+const ws = new WebSocket(await connect());
+await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+let id = 0; const pending = new Map(); const waiters = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(m.error.message)) : res(m.result); }
+  else if (m.method) waiters.filter((w) => w.method === m.method).forEach((w) => { waiters.splice(waiters.indexOf(w), 1); w.res(m.params); });
+});
+const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+const once = (method) => new Promise((res) => waiters.push({ method, res }));
+const evaluate = async (expr) => {
+  const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+};
+
+await send("Page.enable");
+await send("Network.enable");
+await send("Network.setCacheDisabled", { cacheDisabled: true });
+await send("Emulation.setDeviceMetricsOverride", { width: 444, height: 550, deviceScaleFactor: 1, mobile: false });
+
+for (const [repo, name, setup] of APPS) {
+  if (ONLY.length && !ONLY.includes(name)) continue;
+  const loaded = once("Page.loadEventFired");
+  await send("Page.navigate", { url: `${BASE}/${repo}/?t=${Date.now()}` });
+  await loaded;
+  await sleep(1000);
+  try {
+    await evaluate(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); document.documentElement.dataset.hlTheme = 'light'; ${setup}
+      // The tile shows the app's name, so the thumbnail leaves out the header.
+      const st = document.createElement('style'); st.textContent = '.header{display:none}'; document.head.appendChild(st); })()`);
+  } catch (err) { console.log(`  ! ${name}: ${err.message}`); }
+  for (const theme of ["light", "dark"]) {
+    await evaluate(`document.documentElement.dataset.hlTheme = '${theme}'; window.scrollTo(0, 0); document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1`);
+    await sleep(1200); // let colour transitions finish
+    const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 444, height: 550, scale: 1 } });
+    writeFileSync(join(OUT, theme === "light" ? `${name}.png` : `${name}-dark.png`), Buffer.from(shot.data, "base64"));
+  }
+  console.log("shot", name);
+}
+
+ws.close();
+chrome.kill();
+await sleep(500);
+try { rmSync(profile, { recursive: true, force: true }); } catch {}
