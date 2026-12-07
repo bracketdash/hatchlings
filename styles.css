@@ -78,17 +78,13 @@
   margin-top: var(--hl-space-5);
 }
 
-/* ---------- the design language panel ---------- */
-
-.about {
+/* The closing section: things that aren't apps, set a little apart. */
+#elsewhere {
+  border-top: 1px solid var(--hl-line);
   margin-top: var(--hl-space-7);
+  padding-top: var(--hl-space-5);
 }
 
-.about .hl-panel {
-  margin: 0;
-  padding: var(--hl-space-5);
-}
-
-.about p:not(.hl-answer) {
-  color: var(--hl-muted);
+#elsewhere .category-head {
+  margin-bottom: var(--hl-space-4);
 }

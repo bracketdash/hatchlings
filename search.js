@@ -38,7 +38,8 @@
     for (const section of sections) {
       const count = section.querySelectorAll(".hl-app:not([hidden])").length;
       section.hidden = count === 0;
-      section.querySelector(".hl-badge").textContent = count;
+      const badge = section.querySelector(".hl-badge");
+      if (badge) badge.textContent = count;
     }
 
     empty.hidden = shown > 0;
@@ -69,7 +70,7 @@
   });
 
   // Counts come from the page itself, so adding a tile is all it takes.
-  input.placeholder = `Search ${apps.length} apps`;
+  input.placeholder = `Search ${apps.filter((a) => !("extra" in a.section.dataset)).length} apps`;
   const q = new URLSearchParams(location.search).get("q");
   if (q) input.value = q;
   filter();
