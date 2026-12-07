@@ -103,9 +103,8 @@
 
   /* Shape: one family of corners, scaled to the size of the thing. */
   --hl-radius-sm: 5px;         /* tiles, cells, chips inside things */
-  --hl-radius: 8px;            /* controls */
+  --hl-radius: 8px;            /* controls, app thumbnails */
   --hl-radius-lg: 12px;        /* panels, trays */
-  --hl-radius-xl: 20px;        /* app thumbnails */
   --hl-radius-round: 999px;    /* pills, dots, switches */
 
   /* Depth: hairline shadows only, never glossy. */
@@ -1701,13 +1700,13 @@ input.hl-cell { min-height: 0; }
 }
 
 .hl-app {
-  border-radius: var(--hl-radius-xl);
+  border-radius: var(--hl-radius);
   color: var(--hl-ink);
   display: flex;
   flex-direction: column;
   font-size: var(--hl-text-md);
-  font-weight: var(--hl-weight-bold);
-  gap: 10px;
+  font-weight: var(--hl-weight-medium);
+  gap: 8px;
   text-align: center;
   text-decoration: none;
 }
@@ -1716,26 +1715,19 @@ input.hl-cell { min-height: 0; }
   aspect-ratio: 444 / 550;
   background: var(--hl-surface-2);
   border: 1px solid var(--hl-line);
-  border-radius: var(--hl-radius-xl);
-  box-shadow: var(--hl-shadow);
+  border-radius: var(--hl-radius);
+  box-shadow: var(--hl-shadow-sm);
   display: block;
   object-fit: cover;
-  transition: transform var(--hl-ease), box-shadow var(--hl-ease), border-color var(--hl-ease);
+  transition: border-color var(--hl-ease);
   width: 100%;
 }
 
 .hl-app:hover { color: var(--hl-accent); }
 
-.hl-app:hover > img {
-  border-color: var(--hl-line-strong);
-  box-shadow: var(--hl-shadow-raised);
-  transform: translateY(-2px);
-}
-
-.hl-app:active > img {
-  box-shadow: var(--hl-shadow);
-  transform: none;
-}
+/* Pointing at an app just darkens its frame and tints its name: no movement. */
+.hl-app:hover > img { border-color: var(--hl-line-strong); }
+.hl-app:active > img { border-color: var(--hl-accent-line); }
 
 .hl-app:focus-visible { outline: none; }
 .hl-app:focus-visible > img { outline: 2px solid var(--hl-accent); outline-offset: 3px; }

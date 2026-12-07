@@ -48,7 +48,7 @@ v1 standardised what was already there. v2 is a finishing pass, aimed at making 
 | Buttons | Grey face | White face, hairline border, faint shadow, medium weight | Grey buttons look disabled next to white boards; white ones look clickable and quieter. |
 | Main button | Accent with a darker border | Solid accent, semibold; hover darkens | Clearer as "the" action, with no outline fighting the fill. |
 | Control height | 32px | 34px (small 28px); rows and keys 44px | Easier to hit with a thumb, and still fits the 352px column. |
-| Corners | 4 / 6 / 10 / 18 | 5 / 8 / 12 / 20 | One family that grows with size. Slightly softer reads friendlier without going bubbly. |
+| Corners | 4 / 6 / 10 / 18 | 5 / 8 / 12 | One family: tiles, then controls and thumbnails, then panels. Slightly softer than v1 without going bubbly. |
 | Header | 48px, title 24 / regular | 52px, title 22 / medium, darker slate | A smaller, firmer title looks deliberate rather than default. |
 | Group labels | 13px grey semibold | 12px grey caps, letter-spaced | Clearly a label rather than body text, and takes less room. |
 | Focus | Outline only | Outline on buttons; soft accent ring on fields | Typing fields show focus the way people expect from good forms. |
@@ -152,8 +152,8 @@ Piece colours, for players, dice, pegs and markers: `--hl-piece-red`, `-orange`,
 | Group | Values |
 | --- | --- |
 | Space | 4 / 8 / 12 / 16 / 24 / 32 / 48px (`--hl-space-1` … `-7`) |
-| Corners | 5px tiles and cells; 8px controls; 12px panels; 20px app thumbnails; round pills |
-| Depth | `--hl-shadow-sm` on buttons and keys, `--hl-shadow` on raised things, `--hl-shadow-raised` on hover lifts. Hairlines only, never glossy. |
+| Corners | 5px tiles and cells; 8px controls and app thumbnails; 12px panels; round pills |
+| Depth | `--hl-shadow-sm` on buttons and keys, `--hl-shadow` on raised things, `--hl-shadow-raised` on the rare thing that floats above the page. Hairlines only, never glossy. |
 | Column | `--hl-width: 352px`, never wider than the screen minus 24px |
 | Controls | 34px tall, 28px for small ones; list rows and keys 44px |
 | Tiles | `--hl-tile: 40px` for letter tiles, `--hl-cell: 36px` for grid cells. Apps can resize these to fit their board. |
@@ -305,8 +305,8 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 
 `.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` description.
 
-- **Thumbnails** get a soft border and shadow instead of the thick blue outline.
-- **Pointing at a tile** lifts it 2px.
+- **Thumbnails** get a thin grey frame with 8px corners instead of the thick blue outline and 20px corners.
+- **Pointing at a tile** darkens its frame and tints its name. Nothing moves.
 - **Names** are dark, and turn accent on hover.
 
 ## 6. Notes for each app
