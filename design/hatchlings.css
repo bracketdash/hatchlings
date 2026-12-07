@@ -423,7 +423,9 @@
 
 .app-container {
   max-width: 100%;
-  overflow: hidden;
+  overflow-x: hidden;
+  /* clip trims sideways spill like hidden, but keeps position: sticky working. */
+  overflow-x: clip;
 }
 
 .header {
