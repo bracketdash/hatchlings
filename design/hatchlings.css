@@ -485,6 +485,40 @@
   outline-color: var(--hl-header-text);
 }
 
+/* The light / dark switch, added by hatchlings.js at the right of the header. */
+.header > .hl-theme-toggle {
+  background: transparent;
+  border: 0;
+  border-radius: var(--hl-radius);
+  box-shadow: none;
+  color: var(--hl-header-muted);
+  height: 36px;
+  padding: 0;
+  position: absolute;
+  right: var(--hl-space-2);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+}
+
+.header > .hl-theme-toggle svg {
+  height: 18px;
+  width: 18px;
+}
+
+.header > .hl-theme-toggle:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--hl-header-text);
+}
+
+.header > .hl-theme-toggle:active:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.header > .hl-theme-toggle:focus-visible {
+  outline-color: var(--hl-header-text);
+}
+
 /* Optional: a slot at the right of the header for one small control. */
 .header > .hl-header-end {
   align-items: center;
