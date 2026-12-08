@@ -4,16 +4,48 @@ Just a quick little home for my little apps.
 
 See it live: https://bracketdash.github.io/hatchlings/
 
+Everything is plain HTML, CSS and JavaScript with no build step. Open `index.html` straight from disk and every app, and the way back, works.
+
+## What's where
+
+| Folder | What it holds |
+| --- | --- |
+| `index.html`, `styles.css`, `search.js` | The directory page: tiles by category, with search |
+| `apps/<name>/` | One folder per app, each with its own `index.html`, scripts, `README.md` and `tests/` |
+| [`design/`](design/README.md) | The shared look: `hatchlings.css`, the light / dark switch in `hatchlings.js`, and the specimen page |
+| [`words/`](words/README.md) | The shared word lists, and the code that packs and unpacks them |
+| [`logic/`](logic/README.md) | Code shared by the puzzle and strategy apps: the MinnieMax engine, Mastermind scoring, shuffling |
+| `images/` | Tile thumbnails, light and dark |
+| `tools/` | `test.js` runs every test; `thumbnails.mjs` makes the thumbnails |
+
+Apps reach the shared folders with relative paths, such as `../../design/hatchlings.css` and `../../words/data/all.js`. Each folder's README lists who uses what.
+
+## Tests
+
+```
+npm test                  every test file
+npm test -- wordle quixo  just some
+```
+
+No packages to install. Each app's tests also run on their own from its folder, such as `node tests/solver.test.js`. A few apps also have `tests/run.html`, a check that runs in the browser; serve the folder over http for that one.
+
 ## Adding an app
 
-1. Add the app to the list in `tools/thumbnails.mjs` (with a few lines that put it in a good state), push the app, then run `node tools/thumbnails.mjs images <name>`. That saves a light `images/<name>.png` and a dark `images/<name>-dark.png`.
-2. In `index.html`, copy an existing `<a class="hl-app">` block into the right category, in alphabetical order:
-   - the link;
+1. Make `apps/<name>/` with an `index.html` that loads the shared design, before the app's own stylesheet:
+   ```html
+   <link rel="stylesheet" href="../../design/hatchlings.css" />
+   <script src="../../design/hatchlings.js" defer></script>
+   ```
+   and a home button in the header: `<a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>`. The [design guide](design/README.md) covers the rest.
+2. Use what's in `words/` and `logic/` rather than copying it. If the new app needs something another app already has, move it into one of those folders.
+3. Add the app to the list in `tools/thumbnails.mjs` (with a few lines that put it in a good state), then run `node tools/thumbnails.mjs images <name>`. That saves a light `images/<name>.png` and a dark `images/<name>-dark.png`.
+4. In `index.html`, copy an existing `<a class="hl-app">` block into the right category, in alphabetical order:
+   - the link, `apps/<name>/index.html`;
    - the two thumbnails (`thumb-light` and `thumb-dark`); the page shows the one that matches the theme;
    - the app's name;
    - a one-line description in the `<small>`;
    - a few extra search words in `data-keywords`, such as the game's other names or what the app works with.
-3. That's all: the category counts and the "Search N apps" placeholder update themselves.
+5. That's all: the category counts and the "Search N apps" placeholder update themselves.
 
 The categories are:
 
@@ -30,4 +62,4 @@ Search reads everything in each tile, plus its keywords and category, so a new a
 
 ## Design
 
-The page and every app share one look: [the design language](https://bracketdash.github.io/hatchlings/design/), defined in `design/hatchlings.css`. This page loads that file directly; each app keeps its own copy.
+The page and every app share one look: [the design language](https://bracketdash.github.io/hatchlings/design/), defined in `design/hatchlings.css`. Every page loads that one file, so a change there reaches every app.
