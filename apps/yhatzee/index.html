@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yhatzee Companion</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Yhatzee Companion</h1>
+      </div>
+      <div class="container">
+        <h2>Current roll</h2>
+        <div class="dice">
+          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+        </div>
+        <h2>Combos already used</h2>
+        <p class="hl-hint">Tap a combo once you've scored it.</p>
+        <div class="used"></div>
+        <h2>AI suggestion</h2>
+        <p class="suggestion no-suggestion">
+          Enter your dice above for an AI suggestion.
+        </p>
+        <div class="your-combos hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>Combo</th>
+                <th>Points</th>
+                <th>Max</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script src="companion.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

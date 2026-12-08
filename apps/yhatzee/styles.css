@@ -1,0 +1,154 @@
+/* Yhatzee Companion: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+h2 { margin: var(--hl-space-6) 0 var(--hl-space-2); }
+h2:first-child { margin-top: 0; }
+h2 + .hl-hint { margin-top: -4px; }
+
+/* ---------- the five dice ---------- */
+
+.dice {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.dice > input {
+  border: 2px solid var(--hl-line-strong);
+  border-radius: 12px;
+  box-shadow: inset 0 -4px 0 var(--hl-surface-3);
+  caret-color: transparent;
+  color: var(--hl-ink);
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  height: 62px;
+  min-height: 0;
+  padding: 0 0 4px;
+  text-align: center;
+  text-transform: uppercase;
+  width: 62px;
+}
+
+/* An empty die: a dashed outline. */
+.dice > input:placeholder-shown {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.dice > input::placeholder {
+  color: var(--hl-faint);
+  font-weight: 400;
+}
+
+.dice > input:focus {
+  border-color: var(--hl-accent);
+  border-style: solid;
+  box-shadow: var(--hl-ring);
+}
+
+.dice > input::selection {
+  background: none;
+}
+
+/* ---------- combos already used ---------- */
+
+.used {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Each combo is a chip: plain while it's still open, struck through once used. */
+.used > label {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius-round);
+  color: var(--hl-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--hl-text-sm);
+  font-weight: var(--hl-weight-medium);
+  height: 30px;
+  padding: 0 12px;
+  transition: background-color var(--hl-ease), color var(--hl-ease);
+  user-select: none;
+}
+
+.used > label:hover {
+  background: var(--hl-surface-2);
+}
+
+.used > label:has(input:checked) {
+  background: var(--hl-surface-3);
+  border-color: var(--hl-line);
+  color: var(--hl-faint);
+  text-decoration: line-through;
+}
+
+.used > label > input {
+  display: none;
+}
+
+/* ---------- the AI suggestion ---------- */
+
+.suggestion {
+  background: var(--hl-accent-soft);
+  border-radius: var(--hl-radius-lg);
+  color: var(--hl-ink);
+  font-size: var(--hl-text-lg);
+  font-weight: var(--hl-weight-bold);
+  line-height: 1.4;
+  margin: 0;
+  padding: var(--hl-space-3) var(--hl-space-4);
+}
+
+.suggestion.no-suggestion {
+  background: var(--hl-surface-2);
+  color: var(--hl-muted);
+  font-size: var(--hl-text-md);
+  font-weight: 400;
+}
+
+.your-combos {
+  padding-top: var(--hl-space-4);
+}
+
+.your-combos.hidden {
+  display: none;
+}
+
+/* The scores each combo would get with this roll. */
+.your-combos table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+
+.your-combos th {
+  border-bottom: 1px solid var(--hl-line-strong);
+  color: var(--hl-muted);
+  font-size: var(--hl-text-xs);
+  font-weight: var(--hl-weight-bold);
+  letter-spacing: 0.06em;
+  padding: 0 4px 6px;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.your-combos td {
+  color: var(--hl-text);
+  font-size: var(--hl-text-md);
+  padding: 7px 4px;
+  text-align: right;
+}
+
+.your-combos th:first-child,
+.your-combos td:first-child {
+  text-align: left;
+}
+
+.your-combos tr:not(:last-of-type) td {
+  border-bottom: 1px solid var(--hl-line);
+}
