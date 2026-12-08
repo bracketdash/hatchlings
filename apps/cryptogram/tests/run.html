@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cryptogram Solver feature tests</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; display: grid; grid-template-columns: 420px 1fr; gap: 16px; }
+    #summary { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+    .pass { color: #1d7a36; } .fail { color: #c0392b; font-weight: 600; }
+    ol { padding-left: 20px; margin: 0; max-height: 90vh; overflow: auto; }
+    iframe { width: 100%; height: 92vh; border: 1px solid #ccc; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div>
+    <div id="summary">Running…</div>
+    <p>Drives the real app in the frame. Note: this saves and restores the saved puzzle in this browser.
+       Serve the folder over http (e.g. <code>python -m http.server</code>): browsers block the frame on file:// pages.
+       The rules engine has its own suite: <code>node tests/cryptogram.test.js</code>.</p>
+    <ol id="results"></ol>
+  </div>
+  <iframe id="app"></iframe>
+  <script src="smoke.js"></script>
+</body>
+</html>

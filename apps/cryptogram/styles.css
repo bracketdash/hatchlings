@@ -1,0 +1,201 @@
+/* Cryptogram Solver: only what's particular to this app.
+   The frame, buttons, fields and status colours come from hatchlings.css. */
+
+/* ---------- the puzzle as typed ---------- */
+
+.label {
+  color: var(--hl-text);
+  display: block;
+  font-size: var(--hl-text-sm);
+  font-weight: var(--hl-weight-medium);
+  margin-bottom: 6px;
+}
+
+textarea {
+  font-family: var(--hl-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+textarea::placeholder {
+  font-family: var(--hl-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin: var(--hl-space-3) 0;
+}
+
+/* ---------- the board ---------- */
+
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  margin: var(--hl-space-5) 0 var(--hl-space-2);
+  min-height: 46px;
+}
+
+.word {
+  display: flex;
+  gap: 3px;
+}
+
+.tile {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 22px;
+}
+
+.tile.punct {
+  color: var(--hl-text);
+  font-size: 18px;
+  justify-content: flex-start;
+  padding-top: 2px;
+  width: auto;
+}
+
+/* A letter on a line: you type the plain letter over each cipher letter. */
+input.plain {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--hl-line-strong);
+  border-radius: 0;
+  box-shadow: none;
+  caret-color: transparent;
+  color: var(--hl-ink);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  text-align: center;
+  text-transform: uppercase;
+  width: 22px;
+}
+
+input.plain:focus {
+  background: var(--hl-accent-soft);
+  border-bottom-color: var(--hl-accent);
+  box-shadow: none;
+  outline: none;
+}
+
+/* Letters the solver filled in, as opposed to ones you typed. */
+input.plain.solver {
+  color: var(--hl-accent);
+  font-weight: 500;
+}
+
+input.plain.clash,
+input.plain.self,
+input.plain.wrong {
+  background: var(--hl-danger-soft);
+  border-bottom-color: var(--hl-danger);
+  color: var(--hl-danger);
+}
+
+.cipher {
+  color: var(--hl-muted);
+  font-family: var(--hl-font-mono);
+  font-size: 12px;
+}
+
+/* ---------- status and answers ---------- */
+
+.status {
+  align-items: center;
+  border-radius: var(--hl-radius);
+  color: var(--hl-muted);
+  display: flex;
+  font-size: var(--hl-text-md);
+  gap: var(--hl-space-2);
+  justify-content: center;
+  line-height: 1.4;
+  margin: var(--hl-space-3) 0 0;
+  min-height: 22px;
+  padding: 0 var(--hl-space-3);
+  text-align: center;
+}
+
+.status.done {
+  background: var(--hl-success-soft);
+  color: var(--hl-success);
+  font-weight: var(--hl-weight-bold);
+  min-height: 38px;
+}
+
+.status.done::before {
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  content: "";
+  height: 11px;
+  margin: -3px 2px 0 0;
+  transform: rotate(45deg);
+  width: 6px;
+}
+
+.status.warn {
+  background: var(--hl-danger-soft);
+  color: var(--hl-danger);
+  min-height: 38px;
+}
+
+.answers {
+  align-items: center;
+  color: var(--hl-muted);
+  display: flex;
+  font-size: var(--hl-text-sm);
+  font-variant-numeric: tabular-nums;
+  gap: var(--hl-space-3);
+  justify-content: center;
+  margin: var(--hl-space-1) 0 var(--hl-space-3);
+}
+
+/* ---------- the key ---------- */
+
+.key-grid {
+  display: grid;
+  gap: 8px 2px;
+  grid-template-columns: repeat(13, 1fr);
+}
+
+.key-cell {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.key-cell.absent .cipher {
+  color: var(--hl-faint);
+  opacity: 0.6;
+}
+
+.key-cell .count {
+  color: var(--hl-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  min-height: 13px;
+}
+
+.key-cell .none {
+  display: block;
+  height: 28px;
+}
+
+.option {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--hl-space-4);
+}

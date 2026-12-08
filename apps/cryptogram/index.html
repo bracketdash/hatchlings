@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cryptogram Solver</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Cryptogram Solver</h1>
+      </div>
+      <div class="container">
+        <label class="label" for="puzzle">Puzzle</label>
+        <textarea id="puzzle" class="hl-input-puzzle" rows="4" spellcheck="false" autocapitalize="characters"
+          placeholder="Type or paste a cryptogram here"></textarea>
+        <div class="row">
+          <button type="button" id="example">New example</button>
+          <select id="length" aria-label="Example length">
+            <option value="any">Any length</option>
+            <option value="short">Short</option>
+            <option value="long">Long</option>
+          </select>
+          <button type="button" id="clear-puzzle" class="hl-btn--quiet">Clear</button>
+        </div>
+
+        <div class="board" id="board" aria-label="Puzzle letters"></div>
+        <p class="status" id="status" aria-live="polite"></p>
+
+        <div class="row">
+          <button type="button" id="solve" class="primary hl-btn--primary">Solve</button>
+          <button type="button" id="hint">Hint</button>
+          <button type="button" id="check" hidden>Check</button>
+          <button type="button" id="clear-letters" class="hl-btn--quiet">Clear letters</button>
+        </div>
+
+        <div class="answers" id="answers" hidden>
+          <button type="button" id="prev" class="hl-btn--icon hl-btn--sm" aria-label="Previous answer">◀</button>
+          <span id="answer-label"></span>
+          <button type="button" id="next" class="hl-btn--icon hl-btn--sm" aria-label="Next answer">▶</button>
+        </div>
+
+        <details class="key hl-details" id="key-panel">
+          <summary>Letter key and counts</summary>
+          <div class="key-grid" id="key"></div>
+        </details>
+
+        <label class="option hl-switch">
+          <input type="checkbox" id="allow-self" />
+          Letters may stand for themselves
+        </label>
+      </div>
+    </main>
+    <script src="words-all.js"></script>
+    <script src="words-ranked.js"></script>
+    <script src="words.js"></script>
+    <script src="cryptogram.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
