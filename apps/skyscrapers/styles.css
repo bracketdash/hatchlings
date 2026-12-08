@@ -1,0 +1,129 @@
+/* Skyscrapers Solver: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+/* The city in the middle, a clue on every side of it.
+   Squares are 46px with 4px between; the city tray has 8px padding. */
+.board {
+  --cell: 46px;
+  --clue: 34px;
+  margin: 0 auto;
+  width: fit-content;
+}
+
+.inputs-row {
+  display: flex;
+  gap: 4px;
+  /* line up with the city's columns: past the left clues, their gap and the tray padding */
+  padding: 0 0 0 calc(var(--clue) + 8px + 8px);
+}
+
+.inputs-row:first-child {
+  margin-bottom: 8px;
+}
+
+.inputs-row:last-child {
+  margin-top: 8px;
+}
+
+.inputs-and-city {
+  display: flex;
+  gap: 8px;
+}
+
+.inputs-column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+/* A clue: a small sign at the end of each row and column. */
+.board input {
+  -moz-appearance: textfield;
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius-sm);
+  color: var(--hl-ink);
+  font-size: 18px;
+  font-weight: 700;
+  min-height: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.inputs-row input {
+  height: var(--clue);
+  width: var(--cell);
+}
+
+.inputs-column input {
+  height: var(--cell);
+  width: var(--clue);
+}
+
+.board input::-webkit-outer-spin-button,
+.board input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* The city: taller buildings are shaded deeper. */
+.city {
+  background: var(--hl-surface-2);
+  border-radius: var(--hl-radius-lg);
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(5, var(--cell));
+  padding: 8px;
+}
+
+.city div {
+  --h: 0;
+  align-items: center;
+  background: color-mix(in srgb, var(--hl-accent) calc(var(--h) * 16%), var(--hl-surface));
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-sm);
+  color: var(--hl-ink);
+  display: flex;
+  font-size: 20px;
+  font-weight: 700;
+  height: var(--cell);
+  justify-content: center;
+}
+
+.city div[data-height="1"] { --h: 1; }
+.city div[data-height="2"] { --h: 2; }
+.city div[data-height="3"] { --h: 3; }
+.city div[data-height="4"] { --h: 4; color: var(--hl-accent-text); }
+.city div[data-height="5"] { --h: 5; color: var(--hl-accent-text); }
+
+/* A thin bar: working, solved or impossible. */
+.status-bar {
+  background: var(--hl-surface-3);
+  border-radius: var(--hl-radius-round);
+  height: 6px;
+  margin: var(--hl-space-4) 0 0;
+  transition: background-color var(--hl-ease);
+}
+
+.status-bar.thinking {
+  animation: hl-bar-pulse 1s ease-in-out infinite alternate;
+  background: var(--hl-accent);
+}
+
+.status-bar.complete {
+  background: var(--hl-success);
+}
+
+.status-bar.invalid {
+  background: var(--hl-danger);
+}
+
+@keyframes hl-bar-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+.legend {
+  margin-top: var(--hl-space-3);
+  text-align: center;
+}
