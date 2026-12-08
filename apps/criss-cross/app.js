@@ -118,6 +118,27 @@ function handleKeyupSolution({ target }) {
   checkBoard();
 }
 
+let lastPuzzle = null;
+
+/** Fill in one of the puzzles in puzzles.js; the solver then fills in the numbers. */
+function fillRandom() {
+  const puzzles = CrissCrossPuzzles;
+  let puzzle;
+  do puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+  while (puzzle === lastPuzzle);
+  lastPuzzle = puzzle;
+  operatorInputs.forEach((input, i) => {
+    input.value = puzzle.ops[i];
+    input.className = inputClass[puzzle.ops[i]];
+  });
+  solutionInputs.forEach((input, i) => {
+    input.value = puzzle.totals[i];
+  });
+  checkBoard();
+}
+
+document.querySelector("#random").addEventListener("click", fillRandom);
+
 operatorInputs.forEach((el) => {
   el.addEventListener("keyup", handleKeyupOperator);
 });

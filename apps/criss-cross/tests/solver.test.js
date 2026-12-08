@@ -79,5 +79,26 @@ check("÷ becomes /", typed("÷") === "/");
 check("+ stays", typed("+") === "+");
 check("letters are dropped", typed("a") === "");
 
+// The random puzzles: each one fits the page and has exactly one answer.
+const PUZZLES = require("../puzzles.js");
+check("plenty of random puzzles", PUZZLES.length >= 10, PUZZLES.length);
+check("random puzzles are distinct", new Set(PUZZLES.map((p) => p.ops + p.totals)).size === PUZZLES.length);
+const allOrders = [];
+(function orders(a, used) {
+  if (a.length === 9) return allOrders.push(a.slice());
+  for (let d = 1; d <= 9; d++) if (!used.includes(d)) { a.push(d); orders(a, [...used, d]); a.pop(); }
+})([], []);
+PUZZLES.forEach((p, n) => {
+  const o = [...p.ops];
+  const name = "random puzzle " + (n + 1);
+  check(name + ": twelve operators the page knows", o.length === 12 && o.every((x) => "+-X/".includes(x)), p.ops);
+  check(name + ": six whole-number totals the boxes take", p.totals.length === 6 &&
+    p.totals.every((t) => Number.isInteger(t) && t >= 1 && t <= 504), p.totals);
+  const found = solve(o, p.totals);
+  check(name + ": the solver finds an answer", !!found && fitsAllClues(o, p.totals, found));
+  const answers = allOrders.filter((q) => fitsAllClues(o, p.totals, q)).length;
+  check(name + ": exactly one answer", answers === 1, answers);
+});
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
