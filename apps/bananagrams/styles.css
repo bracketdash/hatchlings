@@ -1,0 +1,72 @@
+/* Bananagrams Solver: only what's particular to this app.
+   The frame, fields and buttons come from hatchlings.css. */
+
+.container {
+  padding-bottom: 0;
+}
+
+/* The board can grow past the column, so it gets the full width and scrolls if it must. */
+.boardbox {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: var(--hl-space-4) var(--hl-space-3);
+}
+
+.boardbox.is-solving {
+  min-height: calc(100vh - 360px);
+}
+
+#board {
+  margin: auto;
+}
+
+#board > .row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+/* Placed letters look like the real wooden tiles. */
+#board > .row > .cell {
+  align-items: center;
+  background: var(--hl-wood);
+  border: 1px solid var(--hl-wood-edge);
+  border-radius: var(--hl-radius-sm);
+  box-shadow: 0 2px 0 var(--hl-wood-edge);
+  color: #2b2418;
+  display: flex;
+  flex: none;
+  font-size: 22px;
+  font-weight: 700;
+  height: 40px;
+  justify-content: center;
+  text-transform: uppercase;
+  width: 40px;
+}
+
+#board > .row > .cell.empty {
+  background: transparent;
+  border: 1px dashed var(--hl-line);
+  box-shadow: none;
+}
+
+.results {
+  padding-top: 0;
+}
+
+/* Letters left over in your hand. */
+#tray {
+  color: var(--hl-muted);
+  font-family: var(--hl-font-mono);
+  font-size: 22px;
+  letter-spacing: 6px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+#tray:empty,
+#message:empty {
+  display: none;
+}

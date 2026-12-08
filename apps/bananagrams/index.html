@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bananagrams Solver</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Bananagrams Solver</h1>
+      </div>
+      <div class="container">
+        <label class="hl-field">
+          <span class="hl-field__label">Your tiles</span>
+          <input id="tiles" class="hl-input-puzzle" type="text" placeholder="YOURTILESHERE" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="hl-field">
+          <span class="hl-field__label">Word blacklist</span>
+          <input id="blacklist" class="hl-input-puzzle" type="text" autocomplete="off" spellcheck="false" />
+          <span class="hl-hint">Comma-separated</span>
+        </label>
+        <button id="solve" class="hl-btn--primary hl-btn--block" type="button">Solve</button>
+      </div>
+      <div class="boardbox">
+        <div id="board"></div>
+      </div>
+      <div class="container results">
+        <div id="tray" class="tray"></div>
+        <div id="message" class="message hl-status is-quiet" aria-live="polite"></div>
+      </div>
+    </main>
+    <script src="compressedTrie.js"></script>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
