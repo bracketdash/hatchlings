@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spots Helper</title>
+    <meta name="theme-color" content="#28343f" />
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header"><a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a><h1>Spots Helper</h1></div>
+      <div class="container">
+        <h2>Your dogs</h2>
+        <p class="note">Choose your unscored dogs, then tap each space that already has a die on it.</p>
+        <div id="dogs" class="dogs"></div>
+        <button type="button" class="add" id="add-dog" data-action="add-dog">+ Add a dog</button>
+        <p class="note paw-count" id="paw-count"></p>
+
+        <h2>Tricks</h2>
+        <p class="note">The six tricks in play. Flip one face down once it's been used.</p>
+        <div id="tricks" class="tricks"></div>
+
+        <h2>Everything else</h2>
+        <div class="fields">
+          <label>Buried dice <select id="buried"></select></label>
+          <label>Spots buried <select id="yard"></select></label>
+          <label>Treats <select id="treats"></select></label>
+          <label>Scored dogs <select id="scored"></select></label>
+          <label class="wide">Top of the dog deck <select id="top"></select></label>
+        </div>
+
+        <p id="message" class="message" aria-live="polite"></p>
+
+        <div id="best" class="best" hidden></div>
+
+        <div class="minor">
+          <button type="button" data-action="reset">Start over</button>
+        </div>
+      </div>
+    </main>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

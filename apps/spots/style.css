@@ -1,0 +1,155 @@
+/* Spots Helper: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+[hidden] { display: none !important; }
+
+h2 { margin: var(--hl-space-6) 0 var(--hl-space-1); }
+h2:first-child { margin-top: 0; }
+
+.note {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  line-height: 1.4;
+  margin: 0 0 var(--hl-space-3);
+}
+
+select { cursor: pointer; padding: 0 6px; }
+
+/* ---------- dogs ---------- */
+
+.dogs { display: flex; flex-direction: column; gap: var(--hl-space-2); }
+.dog .row, .dog .custom { align-items: center; display: flex; gap: 6px; }
+.dog .custom { margin: 6px 28px 0 0; }
+.dog .dog-name { flex: 1 1 0; min-width: 0; }
+
+/* A dog with every space filled. */
+.dog.complete .dog-name { border-color: var(--hl-success); box-shadow: 0 0 0 1px var(--hl-success); }
+
+.dog .custom select { flex: 1 1 0; min-width: 0; text-align: center; }
+.dog .custom select.paws { flex: 1.2 1 0; }
+.dog select.filled { background: var(--hl-accent); border-color: var(--hl-accent); color: var(--hl-accent-text); }
+.dog select.blank { color: var(--hl-faint); }
+
+/* The dog's spaces: tap one that already has a die on it. */
+.spaces { display: flex; flex: none; gap: 4px; }
+
+.space {
+  border-color: var(--hl-accent);
+  color: var(--hl-accent-ink);
+  font-size: 26px;
+  font-weight: 400;
+  height: var(--hl-control-h);
+  padding: 0;
+  width: var(--hl-control-h);
+}
+
+.space:hover:not(:disabled) { background: var(--hl-accent-soft); }
+.space.filled { background: var(--hl-accent); border-color: var(--hl-accent); color: var(--hl-accent-text); }
+.space.filled:hover:not(:disabled) { background: var(--hl-accent-hover); }
+
+.dog .remove {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--hl-faint);
+  flex: none;
+  font-size: 20px;
+  height: var(--hl-control-h);
+  padding: 0 4px;
+}
+
+.dog .remove:hover:not(:disabled) { background: none; color: var(--hl-danger); }
+
+/* "+ Add a dog": a dashed outline. */
+.add {
+  border: 1px dashed var(--hl-accent);
+  box-shadow: none;
+  color: var(--hl-accent-ink);
+  margin-top: var(--hl-space-2);
+  width: 100%;
+}
+
+.add:hover:not(:disabled) { background: var(--hl-accent-soft); }
+.add:disabled { border-color: var(--hl-line-strong); color: var(--hl-faint); opacity: 1; }
+
+.paw-count { margin: var(--hl-space-2) 0 0; text-align: center; }
+
+/* ---------- tricks ---------- */
+
+.tricks { display: grid; gap: var(--hl-space-2); grid-template-columns: 1fr 1fr; }
+.tricks .slot { display: flex; gap: 4px; min-width: 0; }
+.tricks select { flex: 1 1 0; min-width: 0; }
+
+/* Face up / face down. */
+.flip {
+  flex: none;
+  font-size: var(--hl-text-xs, 12px);
+  padding: 0;
+  width: 46px;
+}
+
+.flip[aria-pressed="true"] { background: var(--hl-surface-3); color: var(--hl-muted); }
+.slot.down select { background: var(--hl-surface-2); color: var(--hl-faint); text-decoration: line-through; }
+
+/* Each trick's colour, as a stripe down the left of its menu. */
+.tricks select.red { border-left: 6px solid var(--hl-piece-red); }
+.tricks select.green { border-left: 6px solid var(--hl-piece-green); }
+.tricks select.blue { border-left: 6px solid var(--hl-piece-blue); }
+.tricks select.yellow { border-left: 6px solid var(--hl-piece-yellow); }
+.tricks select.purple { border-left: 6px solid var(--hl-piece-purple); }
+
+/* ---------- the other numbers ---------- */
+
+.fields { display: grid; gap: var(--hl-space-2) var(--hl-space-4); grid-template-columns: 1fr 1fr; }
+.fields label { align-items: center; color: var(--hl-text); display: flex; font-size: var(--hl-text-md); justify-content: space-between; }
+.fields select { width: 66px; }
+.fields label.wide { grid-column: 1 / -1; }
+.fields label.wide select { width: 176px; }
+
+/* ---------- the answer ---------- */
+
+.message {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-md);
+  line-height: 1.4;
+  margin: var(--hl-space-6) 0 0;
+  min-height: 1.4em;
+  text-align: center;
+}
+
+.message span { display: block; }
+.message.invalid { color: var(--hl-danger); }
+.message.hl-sr-only + .best { margin-top: var(--hl-space-6); }
+
+/* Best move: a panel edged in green. */
+.best {
+  background: var(--hl-success-soft);
+  border: 1px solid color-mix(in srgb, var(--hl-success) 45%, transparent);
+  border-radius: var(--hl-radius-lg);
+  margin-top: var(--hl-space-3);
+  padding: var(--hl-space-3) var(--hl-space-4);
+}
+
+.best .label {
+  color: var(--hl-success);
+  font-size: var(--hl-text-xs, 12px);
+  font-weight: var(--hl-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.best .trick { color: var(--hl-ink); font-size: 22px; font-weight: var(--hl-weight-bold); margin: 2px 0 4px; }
+.best ul { color: var(--hl-text); font-size: var(--hl-text-md); line-height: 1.45; margin: 6px 0 0; padding-left: 18px; }
+.best li { margin-bottom: 4px; }
+.stats { color: var(--hl-muted); font-size: var(--hl-text-sm); }
+
+.chip { border-radius: 50%; display: inline-block; height: 12px; margin-right: 8px; vertical-align: 1px; width: 12px; }
+.chip.red { background: var(--hl-piece-red); }
+.chip.green { background: var(--hl-piece-green); }
+.chip.blue { background: var(--hl-piece-blue); }
+.chip.yellow { background: var(--hl-piece-yellow); }
+.chip.purple { background: var(--hl-piece-purple); }
+.chip.score { background: var(--hl-success); }
+
+.minor { display: flex; gap: 6px; justify-content: center; margin-top: var(--hl-space-5); }
+.minor button { height: var(--hl-control-h-sm, 28px); font-size: var(--hl-text-sm); }
