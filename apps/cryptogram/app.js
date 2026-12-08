@@ -33,6 +33,8 @@ let complete = true;    // whether the last search looked at everything
 let solving = null;     // { stop, started, nodes } while a search runs
 let message = "";       // a one-off note in the status line
 
+const stopSolving = () => { if (solving) solving.stop = true; };
+
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -107,7 +109,7 @@ function render() {
   const key = currentKey();
   const clashes = C.clashes(key);
   const selves = state.allowSelf ? [] : C.selfMapped(key);
-  for (const input of document.querySelectorAll("input.plain")) {
+  for (const input of boxes()) {
     const c = input.dataset.c;
     const p = letterOf(c);
     if (input.value !== p.toUpperCase()) input.value = p.toUpperCase();
@@ -162,9 +164,11 @@ function setLetter(c, p) {
   render();
 }
 
+const boxes = () => [...boardEl.querySelectorAll("input.plain")];
+
 /** Move to the next box that still needs a letter. */
 function focusNext(from) {
-  const inputs = [...boardEl.querySelectorAll("input.plain")];
+  const inputs = boxes();
   const start = inputs.indexOf(from);
   if (start < 0) return;
   for (let k = 1; k <= inputs.length; k++) {
@@ -185,7 +189,7 @@ function onLetterInput(e) {
 function onLetterKey(e) {
   const input = e.target;
   if (!input.matches("input.plain")) return;
-  const inputs = [...boardEl.querySelectorAll("input.plain")];
+  const inputs = boxes();
   const i = inputs.indexOf(input);
   if (e.key === "ArrowRight" && i < inputs.length - 1) { e.preventDefault(); inputs[i + 1].focus(); }
   else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); inputs[i - 1].focus(); }
@@ -195,11 +199,11 @@ function onLetterKey(e) {
 /* ---------- solving ---------- */
 
 /**
- * Search in short slices so the page keeps responding. `then` gets the
- * answers; with none given, the likeliest answer fills the board.
+ * Search in short slices so the page keeps responding, then fill the board
+ * with the likeliest answer. Tapped again while it runs, it stops.
  */
-function solve(then) {
-  if (solving) { solving.stop = true; return; }
+function solve() {
+  if (solving) return stopSolving();
   if (!dict) return;
   message = "";
   state.shown = true;
@@ -236,8 +240,7 @@ function solve(then) {
     answers = result.solutions || [];
     complete = !!result.complete;
     answerIndex = 0;
-    if (then) then(result);
-    else if (answers.length) showAnswer(0);
+    if (answers.length) showAnswer(0);
     else {
       message = result.error === "failed" ? "Something went wrong while solving." : "No answer found with these letters.";
       render();
@@ -263,12 +266,17 @@ function showAnswer(i) {
 
 /* ---------- puzzles ---------- */
 
-function setPuzzle(text) {
+/**
+ * A new or changed puzzle: its old answers go, and nothing shows below the
+ * buttons till Solve. Letters typed on the board are kept while editing.
+ */
+function setPuzzle(text, keepGuesses = false) {
+  stopSolving();
   state.text = text;
-  state.guesses = {};
+  if (!keepGuesses) state.guesses = {};
   state.solved = {};
   state.shown = false;
-  puzzleEl.value = text;
+  if (puzzleEl.value !== text) puzzleEl.value = text;
   message = "";
   dropAnswers();
   save();
@@ -281,14 +289,12 @@ let lastQuote = null;
 /** A saying, scrambled with a random key in which no letter stands for itself. */
 function newExample() {
   if (solving) return;
-  const pick = W.QUOTES;
   let quote;
-  do { quote = pick[Math.floor(Math.random() * pick.length)]; }
-  while (pick.length > 1 && quote === lastQuote);
+  do quote = W.QUOTES[Math.floor(Math.random() * W.QUOTES.length)];
+  while (quote === lastQuote);
   lastQuote = quote;
   const plain = quote.text + (quote.by ? " — " + quote.by : "");
-  const key = C.randomKey();
-  setPuzzle(C.encrypt(plain, key).toUpperCase());
+  setPuzzle(C.encrypt(plain, C.randomKey()).toUpperCase());
 }
 
 /* ---------- start ---------- */
@@ -298,22 +304,12 @@ puzzleEl.value = state.text;
 buildBoard();
 render();
 
-puzzleEl.addEventListener("input", () => {
-  if (solving) solving.stop = true;
-  state.text = puzzleEl.value;
-  state.solved = {};
-  state.shown = false; // a new puzzle: nothing below the buttons till Solve
-  message = "";
-  dropAnswers();
-  save();
-  buildBoard();
-  render();
-});
+puzzleEl.addEventListener("input", () => setPuzzle(puzzleEl.value, true));
 boardEl.addEventListener("input", onLetterInput);
 boardEl.addEventListener("keydown", onLetterKey);
 boardEl.addEventListener("focusin", (e) => { if (e.target.matches("input.plain")) e.target.select(); });
 solveEl.addEventListener("click", () => solve());
-$("clear-puzzle").addEventListener("click", () => { if (solving) solving.stop = true; setPuzzle(""); });
+$("clear-puzzle").addEventListener("click", () => setPuzzle(""));
 $("example").addEventListener("click", newExample);
 $("prev").addEventListener("click", () => showAnswer(answerIndex - 1));
 $("next").addEventListener("click", () => showAnswer(answerIndex + 1));

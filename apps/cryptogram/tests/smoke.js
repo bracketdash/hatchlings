@@ -168,6 +168,7 @@
     eq("no solved message", status(), "");
     check("solver letters are marked as the solver's", tiles(cipherOf(k, "t"))[0].classList.contains("solver"));
     eq("button is Solve again", $("#solve").textContent, "Solve");
+    check("every box is filled in", !shown().includes("_"));
     check("every answer follows the rules", app().answers.every((a) => C().clashes(a.key).size === 0 && C().selfMapped(a.key).length === 0));
   });
 
@@ -214,6 +215,10 @@
     await settle();
     setText(app().state.text + " X");
     check("editing the puzzle hides the board till Solve", $("#results").hidden);
+    type(tiles(app().state.text[0])[0], "q");
+    setText(app().state.text + "X");
+    eq("letters typed on the board are kept while editing", app().state.guesses[app().state.text[0]], "q");
+    eq("but the solver's letters go", Object.keys(app().state.solved).length, 0);
     click($("#clear-puzzle"));
     eq("Clear empties the puzzle", [$("#puzzle").value, $$("#board .tile").length], ["", 0]);
   });

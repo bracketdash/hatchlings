@@ -13,6 +13,15 @@ give me|tell me|let me|help me|show me|for me|to me|with me|of a|in a|as a|with 
 will be|would be|can be|must be|should be|could be|may be|might be|has been|have been|had been|is not|was not|do not
 and the|and i|but i|that is|that the|this is|what is|who is|all the|one of|out of|is to|is only|only to|not to
 from the|by the|at the|with the|into the|over the|than the|is in|in my|of my|of his|of her|in his|in her
+if you|if i|if we|if it|if he|if she|if they|if the|has a|had a|have a|is no|no one|like a|like the|a little|a lot|a few
+as the|as it|as well|so much|so that|such a|i can|i do|you do|you will|do you|are you|can you|will you|it will|we can
+we will|they will|he had|she had|at all|at least|at last|in fact|of course|and a|but the|but not|not the|not a|is it
+was it|of all|of their|of our|of your|of this|of that|in this|in that|in your|in our|to it|to you|to his|to her
+to their|on a|for a|for you|for it|by a|at a|from a|with his|with her|with you|about the|about it|what you|what i
+when you|when i|when the|where the|how to|how much|how many|more than|less than|rather than|each other|the same
+the first|the best|the most|the world|the way|the end|the one|a man|a good|a great|a new|all of|some of|most of
+part of|kind of|because of|in order|is that|was that|that you|that i|that it|that he|that we|you can't|i don't
+it's a|it's not|is all|is what|it has|he has|she has|no man|no more|never be|always be|not be|to know|to love|to live
 `.split(/[|\n]/).map((p) => p.trim()).filter(Boolean);
 
   // Proverbs and short public-domain quotations. "by" is blank for proverbs.

@@ -128,6 +128,16 @@ eq("but it can when allowed", C.decode("THE", selfOk.solutions[0].key), "the");
 const named = C.encrypt("hello zxqv", shiftKey(7));
 const nres = C.solve(named, { dict: tiny });
 eq("a word it doesn't know doesn't block the rest", C.decode(named, nres.solutions[0].key).slice(0, 5), "hello");
+check("its letters still get a best guess: no gaps", nres.solutions.every((s) => !C.decode(named, s.key).includes("_")));
+check("and the guesses follow the rules", nres.solutions.every((s) => keyIsLegal(s.key)));
+// Guesses go to the most used letters left, most used cipher letter first: E, T, A, O, ...
+const guessed = C.solve("QQQ R", { dict: C.buildDictionary() }).solutions[0].key;
+eq("the most used cipher letter gets E", C.decode("QQQ R", guessed), "eee t");
+const notSelf = C.solve("E", { dict: C.buildDictionary() }).solutions[0].key;
+eq("a guess never makes a letter itself by the usual rules", C.decode("E", notSelf), "t");
+eq("unless allowed", C.decode("E", C.solve("E", { dict: C.buildDictionary(), allowSelf: true }).solutions[0].key), "e");
+const taken = C.solve("QR", { dict: C.buildDictionary(), fixed: { R: "e" } }).solutions[0].key;
+eq("a guess skips letters already used", C.decode("QR", taken), "te");
 
 const pair = C.solve(C.encrypt("to be", shiftKey(9)), { dict: tiny });
 eq("a common pair wins a tie (TO BE, not TO WE)", C.decode(C.encrypt("to be", shiftKey(9)), pair.solutions[0].key), "to be");
@@ -147,6 +157,7 @@ const steps = C.solveSteps(catMat, { dict: tiny, yieldEvery: 1 });
 const first = steps.next();
 check("solveSteps yields progress", !first.done && typeof first.value.nodes === "number");
 eq("an empty puzzle has one empty answer", C.solve("", { dict: tiny }).solutions.map((s) => s.key), [C.BLANK_KEY]);
+check("only letters in the puzzle are guessed", C.solve("QR", { dict: C.buildDictionary() }).solutions[0].key.replace(/\./g, "").length === 2);
 eq("punctuation only", C.solve("!!! ...", { dict: tiny }).solutions.map((s) => s.key), [C.BLANK_KEY]);
 
 /* ---------- the example puzzles ---------- */
@@ -158,6 +169,7 @@ check("some short examples", lengths.filter((n) => n <= 40).length >= 8);
 check("some long examples", lengths.filter((n) => n >= 60).length >= 5);
 check("contractions are all words with one apostrophe", W.CONTRACTIONS.every((w) => /^[a-z]+'[a-z]+$/.test(w)));
 check("pairs are two words", W.PAIRS.every((p) => /^[a-z']+ [a-z']+$/.test(p)));
+check("pairs are distinct", new Set(W.PAIRS).size === W.PAIRS.length, W.PAIRS.filter((p, i) => W.PAIRS.indexOf(p) !== i));
 
 /* ---------- the real word lists ---------- */
 const dict = dictionary();
@@ -183,6 +195,7 @@ for (const q of longOnes) {
   if (rankOf(t) === 0) rightFirst++;
   else console.log("  long example not first: " + C.decode(t.cipherText, t.r.solutions[0].key));
   check("answers follow the rules: " + q.text.slice(0, 30), t.r.solutions.every((s) => keyIsLegal(s.key)));
+  check("answers have no gaps: " + q.text.slice(0, 30), t.r.solutions.every((s) => !C.decode(t.cipherText, s.key).includes("_")));
 }
 check("long examples solve right first time (at least all but one)", rightFirst >= longOnes.length - 1, { rightFirst, of: longOnes.length });
 
@@ -197,16 +210,19 @@ check("long examples solve right first time (at least all but one)", rightFirst 
 }
 
 if (process.env.ALL) {
-  let first = 0, top5 = 0, slow = 0;
+  let first = 0, top5 = 0, slow = 0, gaps = 0;
   for (const q of W.QUOTES) {
     const t = timed(q);
     const k = rankOf(t);
     if (k === 0) first++;
     if (k >= 0 && k < 5) top5++;
     if (t.ms > 12000) slow++;
+    if (t.r.solutions.some((s) => C.decode(t.cipherText, s.key).includes("_"))) gaps++;
   }
   console.log(`  all examples: ${first} right first, ${top5} in the top 5, of ${W.QUOTES.length}; ${slow} over 12 s`);
-  check("most examples have the answer in the top 5", top5 >= Math.floor(W.QUOTES.length * 0.65), { top5 });
+  check("most examples have the answer in the top 5", top5 >= Math.floor(W.QUOTES.length * 0.75), { top5 });
+  check("most examples come out right first time", first >= Math.floor(W.QUOTES.length * 0.65), { first });
+  eq("no example has an answer with gaps", gaps, 0);
 }
 
 console.log(passed + " passed, " + failed + " failed");

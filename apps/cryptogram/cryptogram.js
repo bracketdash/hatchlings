@@ -195,7 +195,7 @@
    * best answers so far (as does reaching maxNodes).
    */
   function* solveSteps(text, opts = {}) {
-    const { dict, fixed = {}, allowSelf = false, maxSolutions = 8, maxNodes = 200000, yieldEvery = 300, shouldStop = null } = opts;
+    const { dict, fixed = {}, allowSelf = false, maxSolutions = 12, maxNodes = 200000, yieldEvery = 300, shouldStop = null } = opts;
     const c2p = new Array(26).fill(-1);
     const p2c = new Array(26).fill(-1);
     const fixedKey = keyFrom(fixed);
@@ -334,7 +334,7 @@
     // the same way and put the best first.
     const finished = [];
     for (const { key } of best) {
-      const done = finishKey(dict, items, key, allowSelf);
+      const done = finishKey(dict, items, letters, key, allowSelf);
       if (!finished.some((f) => f.key === done)) finished.push({ key: done, cost: scoreKey(dict, items, letters, done, sequence) });
     }
     finished.sort((a, b) => a.cost - b.cost);
@@ -366,8 +366,8 @@
     return Math.round(total * 100) / 100;
   }
 
-  /** Fill in letters a key leaves blank, word by word, with the cheapest reading that fits. */
-  function finishKey(dict, items, key, allowSelf) {
+  /** Fill in letters a key leaves blank, word by word, with the cheapest reading that fits, then guess the rest. */
+  function finishKey(dict, items, letters, key, allowSelf) {
     const k = key.split("");
     const used = new Set(k.filter((p) => p !== "."));
     const open = items.filter((it) => [...it.cipher].some((ch) => ch !== "'" && k[code(ch)] === "."));
@@ -392,7 +392,28 @@
         if (ch !== "'" && k[code(ch)] === ".") { k[code(ch)] = reading[0][i]; used.add(reading[0][i]); }
       }
     }
-    return k.join("");
+    return guessRest(k, letters, used, allowSelf).join("");
+  }
+
+  // Plain letters, most used in English first.
+  const BY_FREQ = [...Array(26).keys()].sort((a, b) => LETTER_FREQ[b] - LETTER_FREQ[a]);
+
+  /**
+   * Letters no word could settle (often in a name) get a best guess, so no
+   * answer has gaps: the most used cipher letter left gets the most used
+   * plain letter left. `k` is a key as an array; it is changed and returned.
+   */
+  function guessRest(k, letters, used, allowSelf) {
+    const open = [];
+    for (let c = 0; c < 26; c++) if (letters[c] && k[c] === ".") open.push(c);
+    open.sort((a, b) => letters[b] - letters[a] || a - b);
+    for (const c of open) {
+      const p = BY_FREQ.find((q) => !used.has(String.fromCharCode(97 + q)) && (allowSelf || q !== c));
+      if (p === undefined) continue;
+      k[c] = String.fromCharCode(97 + p);
+      used.add(k[c]);
+    }
+    return k;
   }
 
   /** Run the whole search at once (for tests and small puzzles). */
