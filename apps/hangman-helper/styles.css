@@ -1,0 +1,96 @@
+/* Hangman Helper: only what's particular to this app.
+   The frame, fields and colours come from hatchlings.css. */
+
+textarea {
+  font-size: 20px;
+  resize: none;
+  text-align: center;
+}
+
+.letters-head {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+  margin: var(--hl-space-5) 0 var(--hl-space-2);
+}
+
+.letters-head > * {
+  margin: 0;
+}
+
+/* The alphabet: each key shows a letter and its chance of being on the board. */
+.letters {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(7, 1fr);
+  user-select: none;
+}
+
+.letterbox {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  box-shadow: var(--hl-shadow-sm);
+  color: var(--hl-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  height: auto;
+  justify-content: center;
+  min-height: 46px;
+  padding: var(--hl-space-1) 0;
+}
+
+.letterbox:hover:not(.on-board) {
+  background: var(--hl-surface-2);
+}
+
+.letter {
+  font-size: var(--hl-text-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.probability {
+  color: var(--hl-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-medium);
+}
+
+/* Already on the board: nothing to guess. */
+.letterbox.on-board {
+  background: var(--hl-surface-2);
+  border-color: var(--hl-line);
+  box-shadow: none;
+  color: var(--hl-faint);
+  cursor: default;
+}
+
+/* Tried and missed. */
+.letterbox.crossed-off {
+  background: var(--hl-surface-2);
+  border-color: var(--hl-line);
+  box-shadow: none;
+  color: var(--hl-faint);
+}
+
+.crossed-off > .letter {
+  text-decoration: line-through;
+}
+
+/* The helper's pick. */
+.letterbox.suggested,
+.letterbox.suggested:hover:not(.on-board) {
+  background: var(--hl-accent);
+  border-color: var(--hl-accent);
+  color: var(--hl-accent-text);
+}
+
+.letterbox.suggested > .probability {
+  color: inherit;
+  opacity: 0.85;
+}

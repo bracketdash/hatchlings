@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hangman Helper</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Hangman Helper</h1>
+      </div>
+      <div class="container">
+        <label class="hl-field">
+          <span class="hl-field__label">The board</span>
+          <textarea
+            class="hl-input-puzzle"
+            maxlength="60"
+            rows="2"
+            placeholder="PL?CEH?LDER B??RD F?R EX?MPLE"
+          ></textarea>
+          <span class="hl-hint">Type ? or _ for each blank.</span>
+        </label>
+        <div class="letters-head">
+          <span class="hl-label">Letters</span>
+          <span class="hl-hint">Tap a letter you've tried to cross it off</span>
+        </div>
+        <div class="letters"></div>
+      </div>
+    </main>
+    <script src="compressedTrie.js"></script>
+    <script src="words-ranked.js"></script>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+const H = window.HangmanSolver;
+const boardTextarea = document.querySelector("textarea");
+const lettersBox = document.querySelector(".letters");
+
+const alphabet = H.LETTERS.split("");
+
+const CROSSED = "crossed-off";
+const ONBOARD = "on-board";
+const SUGGESTED = "suggested";
+
+let dict = null;
+let advice = null; // the solver's last answer, for the tests
+
+renderLetters();
+
+boardTextarea.addEventListener("input", handleBoardChange);
+
+// Unpacking the word lists takes a moment: let the page show first.
+setTimeout(() => {
+  dict = H.buildDictionary({
+    all: H.decompress(compressedTrie),
+    ranked: window.HANGMAN_WORDS_RANKED.split(" "),
+    contractions: H.CONTRACTIONS,
+  });
+  checkBoard();
+}, 5);
+
+/** Show each open letter's chance of being somewhere on the board, and suggest the best guess. */
+function checkBoard() {
+  const letterBoxes = Array.from(lettersBox.children);
+  const crossed = [];
+  letterBoxes.forEach((letterbox, index) => {
+    letterbox.classList.remove(SUGGESTED);
+    letterbox.querySelector(".probability").innerHTML = "-";
+    if (letterbox.classList.contains(CROSSED)) crossed.push(alphabet[index]);
+  });
+  advice = null;
+  if (!dict || !boardTextarea.value.includes("?")) return;
+  advice = H.analyze(dict, boardTextarea.value, crossed);
+  alphabet.forEach((letter, index) => {
+    const odds = advice.letters[letter];
+    if (!odds || odds.p < 0.0005) return;
+    letterBoxes[index].querySelector(".probability").innerHTML = (odds.p * 100).toFixed(1) + "%";
+  });
+  if (advice.best) letterBoxes[alphabet.indexOf(advice.best)].classList.add(SUGGESTED);
+}
+
+function handleClickLetter({ target }) {
+  const letterbox = target.closest(".letterbox");
+  if (letterbox.classList.contains(ONBOARD)) return;
+  letterbox.classList.toggle(CROSSED);
+  checkBoard();
+}
+
+function handleBoardChange() {
+  const uppercased = boardTextarea.value.toUpperCase().replace(/_/g, "?");
+  if (boardTextarea.value !== uppercased) {
+    const at = boardTextarea.selectionStart;
+    boardTextarea.value = uppercased;
+    boardTextarea.setSelectionRange(at, at);
+  }
+  const letterBoxes = Array.from(lettersBox.children);
+  alphabet.forEach((letter, index) => {
+    if (uppercased.includes(letter.toUpperCase())) {
+      letterBoxes[index].classList.add(ONBOARD);
+      letterBoxes[index].classList.remove(CROSSED);
+    } else {
+      letterBoxes[index].classList.remove(ONBOARD);
+    }
+  });
+  checkBoard();
+}
+
+function renderLetters() {
+  let markup = "";
+  alphabet.forEach((letter) => {
+    markup += `<button type="button" class="letterbox"><span class="letter">${letter}</span><span class="probability">-</span></button>`;
+  });
+  lettersBox.innerHTML = markup;
+  Array.from(lettersBox.children).forEach((letterbox) => {
+    letterbox.addEventListener("click", handleClickLetter);
+  });
+}
+
+window.HangmanApp = {
+  checkBoard,
+  get dict() { return dict; },
+  get advice() { return advice; },
+};
