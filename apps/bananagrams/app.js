@@ -7,7 +7,7 @@ const boardBox = document.getElementById("board");
 const trayBox = document.getElementById("tray");
 const messageBox = document.getElementById("message");
 
-const dictionary = createDictionary(compressedTrie);
+const dictionary = createDictionary(HLWords.packed("bananagrams"));
 
 const MESSAGES = {
   [STEP_SOLVED]: "Solved!",

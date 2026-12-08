@@ -432,8 +432,8 @@ allowSelfEl.addEventListener("change", () => {
 setTimeout(() => {
   try {
     dict = C.buildDictionary({
-      all: C.decompress(window.CRYPTOGRAM_WORDS_ALL),
-      ranked: window.CRYPTOGRAM_WORDS_RANKED.split(" "),
+      all: HLWords.list("all"),
+      ranked: HLWords.list("ranked"),
       contractions: W.CONTRACTIONS,
       pairs: W.PAIRS,
     });

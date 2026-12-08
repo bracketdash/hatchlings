@@ -1,40 +1,5 @@
-function decompress(compressed) {
-  const words = [];
-  const places = compressed
-    .split(";")
-    .map((place) =>
-      place
-        .match(/([a-z])([0-9]+)?/g)
-        .map((match) => [
-          match[0],
-          match.length > 1 ? parseInt(match.slice(1)) : 1,
-        ])
-    );
-  const counts = [
-    [0, 0],
-    [0, 0],
-    [0, 0],
-    [0, 0],
-    [0, 0],
-  ];
-  places[0].forEach(([char, num]) => {
-    for (let a = 0; a < num; a++) {
-      let word = char;
-      for (let b = 1; b < 5; b++) {
-        word += places[b][counts[b][0]][0];
-        counts[b][1]++;
-        if (counts[b][1] >= places[b][counts[b][0]][1]) {
-          counts[b][1] = 0;
-          counts[b][0]++;
-        }
-      }
-      words.push(word);
-    }
-  });
-  return words.map((w) => w.split("").reverse().join(""));
-}
-
-const words = decompress(compressed);
+// The answer list, shared from words/ (loaded before this file).
+const words = HLWords.list("wordle");
 
 // The colours Wordle shows for `guess` when the answer is `answer`. Greens are
 // marked first; each other letter turns yellow only while the answer still has

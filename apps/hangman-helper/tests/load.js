@@ -1,19 +1,10 @@
 /* Load the word lists the way the page does, for tests and simulations. */
-const fs = require("fs");
-const path = require("path");
+const HLWords = require("../../../words/words.js");
 const H = require("../solver.js");
 
-const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf-8");
-
-let all = null;
 let dict = null;
-function allWords() {
-  if (!all) all = H.decompress(read("compressedTrie.js").match(/const compressedTrie = "(.*)";/)[1]);
-  return all;
-}
-function rankedWords() {
-  return read("words-ranked.js").match(/window\.HANGMAN_WORDS_RANKED = "(.*)";/)[1].split(" ");
-}
+const allWords = () => HLWords.list("all");
+const rankedWords = () => HLWords.list("ranked");
 function dictionary() {
   if (!dict) dict = H.buildDictionary({ all: allWords(), ranked: rankedWords(), contractions: H.CONTRACTIONS });
   return dict;

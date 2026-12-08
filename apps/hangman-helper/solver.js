@@ -33,32 +33,11 @@
     exactMax: 12,     // search every line of play once this few words fit
     endgameMax: 300,  // look ahead (likeliest letter after the first guess) once this few fit
   };
-  const CONTRACTIONS = `
-don't doesn't didn't can't couldn't won't wouldn't shouldn't isn't aren't wasn't weren't hasn't haven't
-hadn't i'm i've i'll i'd you're you've you'll you'd he's he'll he'd she's she'll she'd it's it'll we're
-we've we'll we'd they're they've they'll they'd that's there's what's who's let's here's where's ain't
-o'clock mustn't needn't`.trim().split(/\s+/); // letters this close in hit chance are told apart by what they'd tell you
+  // Shared with the other word apps: words/words.js.
+  const CONTRACTIONS = (root.HLWords || require("../../words/words.js")).CONTRACTIONS;
 
   /* ---------- word lists ---------- */
 
-  /** Unpack a word list made by bracketdash/wordlist's compress.js. */
-  function decompress(compressed) {
-    let s = compressed;
-    s = s.replace(/([A-Z])/g, (c) => c.toLowerCase() + "$");
-    s = s.replace(/([a-z])/g, '"$1":{');
-    s = s.replace(/([0-9]+)/g, "$1,").slice(0, -1);
-    s = s.replace(/\$([^0-9])/g, "$,$1");
-    s = s.replace(/([0-9]+)/g, (c) => "}".repeat(parseInt(c, 10)));
-    s = s.replaceAll("$", '"$":1');
-    const words = [];
-    const stack = [[JSON.parse(s), ""]];
-    while (stack.length) {
-      const [node, prefix] = stack.pop();
-      if (node.$) words.push(prefix);
-      for (const ch in node) if (ch !== "$") stack.push([node[ch], prefix + ch]);
-    }
-    return words;
-  }
 
   /**
    * Build the dictionary: `ranked` is the most used words, most used first;
@@ -317,7 +296,7 @@ o'clock mustn't needn't`.trim().split(/\s+/); // letters this close in hit chanc
     return result;
   }
 
-  const api = { LETTERS, COSTS, TUNING, CONTRACTIONS, LETTER_FREQ, decompress, buildDictionary, readBoard, matches, guessChance, analyzeWord, planEndgame, analyze };
+  const api = { LETTERS, COSTS, TUNING, CONTRACTIONS, LETTER_FREQ, buildDictionary, readBoard, matches, guessChance, analyzeWord, planEndgame, analyze };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.HangmanSolver = api;
 })(this);

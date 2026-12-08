@@ -18,8 +18,8 @@ boardTextarea.addEventListener("input", handleBoardChange);
 // Unpacking the word lists takes a moment: let the page show first.
 setTimeout(() => {
   dict = H.buildDictionary({
-    all: H.decompress(compressedTrie),
-    ranked: window.HANGMAN_WORDS_RANKED.split(" "),
+    all: HLWords.list("all"),
+    ranked: HLWords.list("ranked"),
     contractions: H.CONTRACTIONS,
   });
   checkBoard();

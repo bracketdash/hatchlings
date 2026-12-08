@@ -68,22 +68,6 @@ check("no letter of the cryptogram is itself",
 check("same letter, same cipher letter, every time",
   [...plain.toLowerCase()].every((ch, i) => [...plain.toLowerCase()].every((d, j) => (ch === d) === (cipher[i] === cipher[j]))));
 
-/* ---------- word lists ---------- */
-// Pack words the way bracketdash/wordlist's compress.js does, to check unpacking.
-function compress(words) {
-  const trie = {};
-  for (const w of words) {
-    let node = trie;
-    for (const ch of w) node = node[ch] = node[ch] || {};
-    node.$ = 1;
-  }
-  let s = JSON.stringify(trie);
-  s = s.replace(/"([a-z])":{/g, "$1").replaceAll('"$":1', "$").replace(/(\}+)/g, (c) => c.length);
-  s = s.replace(/([0-9]+),/g, "$1").replaceAll("$,", "$").replace(/([a-z])\$/g, (_, c) => c.toUpperCase());
-  return s;
-}
-const sample = ["a", "an", "ant", "be", "bee", "zoo"];
-eq("unpacking a word list", C.decompress(compress(sample)).sort(), sample);
 
 const tiny = C.buildDictionary({
   ranked: ["the", "a", "to", "be", "we", "is", "of", "it", "and", "hello", "world", "cat", "hat", "bat", "sat", "on", "mat"],

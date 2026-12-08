@@ -1,7 +1,7 @@
-/* Make words-ranked.js from a word-frequency list such as en_50k.txt from
+/* Make words/data/ranked.js from a word-frequency list such as en_50k.txt from
  * https://github.com/hermitdave/FrequencyWords (content CC BY-SA 4.0):
  *
- *   node tools/build-ranked.js path/to/en_50k.txt
+ *   node words/tools/build-ranked.js path/to/en_50k.txt
  *
  * Each line is "word count", most used first. The output keeps that order,
  * leaving out stray letters and pieces of split contractions.
@@ -11,7 +11,7 @@ const path = require("path");
 
 const source = process.argv[2];
 if (!source) {
-  console.error("Usage: node tools/build-ranked.js en_50k.txt");
+  console.error("Usage: node words/tools/build-ranked.js en_50k.txt");
   process.exit(1);
 }
 const SKIP = new Set(["s", "t", "m", "d", "ll", "re", "ve", "don", "didn", "doesn", "isn", "wasn", "aren", "weren",
@@ -26,6 +26,6 @@ for (const line of fs.readFileSync(source, "utf-8").split(/\r?\n/)) {
   words.push(w);
 }
 const out = "/* Most used English words, most used first. From hermitdave/FrequencyWords (en_50k, CC BY-SA 4.0). */\n" +
-  'window.CRYPTOGRAM_WORDS_RANKED = "' + words.join(" ") + '";\n';
-fs.writeFileSync(path.join(__dirname, "..", "words-ranked.js"), out);
-console.log(`words-ranked.js: ${words.length} words, ${Math.round(out.length / 1024)} KB`);
+  '(globalThis.HLWordData = globalThis.HLWordData || {}).ranked = "' + words.join(" ") + '";\n';
+fs.writeFileSync(path.join(__dirname, "..", "data", "ranked.js"), out);
+console.log(`ranked.js: ${words.length} words, ${Math.round(out.length / 1024)} KB`);

@@ -41,24 +41,6 @@
 
   /* ---------- word lists ---------- */
 
-  /** Unpack a word list made by bracketdash/wordlist's compress.js. */
-  function decompress(compressed) {
-    let s = compressed;
-    s = s.replace(/([A-Z])/g, (c) => c.toLowerCase() + "$");
-    s = s.replace(/([a-z])/g, '"$1":{');
-    s = s.replace(/([0-9]+)/g, "$1,").slice(0, -1);
-    s = s.replace(/\$([^0-9])/g, "$,$1");
-    s = s.replace(/([0-9]+)/g, (c) => "}".repeat(parseInt(c, 10)));
-    s = s.replaceAll("$", '"$":1');
-    const words = [];
-    const stack = [[JSON.parse(s), ""]];
-    while (stack.length) {
-      const [node, prefix] = stack.pop();
-      if (node.$) words.push(prefix);
-      for (const ch in node) if (ch !== "$") stack.push([node[ch], prefix + ch]);
-    }
-    return words;
-  }
 
   /**
    * Build the dictionary the solver uses. `ranked` is the most used words,
@@ -426,7 +408,7 @@
 
   const api = {
     ALPHABET, BLANK_KEY, COSTS, LETTER_COST,
-    decompress, buildDictionary, clean, words, patternOf, candidatesFor, candidatesForWord,
+    buildDictionary, clean, words, patternOf, candidatesFor, candidatesForWord,
     letterCounts, keyFrom, clashes, selfMapped, decode, randomKey, encrypt, solveSteps, solve,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

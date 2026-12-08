@@ -1,13 +1,9 @@
-/* Contractions the solver knows, and the sayings used for example puzzles. */
+/* The contractions the solver knows (from words/), common word pairs, and the sayings used for example puzzles. */
 (function (root) {
   "use strict";
 
-  const CONTRACTIONS = `
-don't doesn't didn't can't couldn't won't wouldn't shouldn't isn't aren't wasn't weren't hasn't haven't
-hadn't i'm i've i'll i'd you're you've you'll you'd he's he'll he'd she's she'll she'd it's it'll we're
-we've we'll we'd they're they've they'll they'd that's there's what's who's let's here's where's ain't
-o'clock mustn't needn't
-`.trim().split(/\s+/);
+  // The contractions are shared with the other word apps: words/words.js.
+  const CONTRACTIONS = (root.HLWords || require("../../words/words.js")).CONTRACTIONS;
 
   // Very common pairs of words, to choose between answers that read equally well word by word.
   const PAIRS = `

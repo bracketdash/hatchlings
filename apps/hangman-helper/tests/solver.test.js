@@ -22,21 +22,6 @@ eq("empty board", H.readBoard("").words, []);
 eq("null board", H.readBoard(null).words, []);
 eq("blank lines and extra spaces", H.readBoard("  ??  \n  A  ").words, ["??", "a"]);
 
-/* ---------- word lists ---------- */
-function compress(words) {
-  const trie = {};
-  for (const w of words) {
-    let node = trie;
-    for (const ch of w) node = node[ch] = node[ch] || {};
-    node.$ = 1;
-  }
-  let s = JSON.stringify(trie);
-  s = s.replace(/"([a-z])":{/g, "$1").replaceAll('"$":1', "$").replace(/(\}+)/g, (c) => c.length);
-  s = s.replace(/([0-9]+),/g, "$1").replaceAll("$,", "$").replace(/([a-z])\$/g, (_, c) => c.toUpperCase());
-  return s;
-}
-const sample = ["a", "an", "ant", "be", "bee", "zoo"];
-eq("unpacking a word list", H.decompress(compress(sample)).sort(), sample);
 
 const tiny = H.buildDictionary({
   ranked: ["the", "and", "cat", "hat", "bat", "mat", "sat", "rat", "pat", "vat", "hello", "help"],

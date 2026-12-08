@@ -7,7 +7,9 @@ const root = path.join(__dirname, "..");
 const sandbox = { module: { exports: {} } };
 vm.createContext(sandbox);
 vm.runInContext(
-  fs.readFileSync(path.join(root, "compressed.js"), "utf8") +
+  fs.readFileSync(path.join(root, "../../words/data/wordle.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "../../words/words.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "solver.js"), "utf8"),
   sandbox
