@@ -11,7 +11,7 @@
 
   const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9+ ]+/g, " ");
 
-  // Everything a tile can be found by: its name, its one-liner, its keywords and its category.
+  // Everything a tile can be found by: its name, its keywords and its category.
   const apps = sections.flatMap((section) => {
     const category = section.querySelector("h2").textContent;
     return [...section.querySelectorAll(".hl-app")].map((tile) => ({
