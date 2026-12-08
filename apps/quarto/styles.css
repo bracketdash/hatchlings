@@ -1,0 +1,159 @@
+/* Quarto Helper: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+.container {
+  user-select: none;
+}
+
+/* One line of help, matching the step you're on. */
+.step {
+  min-height: 2.8em;
+}
+
+.mode-selecting .step-placing,
+.mode-placing .step-selecting {
+  display: none;
+}
+
+/* ---------- board and pool ---------- */
+
+.board,
+.pool {
+  border-radius: var(--hl-radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 auto;
+  padding: 10px;
+  width: fit-content;
+}
+
+.board {
+  background: var(--hl-wood-edge);
+}
+
+.pool {
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+}
+
+.pool-label {
+  display: block;
+  margin: var(--hl-space-5) 0 var(--hl-space-2);
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.row div {
+  border-radius: var(--hl-radius);
+  height: 60px;
+  position: relative;
+  transition: background-color var(--hl-ease), box-shadow var(--hl-ease);
+  width: 60px;
+}
+
+.pool .row div {
+  height: 56px;
+  width: 56px;
+}
+
+/* A board square: a shallow round hollow in the wood. */
+.board .row div {
+  background: var(--hl-wood);
+}
+
+.board .row .empty::before {
+  border-radius: 50%;
+  box-shadow: inset 0 2px 3px rgb(74 58 34 / 0.22);
+  content: "";
+  inset: 8px;
+  position: absolute;
+}
+
+.mode-placing .board .row .empty {
+  cursor: pointer;
+}
+
+.mode-placing .board .row .empty:hover {
+  background: color-mix(in srgb, var(--hl-wood-edge) 35%, var(--hl-wood));
+}
+
+/* A piece already played leaves an empty spot in the pool. */
+.pool .row .empty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hl-line);
+}
+
+/* ---------- pieces: big or little, lime or orange, solid or hollow, square or round ---------- */
+
+.row div:not(.empty) {
+  cursor: pointer;
+}
+
+.row div:not(.empty)::after {
+  border: 4px solid;
+  content: "";
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.little::after {
+  border-radius: 4px;
+  height: 26px;
+  width: 26px;
+}
+
+.big::after {
+  border-radius: 6px;
+  height: 42px;
+  width: 42px;
+}
+
+.lime::after {
+  background: var(--hl-piece-lime);
+  border-color: var(--hl-piece-lime) !important;
+}
+
+.orange::after {
+  background: var(--hl-piece-orange);
+  border-color: var(--hl-piece-orange) !important;
+}
+
+.circle::after {
+  border-radius: 50% !important;
+}
+
+.hollow::after {
+  background: transparent !important;
+}
+
+.pool .row div:not(.empty):hover {
+  background: var(--hl-surface-3);
+}
+
+/* The piece in hand. */
+.pool .row .selected,
+.pool .row .selected:hover {
+  background: var(--hl-warning-soft);
+  box-shadow: inset 0 0 0 2px var(--hl-warning);
+}
+
+/* The AI's suggestion: a piece to hand over, or a square to place on. */
+.row .suggested,
+.mode-placing .board .row .empty.suggested {
+  box-shadow: inset 0 0 0 3px var(--hl-accent);
+}
+
+.pool .row .suggested {
+  background: var(--hl-accent-soft);
+}
+
+.mode-placing .board .row .empty.suggested {
+  background: color-mix(in srgb, var(--hl-accent) 22%, var(--hl-wood));
+}

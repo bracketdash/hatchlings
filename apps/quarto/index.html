@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quarto Helper</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Quarto Helper</h1>
+      </div>
+      <div class="container mode-selecting">
+        <p class="hl-lead step step-selecting">Tap the piece you've been given (or are giving). The ringed piece is the best one to hand over.</p>
+        <p class="hl-lead step step-placing">Now tap a square to place it. The ringed square is the best spot.</p>
+        <div class="board">
+          <div class="row">
+            <div class="empty"></div>
+            <div class="empty"></div>
+            <div class="empty"></div>
+            <div class="empty"></div>
+          </div>
+          <div class="row">
+            <div class="empty"></div>
+            <div class="empty"></div>
+            <div class="empty"></div>
+            <div class="empty"></div>
+          </div>
+          <div class="row">
+            <div class="empty"></div>
+            <div class="empty"></div>
+            <div class="empty"></div>
+            <div class="empty"></div>
+          </div>
+          <div class="row">
+            <div class="empty"></div>
+            <div class="empty"></div>
+            <div class="empty"></div>
+            <div class="empty"></div>
+          </div>
+        </div>
+        <span class="hl-label pool-label">Pieces left</span>
+        <div class="pool">
+          <div class="row">
+            <div class="little lime hollow square"></div>
+            <div class="little lime solid circle"></div>
+            <div class="little orange hollow square"></div>
+            <div class="little orange solid circle"></div>
+          </div>
+          <div class="row">
+            <div class="little lime solid square"></div>
+            <div class="little lime hollow circle"></div>
+            <div class="little orange solid square"></div>
+            <div class="little orange hollow circle"></div>
+          </div>
+          <div class="row">
+            <div class="big lime hollow square"></div>
+            <div class="big lime solid circle"></div>
+            <div class="big orange hollow square"></div>
+            <div class="big orange solid circle"></div>
+          </div>
+          <div class="row">
+            <div class="big lime solid square"></div>
+            <div class="big lime hollow circle"></div>
+            <div class="big orange solid square"></div>
+            <div class="big orange hollow circle"></div>
+          </div>
+        </div>
+        <div class="minniemax"></div>
+      </div>
+    </main>
+    <script src="minnie-max.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

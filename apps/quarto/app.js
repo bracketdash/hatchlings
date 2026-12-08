@@ -1,0 +1,267 @@
+const board = document.querySelectorAll(".board .row");
+const pool = document.querySelectorAll(".pool .row");
+
+const allPieces = [
+  ["llhs", "llsc", "lohs", "losc"],
+  ["llss", "llhc", "loss", "lohc"],
+  ["blhs", "blsc", "bohs", "bosc"],
+  ["blss", "blhc", "boss", "bohc"],
+];
+
+// Four in a row, column or diagonal that share at least one trait.
+function hasQuarto(board) {
+  const numRows = board.length;
+  const numCols = board[0].length;
+  const groupSize = 4;
+  const checkPositions = (positions) => {
+    const cells = positions.map(([r, c]) => board[r][c]);
+    if (cells.some((cell) => cell === "e")) return false;
+    for (let pos = 0; pos < cells[0].length; pos++) {
+      const letter = cells[0][pos];
+      if (cells.every((cell) => cell[pos] === letter)) {
+        return true;
+      }
+    }
+    return false;
+  };
+  for (let i = 0; i < numRows; i++) {
+    for (let j = 0; j <= numCols - groupSize; j++) {
+      const positions = Array.from({ length: groupSize }, (_, k) => [
+        i,
+        j + k,
+      ]);
+      if (checkPositions(positions)) return true;
+    }
+  }
+  for (let j = 0; j < numCols; j++) {
+    for (let i = 0; i <= numRows - groupSize; i++) {
+      const positions = Array.from({ length: groupSize }, (_, k) => [
+        i + k,
+        j,
+      ]);
+      if (checkPositions(positions)) return true;
+    }
+  }
+  for (let i = 0; i <= numRows - groupSize; i++) {
+    for (let j = 0; j <= numCols - groupSize; j++) {
+      const positions = Array.from({ length: groupSize }, (_, k) => [
+        i + k,
+        j + k,
+      ]);
+      if (checkPositions(positions)) return true;
+    }
+  }
+  for (let i = 0; i <= numRows - groupSize; i++) {
+    for (let j = groupSize - 1; j < numCols; j++) {
+      const positions = Array.from({ length: groupSize }, (_, k) => [
+        i + k,
+        j - k,
+      ]);
+      if (checkPositions(positions)) return true;
+    }
+  }
+  return false;
+}
+
+new MinnieMax({
+  el: document.querySelector(".minniemax"),
+  localStorageKey: "quartohelper",
+  initialMovesAhead: 4,
+  initialState: {
+    board: [
+      ["e", "e", "e", "e"],
+      ["e", "e", "e", "e"],
+      ["e", "e", "e", "e"],
+      ["e", "e", "e", "e"],
+    ],
+    selectedPiece: null,
+  },
+  getMoves: ({ state }) => {
+    const boardMoves = [];
+    const usedPieces = [];
+    state.board.forEach((row, r) => {
+      row.forEach((cell, c) => {
+        if (cell === "e") {
+          boardMoves.push(["board", r, c]);
+        } else {
+          usedPieces.push(cell);
+        }
+      });
+    });
+    if (state.selectedPiece) {
+      return boardMoves;
+    }
+    const poolMoves = [];
+    allPieces.forEach((row, r) => {
+      row.forEach((cell, c) => {
+        if (!usedPieces.includes(cell)) {
+          poolMoves.push(["pool", r, c]);
+        }
+      });
+    });
+    return poolMoves;
+  },
+  getNextState: ({ state, player, move }) => {
+    const [type, r, c] = move;
+    const nextState = {
+      board: state.board.map((row) => row.slice()),
+      selectedPiece: type === "board" ? null : [r, c],
+    };
+    if (type === "board") {
+      nextState.board[r][c] =
+        allPieces[state.selectedPiece[0]][state.selectedPiece[1]];
+    }
+    return {
+      state: nextState,
+      player: type === "board" ? (player === 1 ? 2 : 1) : player,
+    };
+  },
+  getStateScore: ({ minnie, state, player, movesRemaining, currPlayer }) => {
+    const score = 1 + movesRemaining;
+    if (hasQuarto(state.board)) {
+      if (player === currPlayer) {
+        if (state.selectedPiece) {
+          return score;
+        } else {
+          return -score;
+        }
+      } else if (state.selectedPiece) {
+        return -score;
+      } else {
+        return score;
+      }
+    }
+    return 0;
+  },
+  // Over when someone makes a line of four sharing a trait, or the board fills (a draw).
+  isGameOver: ({ state }) =>
+    hasQuarto(state.board) || state.board.every((row) => row.every((cell) => cell !== "e")),
+  onChange: ({ minnie }) => {
+    const { state, player } = minnie.getState();
+    const usedPieces = [];
+    const containerClassList = document.querySelector(".container").classList;
+    containerClassList.remove("mode-selecting", "mode-placing");
+    containerClassList.add(
+      `mode-${state.selectedPiece ? "placing" : "selecting"}`
+    );
+    state.board.forEach((row, r) => {
+      const boardCells = Array.from(board[r].children);
+      row.forEach((cell, c) => {
+        const classList = boardCells[c].classList;
+        classList.remove(
+          "big",
+          "circle",
+          "empty",
+          "hollow",
+          "lime",
+          "little",
+          "orange",
+          "solid",
+          "square"
+        );
+        if (cell === "e") {
+          classList.add("empty");
+        } else {
+          classList.add(
+            cell[0] === "l" ? "little" : "big",
+            cell[1] === "l" ? "lime" : "orange",
+            cell[2] === "s" ? "solid" : "hollow",
+            cell[3] === "s" ? "square" : "circle"
+          );
+          usedPieces.push(cell);
+        }
+      });
+    });
+    pool.forEach((row, r) => {
+      Array.from(row.children).forEach((cell, c) => {
+        const classList = cell.classList;
+        classList.remove(
+          "big",
+          "circle",
+          "empty",
+          "hollow",
+          "lime",
+          "little",
+          "orange",
+          "selected",
+          "solid",
+          "square"
+        );
+        const pieceCode = allPieces[r][c];
+        if (usedPieces.includes(pieceCode)) {
+          classList.add("empty");
+        } else {
+          classList.add(
+            pieceCode[0] === "l" ? "little" : "big",
+            pieceCode[1] === "l" ? "lime" : "orange",
+            pieceCode[2] === "s" ? "solid" : "hollow",
+            pieceCode[3] === "s" ? "square" : "circle"
+          );
+        }
+        if (
+          state.selectedPiece &&
+          state.selectedPiece[0] === r &&
+          state.selectedPiece[1] === c
+        ) {
+          classList.add("selected");
+        }
+      });
+    });
+    document
+      .querySelectorAll(".suggested")
+      .forEach((el) => el.classList.remove("suggested"));
+    minnie.getScoredMoves(state, player).then((scoredMoves) => {
+      if (!scoredMoves.length) {
+        return;
+      }
+      const [type, r, c] = scoredMoves[0].move;
+      if (type === "board") {
+        board[r].children[c].classList.add("suggested");
+      } else {
+        pool[r].children[c].classList.add("suggested");
+      }
+    });
+  },
+  onReady: ({ minnie }) => {
+    board.forEach((row, r) => {
+      Array.from(row.children).forEach((cell, c) => {
+        cell.addEventListener("click", () => {
+          const { state, player } = minnie.getState();
+          if (
+            !state.selectedPiece ||
+            state.board[r][c] !== "e" ||
+            minnie.isGameOver({ state })
+          ) {
+            return;
+          }
+          const { state: nextState, player: nextPlayer } = minnie.getNextState({
+            state,
+            player,
+            move: ["board", r, c],
+          });
+          minnie.pushState(nextState, nextPlayer);
+          minnie.onChange({ minnie });
+        });
+      });
+    });
+    pool.forEach((row, r) => {
+      Array.from(row.children).forEach((cell, c) => {
+        cell.addEventListener("click", () => {
+          const { state, player } = minnie.getState();
+          const onBoard = state.board.some((row) => row.includes(allPieces[r][c]));
+          if (onBoard || minnie.isGameOver({ state })) {
+            return;
+          }
+          const { state: nextState, player: nextPlayer } = minnie.getNextState({
+            state,
+            player,
+            move: ["pool", r, c],
+          });
+          minnie.pushState(nextState, nextPlayer);
+          minnie.onChange({ minnie });
+        });
+      });
+    });
+    minnie.onChange({ minnie });
+  },
+});
