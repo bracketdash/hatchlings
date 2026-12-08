@@ -25,54 +25,13 @@
             <kbd class="hl-kbd" aria-hidden="true">/</kbd>
           </div>
           <nav class="jump hl-chips" aria-label="Categories">
-            <a class="hl-chip" href="#word">Word Puzzle Solvers</a>
             <a class="hl-chip" href="#logic">Logic Puzzle Solvers</a>
-            <a class="hl-chip" href="#strategy">Duel Game Trainers</a>
+            <a class="hl-chip" href="#minniemax">MinnieMax Trainers</a>
             <a class="hl-chip" href="#tabletop">Tabletop Companions</a>
+            <a class="hl-chip" href="#word">Word Puzzle Solvers</a>
           </nav>
         </div>
         <p class="hl-status is-quiet" id="no-results" aria-live="polite" hidden></p>
-
-        <section class="category" id="word" aria-labelledby="word-title">
-          <div class="category-head">
-            <h2 id="word-title">
-              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="word-body">
-                <span class="category-title">Word Puzzle Solvers</span>
-                <span class="hl-badge">5</span>
-              </button>
-            </h2>
-          </div>
-          <div class="category-body" id="word-body">
-            <p class="hl-hint">Solvers and helpers for games played with letters.</p>
-            <div class="hl-apps">
-              <a class="hl-app" href="apps/bananagrams/index.html" data-keywords="anagram tiles crossword builds full grid">
-                <img class="thumb-light" src="images/bananagrams.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/bananagrams-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Bananagrams Solver</span>
-              </a>
-              <a class="hl-app" href="apps/cryptogram/index.html" data-keywords="cipher quote code cracks letter substitution puzzles">
-                <img class="thumb-light" src="images/cryptogram.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/cryptogram-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Cryptogram Solver</span>
-              </a>
-              <a class="hl-app" href="apps/hangman-helper/index.html" data-keywords="guess letters letter next">
-                <img class="thumb-light" src="images/hangman.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/hangman-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Hangman Helper</span>
-              </a>
-              <a class="hl-app" href="apps/word-finder/index.html" data-keywords="crossword clue pattern anagram words fit letters know">
-                <img class="thumb-light" src="images/wordfinder.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/wordfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Word Finder</span>
-              </a>
-              <a class="hl-app" href="apps/wordle/index.html" data-keywords="five letters guess narrows down answer guesses">
-                <img class="thumb-light" src="images/wordle.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/wordle-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Wordle Helper</span>
-              </a>
-            </div>
-          </div>
-        </section>
 
         <section class="category" id="logic" aria-labelledby="logic-title">
           <div class="category-head">
@@ -125,23 +84,18 @@
           </div>
         </section>
 
-        <section class="category" id="strategy" aria-labelledby="strategy-title">
+        <section class="category" id="minniemax" aria-labelledby="minniemax-title">
           <div class="category-head">
-            <h2 id="strategy-title">
-              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="strategy-body">
-                <span class="category-title">Duel Game Trainers</span>
-                <span class="hl-badge">7</span>
+            <h2 id="minniemax-title">
+              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="minniemax-body">
+                <span class="category-title">MinnieMax Trainers</span>
+                <span class="hl-badge">6</span>
               </button>
             </h2>
           </div>
-          <div class="category-body" id="strategy-body">
-            <p class="hl-hint">Two-player games with AI suggestions.</p>
+          <div class="category-body" id="minniemax-body">
+            <p class="hl-hint">Two-player games with AI suggestions from <a href="https://github.com/bracketdash/minnie-max">MinnieMax</a>.</p>
             <div class="hl-apps">
-              <a class="hl-app" href="apps/battleship/index.html" data-keywords="sea battle battleships naval grid hit miss sunk odds probability">
-                <img class="thumb-light" src="images/battleship.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/battleship-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Battleship Helper</span>
-              </a>
               <a class="hl-app" href="apps/boop/index.html" data-keywords="cats kittens ai minimax moves boop">
                 <img class="thumb-light" src="images/boop.png" alt="" width="444" height="550" loading="lazy" />
                 <img class="thumb-dark" src="images/boop-dark.png" alt="" width="444" height="550" loading="lazy" />
@@ -181,13 +135,18 @@
             <h2 id="tabletop-title">
               <button type="button" class="category-toggle" aria-expanded="true" aria-controls="tabletop-body">
                 <span class="category-title">Tabletop Companions</span>
-                <span class="hl-badge">5</span>
+                <span class="hl-badge">6</span>
               </button>
             </h2>
           </div>
           <div class="category-body" id="tabletop-body">
             <p class="hl-hint">Trackers, dice and planners to keep beside a board game.</p>
             <div class="hl-apps">
+              <a class="hl-app" href="apps/battleship/index.html" data-keywords="sea battle battleships naval grid hit miss sunk odds probability">
+                <img class="thumb-light" src="images/battleship.png" alt="" width="444" height="550" loading="lazy" />
+                <img class="thumb-dark" src="images/battleship-dark.png" alt="" width="444" height="550" loading="lazy" />
+                <span>Battleship Helper</span>
+              </a>
               <a class="hl-app" href="apps/dice-sandbox/index.html" data-keywords="one deck dungeon roll coloured dice keep tweak">
                 <img class="thumb-light" src="images/dice.png" alt="" width="444" height="550" loading="lazy" />
                 <img class="thumb-dark" src="images/dice-dark.png" alt="" width="444" height="550" loading="lazy" />
@@ -212,6 +171,47 @@
                 <img class="thumb-light" src="images/yhatzee.png" alt="" width="444" height="550" loading="lazy" />
                 <img class="thumb-dark" src="images/yhatzee-dark.png" alt="" width="444" height="550" loading="lazy" />
                 <span>Yhatzee Companion</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="category" id="word" aria-labelledby="word-title">
+          <div class="category-head">
+            <h2 id="word-title">
+              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="word-body">
+                <span class="category-title">Word Puzzle Solvers</span>
+                <span class="hl-badge">5</span>
+              </button>
+            </h2>
+          </div>
+          <div class="category-body" id="word-body">
+            <p class="hl-hint">Solvers and helpers for games played with letters.</p>
+            <div class="hl-apps">
+              <a class="hl-app" href="apps/bananagrams/index.html" data-keywords="anagram tiles crossword builds full grid">
+                <img class="thumb-light" src="images/bananagrams.png" alt="" width="444" height="550" loading="lazy" />
+                <img class="thumb-dark" src="images/bananagrams-dark.png" alt="" width="444" height="550" loading="lazy" />
+                <span>Bananagrams Solver</span>
+              </a>
+              <a class="hl-app" href="apps/cryptogram/index.html" data-keywords="cipher quote code cracks letter substitution puzzles">
+                <img class="thumb-light" src="images/cryptogram.png" alt="" width="444" height="550" loading="lazy" />
+                <img class="thumb-dark" src="images/cryptogram-dark.png" alt="" width="444" height="550" loading="lazy" />
+                <span>Cryptogram Solver</span>
+              </a>
+              <a class="hl-app" href="apps/hangman-helper/index.html" data-keywords="guess letters letter next">
+                <img class="thumb-light" src="images/hangman.png" alt="" width="444" height="550" loading="lazy" />
+                <img class="thumb-dark" src="images/hangman-dark.png" alt="" width="444" height="550" loading="lazy" />
+                <span>Hangman Helper</span>
+              </a>
+              <a class="hl-app" href="apps/word-finder/index.html" data-keywords="crossword clue pattern anagram words fit letters know">
+                <img class="thumb-light" src="images/wordfinder.png" alt="" width="444" height="550" loading="lazy" />
+                <img class="thumb-dark" src="images/wordfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
+                <span>Word Finder</span>
+              </a>
+              <a class="hl-app" href="apps/wordle/index.html" data-keywords="five letters guess narrows down answer guesses">
+                <img class="thumb-light" src="images/wordle.png" alt="" width="444" height="550" loading="lazy" />
+                <img class="thumb-dark" src="images/wordle-dark.png" alt="" width="444" height="550" loading="lazy" />
+                <span>Wordle Helper</span>
               </a>
             </div>
           </div>

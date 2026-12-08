@@ -50,10 +50,10 @@ The categories are:
 
 | Category | What goes there |
 | --- | --- |
-| Word Puzzle Solvers | Games played with letters |
 | Logic Puzzle Solvers | Grids, codes and brain-teasers |
-| Duel Game Trainers | Two-player games where an AI suggests the best move |
+| MinnieMax Trainers | Two-player games where [MinnieMax](https://github.com/bracketdash/minnie-max) suggests the best move |
 | Tabletop Companions | Trackers, dice and planners to keep beside a board game |
+| Word Puzzle Solvers | Games played with letters |
 | Originalish Games | Games of my own (or nearly), each in its own repository; no chip at the top |
 
 To add a category, copy a whole `<section class="category">`, change its `id` (and the `-title` and `-body` ids and `aria-controls` that follow from it), and add a matching chip to the `.jump` list near the top. Each title opens and closes its section; the page remembers closed ones, and a search opens every section with a match.
