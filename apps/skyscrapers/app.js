@@ -143,6 +143,11 @@ function handleKeyup({ target }) {
     value = "";
   }
   target.value = value;
+  update();
+}
+
+/** Solve from the clues in the boxes and show the answer, or that there's none. */
+function update() {
   const clues = inputs.map(({ value }) => {
     const parsed = parseInt(value, 10);
     return isNaN(parsed) ? false : parsed;
@@ -170,8 +175,24 @@ function handleKeyup({ target }) {
   }, 50);
 }
 
+let lastPuzzle = null;
+
+/** Fill the clue boxes with one of the puzzles in puzzles.js and solve it. */
+function fillRandom() {
+  const puzzles = SkyscrapersPuzzles;
+  let puzzle;
+  do puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+  while (puzzle === lastPuzzle);
+  lastPuzzle = puzzle;
+  inputs.forEach((input, i) => {
+    input.value = puzzle[i] || "";
+  });
+  update();
+}
+
 inputs.forEach((input) => {
   input.addEventListener("keyup", handleKeyup);
 });
+document.querySelector("#random").addEventListener("click", fillRandom);
 
 inputs[0].focus();

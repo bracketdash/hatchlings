@@ -86,5 +86,36 @@ const isLatin = (g) =>
   check("blank clues are ignored", solved && validateSolution(grid(solved), blanks));
 }
 
+// The random puzzles: each has exactly one answer, and the solver finds it fast.
+const READY = require("../puzzles.js");
+// Every 5×5 grid with 1-5 once in each row and column (161,280 of them), to count answers by brute force.
+const rowsOf5 = [];
+(function orders(a) {
+  if (a.length === 5) return rowsOf5.push(a.slice());
+  for (let d = 1; d <= 5; d++) if (!a.includes(d)) { a.push(d); orders(a); a.pop(); }
+})([]);
+const grids = [];
+(function fill(rows) {
+  if (rows.length === 5) return grids.push(rows.slice());
+  for (const r of rowsOf5) {
+    if (rows.some((q) => q.some((v, i) => v === r[i]))) continue;
+    rows.push(r); fill(rows); rows.pop();
+  }
+})([]);
+check("there are 161,280 grids to check against", grids.length === 161280, grids.length);
+READY.forEach((clues, n) => {
+  const name = "random puzzle " + (n + 1);
+  check(name + ": 20 clues of 0 to 5", clues.length === 20 && clues.every((c) => Number.isInteger(c) && c >= 0 && c <= 5));
+  const t = Date.now();
+  const found = solve(clues);
+  const ms = Date.now() - t;
+  check(name + ": the solver finds an answer", !!found && validateSolution([0, 1, 2, 3, 4].map((r) => found.slice(r * 5, r * 5 + 5)), clues));
+  check(name + ": quickly", ms < 1000, ms);
+  const answers = grids.filter((g) => validateSolution(g, clues)).length;
+  check(name + ": exactly one answer", answers === 1, answers);
+});
+check("plenty of random puzzles", READY.length >= 10, READY.length);
+check("random puzzles are distinct", new Set(READY.map(String)).size === READY.length);
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
