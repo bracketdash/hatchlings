@@ -1,0 +1,62 @@
+/* BoxOff Automator: only what's particular to this app.
+   The frame, select and status line come from hatchlings.css. */
+
+/* The board sits on a soft tray. */
+.board {
+  align-items: center;
+  background: var(--hl-surface-2);
+  border-radius: var(--hl-radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+  padding: var(--hl-space-5) 0;
+  width: 100%;
+}
+
+.row {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  justify-content: center;
+}
+
+.cell {
+  background: var(--hl-surface-4);
+  border-radius: 50%;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+  height: 26px;
+  transition: background-color 120ms ease, transform 120ms ease;
+  width: 26px;
+}
+
+/* An emptied space. */
+.cell.e {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--hl-line-strong);
+  transform: scale(0.7);
+}
+
+.cell.r { background: var(--hl-piece-red); }
+.cell.g { background: var(--hl-piece-green); }
+.cell.b { background: var(--hl-piece-blue); }
+.cell.y { background: var(--hl-piece-yellow); }
+
+.best-score {
+  font-variant-numeric: tabular-nums;
+  margin: var(--hl-space-4) 0;
+}
+
+.so-far {
+  color: var(--hl-ink);
+  font-weight: var(--hl-weight-bold);
+}
+
+.speed {
+  margin: 0;
+}
+
+.speed select {
+  min-width: 170px;
+}

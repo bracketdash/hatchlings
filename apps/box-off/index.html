@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BoxOff Automator</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>BoxOff Automator</h1>
+      </div>
+      <div class="container">
+        <p class="hl-lead">Watch the computer play. A move removes two pegs of one colour when the box between them is empty; the aim is to clear the board.</p>
+        <div class="board"></div>
+        <div class="best-score hl-status" aria-live="polite">
+          Best score so far: <span class="so-far">0</span>
+        </div>
+        <label class="speed hl-field hl-field--inline">
+          <span class="hl-field__label">Speed</span>
+          <select>
+            <option value="600">Slow</option>
+            <option value="300" selected>Fast</option>
+            <option value="80">Light Speed</option>
+            <option value="40">Ridiculous Speed</option>
+            <option value="20">Ludicrous Speed</option>
+            <option value="0">Plaid</option>
+          </select>
+        </label>
+      </div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
