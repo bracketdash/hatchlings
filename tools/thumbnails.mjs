@@ -70,6 +70,10 @@ const APPS = [
   ["spots", "spots", `
     const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
     document.querySelector('.space').click(); await wait(1500);`],
+  ["tic-tac-toe", "tictactoe", `
+    localStorage.clear(); await wait(300);
+    for (const i of [4, 0, 2]) { TicTacToeApp.play(TicTacToeApp.minnie, i); await wait(400); }
+    document.getElementById('show-all').click(); await wait(800);`],
   ["terraforming-mars", "terraformingmars", `await wait(500);`],
   ["tiwanaku", "tiwanaku", `document.getElementById('example-btn').click(); await wait(800);`],
   ["yhatzee", "yhatzee", `

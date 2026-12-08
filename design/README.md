@@ -224,7 +224,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Boop, Quarto, Quixo, Squadro, Mastermind Helper, Mastermind+, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Boop, Quarto, Quixo, Squadro, Tic-Tac-Toe, Mastermind Helper, Mastermind+, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Text
 

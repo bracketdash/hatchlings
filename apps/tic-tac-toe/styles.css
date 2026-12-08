@@ -1,0 +1,213 @@
+/* Tic-Tac-Toe Helper: only what's particular to this app.
+   The frame, controls and colours come from hatchlings.css. */
+
+/* ---------- whose turn ---------- */
+
+.status {
+  align-items: center;
+  color: var(--hl-ink);
+  display: flex;
+  font-size: 20px;
+  font-weight: var(--hl-weight-medium);
+  gap: 8px;
+  justify-content: center;
+  margin: 0 0 var(--hl-space-4);
+  min-height: 28px;
+  text-align: center;
+}
+
+.status.done {
+  color: var(--hl-success);
+  font-size: 18px;
+  font-weight: var(--hl-weight-bold);
+}
+
+.status .mark {
+  height: 20px;
+  position: relative;
+  width: 20px;
+}
+
+/* ---------- board ---------- */
+
+.board {
+  --cell: 92px;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(var(--size, 3), var(--cell));
+  justify-content: center;
+  margin: 0 auto;
+  padding: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+  width: fit-content;
+}
+
+.board.four {
+  --cell: 72px;
+}
+
+.cell {
+  align-items: flex-end;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  box-shadow: var(--hl-shadow-sm);
+  display: flex;
+  height: var(--cell);
+  justify-content: center;
+  padding: 0 0 5px;
+  position: relative;
+  touch-action: manipulation;
+  transition: background-color var(--hl-ease), border-color var(--hl-ease), box-shadow var(--hl-ease), opacity var(--hl-ease);
+  width: var(--cell);
+}
+
+/* A taken square isn't a control any more, but it shouldn't look greyed out. */
+.cell:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.cell.playable:hover,
+.cell.editable:hover {
+  background: var(--hl-surface-2);
+}
+
+.board.editing .cell {
+  border-color: var(--hl-accent);
+  border-style: dashed;
+}
+
+/* The square the AI suggests. */
+.cell.suggested {
+  background: var(--hl-accent-soft);
+  border-color: var(--hl-accent);
+  box-shadow: 0 0 0 2px var(--hl-accent);
+}
+
+.cell.suggested:hover {
+  background: color-mix(in srgb, var(--hl-accent) 18%, var(--hl-surface));
+}
+
+.board.over .cell {
+  opacity: 0.45;
+}
+
+.board.over .cell.won {
+  border-color: var(--hl-success);
+  box-shadow: 0 0 0 3px var(--hl-success);
+  opacity: 1;
+}
+
+/* X: two crossed bars. O: a ring. */
+.x::before,
+.x::after {
+  background: var(--hl-accent);
+  border-radius: 4px;
+  content: "";
+  height: 10%;
+  left: 20%;
+  position: absolute;
+  top: 45%;
+  width: 60%;
+}
+
+.x::before {
+  transform: rotate(45deg);
+}
+
+.x::after {
+  transform: rotate(-45deg);
+}
+
+.o::before {
+  border: calc(var(--cell) * 0.085) solid var(--hl-piece-orange);
+  border-radius: 50%;
+  content: "";
+  inset: 21%;
+  position: absolute;
+}
+
+/* The small marks beside "X to move". */
+.status .mark.x::before,
+.status .mark.x::after {
+  height: 16%;
+  left: 2%;
+  top: 42%;
+  width: 96%;
+}
+
+.status .mark.o::before {
+  border: 3px solid var(--hl-piece-orange);
+  inset: 6%;
+}
+
+/* ---------- how every move turns out (optional) ---------- */
+
+.outcome {
+  font-size: var(--hl-text-xs);
+  font-weight: var(--hl-weight-bold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+
+.cell[data-outcome="win"] { background: var(--hl-success-soft); }
+.cell[data-outcome="win"] .outcome { color: var(--hl-success); }
+.cell[data-outcome="draw"] .outcome { color: var(--hl-muted); }
+.cell[data-outcome="lose"] { background: var(--hl-danger-soft); }
+.cell[data-outcome="lose"] .outcome { color: var(--hl-danger); }
+
+/* The suggestion keeps its own look on top. */
+.cell.suggested[data-outcome] { background: var(--hl-accent-soft); }
+
+/* ---------- help ---------- */
+
+.hint {
+  margin: var(--hl-space-4) 6px 0;
+  min-height: 2.8em;
+  text-align: center;
+}
+
+/* ---------- size, rules and tools ---------- */
+
+.sizes {
+  margin-top: var(--hl-space-5);
+}
+
+.sizes > button {
+  font-size: var(--hl-text-sm);
+}
+
+.hl-options {
+  margin-top: var(--hl-space-3);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin-top: var(--hl-space-4);
+}
+
+/* "Done" while editing the board. */
+.tools button.primary {
+  background: var(--hl-accent);
+  border-color: var(--hl-accent);
+  color: var(--hl-accent-text);
+}
+
+.tools button.primary:hover {
+  background: var(--hl-accent-hover);
+}
+
+/* Larger screens: the controls sit beside the board, so they start at the top of their pane. */
+@media (min-width: 960px) {
+  .hl-pane > .sizes { margin-top: 0; }
+}

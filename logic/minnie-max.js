@@ -1,10 +1,11 @@
-/* Hatchlings MinnieMax: the look-ahead engine and control bar shared by the
-   two-player strategy apps (Boop, Mancala Helper, Quarto, Quixo, Squadro).
+/* MinnieMax 3: a look-ahead engine and control bar for two-player games.
+   https://github.com/bracketdash/minnie-max
 
-   Load it before the app:  <script src="../../logic/minnie-max.js"></script>
+   Load it before your game's script:  <script src="minnie-max.js"></script>
+   (In Node, require() it: the engine runs without a page; the control bar needs one.)
 
    new MinnieMax({
-     el,                  // the element that gets the control bar (undo, new game, depth)
+     el,                  // the element that gets the control bar (depth, new game, undo)
      initialState,        // the starting position; player 1 moves first
      initialMovesAhead,   // how many moves to look ahead
      localStorageKey,     // where the game history is saved
@@ -12,12 +13,30 @@
      getNextState({ minnie, state, player, move }),        // { state, player }: the position and who moves next
      getStateScore({ minnie, state, player, movesRemaining, currPlayer }),
      isGameOver({ minnie, state }),
-     onChange({ minnie }), onReady({ minnie }),
+     onChange({ minnie }), onReady({ minnie }),            // optional
+     mode,                // optional: "average" (the default) or "minimax"
+     getStateKey({ minnie, state, player }),               // optional, minimax only: a string naming the position
    });
 
-   getScoredMoves(state, player) resolves to every move with its score;
-   pushState(state, player) records a move. */
+   getScoredMoves(state, player) resolves to every move with its score, best first;
+   pushState(state, player) records a move.
+
+   Two ways to score a move:
+   - "average" (the default, and how MinnieMax 1 and 2 worked): plays every
+     line of play out to the depth and averages the leaf scores. Forgiving of
+     rough scorers, but it can rank a move that leaves the opponent one reply
+     to win above a safe one.
+   - "minimax" (new in 3): assumes both players pick their best move at every
+     step, so a move's score is what it's really worth against best play.
+     Alpha-beta pruning skips lines that can't change the answer, and with
+     getStateKey a position reached by different move orders is scored once.
+     A leaf scores getStateScore for the player asking minus getStateScore for
+     the other player, exactly as in "average", so one scorer serves both.
+     Every move at the top is searched in full, so every score is exact for
+     the depth, not just the best one. */
 class MinnieMax {
+  static version = "3.0.0";
+
   constructor(config) {
     const keysToAssign = [
       "el",
@@ -27,6 +46,8 @@ class MinnieMax {
       "initialState",
       "isGameOver",
       "localStorageKey",
+      "getStateKey",
+      "mode",
       "onChange",
       "onReady",
     ];
@@ -50,6 +71,17 @@ class MinnieMax {
     const thinkingOrb =
       this.el.shadowRoot.querySelector(".thinking-orb").classList;
     thinkingOrb.add("active");
+    if (this.mode === "minimax") {
+      return new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            const scoredMoves = this._minimaxScores(state, player);
+            thinkingOrb.remove("active");
+            resolve(scoredMoves);
+          }, 5);
+        });
+      });
+    }
     return new Promise((resolve) => {
       requestAnimationFrame(() => {
         setTimeout(() => {
@@ -133,6 +165,70 @@ class MinnieMax {
 
   getState() {
     return this.history[this.history.length - 1];
+  }
+
+  /* Minimax with alpha-beta pruning. A position's value is always from the
+     asking player's side: they take the highest, their opponent the lowest.
+     Who moves next comes from getNextState, so games with extra turns work. */
+  _minimaxScores(state, player) {
+    const opponent = player === 1 ? 2 : 1;
+    const memo = this.getStateKey ? new Map() : null;
+    const leaf = (leafState, movesRemaining, currPlayer) =>
+      this.getStateScore({ minnie: this, state: leafState, player, movesRemaining, currPlayer }) -
+      this.getStateScore({ minnie: this, state: leafState, player: opponent, movesRemaining, currPlayer });
+    const isOver = (s) => (this.isGameOver ? this.isGameOver({ minnie: this, state: s }) : false);
+
+    const value = (s, toMove, movesRemaining, alpha, beta, mover) => {
+      if (movesRemaining < 1 || isOver(s)) {
+        return leaf(s, movesRemaining, mover);
+      }
+      const moves = this.getMoves({ minnie: this, state: s, player: toMove });
+      if (moves.length === 0) {
+        return leaf(s, movesRemaining, mover);
+      }
+      let key;
+      if (memo) {
+        key = this.getStateKey({ minnie: this, state: s, player: toMove }) + "|" + movesRemaining;
+        const seen = memo.get(key);
+        if (seen) {
+          if (seen.bound === 0) return seen.value;
+          if (seen.bound > 0) alpha = Math.max(alpha, seen.value);
+          else beta = Math.min(beta, seen.value);
+          if (alpha >= beta) return seen.value;
+        }
+      }
+      const alpha0 = alpha;
+      const beta0 = beta;
+      const maximizing = toMove === player;
+      let best = maximizing ? -Infinity : Infinity;
+      for (const move of moves) {
+        const next = this.getNextState({ minnie: this, state: s, player: toMove, move });
+        const v = value(next.state, next.player, movesRemaining - 1, alpha, beta, toMove);
+        if (maximizing) {
+          if (v > best) best = v;
+          if (best > alpha) alpha = best;
+        } else {
+          if (v < best) best = v;
+          if (best < beta) beta = best;
+        }
+        if (alpha >= beta) break;
+      }
+      if (memo) {
+        // 0: exact; 1: at least this much (cut off high); -1: at most this much (cut off low).
+        const bound = best <= alpha0 ? -1 : best >= beta0 ? 1 : 0;
+        memo.set(key, { value: best, bound });
+      }
+      return best;
+    };
+
+    const scoredMoves = this.getMoves({ minnie: this, state, player }).map((move, order) => {
+      const next = this.getNextState({ minnie: this, state, player, move });
+      const score = value(next.state, next.player, this.movesAhead - 1, -Infinity, Infinity, player);
+      return { move, score, order };
+    });
+    // Best first; equal scores keep the order getMoves gave them.
+    scoredMoves.sort((a, b) => b.score - a.score || a.order - b.order);
+    return scoredMoves.map(({ move, score }) => ({ move, score }));
   }
 
   pushState(state, player) {
@@ -402,4 +498,8 @@ class MinnieMax {
       localStorage.setItem(this.localStorageKey, JSON.stringify(this.history));
     }
   }
+}
+
+if (typeof module === "object" && module.exports) {
+  module.exports = MinnieMax;
 }
