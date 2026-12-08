@@ -103,5 +103,58 @@ check(`solves ${PUZZLES} random puzzles without the 1`, solved === PUZZLES, solv
   check("numbers too far apart are ruled out", solve(clues) === null);
 }
 
+// The random puzzles: each has exactly one answer, and the solver finds it fast.
+const READY = require("../puzzles.js");
+/** How many ways (0, 1 or "2 or more") a grid's clues can be completed. */
+function countAnswers(grid) {
+  const at = new Array(37).fill(-1);
+  grid.forEach((v, i) => { if (v) at[v] = i; });
+  const used = grid.map((v) => !!v);
+  const near = (i) => [i - 6, i + 6, i % 6 ? i - 1 : -1, i % 6 < 5 ? i + 1 : -1].filter((j) => j >= 0 && j < 36);
+  const dist = (a, b) => Math.abs(Math.floor(a / 6) - Math.floor(b / 6)) + Math.abs((a % 6) - (b % 6));
+  let found = 0;
+  function walk(cell, v) {
+    if (found > 1) return;
+    if (v === 36) { found++; return; }
+    if (at[v + 1] >= 0) { if (near(cell).includes(at[v + 1])) walk(at[v + 1], v + 1); return; }
+    let next = -1;
+    for (let w = v + 2; w <= 36; w++) if (at[w] >= 0) { next = w; break; }
+    for (const j of near(cell)) {
+      if (used[j]) continue;
+      if (next > 0) { const d = dist(j, at[next]); if (d > next - v - 1 || (next - v - 1 - d) % 2) continue; }
+      used[j] = true;
+      walk(j, v + 1);
+      used[j] = false;
+    }
+  }
+  const starts = at[1] >= 0 ? [at[1]] : [...Array(36).keys()].filter((i) => !used[i]);
+  for (const s of starts) {
+    if (at[1] < 0) used[s] = true;
+    walk(s, 1);
+    if (at[1] < 0) used[s] = false;
+  }
+  return found;
+}
+check("plenty of random puzzles", READY.length >= 10, READY.length);
+check("random puzzles are distinct", new Set(READY.map(String)).size === READY.length);
+// The counter itself, on a snake: 1-6 along the top row, 7-12 back along the next, and so on.
+const snake = () => Array.from({ length: 36 }, (_, i) => {
+  const r = Math.floor(i / 6), c = i % 6;
+  return r * 6 + (r % 2 ? 6 - c : c + 1);
+});
+check("counting answers: a whole path has one", countAnswers(snake()) === 1);
+check("counting answers: with its last two blank, still one", countAnswers(snake().map((v) => (v >= 35 ? 0 : v))) === 1);
+check("counting answers: with only 1 in a corner, many", countAnswers([1, ...new Array(35).fill(0)]) === 2);
+READY.forEach((p, n) => {
+  const name = "random puzzle " + (n + 1);
+  check(name + ": 36 squares of 0 to 36", p.length === 36 && p.every((v) => Number.isInteger(v) && v >= 0 && v <= 36));
+  const t = Date.now();
+  const found = solve(p.map((v) => (v ? v : NaN)));
+  const ms = Date.now() - t;
+  check(name + ": the solver finds a path that keeps the clues", !!found && isPath([...found]) && p.every((v, i) => !v || found[i] === v));
+  check(name + ": quickly", ms < 1000, ms);
+  check(name + ": exactly one answer", countAnswers(p) === 1);
+});
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

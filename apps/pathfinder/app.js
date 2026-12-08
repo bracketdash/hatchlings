@@ -229,6 +229,24 @@ container.addEventListener("input", (event) => event.target.classList.remove("so
 
 button.addEventListener("click", handleClick);
 
+let lastPuzzle = null;
+
+/** Fill the grid with one of the puzzles in puzzles.js, ready to complete. */
+function fillRandom() {
+  const puzzles = PathfinderPuzzles;
+  let puzzle;
+  do puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+  while (puzzle === lastPuzzle);
+  lastPuzzle = puzzle;
+  document.querySelectorAll(".grid input").forEach((input, i) => {
+    input.value = puzzle[i] || "";
+    input.classList.remove("solved");
+  });
+  statusBar.className = "status-bar";
+}
+
+document.querySelector("#random").addEventListener("click", fillRandom);
+
 if (typeof module !== "undefined") {
   module.exports = { solve, areAdjacent };
 }
