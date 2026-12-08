@@ -57,7 +57,7 @@ The categories are:
 | Tabletop Companions | Trackers, dice and planners to keep beside a board game |
 | Originalish Games | Games of my own (or nearly), each in its own repository; no chip at the top |
 
-To add a category, copy a whole `<section class="category">` and add a matching chip to the `.jump` list near the top.
+To add a category, copy a whole `<section class="category">`, change its `id` (and the `-title` and `-body` ids and `aria-controls` that follow from it), and add a matching chip to the `.jump` list near the top. Each title opens and closes its section; the page remembers closed ones, and a search opens every section with a match.
 
 Search reads everything in each tile, plus its keywords and category, so a new app is searchable without any further changes.
 
