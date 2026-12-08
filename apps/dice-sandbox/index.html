@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dice Sandbox</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Dice Sandbox</h1>
+      </div>
+      <div class="container">
+        <p class="hl-lead">Tap a + to roll a die of that colour. Use the small buttons on a die to change or remove it.</p>
+        <div class="row yellow">
+          <div class="add-button" title="Roll a yellow die">+</div>
+          <div class="dice"></div>
+        </div>
+        <div class="row blue">
+          <div class="add-button" title="Roll a blue die">+</div>
+          <div class="dice"></div>
+        </div>
+        <div class="row pink">
+          <div class="add-button" title="Roll a pink die">+</div>
+          <div class="dice"></div>
+        </div>
+        <div class="row black">
+          <div class="add-button" title="Roll a black die">+</div>
+          <div class="dice"></div>
+        </div>
+      </div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

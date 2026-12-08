@@ -1,0 +1,160 @@
+/* Dice Sandbox: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+.container {
+  user-select: none;
+}
+
+/* One row per colour: the + die, then the dice rolled so far. */
+.row {
+  --die: var(--hl-piece-blue);
+  --pip: #fff;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--hl-line);
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.yellow { --die: var(--hl-piece-yellow); --pip: #3d2f00; }
+.blue { --die: var(--hl-piece-blue); }
+.pink { --die: var(--hl-piece-pink); }
+.black { --die: var(--hl-piece-dark); }
+
+.add-button,
+.dice > div {
+  align-items: center;
+  border-radius: 10px;
+  display: flex;
+  flex: none;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  height: 56px;
+  justify-content: center;
+  width: 56px;
+}
+
+/* The + die: an outline in the row's colour. */
+.add-button {
+  border: 2px dashed var(--die);
+  color: var(--die);
+  cursor: pointer;
+  font-weight: 400;
+  transition: background-color var(--hl-ease);
+}
+
+.add-button:hover {
+  background: color-mix(in srgb, var(--die) 14%, transparent);
+}
+
+.add-button:active {
+  background: color-mix(in srgb, var(--die) 26%, transparent);
+}
+
+.dice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* A rolled die. */
+.dice > div {
+  background: var(--die);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.16);
+  color: var(--pip);
+  position: relative;
+  transition: all 300ms;
+}
+
+.dice > div.removing {
+  margin-right: -14px;
+  min-width: 0;
+  opacity: 0;
+  width: 0;
+}
+
+.dice > div.removing > * {
+  opacity: 0;
+}
+
+/* Up / remove / down: small round buttons down the die's right edge. */
+.dice > div > div {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: 50%;
+  box-shadow: var(--hl-shadow-sm);
+  color: var(--hl-text);
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  height: 18px;
+  justify-content: center;
+  line-height: 1;
+  position: absolute;
+  right: -8px;
+  transition: background-color var(--hl-ease);
+  width: 18px;
+}
+
+/* The symbols are drawn, not typed, so they sit dead centre at this small size. */
+.dice > div > div {
+  font-size: 0;
+}
+
+.dice > div > div::before,
+.dice > div > div.increase::after,
+.dice > div > div.remove::after {
+  background: currentColor;
+  border-radius: 1px;
+  content: "";
+  height: 1.5px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+}
+
+.dice > div > div.increase::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.dice > div > div.remove::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.dice > div > div.remove::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.dice > div > div:hover {
+  background: var(--hl-surface-2);
+}
+
+.dice > div > div:active {
+  background: var(--hl-surface-3);
+}
+
+.dice > div > div.hidden {
+  display: none;
+}
+
+.dice > div > div.increase {
+  top: -6px;
+}
+
+.dice > div > div.remove {
+  color: var(--hl-danger);
+  top: 19px;
+}
+
+.dice > div > div.decrease {
+  bottom: -6px;
+}
