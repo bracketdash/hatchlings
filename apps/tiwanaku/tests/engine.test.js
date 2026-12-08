@@ -12,6 +12,7 @@ const vm = require('vm');
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(
+  fs.readFileSync(path.join(__dirname, '..', '..', '..', 'logic', 'random.js'), 'utf8') + '\n' +
   fs.readFileSync(path.join(__dirname, '..', 'puzzle.js'), 'utf8') +
   '\nthis.P = Puzzle; this.TERRAINS = TERRAINS; this.CROPS = CROPS; this.MAX_CROP = MAX_CROP;',
   ctx,

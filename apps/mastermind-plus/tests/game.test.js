@@ -1,5 +1,6 @@
 // Mastermind+ checks: the computer may change its secret as you play, but its
 // pins must always fit at least one real code. Run with: node tests/game.test.js
+const HLRandom = require("../../../logic/random.js");
 const { getFeedback, fitsClues, calculatePegs, getPossibleSecretCodes } = require("../game.js");
 
 let passed = 0;
@@ -25,8 +26,7 @@ check("no history: all 1296 codes", getPossibleSecretCodes([]) === 1296);
 
 // Play many games with a simple consistent guesser; the pins must always leave
 // at least one code, and the guesser must always win.
-let seed = 5;
-const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const rand = HLRandom.seeded(5);
 const colours = "abcdef";
 let honest = true;
 let won = 0;

@@ -1,6 +1,7 @@
 // Pathfinder Solver checks. Run with: node tests/solver.test.js
 // The goal: fill the 6×6 grid so the numbers run in order, each next to the
 // one before it (up, down, left or right).
+const HLRandom = require("../../../logic/random.js");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -33,8 +34,7 @@ check("diagonal is not", !areAdjacent(0, 7));
 check("row ends don't wrap", !areAdjacent(5, 6));
 
 // Random paths through every square, made with a seeded walk that backtracks.
-let seed = 3;
-const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const rand = HLRandom.seeded(3);
 function randomPath() {
   const order = [];
   const used = new Array(36).fill(false);

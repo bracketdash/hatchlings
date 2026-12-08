@@ -1,3 +1,22 @@
+/* Hatchlings MinnieMax: the look-ahead engine and control bar shared by the
+   two-player strategy apps (Boop, Mancala Helper, Quarto, Quixo, Squadro).
+
+   Load it before the app:  <script src="../../logic/minnie-max.js"></script>
+
+   new MinnieMax({
+     el,                  // the element that gets the control bar (undo, new game, depth)
+     initialState,        // the starting position; player 1 moves first
+     initialMovesAhead,   // how many moves to look ahead
+     localStorageKey,     // where the game history is saved
+     getMoves({ minnie, state, player }),                  // the legal moves
+     getNextState({ minnie, state, player, move }),        // { state, player }: the position and who moves next
+     getStateScore({ minnie, state, player, movesRemaining, currPlayer }),
+     isGameOver({ minnie, state }),
+     onChange({ minnie }), onReady({ minnie }),
+   });
+
+   getScoredMoves(state, player) resolves to every move with its score;
+   pushState(state, player) records a move. */
 class MinnieMax {
   constructor(config) {
     const keysToAssign = [
@@ -79,12 +98,14 @@ class MinnieMax {
                     state: nextState,
                     player,
                     movesRemaining: movesRemaining - 1,
+                    currPlayer,
                   });
                   const oppScore = this.getStateScore({
                     minnie: this,
                     state: nextState,
                     player: player === 1 ? 2 : 1,
                     movesRemaining: movesRemaining - 1,
+                    currPlayer,
                   });
                   leafScores.push(myScore - oppScore);
                 } else {

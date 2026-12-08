@@ -1,4 +1,5 @@
 // Run with: node tests/solver.test.js   (GAMES=n plays more simulated games)
+const HLRandom = require("../../../logic/random.js");
 "use strict";
 const { H, allWords, rankedWords, dictionary, oldSuggest, play } = require("./load.js");
 
@@ -106,8 +107,7 @@ eq("its likeliest word", fixed.words[0].top[0].word, "hello");
 
 // Simulated games: always follow the advice, against the solver this replaced.
 const ranked = rankedWords();
-let seed = 11;
-const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const rnd = HLRandom.seeded(11);
 const games = Number(process.env.GAMES || 25);
 const secrets = Array.from({ length: games }, () => ranked[300 + Math.floor(rnd() * 20000)]).filter((w) => w.length >= 4);
 const all = allWords();

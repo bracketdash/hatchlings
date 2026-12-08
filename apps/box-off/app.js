@@ -1,3 +1,6 @@
+// Shuffling is shared: logic/random.js.
+const { shuffle } = typeof HLRandom !== "undefined" ? HLRandom : require("../../logic/random.js");
+
 let moveDelay = 300;
 
 function getMoves(board) {
@@ -45,11 +48,7 @@ function getMoves(board) {
 
 // Sixteen pegs of each colour, shuffled, so every colour pairs up and a clear board is possible.
 function newBoard(random = Math.random) {
-  const pegs = ["r", "g", "b", "y"].flatMap((color) => new Array(16).fill(color));
-  for (let i = pegs.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [pegs[i], pegs[j]] = [pegs[j], pegs[i]];
-  }
+  const pegs = shuffle(["r", "g", "b", "y"].flatMap((color) => new Array(16).fill(color)), random);
   return new Array(8).fill(null).map((_, r) => pegs.slice(r * 8, r * 8 + 8));
 }
 

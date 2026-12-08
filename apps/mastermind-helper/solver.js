@@ -1,3 +1,8 @@
+// Scoring and listing codes is shared: logic/codes.js.
+const Codes = typeof HLCodes !== "undefined" ? HLCodes : require("../../logic/codes.js");
+const calculateFeedback = Codes.score;
+const generateAllPossibleCodes = Codes.allCodes;
+
 function nextBestGuess(board) {
   const colors = ["a", "b", "c", "d", "e", "f"];
   let allPossibleCodes = generateAllPossibleCodes(colors, 4);
@@ -34,42 +39,6 @@ function nextBestGuess(board) {
   return bestGuess;
 }
 
-function generateAllPossibleCodes(colors, length) {
-  if (length === 1) {
-    return colors.map((color) => [color]);
-  }
-  const result = [];
-  const subCodes = generateAllPossibleCodes(colors, length - 1);
-  for (const color of colors) {
-    for (const subCode of subCodes) {
-      result.push([color, ...subCode]);
-    }
-  }
-  return result;
-}
-
-function calculateFeedback(guess, code) {
-  let blackPegs = 0;
-  let whitePegs = 0;
-  const guessColorCount = {};
-  const codeColorCount = {};
-  for (let i = 0; i < guess.length; i++) {
-    if (guess[i] === code[i]) {
-      blackPegs++;
-    } else {
-      guessColorCount[guess[i]] = (guessColorCount[guess[i]] || 0) + 1;
-      codeColorCount[code[i]] = (codeColorCount[code[i]] || 0) + 1;
-    }
-  }
-  for (const color in guessColorCount) {
-    whitePegs += Math.min(
-      guessColorCount[color] || 0,
-      codeColorCount[color] || 0
-    );
-  }
-  return [blackPegs, whitePegs];
-}
-
 // Knuth's minimax: a guess is as good as the largest group of codes that could
 // still be left after it, so prefer the guess whose worst case leaves the fewest.
 // Ties go to a guess that could itself be the answer.
@@ -85,7 +54,7 @@ function evaluateGuessCandidate(candidate, possibleCodes) {
     worstCase = Math.max(worstCase, feedbackPatterns[pattern]);
   }
   const isInPossibleCodes = possibleCodes.some((code) =>
-    arraysEqual(code, candidate)
+    code.every((s, i) => s === candidate[i])
   );
   return possibleCodes.length - worstCase + (isInPossibleCodes ? 0.1 : 0);
 }
@@ -103,14 +72,6 @@ function getSampleGuesses(possibleCodes, colors) {
     }
   }
   return result;
-}
-
-function arraysEqual(arr1, arr2) {
-  if (arr1.length !== arr2.length) return false;
-  for (let i = 0; i < arr1.length; i++) {
-    if (arr1[i] !== arr2[i]) return false;
-  }
-  return true;
 }
 
 if (typeof module !== "undefined") {

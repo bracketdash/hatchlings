@@ -18,7 +18,7 @@ const play = (b, player, from, to) => Q.getNextState(S(b), player, { from, to })
 const at = (r, c) => Q.idx(r, c);
 
 /* ---------- MinnieMax, run headless: the real search with a stub control bar ---------- */
-const src = fs.readFileSync(path.join(__dirname, "..", "minnie-max.js"), "utf8");
+const src = fs.readFileSync(path.join(__dirname, "..", "..", "..", "logic", "minnie-max.js"), "utf8");
 const MinnieMax = new Function(src + "; return MinnieMax;")();
 global.requestAnimationFrame = (f) => f();
 function search(state, player, movesAhead) {

@@ -1,6 +1,7 @@
 // BoxOff Automator checks. Run with: node tests/rules.test.js
 // A move removes two pegs of one colour when every other space in the
 // rectangle they mark out is already empty.
+const HLRandom = require("../../../logic/random.js");
 const { getMoves, newBoard } = require("../app.js");
 
 let passed = 0;
@@ -25,8 +26,7 @@ check("any peg in the rectangle blocks a diagonal pair", keys(board("r..", ".g."
 check("the other diagonal works too", keys(board("..b", "...", "b..")).join("|") === "0,2 2,0");
 
 {
-  let seed = 9;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rand = HLRandom.seeded(9);
   const b = newBoard(rand);
   const counts = {};
   b.flat().forEach((c) => (counts[c] = (counts[c] || 0) + 1));

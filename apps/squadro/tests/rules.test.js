@@ -1,5 +1,6 @@
 // Squadro Helper rule checks. Run with: node tests/rules.test.js
 // app.js is loaded with a stand-in MinnieMax that just keeps the game's rules.
+const HLRandom = require("../../../logic/random.js");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -96,8 +97,7 @@ const findInCol = (s, c, p) => s.findIndex((row) => row[c] === p);
 }
 {
   // Random games: every move is legal, pieces are never lost, and games finish.
-  let seed = 11;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rand = HLRandom.seeded(11);
   let ok = true;
   let finished = 0;
   for (let g = 0; g < 30; g++) {

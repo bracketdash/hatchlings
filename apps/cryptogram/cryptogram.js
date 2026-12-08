@@ -12,6 +12,8 @@
  */
 (function (root) {
   "use strict";
+  // Shuffling is shared: logic/random.js.
+  const { shuffle } = root.HLRandom || require("../../logic/random.js");
 
   const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const BLANK_KEY = ".".repeat(26);
@@ -165,11 +167,7 @@
   /** A random way to scramble the alphabet in which no letter stands for itself. */
   function randomKey(random = Math.random) {
     for (;;) {
-      const letters = "abcdefghijklmnopqrstuvwxyz".split("");
-      for (let i = letters.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1));
-        [letters[i], letters[j]] = [letters[j], letters[i]];
-      }
+      const letters = shuffle("abcdefghijklmnopqrstuvwxyz".split(""), random);
       if (letters.every((p, i) => plainCode(p) !== i)) return letters.join("");
     }
   }

@@ -105,13 +105,8 @@ const Puzzle = (() => {
     return c;
   }
 
-  function shuffle(a, rng) {
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
+  // Shared: logic/random.js, loaded before this file.
+  const shuffle = HLRandom.shuffle;
 
   function pickWeighted(weights, rng) {
     let x = rng() * weights.reduce((s, w) => s + w, 0);

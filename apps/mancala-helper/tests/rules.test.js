@@ -1,5 +1,6 @@
 // Mancala Helper rule checks (Kalah). Run with: node tests/rules.test.js
 // app.js is loaded with a stand-in MinnieMax that just keeps the game's rules.
+const HLRandom = require("../../../logic/random.js");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -93,8 +94,7 @@ const total = (s) => s.bigPockets[0] + s.bigPockets[1] + s.smolPockets.flat().re
   // A long random game never loses or makes stones.
   let s = game.initialState;
   let player = 1;
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rand = HLRandom.seeded(7);
   let ok = true;
   for (let turn = 0; turn < 300 && !game.isGameOver({ state: s }); turn++) {
     const moves = game.getMoves({ state: s, player });
