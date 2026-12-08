@@ -1,0 +1,155 @@
+/* Squadro Helper: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+.container {
+  user-select: none;
+}
+
+/* The board: a wooden tray. Squares are 46px with 3px between. */
+.board {
+  background: var(--hl-wood-edge);
+  border-radius: var(--hl-radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 auto;
+  padding: 6px;
+  width: fit-content;
+}
+
+.row {
+  display: flex;
+  gap: 3px;
+  height: 46px;
+}
+
+.row > div {
+  background: var(--hl-wood);
+  border-radius: var(--hl-radius-sm);
+  height: 46px;
+  position: relative;
+  transition: background-color var(--hl-ease);
+  width: 46px;
+}
+
+.row > .empty {
+  background: transparent;
+}
+
+/* The starting rails along the edges: narrower than a square. */
+.row > .vertical {
+  margin: 0 9px;
+  width: 28px;
+}
+
+.row > .horizontal {
+  height: 28px;
+  margin: 9px 0;
+}
+
+/* ---------- pieces ---------- */
+
+.row > .orange,
+.row > .lime {
+  cursor: pointer;
+}
+
+.row > .orange::after,
+.row > .lime::after {
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+  content: "";
+  position: absolute;
+  transition: filter var(--hl-ease);
+}
+
+.row > .orange:hover::after,
+.row > .lime:hover::after {
+  filter: brightness(1.1);
+}
+
+/* Each piece is rounded at the end it's heading for. */
+.down.orange::after { border-radius: 3px 3px 50% 50%; }
+.up.orange::after { border-radius: 50% 50% 3px 3px; }
+.rightward.lime::after { border-radius: 3px 50% 50% 3px; }
+.leftward.lime::after { border-radius: 50% 3px 3px 50%; }
+
+.row > .orange::after {
+  background: var(--hl-piece-orange);
+  bottom: 3px;
+  left: 50%;
+  margin-left: -11px;
+  top: 3px;
+  width: 22px;
+}
+
+.row > .lime::after {
+  background: var(--hl-piece-lime);
+  height: 22px;
+  left: 3px;
+  margin-top: -11px;
+  right: 3px;
+  top: 50%;
+}
+
+/* The move the AI suggests. */
+.row > .suggested {
+  background: var(--hl-accent);
+  box-shadow: 0 0 0 2px var(--hl-wood-edge), 0 0 0 4px var(--hl-accent);
+}
+
+/* ---------- pips: how far each piece moves from that rail ---------- */
+
+.pips-left,
+.pips-right,
+.pips-top,
+.pips-bottom {
+  position: absolute;
+}
+
+.top .pips-left,
+.top .pips-right {
+  top: 8px;
+}
+
+.bottom .pips-left,
+.bottom .pips-right {
+  bottom: 8px;
+}
+
+.left .pips-top,
+.left .pips-bottom {
+  left: 8px;
+}
+
+.right .pips-top,
+.right .pips-bottom {
+  right: 8px;
+}
+
+.pips-left { left: -9px; }
+.pips-right { right: -9px; }
+.pips-top { top: -9px; }
+.pips-bottom { bottom: -9px; }
+
+.left .pips-top .pip,
+.left .pips-bottom .pip {
+  float: left;
+}
+
+.right .pips-top .pip,
+.right .pips-bottom .pip {
+  float: right;
+}
+
+.pip {
+  background: rgb(74 58 34 / 0.45);
+  border-radius: 50%;
+  height: 5px;
+  margin: 2px;
+  width: 5px;
+}
+
+.legend {
+  margin: var(--hl-space-3) 0 0;
+  text-align: center;
+}
