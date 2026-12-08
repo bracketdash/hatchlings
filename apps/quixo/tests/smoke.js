@@ -7,7 +7,7 @@
   const summary = document.getElementById("summary");
   const KEY = "quixohelper";
   const backup = localStorage.getItem(KEY);
-  await Promise.all(["../index.html", "../app.js", "../quixo.js", "../minnie-max.js", "../hatchlings.css", "../styles.css"]
+  await Promise.all(["../index.html", "../app.js", "../quixo.js", "../minnie-max.js", "../../../design/hatchlings.css", "../styles.css"]
     .map((u) => fetch(u, { cache: "reload" })));
   let win, doc, passed = 0, failed = 0;
   const failures = [];

@@ -9,7 +9,7 @@
   const KEY = 'tm-tracker/v1';
   const backup = localStorage.getItem(KEY);
   // Test the files as they are on disk, not an older copy the browser cached.
-  await Promise.all(['../index.html', '../app.js', '../tracker.js', '../hatchlings.css', '../style.css'].map(u => fetch(u, { cache: 'reload' })));
+  await Promise.all(['../index.html', '../app.js', '../tracker.js', '../../../design/hatchlings.css', '../style.css'].map(u => fetch(u, { cache: 'reload' })));
   let win, doc, passed = 0, failed = 0;
   const failures = [];
 
