@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mancala Helper</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Mancala Helper</h1>
+      </div>
+      <div class="container one">
+        <div class="board">
+          <div class="big-pocket">0</div>
+          <div class="smol-pockets">
+            <div class="row">
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+            </div>
+            <div class="row">
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+              <div class="cell">4</div>
+            </div>
+          </div>
+          <div class="big-pocket">0</div>
+        </div>
+        <p class="hl-hint legend">Tap a pocket on your side (the bottom row) to sow its stones. The blue pocket is the best move.</p>
+        <div class="minniemax"></div>
+      </div>
+    </main>
+    <script src="minnie-max.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

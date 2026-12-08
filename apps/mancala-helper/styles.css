@@ -1,0 +1,90 @@
+/* Mancala Helper: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+.container {
+  user-select: none;
+}
+
+/* The board: a wooden tray with a store at each end and two rows of pockets. */
+.board {
+  align-items: center;
+  background: var(--hl-wood);
+  border: 1px solid var(--hl-wood-edge);
+  border-radius: 28px;
+  box-shadow: inset 0 -3px 0 var(--hl-wood-edge);
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding: 10px 8px 12px;
+}
+
+.big-pocket,
+.cell {
+  align-items: center;
+  /* A hollow in the wood. */
+  background: color-mix(in srgb, var(--hl-wood-edge) 55%, var(--hl-wood));
+  box-shadow: inset 0 2px 3px rgb(74 58 34 / 0.25);
+  color: #4a3a22;
+  display: flex;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  justify-content: center;
+  transition: background-color var(--hl-ease), box-shadow var(--hl-ease);
+  width: 38px;
+}
+
+.big-pocket {
+  border-radius: 19px;
+  font-size: 20px;
+  height: 86px;
+}
+
+.smol-pockets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.cell {
+  border-radius: 50%;
+  height: 38px;
+}
+
+/* The side whose turn it is can be tapped. */
+.one .row:nth-child(2) .cell:not(.empty),
+.two .row:nth-child(1) .cell:not(.empty) {
+  cursor: pointer;
+}
+
+.one .row:nth-child(2) .cell:not(.empty):hover,
+.two .row:nth-child(1) .cell:not(.empty):hover {
+  background: color-mix(in srgb, var(--hl-wood-edge) 30%, var(--hl-wood));
+}
+
+.one .row:nth-child(2) .cell:not(.empty):active,
+.two .row:nth-child(1) .cell:not(.empty):active {
+  background: var(--hl-wood-edge);
+}
+
+/* The move the AI suggests. */
+.cell.suggested {
+  background: var(--hl-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl-accent) 30%, transparent);
+  color: #fff;
+}
+
+.one .row:nth-child(2) .cell.suggested:hover,
+.two .row:nth-child(1) .cell.suggested:hover {
+  background: var(--hl-accent-hover);
+}
+
+.legend {
+  margin: var(--hl-space-3) 0 0;
+  text-align: center;
+}
