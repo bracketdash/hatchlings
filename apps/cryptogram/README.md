@@ -1,9 +1,9 @@
 # Cryptogram Solver
 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/cryptogram/
-2. Type or paste a cryptogram, or tap New example for one to solve yourself.
-3. Fill in any letters you already know, then tap Solve to fill in the rest.
-4. Step through other likely answers, take a hint, or check your letters on an example.
+2. Type or paste a cryptogram, or tap Random Puzzle for one.
+3. Tap Solve to see the likeliest answer, and step through the others with the arrows.
+4. Change any letter on the board and tap Solve again to solve around it.
 
 Word lists: the shared `all` and `ranked` lists in [`words/`](../../words/README.md), with word frequencies from
 [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0).

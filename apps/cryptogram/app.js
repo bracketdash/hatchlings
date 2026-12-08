@@ -12,29 +12,25 @@ const puzzleEl = $("puzzle");
 const boardEl = $("board");
 const statusEl = $("status");
 const solveEl = $("solve");
-const hintEl = $("hint");
-const checkEl = $("check");
 const answersEl = $("answers");
 const answerLabelEl = $("answer-label");
-const keyEl = $("key");
+const resultsEl = $("results");
 const allowSelfEl = $("allow-self");
-const lengthEl = $("length");
 
 /* ---------- state ---------- */
 
 let state = {
   text: "",       // the puzzle as typed
-  guesses: {},    // cipher letter -> plain letter, typed in (or from a hint)
+  guesses: {},    // cipher letter -> plain letter, typed in on the board
   solved: {},     // cipher letter -> plain letter, filled in by Solve
-  answerKey: "",  // for an example puzzle: the real key, for Check and Hint
   allowSelf: false,
+  shown: false,   // whether Solve has been tapped for this puzzle: the board stays hidden till then
 };
 let dict = null;
 let answers = [];       // the solver's answers for the current letters: [{ key, cost }]
 let answerIndex = 0;
 let complete = true;    // whether the last search looked at everything
 let solving = null;     // { stop, started, nodes } while a search runs
-let wrong = new Set();  // cipher letters Check found wrong
 let message = "";       // a one-off note in the status line
 
 function load() {
@@ -52,8 +48,8 @@ function load() {
       text: typeof saved.text === "string" ? saved.text.slice(0, 2000) : "",
       guesses: letters(saved.guesses),
       solved: letters(saved.solved),
-      answerKey: typeof saved.answerKey === "string" && /^[a-z]{26}$/.test(saved.answerKey) ? saved.answerKey : "",
       allowSelf: saved.allowSelf === true,
+      shown: saved.shown === true,
     };
   } catch (e) { /* a broken save: start fresh */ }
 }
@@ -104,40 +100,6 @@ function buildBoard() {
     }
     boardEl.appendChild(word);
   }
-  buildKey();
-}
-
-/** The key: every cipher letter, how often it appears, and what it stands for. */
-function buildKey() {
-  keyEl.textContent = "";
-  const counts = C.letterCounts(state.text);
-  C.ALPHABET.split("").forEach((c, i) => {
-    const cell = document.createElement("div");
-    cell.className = "key-cell" + (counts[i] ? "" : " absent");
-    const head = document.createElement("span");
-    head.className = "cipher";
-    head.textContent = c;
-    const count = document.createElement("span");
-    count.className = "count";
-    count.textContent = counts[i] || "";
-    cell.append(head);
-    if (counts[i]) {
-      const input = document.createElement("input");
-      input.className = "plain";
-      input.dataset.c = c;
-      input.maxLength = 2;
-      input.autocomplete = "off";
-      input.setAttribute("autocapitalize", "characters");
-      input.setAttribute("aria-label", "Letter " + c + ", appears " + counts[i] + " times");
-      cell.append(input);
-    } else {
-      const gap = document.createElement("span");
-      gap.className = "plain none";
-      cell.append(gap);
-    }
-    cell.append(count);
-    keyEl.appendChild(cell);
-  });
 }
 
 /** Show the letters, and anything that breaks the rules. */
@@ -152,30 +114,21 @@ function render() {
     input.classList.toggle("solver", !state.guesses[c] && !!state.solved[c]);
     input.classList.toggle("clash", !!p && clashes.has(p));
     input.classList.toggle("self", selves.includes(c));
-    input.classList.toggle("wrong", wrong.has(c));
   }
 
   const letters = lettersIn();
-  const filled = letters.filter((c) => letterOf(c)).length;
-  const done = !!state.answerKey && letters.length > 0 &&
-    letters.every((c) => letterOf(c) === state.answerKey[C.ALPHABET.indexOf(c)]);
-  let text;
-  if (!dict) text = message || "Loading words…";
-  else if (solving) text = "Thinking… (" + solving.nodes.toLocaleString() + " steps)";
-  else if (!letters.length) text = "Type or paste a puzzle above, or tap New example.";
+  let text = "";
+  if (solving) text = "Thinking… (" + solving.nodes.toLocaleString() + " steps)";
   else if (message) text = message;
   else if (clashes.size) text = "Two letters can't stand for the same letter: " + [...clashes].join(", ").toUpperCase() + ".";
   else if (selves.length) text = "By the usual rules no letter stands for itself: " + selves.join(", ") + ".";
-  else if (done) text = "Solved!";
-  else text = filled + " of " + letters.length + " letters filled in.";
   statusEl.textContent = text;
-  statusEl.className = "status" + (done && !message ? " done" : clashes.size || selves.length ? " warn" : "");
+  statusEl.className = "status" + (clashes.size || selves.length ? " warn" : "");
+  // Nothing below the buttons till Solve is tapped (or the word lists fail to load).
+  resultsEl.hidden = !((state.shown && letters.length) || solving || (!dict && message));
 
   solveEl.textContent = solving ? "Stop" : "Solve";
   solveEl.disabled = !dict || (!letters.length && !solving);
-  hintEl.disabled = !dict || !letters.length || !!solving || done;
-  checkEl.hidden = !state.answerKey;
-  checkEl.disabled = !!solving;
   allowSelfEl.checked = state.allowSelf;
 
   answersEl.hidden = answers.length < 2 || !!solving;
@@ -195,7 +148,6 @@ function dropAnswers() {
 
 function setLetter(c, p) {
   message = "";
-  wrong.delete(c);
   if (p) {
     state.guesses[c] = p;
     delete state.solved[c];
@@ -227,13 +179,13 @@ function onLetterInput(e) {
   const typed = input.value.replace(/[^a-z]/gi, "");
   const p = typed ? typed[typed.length - 1].toLowerCase() : "";
   setLetter(input.dataset.c, p);
-  if (p && input.closest("#board")) focusNext(input);
+  if (p) focusNext(input);
 }
 
 function onLetterKey(e) {
   const input = e.target;
   if (!input.matches("input.plain")) return;
-  const inputs = [...input.closest(".board, .key-grid").querySelectorAll("input.plain")];
+  const inputs = [...boardEl.querySelectorAll("input.plain")];
   const i = inputs.indexOf(input);
   if (e.key === "ArrowRight" && i < inputs.length - 1) { e.preventDefault(); inputs[i + 1].focus(); }
   else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); inputs[i - 1].focus(); }
@@ -250,6 +202,8 @@ function solve(then) {
   if (solving) { solving.stop = true; return; }
   if (!dict) return;
   message = "";
+  state.shown = true;
+  save();
   const fixed = { ...state.guesses };
   const key = C.keyFrom(fixed);
   if (C.clashes(key).size || (!state.allowSelf && C.selfMapped(key).length)) {
@@ -302,59 +256,19 @@ function showAnswer(i) {
     const p = key[C.ALPHABET.indexOf(c)];
     if (!state.guesses[c] && p && p !== ".") state.solved[c] = p;
   }
-  wrong.clear();
   message = "";
   save();
   render();
 }
 
-/** Give away one letter: the most used one that isn't right yet. */
-function hint() {
-  const reveal = (key) => {
-    const counts = C.letterCounts(state.text);
-    const open = lettersIn().filter((c) => {
-      const right = key[C.ALPHABET.indexOf(c)];
-      return right && right !== "." && state.guesses[c] !== right;
-    });
-    if (!open.length) { message = "No more hints: every letter is already right."; return render(); }
-    open.sort((a, b) => counts[C.ALPHABET.indexOf(b)] - counts[C.ALPHABET.indexOf(a)]);
-    const c = open[0];
-    const p = key[C.ALPHABET.indexOf(c)];
-    // The hinted letter can't stand for anything else.
-    for (const [gc, gp] of Object.entries(state.guesses)) if (gp === p && gc !== c) delete state.guesses[gc];
-    setLetter(c, p);
-    message = "Hint: " + c + " stands for " + p.toUpperCase() + ".";
-    render();
-  };
-  if (state.answerKey) return reveal(state.answerKey);
-  if (answers.length) return reveal(answers[answerIndex].key);
-  solve((result) => {
-    if (result.solutions && result.solutions.length) reveal(result.solutions[0].key);
-    else { message = "No answer found to take a hint from."; render(); }
-  });
-}
-
-/** For an example puzzle: mark the letters that are wrong. */
-function check() {
-  if (!state.answerKey) return;
-  wrong = new Set(lettersIn().filter((c) => letterOf(c) && letterOf(c) !== state.answerKey[C.ALPHABET.indexOf(c)]));
-  const letters = lettersIn();
-  const filled = letters.filter((c) => letterOf(c)).length;
-  if (wrong.size) message = wrong.size + (wrong.size === 1 ? " letter is" : " letters are") + " wrong.";
-  else if (filled < letters.length) message = "So far so good: no wrong letters.";
-  else message = "";
-  render();
-}
-
 /* ---------- puzzles ---------- */
 
-function setPuzzle(text, answerKey = "") {
+function setPuzzle(text) {
   state.text = text;
   state.guesses = {};
   state.solved = {};
-  state.answerKey = answerKey;
+  state.shown = false;
   puzzleEl.value = text;
-  wrong.clear();
   message = "";
   dropAnswers();
   save();
@@ -367,16 +281,14 @@ let lastQuote = null;
 /** A saying, scrambled with a random key in which no letter stands for itself. */
 function newExample() {
   if (solving) return;
-  const size = (q) => (q.text + q.by).replace(/[^a-z]/gi, "").length;
-  const pick = W.QUOTES.filter((q) => lengthEl.value === "short" ? size(q) <= 40
-    : lengthEl.value === "long" ? size(q) >= 60 : true);
+  const pick = W.QUOTES;
   let quote;
   do { quote = pick[Math.floor(Math.random() * pick.length)]; }
   while (pick.length > 1 && quote === lastQuote);
   lastQuote = quote;
   const plain = quote.text + (quote.by ? " — " + quote.by : "");
   const key = C.randomKey();
-  setPuzzle(C.encrypt(plain, key).toUpperCase(), key);
+  setPuzzle(C.encrypt(plain, key).toUpperCase());
 }
 
 /* ---------- start ---------- */
@@ -389,33 +301,18 @@ render();
 puzzleEl.addEventListener("input", () => {
   if (solving) solving.stop = true;
   state.text = puzzleEl.value;
-  state.answerKey = ""; // the puzzle changed, so the example's answer no longer fits
   state.solved = {};
-  wrong.clear();
+  state.shown = false; // a new puzzle: nothing below the buttons till Solve
   message = "";
   dropAnswers();
   save();
   buildBoard();
   render();
 });
-for (const el of [boardEl, keyEl]) {
-  el.addEventListener("input", onLetterInput);
-  el.addEventListener("keydown", onLetterKey);
-  el.addEventListener("focusin", (e) => { if (e.target.matches("input.plain")) e.target.select(); });
-}
+boardEl.addEventListener("input", onLetterInput);
+boardEl.addEventListener("keydown", onLetterKey);
+boardEl.addEventListener("focusin", (e) => { if (e.target.matches("input.plain")) e.target.select(); });
 solveEl.addEventListener("click", () => solve());
-hintEl.addEventListener("click", hint);
-checkEl.addEventListener("click", check);
-$("clear-letters").addEventListener("click", () => {
-  if (solving) solving.stop = true;
-  state.guesses = {};
-  state.solved = {};
-  wrong.clear();
-  message = "";
-  dropAnswers();
-  save();
-  render();
-});
 $("clear-puzzle").addEventListener("click", () => { if (solving) solving.stop = true; setPuzzle(""); });
 $("example").addEventListener("click", newExample);
 $("prev").addEventListener("click", () => showAnswer(answerIndex - 1));
@@ -438,19 +335,18 @@ setTimeout(() => {
       pairs: W.PAIRS,
     });
   } catch (e) {
-    message = "The word lists didn't load, so Solve and Hint can't work.";
+    message = "The word lists didn't load, so Solve can't work.";
   }
   render();
 }, 30);
 
 window.CryptogramApp = {
-  limits, solve, hint, check, showAnswer, newExample, setPuzzle,
+  limits, solve, showAnswer, newExample, setPuzzle,
   get state() { return state; },
   get dict() { return dict; },
   get answers() { return answers; },
   get answerIndex() { return answerIndex; },
   get solving() { return !!solving; },
   get complete() { return complete; },
-  get wrong() { return wrong; },
   get message() { return message; },
 };

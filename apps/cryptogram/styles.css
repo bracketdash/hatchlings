@@ -123,26 +123,12 @@ input.plain.wrong {
   justify-content: center;
   line-height: 1.4;
   margin: var(--hl-space-3) 0 0;
-  min-height: 22px;
   padding: 0 var(--hl-space-3);
   text-align: center;
 }
 
-.status.done {
-  background: var(--hl-success-soft);
-  color: var(--hl-success);
-  font-weight: var(--hl-weight-bold);
-  min-height: 38px;
-}
-
-.status.done::before {
-  border-bottom: 2px solid currentColor;
-  border-right: 2px solid currentColor;
-  content: "";
-  height: 11px;
-  margin: -3px 2px 0 0;
-  transform: rotate(45deg);
-  width: 6px;
+.status:empty {
+  display: none;
 }
 
 .status.warn {
@@ -162,40 +148,9 @@ input.plain.wrong {
   margin: var(--hl-space-1) 0 var(--hl-space-3);
 }
 
-/* ---------- the key ---------- */
-
-.key-grid {
-  display: grid;
-  gap: 8px 2px;
-  grid-template-columns: repeat(13, 1fr);
-}
-
-.key-cell {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.key-cell.absent .cipher {
-  color: var(--hl-faint);
-  opacity: 0.6;
-}
-
-.key-cell .count {
-  color: var(--hl-muted);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  min-height: 13px;
-}
-
-.key-cell .none {
-  display: block;
-  height: 28px;
-}
-
+/* The rules switch, between the puzzle and the buttons. */
 .option {
   display: flex;
   justify-content: center;
-  margin-top: var(--hl-space-4);
+  margin-top: var(--hl-space-3);
 }

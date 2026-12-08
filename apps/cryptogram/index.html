@@ -20,41 +20,27 @@
         <label class="label" for="puzzle">Puzzle</label>
         <textarea id="puzzle" class="hl-input-puzzle" rows="4" spellcheck="false" autocapitalize="characters"
           placeholder="Type or paste a cryptogram here"></textarea>
-        <div class="row">
-          <button type="button" id="example">New example</button>
-          <select id="length" aria-label="Example length">
-            <option value="any">Any length</option>
-            <option value="short">Short</option>
-            <option value="long">Long</option>
-          </select>
-          <button type="button" id="clear-puzzle" class="hl-btn--quiet">Clear</button>
-        </div>
-
-        <div class="board" id="board" aria-label="Puzzle letters"></div>
-        <p class="status" id="status" aria-live="polite"></p>
-
-        <div class="row">
-          <button type="button" id="solve" class="primary hl-btn--primary">Solve</button>
-          <button type="button" id="hint">Hint</button>
-          <button type="button" id="check" hidden>Check</button>
-          <button type="button" id="clear-letters" class="hl-btn--quiet">Clear letters</button>
-        </div>
-
-        <div class="answers" id="answers" hidden>
-          <button type="button" id="prev" class="hl-btn--icon hl-btn--sm" aria-label="Previous answer">◀</button>
-          <span id="answer-label"></span>
-          <button type="button" id="next" class="hl-btn--icon hl-btn--sm" aria-label="Next answer">▶</button>
-        </div>
-
-        <details class="key hl-details" id="key-panel">
-          <summary>Letter key and counts</summary>
-          <div class="key-grid" id="key"></div>
-        </details>
 
         <label class="option hl-switch">
           <input type="checkbox" id="allow-self" />
           Letters may stand for themselves
         </label>
+
+        <div class="row">
+          <button type="button" id="example">Random Puzzle</button>
+          <button type="button" id="clear-puzzle" class="hl-btn--quiet">Clear</button>
+          <button type="button" id="solve" class="primary hl-btn--primary">Solve</button>
+        </div>
+
+        <div id="results" hidden>
+          <div class="board" id="board" aria-label="Puzzle letters"></div>
+          <p class="status" id="status" aria-live="polite"></p>
+          <div class="answers" id="answers" hidden>
+            <button type="button" id="prev" class="hl-btn--icon hl-btn--sm" aria-label="Previous answer">◀</button>
+            <span id="answer-label"></span>
+            <button type="button" id="next" class="hl-btn--icon hl-btn--sm" aria-label="Next answer">▶</button>
+          </div>
+        </div>
       </div>
     </main>
     <script src="../../words/data/all.js"></script>

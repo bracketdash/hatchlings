@@ -81,45 +81,44 @@
   await section("A fresh page", async () => {
     await load(null);
     check("the word lists load", !!app().dict);
-    eq("asks for a puzzle", status(), "Type or paste a puzzle above, or tap New example.");
     check("Solve waits for a puzzle", $("#solve").disabled);
-    check("Hint waits for a puzzle", $("#hint").disabled);
-    check("Check is only for examples", $("#check").hidden);
-    eq("no tiles", $$("#board .tile").length, 0);
+    check("nothing shows below the buttons", $("#results").hidden);
+    eq("the buttons", $$(".row button").map((b) => b.textContent), ["Random Puzzle", "Clear", "Solve"]);
+    check("the rules switch sits between the puzzle and the buttons",
+      !!($("#puzzle").compareDocumentPosition($("#allow-self")) & 4) && !!($("#allow-self").compareDocumentPosition($(".row")) & 4));
+    check("no length menu, hint, check or key", !$("#length") && !$("#hint") && !$("#check") && !$("#key"));
     check("letters may not stand for themselves by default", !$("#allow-self").checked);
   });
 
   await section("Typing a puzzle", async () => {
     setText("Qeb, hrfz!");
+    check("still nothing below the buttons", $("#results").hidden);
     eq("a box over every letter", $$("#board input.plain").length, 7);
     eq("punctuation is shown as it is", $$("#board .tile.punct").map((t) => t.textContent), [",", "!"]);
     eq("cipher letters in capitals", $$("#board .tile .cipher").map((c) => c.textContent).join(""), "QEBHRFZ");
     eq("two words", $$("#board .word").length, 2);
-    eq("counts", status(), "0 of 7 letters filled in.");
     check("Solve is ready", !$("#solve").disabled);
-    const cells = $$("#key .key-cell");
-    eq("the key lists A-Z", cells.length, 26);
-    eq("letters in the puzzle can be typed in the key", $$("#key input.plain").length, 7);
-    eq("with their counts", cells[16].querySelector(".count").textContent, "1");
   });
 
   await section("Filling in letters", async () => {
     setText("XLMW MW E XIWX");
+    click($("#solve"));
+    await settle();
+    for (const c of "XLMWEI") type(tiles(c)[0], "");
     const box = tiles("X")[0];
     type(box, "t");
     eq("every X becomes T", tiles("X").map((i) => i.value), ["T", "T", "T"]);
-    check("the key shows it too", $('#key input.plain[data-c="X"]').value === "T");
     check("moves on to the next empty box", doc.activeElement === tiles("L")[0]);
     type(doc.activeElement, "H");
     eq("capitals work too", app().state.guesses.L, "h");
     check("your letters are not the solver's colour", !tiles("X")[0].classList.contains("solver"));
-    type($('#key input.plain[data-c="M"]'), "i");
-    eq("typing in the key fills the board", tiles("M").map((i) => i.value), ["I", "I"]);
+    type(tiles("M")[0], "i");
+    eq("every M becomes I", tiles("M").map((i) => i.value), ["I", "I"]);
     type(tiles("M")[0], "IS");
     eq("typing over a letter keeps the newest", app().state.guesses.M, "s");
     type(tiles("M")[0], "");
     eq("deleting clears it everywhere", tiles("M").map((i) => i.value), ["", ""]);
-    eq("count follows", status(), "2 of 6 letters filled in.");
+    eq("no counts or tips below the board", status(), "");
     type(tiles("M")[0], "1");
     eq("only letters count", app().state.guesses.M, undefined);
     const boxes = $$("#board input.plain");
@@ -133,7 +132,12 @@
   });
 
   await section("The rules", async () => {
+    await load(null);
     setText("XLMW MW E XIWX");
+    click($("#solve"));
+    await settle();
+    check("Solve shows the board", !$("#results").hidden);
+    for (const c of "XLMWEI") type(tiles(c)[0], "");
     type(tiles("X")[0], "e");
     type(tiles("E")[0], "e");
     check("two letters as E are marked", tiles("X")[0].classList.contains("clash") && tiles("E")[0].classList.contains("clash"));
@@ -149,22 +153,20 @@
     check("unless that's allowed", !tiles("W")[0].classList.contains("self") && !/itself/.test(status()));
     click($("#allow-self"));
     check("and back", tiles("W")[0].classList.contains("self"));
-    click($("#clear-letters"));
-    eq("Clear letters empties every box", shown(), "___________");
   });
 
   await section("Solving", async () => {
     await load(null);
     const k = example("It was the best of times, it was the worst of times. — Charles Dickens");
-    check("Check shows for an example", !$("#check").hidden);
+    check("nothing below the buttons yet", $("#results").hidden);
     click($("#solve"));
+    check("the board shows once Solve is tapped", !$("#results").hidden);
     check("Solve becomes Stop while it thinks", $("#solve").textContent === "Stop" || !app().solving);
     await settle();
     eq("solved", C().decode(app().state.text, C().keyFrom(Object.fromEntries(
       Object.keys(app().state.solved).map((c) => [c, app().state.solved[c]])))), "it was the best of times, it was the worst of times. — charles dickens");
-    eq("and says so", status(), "Solved!");
+    eq("no solved message", status(), "");
     check("solver letters are marked as the solver's", tiles(cipherOf(k, "t"))[0].classList.contains("solver"));
-    check("Hint has nothing left to give", $("#hint").disabled);
     eq("button is Solve again", $("#solve").textContent, "Solve");
     check("every answer follows the rules", app().answers.every((a) => C().clashes(a.key).size === 0 && C().selfMapped(a.key).length === 0));
   });
@@ -172,11 +174,13 @@
   await section("A partly solved puzzle", async () => {
     await load(null);
     const k = example("Where there is a will, there is a way.", 5);
+    app().state.shown = true;
     type(tiles(cipherOf(k, "s"))[0], "s");
     type(tiles(cipherOf(k, "y"))[0], "y");
     click($("#solve"));
     await settle();
-    eq("solves round the letters typed in", status(), "Solved!");
+    eq("solves round the letters typed in", C().decode(app().state.text, C().keyFrom({ ...app().state.solved, ...app().state.guesses })),
+      "where there is a will, there is a way.");
     check("typed letters stay yours", !tiles(cipherOf(k, "s"))[0].classList.contains("solver"));
     check("the rest are the solver's", tiles(cipherOf(k, "w"))[0].classList.contains("solver"));
     type(tiles(cipherOf(k, "w"))[0], "q");
@@ -203,64 +207,29 @@
     check("going back from the first wraps round", new RegExp("^Answer " + n + " of").test($("#answer-label").textContent));
   });
 
-  await section("Hints and checking", async () => {
-    await load(null);
-    const k = example("The best way out is always through. — Robert Frost", 9);
-    click($("#hint"));
-    const counts = C().letterCounts(app().state.text);
-    const top = C().ALPHABET[counts.indexOf(Math.max(...counts))];
-    eq("a hint gives the most used letter", app().state.guesses[top], k[C().ALPHABET.indexOf(top)]);
-    check("and says which", /^Hint: [A-Z] stands for [A-Z]\.$/.test(status()), status());
-    const t = cipherOf(k, "h");
-    const wrongLetter = "abcdefghijklmnopqrstuvwxyz".split("").find((p) => p !== "h" && p !== t.toLowerCase() &&
-      !Object.values(app().state.guesses).includes(p));
-    type(tiles(t)[0], wrongLetter);
-    click($("#check"));
-    check("Check marks a wrong letter", tiles(t)[0].classList.contains("wrong"));
-    eq("and counts them", status(), "1 letter is wrong.");
-    type(tiles(t)[0], "h");
-    check("fixing it clears the mark", !tiles(t)[0].classList.contains("wrong"));
-    click($("#check"));
-    eq("no wrong letters", status(), "So far so good: no wrong letters.");
-    type(tiles(t)[0], wrongLetter);
-    click($("#hint"));
-    eq("a hint fixes a wrong letter first if it's the most used", app().state.guesses[t] === "h" || app().state.guesses[top] === k[C().ALPHABET.indexOf(top)], true);
-  });
-
-  await section("Hints on your own puzzle", async () => {
-    await load(null);
-    setText(C().encrypt("Actions speak louder than words. A journey of a thousand miles begins with a single step.", C().randomKey()));
-    check("no Check without a known answer", $("#check").hidden);
-    click($("#hint"));
-    await settle();
-    eq("a hint fills in one letter, from the solver", Object.keys(app().state.guesses).length, 1);
-    check("and says which", /^Hint: /.test(status()), status());
-    eq("the rest stay empty", Object.keys(app().state.solved).length, 0);
-  });
-
   await section("Changing the puzzle", async () => {
     await load(null);
     example("Look before you leap.");
+    click($("#solve"));
+    await settle();
     setText(app().state.text + " X");
-    check("editing an example forgets its answer", $("#check").hidden && !app().state.answerKey);
+    check("editing the puzzle hides the board till Solve", $("#results").hidden);
     click($("#clear-puzzle"));
     eq("Clear empties the puzzle", [$("#puzzle").value, $$("#board .tile").length], ["", 0]);
   });
 
-  await section("New examples", async () => {
+  await section("Random puzzles", async () => {
     await load(null);
-    $("#length").value = "short";
     click($("#example"));
     const a = app().state.text;
-    check("a short example", a.replace(/[^A-Z]/g, "").length <= 40 && a.length > 0, a);
-    check("with its answer known", /^[a-z]{26}$/.test(app().state.answerKey));
-    check("no letter stands for itself", C().selfMapped(app().state.answerKey).length === 0);
+    check("a puzzle", a.replace(/[^A-Z]/g, "").length > 0, a);
+    check("nothing below the buttons", $("#results").hidden);
     click($("#example"));
     check("another one", app().state.text !== a);
-    $("#length").value = "long";
-    click($("#example"));
-    check("a long example", app().state.text.replace(/[^A-Z]/g, "").length >= 60, app().state.text);
-    eq("examples start with no letters", Object.keys(app().state.guesses).length, 0);
+    eq("puzzles start with no letters", Object.keys(app().state.guesses).length, 0);
+    const long = new Set();
+    for (let i = 0; i < 40; i++) { click($("#example")); long.add(app().state.text.replace(/[^A-Z]/g, "").length > 50); }
+    eq("short and long ones both come up", long.size, 2);
   });
 
   await section("Stopping a search", async () => {
@@ -281,28 +250,31 @@
   await section("Saving", async () => {
     await load(null);
     setText("XLMW MW E XIWX");
+    app().state.shown = true;
     type(tiles("X")[0], "t");
     click($("#allow-self"));
     await load(undefined);
+    check("a solved puzzle's board still shows", !$("#results").hidden);
     eq("the puzzle is kept", $("#puzzle").value, "XLMW MW E XIWX");
     eq("and its letters", tiles("X")[0].value, "T");
     check("and the rules setting", $("#allow-self").checked);
     await load("not json");
     eq("an unreadable save starts fresh", $("#puzzle").value, "");
-    await load({ text: 5, guesses: { X: "tt", y: "a", Q: "b" }, solved: [], answerKey: "short", allowSelf: "yes" });
-    eq("a broken save keeps only what makes sense", [app().state.text, app().state.guesses, app().state.answerKey, app().state.allowSelf],
-      ["", { Q: "b" }, "", false]);
+    await load({ text: 5, guesses: { X: "tt", y: "a", Q: "b" }, solved: [], allowSelf: "yes", shown: 1 });
+    eq("a broken save keeps only what makes sense", [app().state.text, app().state.guesses, app().state.allowSelf, app().state.shown],
+      ["", { Q: "b" }, false, false]);
   });
 
   await section("Phone layout", async () => {
     await load(null);
     example("It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. — Jane Austen");
-    $("#key-panel").open = true;
+    click($("#solve"));
+    await settle();
     frame.style.width = "375px";
     await tick(50);
     const over = $$(".container *").filter((el) => el.getBoundingClientRect().right > doc.documentElement.clientWidth + 0.5);
     eq("nothing spills past a 375px screen", over.map((el) => el.className || el.tagName), []);
-    const sizes = $$("textarea, select, input.plain").map((el) => parseFloat(win.getComputedStyle(el).fontSize));
+    const sizes = $$("textarea, input.plain").map((el) => parseFloat(win.getComputedStyle(el).fontSize));
     check("text boxes use 16px or more, so phones don't zoom", sizes.every((s) => s >= 16), sizes.join(","));
     frame.style.width = "";
     click($("#clear-puzzle"));
