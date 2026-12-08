@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quixo Helper</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Quixo Helper</h1>
+      </div>
+      <div class="container">
+        <p class="status" id="status" aria-live="polite"></p>
+        <div class="board" id="board"></div>
+        <p class="hint hl-hint" id="hint"></p>
+        <div class="tools">
+          <button type="button" id="switch-turn"></button>
+          <button type="button" id="edit">Edit board</button>
+          <button type="button" id="clear" hidden>Clear board</button>
+        </div>
+        <div class="minniemax"></div>
+      </div>
+    </main>
+    <script src="minnie-max.js"></script>
+    <script src="quixo.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
