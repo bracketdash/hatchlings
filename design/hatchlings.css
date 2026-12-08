@@ -1043,10 +1043,28 @@ button.hl-btn--primary:disabled {
   border-radius: 0;
   box-shadow: none;
   color: var(--hl-muted);
-  font-size: var(--hl-text-lg);
+  font-size: 0; /* the − and + are drawn below, so they sit dead centre */
   height: auto;
   padding: 0;
+  position: relative;
   width: 32px;
+}
+
+.hl-stepper > button::before,
+.hl-stepper > button:last-child::after {
+  background: currentColor;
+  border-radius: 1px;
+  content: "";
+  height: 2px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+}
+
+.hl-stepper > button:last-child::after {
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .hl-stepper > button:hover:not(:disabled) { background: var(--hl-surface-2); color: var(--hl-ink); }
@@ -1109,11 +1127,28 @@ button.hl-btn--primary:disabled {
 }
 
 .hl-plusminus > button {
-  font-size: var(--hl-text-lg);
-  font-weight: var(--hl-weight-bold);
+  font-size: 0; /* the − and + are drawn below, so they sit dead centre */
   height: var(--hl-control-h-sm);
   padding: 0;
+  position: relative;
   width: var(--hl-control-h-sm);
+}
+
+.hl-plusminus > button::before,
+.hl-plusminus > .hl-plus::after {
+  background: currentColor;
+  border-radius: 1px;
+  content: "";
+  height: 2px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+}
+
+.hl-plusminus > .hl-plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .hl-plusminus > .hl-plus { color: var(--hl-success); }

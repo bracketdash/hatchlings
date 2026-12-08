@@ -191,7 +191,7 @@ Each one is shown on the specimen page (`index.html`).
 - The **home link** is new and optional (leave it empty; the chevron is drawn in CSS): a quiet way back to the directory, in the header's left corner.
 - The **directory's tagline** uses `<p class="hl-subtitle">` with `class="header hl-header--stacked"`.
 - **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one.
-- **`.hl-lead`** is one centred grey line under the header saying what the app does.
+- **`.hl-lead`** is one centred grey line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Wordle, BoxOff, Pathfinder, both Mastermind apps, Dice Sandbox, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
 - **`.hl-footer`** is a small grey line for credits and word-list attributions. Cryptogram and Hangman already have them in their READMEs.
 
 ### Text
@@ -201,7 +201,7 @@ Each one is shown on the specimen page (`index.html`).
 | `.hl-label` | A small heading over a group: "Your dogs", "Mars", "Suggestion". Grey, 13px, semibold. | The italic grey and bold blue labels |
 | `.hl-hint` | One line of help under a control | The various `small`, `.note` and `.hint` styles |
 | `.hl-kbd` | A key in a shortcut hint | |
-| `.hl-sr-only` | Text for screen readers only | |
+| `.hl-sr-only` | Text for screen readers only. When a panel already shows the answer, the status line that announces it moves here, so nothing is said twice on screen (Spots' best move). | |
 | `<h2>` | Section headings in longer apps (Terraforming Mars, Word Finder) | |
 
 ### Buttons
@@ -218,6 +218,8 @@ Each one is shown on the specimen page (`index.html`).
 | `aria-pressed="true"` | Shows a toggle button as on, such as Edit board |
 
 Disabled buttons fade. Hover and press darken the face one step. Nothing jumps or changes size.
+
+Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px stroke, not typed as characters. A typed "-" or "+" sits on the font's baseline, a pixel or two off the button's centre; a drawn one is exact. Wordle's row buttons show the pattern.
 
 ### Choosing
 
@@ -367,6 +369,10 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | Yhatzee Helper | `yhatzee` | Dice inputs → `input.hl-tile`; used combos → `.hl-chip.hl-chip--done`; combos table → `.hl-table` with `tr.is-best` |
 | Hatchlings directory | `hatchlings` | Done: loads `design/hatchlings.css` directly, with categories and search |
 
+### Tests
+
+Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Mastermind Helper, Mastermind+, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Wordle and Yhatzee. Cryptogram, Hangman, Quixo, Spots, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. The Minnie Max apps' tests load the real `app.js` with a stand-in for the widget, so they test the same rules the page plays by.
+
 ### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro)
 
 `minnie-max.js` draws its "Think N moves ahead" control, the thinking orb, and the New Game and Undo buttons inside a **shadow root**, with its own hard-coded styles. Page CSS can't reach inside a shadow root, but custom properties can. The clean fix belongs in the MinnieMax repo itself:
@@ -397,6 +403,15 @@ Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mj
 
 The new `.hl-app` frame shows them at the same 444:550 ratio.
 
+### Centring
+
+Most screens are a centred column, so a few pixels off shows. The rules the apps follow:
+
+- **Centre the group, not the first item.** A row like Minnie Max's "Think [3] moves ahead ●" is centred as a whole.
+- **Fill wells from the middle.** A well that holds a varying number of things, such as Mastermind+'s key pins, centres what it holds: one pin sits in the middle, three sit two over one.
+- **Hold space only while it's needed.** Bananagrams keeps room for the growing board only while it searches, so "Solved!" sits right under the finished board.
+- **Check it.** A quick script in the browser that compares each control's content box with its text or icon catches anything 1.5px or more off; every app passes.
+
 ## 8. Checklist for a restyled app
 
 - [ ] `hatchlings.css` copied from `hatchlings/design/` and loaded before the app's own stylesheet
@@ -406,5 +421,7 @@ The new `.hl-app` frame shows them at the same 444:550 ratio.
 - [ ] Success, danger and warning use the shared tokens
 - [ ] Nothing spills past a 375px screen
 - [ ] If dark mode is turned on, the board checked in dark too
-- [ ] App tests pass
+- [ ] One `.hl-lead` line under the header if the app needs an introduction; board help as `.hl-hint` under the board
+- [ ] Symbols in small buttons drawn, not typed; nothing 1.5px or more off centre
+- [ ] App tests pass, including the rules tests in `tests/` (run with `node tests/<name>.test.js`)
 - [ ] Thumbnail retaken
