@@ -70,7 +70,10 @@ function resetBlanks() {
   });
 }
 
+let pending = 0; // so an answer for clues since changed is never shown
+
 function checkBoard() {
+  const mine = ++pending;
   const allFilledIn = [...operatorInputs, ...solutionInputs].every(
     ({ value }) => value.length
   );
@@ -83,6 +86,7 @@ function checkBoard() {
   const operators = [...operatorInputs].map(({ value }) => value);
   const solutions = [...solutionInputs].map(({ value }) => parseInt(value, 10));
   setTimeout(() => {
+    if (mine !== pending) return;
     const winningPermutation = solve(operators, solutions);
     if (!winningPermutation) {
       resetBlanks();
@@ -134,6 +138,8 @@ function fillRandom() {
   solutionInputs.forEach((input, i) => {
     input.value = puzzle.totals[i];
   });
+  // The last answer goes at once; the new one shows a moment later.
+  resetBlanks();
   checkBoard();
 }
 

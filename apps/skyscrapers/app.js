@@ -146,8 +146,18 @@ function handleKeyup({ target }) {
   update();
 }
 
+function clearCity() {
+  buildings.forEach((building) => {
+    building.innerHTML = "";
+    delete building.dataset.height;
+  });
+}
+
+let pending = 0; // so an answer for clues since changed is never shown
+
 /** Solve from the clues in the boxes and show the answer, or that there's none. */
-function update() {
+function update(delay = 50) {
+  const mine = ++pending;
   const clues = inputs.map(({ value }) => {
     const parsed = parseInt(value, 10);
     return isNaN(parsed) ? false : parsed;
@@ -158,6 +168,7 @@ function update() {
   }
   statusBar.className = "status-bar thinking";
   setTimeout(() => {
+    if (mine !== pending) return;
     const solution = solve(clues);
     if (solution) {
       statusBar.className = "status-bar complete";
@@ -167,12 +178,9 @@ function update() {
       });
     } else {
       statusBar.className = "status-bar invalid";
-      buildings.forEach((building, index) => {
-        building.innerHTML = "";
-        delete building.dataset.height;
-      });
+      clearCity();
     }
-  }, 50);
+  }, delay);
 }
 
 let lastPuzzle = null;
@@ -187,7 +195,9 @@ function fillRandom() {
   inputs.forEach((input, i) => {
     input.value = puzzle[i] || "";
   });
-  update();
+  // The last answer goes at once; the new one shows a moment later.
+  clearCity();
+  update(500);
 }
 
 inputs.forEach((input) => {
