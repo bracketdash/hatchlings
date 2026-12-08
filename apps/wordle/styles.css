@@ -9,7 +9,7 @@
   margin-top: var(--hl-space-4);
 }
 
-.hl-lead + .row {
+.row:first-child {
   margin-top: 0;
 }
 
