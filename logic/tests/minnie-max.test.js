@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const here = [path.join(__dirname, "..", "minnie-max.js"), path.join(__dirname, "minnie-max.js")].find((p) => fs.existsSync(p));
+const here = [path.join(__dirname, "minnie-max.js"), path.join(__dirname, "..", "minnie-max.js")].find((p) => fs.existsSync(p));
 const MinnieMax = require(here);
 
 let passed = 0, failed = 0;
@@ -14,12 +14,10 @@ function check(name, ok, detail) {
 }
 const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
 
-/* The engine without a page: getScoredMoves on a plain object with the game's functions
-   and a stand-in for the thinking orb. */
-global.requestAnimationFrame = (f) => f();
-const orb = { classList: { add() {}, remove() {} } };
+/* The engine without a page: getScoredMoves on a plain object with the game's functions.
+   No control bar, no requestAnimationFrame: this is how it runs in Node. */
 function engine(game, movesAhead, extra = {}) {
-  return Object.assign({ movesAhead, el: { shadowRoot: { querySelector: () => orb } } }, game, extra);
+  return Object.assign({ movesAhead }, game, extra);
 }
 const scored = (game, state, player, movesAhead, extra) =>
   MinnieMax.prototype.getScoredMoves.call(engine(game, movesAhead, extra), state, player);

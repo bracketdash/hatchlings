@@ -2,7 +2,8 @@
    https://github.com/bracketdash/minnie-max
 
    Load it before your game's script:  <script src="minnie-max.js"></script>
-   (In Node, require() it: the engine runs without a page; the control bar needs one.)
+   In Node, require() it. The control bar needs a page, but the engine doesn't:
+     MinnieMax.prototype.getScoredMoves.call({ movesAhead, getMoves, ... }, state, player)
 
    new MinnieMax({
      el,                  // the element that gets the control bar (depth, new game, undo)
@@ -68,12 +69,14 @@ class MinnieMax {
   }
 
   getScoredMoves(state, player) {
-    const thinkingOrb =
-      this.el.shadowRoot.querySelector(".thinking-orb").classList;
+    const orb = this.el && this.el.shadowRoot && this.el.shadowRoot.querySelector(".thinking-orb");
+    const thinkingOrb = orb ? orb.classList : { add() {}, remove() {} };
     thinkingOrb.add("active");
+    // Let the page paint the orb before the search holds up the thread.
+    const nextFrame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => fn();
     if (this.mode === "minimax") {
       return new Promise((resolve) => {
-        requestAnimationFrame(() => {
+        nextFrame(() => {
           setTimeout(() => {
             const scoredMoves = this._minimaxScores(state, player);
             thinkingOrb.remove("active");
@@ -83,7 +86,7 @@ class MinnieMax {
       });
     }
     return new Promise((resolve) => {
-      requestAnimationFrame(() => {
+      nextFrame(() => {
         setTimeout(() => {
           const scoredMoves = [];
           this.getMoves({ minnie: this, state, player }).forEach((move) => {
@@ -233,7 +236,7 @@ class MinnieMax {
 
   pushState(state, player) {
     this.history.push({ state, player });
-    if (!localStorage) {
+    if (typeof localStorage === "undefined") {
       return;
     }
     const key = this.localStorageKey;
@@ -461,7 +464,8 @@ class MinnieMax {
   }
 
   _loadStoredHistory() {
-    const storedHistory = localStorage?.getItem(this.localStorageKey);
+    const storedHistory =
+      typeof localStorage !== "undefined" && localStorage.getItem(this.localStorageKey);
     if (storedHistory) {
       let storedHistoryParsed;
       try {
@@ -494,7 +498,7 @@ class MinnieMax {
 
   _updateLocalStorage() {
     this._onChange();
-    if (localStorage) {
+    if (typeof localStorage !== "undefined") {
       localStorage.setItem(this.localStorageKey, JSON.stringify(this.history));
     }
   }
