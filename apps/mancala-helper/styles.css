@@ -83,8 +83,3 @@
 .two .row:nth-child(1) .cell.suggested:hover {
   background: var(--hl-accent-hover);
 }
-
-.legend {
-  margin: var(--hl-space-3) 0 0;
-  text-align: center;
-}
