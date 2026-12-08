@@ -98,8 +98,7 @@ input.plain.solver {
 }
 
 input.plain.clash,
-input.plain.self,
-input.plain.wrong {
+input.plain.self {
   background: var(--hl-danger-soft);
   border-bottom-color: var(--hl-danger);
   color: var(--hl-danger);

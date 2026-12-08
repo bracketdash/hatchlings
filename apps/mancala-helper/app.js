@@ -115,7 +115,9 @@ new MinnieMax({
     const rows = document.querySelectorAll(".row");
     state.smolPockets.forEach((row, rowIndex) => {
       row.forEach((cell, cellIndex) => {
-        rows[rowIndex].children[cellIndex].innerHTML = cell;
+        const pit = rows[rowIndex].children[cellIndex];
+        pit.innerHTML = cell;
+        pit.classList.toggle("empty", cell === 0); // an empty pit can't be played
       });
     });
     document
@@ -136,7 +138,7 @@ new MinnieMax({
           const { state, player } = minnie.getState();
           const isPlayerOne = player === 1;
           if (
-            cell.innerText === "0" ||
+            state.smolPockets[ri][ci] === 0 ||
             minnie.isGameOver({ state }) ||
             (isPlayerOne && ri === 0) ||
             (!isPlayerOne && ri === 1)

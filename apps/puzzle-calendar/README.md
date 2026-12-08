@@ -6,9 +6,9 @@ This is a tailored solver for a daily puzzle calendar.
 
 https://bracketdash.github.io/hatchlings/apps/puzzle-calendar/
 
-- Click on a month to change the month
-- Click on a day to change the day
-- Flip through different solutions for the same day with the blue arrow buttons
+- Tap a month to change the month
+- Tap a day to change the day
+- Flip through different solutions for the same day with the arrow buttons
 
 ## Command line usage
 

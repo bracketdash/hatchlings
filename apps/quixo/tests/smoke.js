@@ -258,7 +258,7 @@
     await load([{ state: S(B("x.o..", ".x...", "..o..", "o..x.", ".....")), player: 1 }]);
     const { limits } = win.QuixoApp;
     limits.searchMs = 30;
-    click(shadow(".up")); click(shadow(".up")); // 5 moves ahead: far more than 30 ms
+    click(shadow(".up")); click(shadow(".up")); // 6 moves ahead: far more than 30 ms
     await settle();
     check("falls back to a quick suggestion", /quicker suggestion/.test($("#hint").textContent), $("#hint").textContent);
     check("which is legal", Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
@@ -266,7 +266,7 @@
     limits.searchMs = 5000;
     click(shadow(".down")); click(shadow(".down"));
     await settle();
-    check("back to normal at 3 moves", !win.QuixoApp.note && !!win.QuixoApp.suggestion);
+    check("back to normal at 4 moves", !win.QuixoApp.note && !!win.QuixoApp.suggestion);
   });
 
   await section("A search that never answers", async () => {
@@ -322,10 +322,10 @@
   await section("Thinking ahead", async () => {
     await load(null);
     const val = () => shadow(".value").textContent;
-    eq("starts at 3", val(), "3");
+    eq("starts at 4", val(), "4");
     click(shadow(".up"));
     await settle();
-    eq("up", val(), "4");
+    eq("up", val(), "5");
     check("still suggests a legal move", Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
     click(shadow(".down"));
     click(shadow(".down"));

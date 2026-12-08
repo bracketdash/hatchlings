@@ -157,12 +157,10 @@ h2 { margin: var(--hl-space-5) 0 var(--hl-space-2); }
 .button.solve:disabled { background: var(--hl-surface-3); border-color: var(--hl-line); color: var(--hl-muted); font-weight: var(--hl-weight-medium); opacity: 1; }
 @keyframes glow { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hl-success) 12%, transparent); } }
 
-/* A thin bar: working, solved or impossible. */
+/* A thin bar: waiting, solved or impossible. */
 .status-bar { background: var(--hl-surface-3); border-radius: var(--hl-radius-round); height: 6px; margin: var(--hl-space-3) auto 0; transition: background-color var(--hl-ease); }
-.status-bar.thinking { animation: hl-bar-pulse 1s ease-in-out infinite alternate; background: var(--hl-accent); }
 .status-bar.complete { background: var(--hl-success); }
 .status-bar.invalid { background: var(--hl-danger); }
-@keyframes hl-bar-pulse { from { opacity: .45; } to { opacity: 1; } }
 
 .message { color: var(--hl-muted); font-size: var(--hl-text-md); line-height: 1.4; margin: var(--hl-space-2) 0 0; min-height: 2.8em; text-align: center; }
 .message span { display: block; }

@@ -34,8 +34,6 @@ const CROPS = [
 const MAX_CROP = CROPS.length;
 /** "Chili (3)" */
 const cropName = v => `${CROPS[v - 1].name} (${v})`;
-const DEFAULT_ROWS = 5;
-const DEFAULT_COLS = 9;
 
 const Puzzle = (() => {
   /* ---------- grid helpers ---------- */

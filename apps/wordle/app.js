@@ -21,8 +21,7 @@ function getAISuggestion() {
   try {
     aiSuggestion = nextBestGuess(history);
   } catch (e) {
-    console.log("Error from solver:");
-    console.log(e);
+    console.error("Error from solver:", e);
   }
   return aiSuggestion;
 }

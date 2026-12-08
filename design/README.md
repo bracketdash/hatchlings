@@ -7,37 +7,37 @@ One look for the Hatchlings directory and every app it links to. This folder hol
 | `hatchlings.css` | The shared stylesheet. Every app loads this one file from `../../design/`. |
 | `hatchlings.js` | The light / dark switch in each header. Also loaded from here by every app. |
 | `index.html` | The specimen page: principles, sample screens, foundations and every component with its markup, in light and dark. |
-| `README.md` | This guide: what the apps do today, the rules, and how to move each app over. |
+| `README.md` | This guide: where the apps started, the rules, the tokens and components, and what changed in each app. |
 
 No build step, no npm. `hatchlings.css` is plain CSS with custom properties, and it works when you open a page straight from disk.
 
 ---
 
-## 1. Where things stand
+## 1. Where things started
 
-All 22 apps listed in the directory have their own folder in `M:\Code`. Every one is a single page of plain HTML, CSS and JS built from the same starting point:
+Before this design system, each app lived in its own repository. Every one was a single page of plain HTML, CSS and JS built from the same starting point:
 
 - A **blue header bar** (`#369`), with the app's name centred in 24px white type.
-- A **narrow centred column**, 352px wide. Some use 347, 350, 354 or 360. Some shrink on phones, others don't.
+- A **narrow centred column**, 352px wide. Some used 347, 350, 354 or 360. Some shrank on phones, others didn't.
 - The **Helvetica / Arial** font stack, usually at 14px, 16px, 18px, 20px or 24px.
 - **Grey buttons** (`#e5e5e5` with a `#bbb` border, 3–6px corners), sometimes with a blue main button.
-- **Boards and tiles** that make up most of each screen: letter boxes, number grids, pegs, dice and pieces.
+- **Boards and tiles** that made up most of each screen: letter boxes, number grids, pegs, dice and pieces.
 
-What the apps are going for is clear and worth keeping:
+What the apps were going for was clear and worth keeping:
 
 1. **One job per screen.** Type in or tap out what's in front of you; the app tells you what to do next.
 2. **Little chrome.** No menus, settings pages, accounts or onboarding. The board is the interface.
 3. **Phone-first.** The column fits a phone held upright, so the app sits beside a real game on the table.
 4. **Hidden depth.** Several apps run serious solvers (search trees, word-frequency models, game-tree AI), but none of that shows. You see one suggestion, a few odds, or a "Solved!".
 
-What's drifted:
+What had drifted:
 
-- **Blue everywhere.** The header, main buttons, link text, selection, suggestions, focus rings, thinking orbs and thumbnail borders are all the same `#369` family. Nothing stands out because everything does.
-- **Buttons don't match.** Heights run from 24 to 40px, corners from 3 to 6px, and some buttons are `<div>`s with no keyboard support.
+- **Blue everywhere.** The header, main buttons, link text, selection, suggestions, focus rings, thinking orbs and thumbnail borders were all the same `#369` family. Nothing stood out because everything did.
+- **Buttons didn't match.** Heights ran from 24 to 40px, corners from 3 to 6px, and some buttons were `<div>`s with no keyboard support.
 - **Three greens for "good"** (`#0b0`, `#080`, Wordle's `#538d4e`) and several reds (`#911`, `#c33`, `#e74c3c`).
-- **Piece colours straight from a flat-UI palette** (`#e74c3c`, `#3498db`, `#2ecc71`, `#f1c40f` ...), which fight each other on white.
-- **Labels are styled differently in each app:** italic grey in some, bold blue in others, plain `<h2>` in the rest.
-- **Some layouts break on phones,** because only some containers have `max-width: calc(100% - 16px)`.
+- **Piece colours straight from a flat-UI palette** (`#e74c3c`, `#3498db`, `#2ecc71`, `#f1c40f` ...), which fought each other on white.
+- **Labels were styled differently in each app:** italic grey in some, bold blue in others, plain `<h2>` in the rest.
+- **Some layouts broke on phones,** because only some containers had `max-width: calc(100% - 16px)`.
 
 ## What changed in v2, and why
 
@@ -89,7 +89,7 @@ New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badg
    - Every control shows the same focus ring.
 7. **Fits a 375px phone.**
    - The column is 352px and never wider than the screen minus 24px.
-   - Nothing may spill past the edge. Each app's tests already check this.
+   - Nothing may spill past the edge. The browser tests (`tests/run.html`) check this for the apps that have them.
 8. **Grows on bigger screens.**
    - Phones keep exactly the 352px column. Nothing for bigger screens applies below 720px wide.
    - On a tablet or computer the column scales up to fill the room, and apps with a board and a panel set them side by side.
@@ -195,11 +195,11 @@ Each one is shown on the specimen page (`index.html`).
 </main>
 ```
 
-- The **home link** is new and optional (leave it empty; the chevron is drawn in CSS): a quiet way back to the directory, in the header's left corner.
+- The **home link** is a quiet way back to the directory, in the header's left corner. Every app has one. Leave it empty; the chevron is drawn in CSS.
 - The **directory's tagline** uses `<p class="hl-subtitle">` with `class="header hl-header--stacked"`.
 - **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one.
 - **`.hl-lead`** is one centred grey line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Wordle, BoxOff, Pathfinder, both Mastermind apps, Dice Sandbox, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
-- **`.hl-footer`** is a small grey line for credits and word-list attributions. Cryptogram and Hangman already have them in their READMEs. For more than one line, put each in its own `<p>`.
+- **`.hl-footer`** is a small grey line for credits, as at the foot of the directory. For more than one line, put each in its own `<p>`.
 
 ### Larger screens
 
@@ -225,6 +225,16 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
 Apps that use panes: Boop, Quarto, Quixo, Squadro, Tic-Tac-Toe, Mastermind Helper, Mastermind+, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+
+### Layout
+
+| Class | Use |
+| --- | --- |
+| `.hl-row` | A centred, wrapping row of controls. `--start`, `--end` and `--between` align it; `--nowrap` keeps it on one line; `--tight` closes the gaps. |
+| `.hl-stack` | A column with even gaps |
+| `.hl-grow` | Takes the spare room in a row |
+| `.hl-divider` | A hairline between sections (on an `<hr>`) |
+| `.hl-center`, `.hl-mono`, `.hl-muted`, `.hl-nums` | Centred text, monospace, grey, and numbers that line up |
 
 ### Text
 
@@ -358,7 +368,9 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 - **Pointing at a tile** darkens its frame and tints its name. Nothing moves.
 - **Names** are dark, and turn accent on hover.
 
-## 6. Notes for each app
+## 6. How each app was moved over
+
+Every app has been moved over. The steps and the table below record what changed, and are the pattern for a new app.
 
 **Every app:**
 
@@ -387,7 +399,7 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | Hangman Helper | `hangman-helper` | The specimen page's "In context" sample shows the target. `.letterbox` → `.hl-key` (`.on-board` → `.is-used`, `.crossed-off` → `.is-crossed`, `.suggested` → `.is-suggested`), 7 columns; textarea → `.hl-input-puzzle` |
 | Mancala Helper | `mancala-helper` | Minnie Max; pits → `.hl-cell` or `.hl-dot`-style pits on a `.hl-board` tray |
 | Mastermind Helper | `mastermind-helper` | Peg colours → piece tokens; ± → `.hl-plusminus` |
-| Mastermind Plus | `mastermind-plus` | Peg colours `.a`–`.g` → piece tokens; red/white key pegs → `--hl-danger` and `--hl-piece-light`; `.actions > div` → `<button>` |
+| Mastermind+ | `mastermind-plus` | Peg colours `.a`–`.g` → piece tokens; red/white key pegs → `--hl-danger` and `--hl-piece-light`; `.actions > div` → `<button>` |
 | Pathfinder | `pathfinder` | `.status-bar` states → `.hl-status.is-busy/.is-done/.is-error`; `.button` → `<button>` |
 | Puzzle Calendar | `puzzle-calendar` | Move the inline styles into a `styles.css`; grid → `.hl-grid`; piece colours → piece tokens |
 | Quarto Helper | `quarto` | Minnie Max; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
@@ -396,31 +408,28 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | Spots Helper | `spots` | `.note` → `.hl-hint`; selects already match; completed dogs → `--hl-success` |
 | Squadro Helper | `squadro` | Minnie Max; player colours → piece tokens |
 | Terraforming Mars | `terraforming-mars` | Many sections: `h2` + `.hl-label`; numbers → `.hl-stepper`; parameter bars → `.hl-meter` |
-| Tiwanaku Helper | `tiwanaku` | `.sizes` → `.hl-segmented`; the board keeps its own earthy palette (it's a picture of the game) |
+| Tic-Tac-Toe Helper | `tic-tac-toe` | Built on the system from the start: board tray, accent suggestion ring, `.hl-segmented` sizes, `.hl-options` switches, Minnie Max in the second pane |
+| Tiwanaku Solver | `tiwanaku` | `.sizes` → `.hl-segmented`; the board keeps its own earthy palette (it's a picture of the game) |
 | Word Finder | `word-finder` | `fieldset` already matches; results → `.hl-results--columns`; `small` hints → `.hl-hint` |
 | Wordle Helper | `wordle` | Inputs → `input.hl-tile` (green → `.is-correct`, yellow → `.is-present`); ± → `.hl-plusminus`; `.ai-suggestion` → `.hl-panel--advice`; copy → `.hl-btn--quiet` |
-| Yhatzee Helper | `yhatzee` | Dice inputs → `input.hl-tile`; used combos → `.hl-chip.hl-chip--done`; combos table → `.hl-table` with `tr.is-best` |
+| Yhatzee Companion | `yhatzee` | Dice inputs → `input.hl-tile`; used combos → `.hl-chip.hl-chip--done`; combos table → `.hl-table` with `tr.is-best` |
 | Hatchlings directory | `hatchlings` | Done: loads `design/hatchlings.css` directly, with categories and search |
 
 ### Tests
 
-Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Mastermind Helper, Mastermind+, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Wordle and Yhatzee. Cryptogram, Hangman, Quixo, Spots, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. The Minnie Max apps' tests load the real `app.js` with a stand-in for the widget, so they test the same rules the page plays by.
+Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Mastermind Helper, Mastermind+, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Tic-Tac-Toe, Wordle and Yhatzee. Cryptogram, Hangman, Quixo, Spots, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by.
 
-### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro)
+### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro, Tic-Tac-Toe)
 
-`minnie-max.js` draws its "Think N moves ahead" control, the thinking orb, and the New Game and Undo buttons inside a **shadow root**, with its own hard-coded styles. Page CSS can't reach inside a shadow root, but custom properties can. The clean fix belongs in the MinnieMax repo itself:
+`minnie-max.js` draws its "Think N moves ahead" control, the thinking orb, and the New Game and Undo buttons inside a **shadow root**. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
 
-- Change its colours to tokens with today's values as fallbacks, for example:
+```css
+background: var(--hl-surface, #fff);
+border: 1px solid var(--hl-line-strong, #c5ccd3);
+background: var(--hl-accent, #36658c);  /* the orb, while thinking */
+```
 
-  ```css
-  background: var(--hl-surface-2, #e5e5e5);
-  border-color: var(--hl-line-strong, #bbb);
-  background: var(--hl-accent, #369);  /* orb */
-  ```
-
-- Apps that load `hatchlings.css` then match automatically, and other users of the library see no change.
-- Optionally, add `part="..."` attributes so apps can tweak more with `::part()`.
-- All five apps load the one copy in `logic/minnie-max.js`, so the change reaches them all at once.
+Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All six apps load the one copy in `logic/minnie-max.js` ([MinnieMax 3](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
 
 ### Tiwanaku and other "picture of the game" boards
 
@@ -428,7 +437,7 @@ Some boards copy the real game's look, such as Tiwanaku's terrain colours or Qui
 
 ## 7. Thumbnails
 
-Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mjs images` takes them from the live site:
+Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mjs images` takes them from the files in this repository (set `HL_BASE` to take them from a server instead):
 
 1. Loads each app in headless Chrome at 444×550 and runs a few lines that put it in a typical state.
 2. Hides the header (the tile already shows the app's name).
@@ -447,7 +456,7 @@ Most screens are a centred column, so a few pixels off shows. The rules the apps
 
 ## 8. Checklist for a restyled app
 
-- [ ] `hatchlings.css` copied from `hatchlings/design/` and loaded before the app's own stylesheet
+- [ ] `hatchlings.css` loaded from `../../design/`, before the app's own stylesheet
 - [ ] Frame rules removed from the app's stylesheet; header is slate; home link added
 - [ ] No `#369` family left except where it's deliberately a piece colour
 - [ ] One primary button at most; every control a real button or input, or given a role and `tabindex`
