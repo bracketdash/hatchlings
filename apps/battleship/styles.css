@@ -1,0 +1,270 @@
+/* Battleship Helper: only what's particular to this app.
+   The frame, controls and colours come from hatchlings.css. */
+
+.lead {
+  margin-bottom: var(--hl-space-3);
+}
+
+/* ---------- the opponent's waters ---------- */
+
+.sea-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.sea {
+  --cell: 29px;
+  --gap: 2px;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: 16px repeat(10, var(--cell));
+  grid-template-rows: 16px repeat(10, var(--cell));
+  padding: 6px 8px 8px 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.coord {
+  align-self: center;
+  color: var(--hl-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-medium);
+  justify-self: center;
+  line-height: 1;
+}
+
+.cell {
+  --heat: 0;
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: 4px;
+  box-shadow: none;
+  display: flex;
+  font-size: 10px;
+  height: var(--cell);
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  position: relative;
+  touch-action: manipulation;
+  transition: background-color var(--hl-ease), border-color var(--hl-ease), box-shadow var(--hl-ease);
+  width: var(--cell);
+}
+
+.cell:hover {
+  background: var(--hl-surface-2);
+}
+
+/* How likely a ship is, when the odds are shown: amber, strongest on the likeliest squares. */
+.cell.heat {
+  background: color-mix(in srgb, var(--hl-warning) calc(var(--heat) * 45%), var(--hl-surface));
+}
+
+.cell .odds {
+  color: var(--hl-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-medium);
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+
+/* A miss: a small grey peg in open water. */
+.cell.miss {
+  background: var(--hl-surface-2);
+  border-color: var(--hl-line);
+}
+
+.cell.miss .mark {
+  background: var(--hl-faint);
+  border-radius: 50%;
+  height: 7px;
+  width: 7px;
+}
+
+/* A hit: a red peg. Sunk: the whole ship turns red. */
+.cell.hit {
+  background: var(--hl-danger-soft);
+  border-color: var(--hl-danger);
+}
+
+.cell.hit .mark {
+  background: var(--hl-danger);
+  border-radius: 50%;
+  height: 13px;
+  width: 13px;
+}
+
+.cell.sunk {
+  background: var(--hl-danger);
+}
+
+.cell.sunk .mark {
+  background: var(--hl-on-color);
+  height: 7px;
+  opacity: 0.85;
+  width: 7px;
+}
+
+/* The square to fire at next, and the one the buttons apply to. */
+.cell.suggested {
+  background: var(--hl-accent-soft);
+  border-color: var(--hl-accent);
+}
+
+.cell.aimed {
+  box-shadow: 0 0 0 2px var(--hl-accent);
+  z-index: 1;
+}
+
+.cell.suggested .odds,
+.cell.aimed .odds {
+  color: var(--hl-accent-ink);
+}
+
+.hint {
+  margin: var(--hl-space-3) 0 0;
+  text-align: center;
+}
+
+/* ---------- the advice ---------- */
+
+.advice {
+  margin-top: var(--hl-space-5);
+}
+
+.advice .why {
+  color: var(--hl-text);
+  margin: 0;
+  min-height: 2.8em;
+}
+
+.advice.busy .hl-answer {
+  color: var(--hl-muted);
+}
+
+.advice.trouble {
+  background: var(--hl-danger-soft);
+}
+
+.advice.trouble .hl-answer {
+  color: var(--hl-danger);
+}
+
+.report {
+  border-top: 1px solid color-mix(in srgb, var(--hl-accent) 20%, transparent);
+  margin-top: var(--hl-space-3);
+  padding-top: var(--hl-space-3);
+}
+
+.report[hidden] {
+  display: none;
+}
+
+.ask {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  margin: 0 0 var(--hl-space-2);
+}
+
+.results,
+.ships-to-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+}
+
+.results > button:not(.hl-btn--quiet) {
+  flex: 1 1 0;
+}
+
+.which {
+  margin-top: var(--hl-space-3);
+}
+
+.ships-to-pick > button {
+  gap: 8px;
+}
+
+/* A ship drawn as a row of squares. */
+.size {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.size > i {
+  background: currentColor;
+  border-radius: 1px;
+  height: 8px;
+  opacity: 0.55;
+  width: 8px;
+}
+
+/* ---------- their fleet ---------- */
+
+.fleet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 var(--hl-space-4);
+  padding: 0;
+}
+
+.fleet > li {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-round);
+  color: var(--hl-ink);
+  display: inline-flex;
+  font-size: var(--hl-text-sm);
+  font-weight: var(--hl-weight-medium);
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+}
+
+.fleet .size {
+  color: var(--hl-muted);
+}
+
+.fleet > li.sunk {
+  background: var(--hl-surface-2);
+  border-color: transparent;
+  color: var(--hl-faint);
+}
+
+.fleet > li.sunk .name {
+  text-decoration: line-through;
+}
+
+.fleet > li.sunk .size {
+  color: var(--hl-danger);
+}
+
+/* ---------- rules and tools ---------- */
+
+.fleets > button {
+  font-size: var(--hl-text-sm);
+}
+
+.hl-options {
+  margin-top: var(--hl-space-3);
+}
+
+.tools {
+  display: flex;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin: var(--hl-space-4) 0 var(--hl-space-5);
+}
+
+/* Larger screens: the advice sits beside the board, so it starts at the top of its pane. */
+@media (min-width: 960px) {
+  .hl-pane > .advice { margin-top: 0; }
+}

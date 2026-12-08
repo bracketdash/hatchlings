@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Battleship Helper</title>
+    <meta name="description" content="Where to fire next in Battleship: the odds on every square of your opponent's waters." />
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Battleship Helper</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-lead lead">Fire where the ring is, then tell the helper what you hit.</p>
+          <div class="sea-wrap">
+            <div class="sea" id="sea" role="grid" aria-label="Your opponent's waters"></div>
+          </div>
+          <p class="hl-hint hint" id="hint">Tap any square to aim there instead, or to fix one you've marked.</p>
+        </div>
+
+        <div class="hl-pane">
+          <section class="hl-panel hl-panel--advice advice" id="advice" aria-live="polite">
+            <p class="hl-answer" id="answer"></p>
+            <p class="why" id="why"></p>
+            <div class="report" id="report">
+              <p class="ask" id="ask"></p>
+              <div class="results" id="results">
+                <button type="button" data-result="miss">Miss</button>
+                <button type="button" data-result="hit">Hit</button>
+                <button type="button" data-result="sunk">Sunk</button>
+                <button type="button" data-result="clear" class="hl-btn--quiet" hidden>Clear</button>
+              </div>
+              <div class="which" id="which" hidden>
+                <p class="ask">Which ship sank?</p>
+                <div class="ships-to-pick" id="ships-to-pick"></div>
+              </div>
+            </div>
+          </section>
+
+          <h2 class="hl-label">Their fleet</h2>
+          <ul class="fleet" id="fleet"></ul>
+
+          <div class="hl-segmented hl-segmented--block fleets" id="fleets" role="radiogroup" aria-label="Fleet">
+            <button type="button" role="radio" data-fleet="classic">Classic, 5 ships</button>
+            <button type="button" role="radio" data-fleet="seabattle">Sea battle, 10 ships</button>
+          </div>
+          <div class="hl-options">
+            <label>Ships may touch <span class="hl-switch"><input type="checkbox" id="touch" /></span></label>
+            <label>Show the odds on every square <span class="hl-switch"><input type="checkbox" id="show-odds" /></span></label>
+          </div>
+          <div class="tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="new-game">New game</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/random.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

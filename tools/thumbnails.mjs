@@ -54,6 +54,13 @@ const APPS = [
   ["skyscrapers", "skyscrapers", `
     const i = [...document.querySelectorAll('input')]; const set = (k, v) => { i[k].value = v; i[k].dispatchEvent(new KeyboardEvent('keyup', {bubbles:true})); };
     set(0, 5); set(4, 1); await wait(3000);`],
+  ["battleship", "battleship", `
+    await wait(300); document.getElementById('new-game').click(); await wait(300);
+    const fire = async (cell, result) => { document.querySelector('#sea [data-cell="' + cell + '"]').click(); await wait(50);
+      document.querySelector('#results [data-result="' + result + '"]').click(); await wait(250); };
+    for (const [cell, result] of [[44,'miss'],[22,'miss'],[66,'miss'],[27,'hit'],[37,'hit'],[47,'miss'],[81,'hit'],[82,'sunk'],[13,'miss']]) await fire(cell, result);
+    if (!document.getElementById('show-odds').checked) document.getElementById('show-odds').click();
+    await wait(800); localStorage.removeItem('battleshiphelper');`],
   ["boop", "boop", `
     await wait(1500);
     document.querySelector('.pieces > div:nth-child(1) .little').click(); document.querySelectorAll('.row')[2].children[2].click(); await wait(3000);
