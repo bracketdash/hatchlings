@@ -767,6 +767,40 @@ button.hl-btn--block {
   width: 100%;
 }
 
+/* A button that reads as a link, inside a line of text:
+   "... or fill with a <button class="hl-btn--link">random puzzle</button>." */
+.hl-btn--link,
+button.hl-btn--link {
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: none;
+  color: var(--hl-accent);
+  display: inline;
+  font: inherit;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  vertical-align: baseline;
+  white-space: normal;
+}
+
+.hl-btn--link:hover:not(:disabled),
+button.hl-btn--link:hover:not(:disabled) {
+  background: none;
+  color: var(--hl-accent-hover);
+  text-decoration-thickness: 2px;
+}
+
+.hl-btn--link:active:not(:disabled),
+button.hl-btn--link:active:not(:disabled) {
+  background: none;
+  color: var(--hl-accent-press);
+}
+
 /* A button that's on, for toggles: Edit board, Show key. */
 .hl-btn[aria-pressed="true"],
 :where(button[aria-pressed="true"]) {

@@ -216,6 +216,7 @@ Each one is shown on the specimen page (`index.html`).
 | `.hl-btn--quiet` | Low-key actions that don't need a box: Clear, Reset, Copy |
 | `.hl-btn--danger` | Remove a die or a row, clear everything |
 | `.hl-btn--sm`, `.hl-btn--icon`, `.hl-btn--block` | Small, square for one symbol (◀ ▶ × − +), full width |
+| `.hl-btn--link` | A button that reads as a link inside a sentence: "or fill with a random puzzle" |
 | `.hl-btn` | The same look on a `<div>`, `<a>` or `<label>`. Better: change the `<div>` to a `<button>`. |
 | `.hl-btn-group` | Buttons joined into one bar: ◀ 2 of 5 ▶ |
 | `aria-pressed="true"` | Shows a toggle button as on, such as Edit board |

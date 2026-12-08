@@ -299,7 +299,7 @@
 
             <section class="sp-section" id="buttons">
               <h2>Buttons</h2>
-              <p class="sp-desc">Plain <code>&lt;button&gt;</code>s get the default look with no class. One primary button per screen at most.</p>
+              <p class="sp-desc">Plain <code>&lt;button&gt;</code>s get the default look with no class. One primary button per screen at most. <code>.hl-btn--link</code> makes a button read as a link inside a sentence, for small extras like filling in a random puzzle.</p>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
                   <div class="hl-row">
@@ -319,6 +319,7 @@
                     <a class="hl-btn hl-btn--sm" href="#buttons">A link</a>
                   </div>
                   <div class="hl-row"><button class="hl-btn--primary hl-btn--block">Suggest a move</button></div>
+                  <p class="hl-hint">A link button sits inside a line of text: type the clues, or fill with a <button type="button" class="hl-btn--link">random puzzle</button>.</p>
                 </div>
                 <details class="sp-code"><summary>Markup</summary><pre></pre></details>
               </div>
@@ -392,7 +393,7 @@
                   <label class="hl-field">
                     <span class="hl-field__label">The puzzle</span>
                     <textarea class="hl-input-puzzle" rows="2" placeholder="Type or paste the coded text"></textarea>
-                    <span class="hl-hint">Letters only; punctuation stays where it is.</span>
+                    <span class="hl-hint">Letters only; punctuation stays where it is. Or fill with a <button type="button" class="hl-btn--link">random puzzle</button>.</span>
                   </label>
                   <label class="hl-field hl-field--inline">
                     <span class="hl-field__label">Word length</span>
