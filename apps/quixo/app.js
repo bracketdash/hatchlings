@@ -143,7 +143,8 @@ function finish(minnie, token, state, player, scored, cutShort) {
     ranked = Q.quickScoredMoves(state, player);
     note = "This position took too long to think through, so this is a quicker suggestion. Try thinking fewer moves ahead.";
   }
-  suggestion = Q.pickMove(ranked, state, player);
+  // The full search already avoids handing over a win; the quick ranking needs pickMove for that.
+  suggestion = note ? Q.pickMove(ranked, state, player) : ranked.length ? ranked[0].move : null;
   if (!suggestion) note = NAMES[Q.symbolOf(player)] + " has no edge cube it can take, so there is no move to suggest.";
   render(minnie);
 }
@@ -238,7 +239,9 @@ function stopEditing(minnie) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
-  initialMovesAhead: 3,
+  initialMovesAhead: 4,
+  mode: "minimax",
+  getStateKey: ({ state, player }) => state.b + player,
   initialState: Q.initialState(),
   getMoves: ({ state, player }) => movesFor(state, player),
   getNextState: ({ state, player, move }) => Q.getNextState(state, player, move),

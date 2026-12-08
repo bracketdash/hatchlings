@@ -138,10 +138,10 @@
   }
 
   /**
-   * MinnieMax ranks moves by the average of the scores at the end of every
-   * line of play it looks at, so a move can rank well even when the other
-   * player has a winning reply. Check the ranked moves in order: take a win
-   * if there is one, otherwise the best move that leaves no winning reply.
+   * For the quick one-move ranking (used when the full search runs out of
+   * time), which can't see the other player's reply. Check the ranked moves
+   * in order: take a win if there is one, otherwise the best move that leaves
+   * no winning reply.
    */
   function pickMove(scored, state, player) {
     if (!scored.length) return null;

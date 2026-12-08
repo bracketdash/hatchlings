@@ -44,6 +44,8 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "boophelper",
   initialMovesAhead: 3,
+  mode: "minimax",
+  getStateKey: ({ state, player }) => state.board.flat().join("") + state.pieces.join() + player,
   initialState: {
     board: [
       ["e", "e", "e", "e", "e", "e"],

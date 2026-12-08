@@ -14,10 +14,22 @@ Code shared by the puzzle and strategy apps. Each file works in a page (as a pla
 
 `minnie-max.js` is [MinnieMax](https://github.com/bracketdash/minnie-max) 3, copied in unchanged. It has two ways to choose a move, set with `mode`:
 
-- **`"average"`** (the default, and how versions 1 and 2 worked): looks *Think N moves ahead* through every line of play and ranks each move by the average score at the end of those lines. Quick, forgiving and good at "usually works out" moves; Boop, Mancala Helper, Quarto, Quixo and Squadro use it.
-- **`"minimax"`** (new in version 3): assumes both players play their best. Each player takes the move that is best for them, so a move is only as good as the opponent's best reply. Alpha-beta pruning skips lines that can't change the answer, and an optional `getStateKey(state, player)` lets it remember positions it has already worked out. Tic-Tac-Toe uses it: looking 9 moves ahead on 3 × 3 it plays perfectly.
+- **`"minimax"`** (new in version 3): assumes both players play their best. Each player takes the move that is best for them, so a move is only as good as the opponent's best reply. Alpha-beta pruning skips lines that can't change the answer, and `getStateKey(state, player)` lets it remember positions it has already worked out. **Every Hatchlings duel game uses it.**
+- **`"average"`** (the default, and how versions 1 and 2 worked): ranks each move by the average score at the end of every line of play. Forgiving of a rough scorer, but it can rate a move that hands the opponent a win above a safe one.
 
-A game whose turns sometimes repeat (an extra turn) works in either mode: the engine follows whatever player `getNextState` hands back.
+Matches between the two, with each app's own rules and scoring, from random openings with each side playing both colours. Draws in Quixo are games still going after 300 moves:
+
+| App | Before (average) | Now (minimax) | Result | Time per move, before → now |
+| --- | --- | --- | --- | --- |
+| Boop | 3 moves ahead | 3 | minimax 10–0 | up to 1.5s → 0.4s |
+| Mancala Helper | 7 | 9 | minimax 17–3 | up to 0.2s → 0.2s |
+| Quarto | 4 | 4 | minimax 20–0 | up to 1.1s → 0.2s |
+| Quixo | 3 | 4 | minimax 6–0, 4 drawn | up to 0.15s → 0.15s |
+| Squadro | 8 | 10 | minimax 7–1 | up to 2.2s → 0.7s |
+
+Tic-Tac-Toe looks 9 moves ahead on 3 × 3, which sees every game to the end, so it plays perfectly.
+
+**Who moves next is whoever decides the next step.** Minimax maximises for the player asking and minimises for the other, by the player `getNextState` hands back. That's how extra turns work (Mancala), and why a game split into steps must name the player who really decides each one: in Quarto the giver hands the turn over, and the other player places the piece and then gives the next one.
 
 ## Using one
 

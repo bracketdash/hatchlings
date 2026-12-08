@@ -21,10 +21,13 @@ const at = (r, c) => Q.idx(r, c);
 const src = fs.readFileSync(path.join(__dirname, "..", "..", "..", "logic", "minnie-max.js"), "utf8");
 const MinnieMax = new Function(src + "; return MinnieMax;")();
 global.requestAnimationFrame = (f) => f();
-function search(state, player, movesAhead) {
+/** The app's search: minimax mode. Pass mode "average" for MinnieMax's other way, for comparison. */
+function search(state, player, movesAhead, mode = "minimax") {
   const orb = { classList: { add() {}, remove() {} } };
   const fake = {
     movesAhead,
+    mode,
+    getStateKey: ({ state, player }) => state.b + player,
     el: { shadowRoot: { querySelector: () => orb } },
     getMoves: ({ state, player }) => Q.getMoves(state, player),
     getNextState: ({ state, player, move }) => Q.getNextState(state, player, move),
@@ -126,14 +129,14 @@ function search(state, player, movesAhead) {
   const threat = B("....o", "x...o", "x...o", "x...o", ".....");
   const theirWin = Q.getMoves(S(threat), 2).some((m) => Q.getNextState(S(threat), 2, m).state.w === "o");
   check("O really threatens to win", theirWin);
-  const reply = Q.pickMove(await search(S(threat), 1, 2), S(threat), 1);
+  const reply = (await search(S(threat), 1, 2))[0].move;
   const after = Q.getNextState(S(threat), 1, reply).state;
   const stillLoses = Q.getMoves(after, 2).some((m) => Q.getNextState(after, 2, m).state.w === "o");
   check("blocks the threat at depth 2", !stillLoses && after.w !== "o", { reply, board: after.b });
-  const raw3 = (await search(S(threat), 1, 3))[0].move;
-  const rawAfter = Q.getNextState(S(threat), 1, raw3).state;
-  check("MinnieMax's own top pick at depth 3 leaves O a win (why pickMove exists)", Q.hasWinningMove(rawAfter, 2), raw3);
-  const reply3 = Q.pickMove(await search(S(threat), 1, 3), S(threat), 1);
+  const avg3 = (await search(S(threat), 1, 3, "average"))[0].move;
+  const avgAfter = Q.getNextState(S(threat), 1, avg3).state;
+  check("averaging's top pick at depth 3 leaves O a win (why the app uses minimax)", Q.hasWinningMove(avgAfter, 2), avg3);
+  const reply3 = (await search(S(threat), 1, 3))[0].move;
   const after3 = Q.getNextState(S(threat), 1, reply3).state;
   check("blocks the threat at depth 3", after3.w === "x" ||
     !Q.getMoves(after3, 2).some((m) => Q.getNextState(after3, 2, m).state.w === "o"), { reply3, board: after3.b });
@@ -154,7 +157,7 @@ function search(state, player, movesAhead) {
       let move;
       if (turn > 8 && turn % 3 === 0) {
         const scored = await search(state, player, 2);
-        move = Q.pickMove(scored, state, player);
+        move = scored[0].move;
         const canWin = moves.some((m) => Q.getNextState(state, player, m).state.w === symbol);
         const won = Q.getNextState(state, player, move).state.w === symbol;
         if (canWin && !won) missedWins++;

@@ -1,7 +1,9 @@
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "mancalahelper",
-  initialMovesAhead: 7,
+  initialMovesAhead: 9,
+  mode: "minimax",
+  getStateKey: ({ state, player }) => state.bigPockets.join() + "|" + state.smolPockets.join("|") + "|" + player,
   initialState: {
     bigPockets: [0, 0],
     smolPockets: [

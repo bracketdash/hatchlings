@@ -63,10 +63,19 @@ function hasQuarto(board) {
   return false;
 }
 
+// Who decides the next step: player one gives the first piece, player two places it and
+// gives the next, and so on. The board alone says whose step it is.
+function playerFor(state) {
+  const placed = state.board.flat().filter((cell) => cell !== "e").length;
+  const giver = placed % 2 === 0 ? 1 : 2;
+  return state.selectedPiece ? (giver === 1 ? 2 : 1) : giver;
+}
+
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "quartohelper",
   initialMovesAhead: 4,
+  mode: "minimax",
   initialState: {
     board: [
       ["e", "e", "e", "e"],
@@ -111,28 +120,19 @@ new MinnieMax({
       nextState.board[r][c] =
         allPieces[state.selectedPiece[0]][state.selectedPiece[1]];
     }
+    // Whoever gives a piece hands the turn over: the other player places it, then gives one back.
     return {
       state: nextState,
-      player: type === "board" ? (player === 1 ? 2 : 1) : player,
+      player: type === "pool" ? (player === 1 ? 2 : 1) : player,
     };
   },
-  getStateScore: ({ minnie, state, player, movesRemaining, currPlayer }) => {
+  // The player who places the piece that makes a Quarto wins; sooner wins score higher.
+  getStateScore: ({ state, player, movesRemaining, currPlayer }) => {
+    if (!hasQuarto(state.board)) return 0;
     const score = 1 + movesRemaining;
-    if (hasQuarto(state.board)) {
-      if (player === currPlayer) {
-        if (state.selectedPiece) {
-          return score;
-        } else {
-          return -score;
-        }
-      } else if (state.selectedPiece) {
-        return -score;
-      } else {
-        return score;
-      }
-    }
-    return 0;
+    return player === currPlayer ? score : -score;
   },
+  getStateKey: ({ state, player }) => state.board.flat().join("") + (state.selectedPiece || "") + player,
   // Over when someone makes a line of four sharing a trait, or the board fills (a draw).
   isGameOver: ({ state }) =>
     hasQuarto(state.board) || state.board.every((row) => row.every((cell) => cell !== "e")),
@@ -223,6 +223,8 @@ new MinnieMax({
     });
   },
   onReady: ({ minnie }) => {
+    // Games saved by older versions named the giver for both steps of a turn.
+    minnie.history = minnie.history.map(({ state }) => ({ state, player: playerFor(state) }));
     board.forEach((row, r) => {
       Array.from(row.children).forEach((cell, c) => {
         cell.addEventListener("click", () => {

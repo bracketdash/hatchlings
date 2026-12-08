@@ -4,3 +4,5 @@
 2. Play the game as normal.
 3. See the best next move highlighted.
 4. Optionally adjust how long the AI thinks and undo moves.
+
+The suggestions come from [MinnieMax](https://github.com/bracketdash/minnie-max) in its minimax mode, which assumes both players play their best, so the suggested move is the one that holds up against the strongest reply. It looks 10 moves ahead by default.

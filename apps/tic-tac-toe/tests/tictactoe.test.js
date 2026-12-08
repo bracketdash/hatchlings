@@ -65,7 +65,7 @@ const NAME = { 1: "win", 0: "draw", "-1": "lose" };
 (async () => {
   /* ---------- the page's way in: getScoredMoves in minimax mode ---------- */
   const viaPage = await MinnieMax.prototype.getScoredMoves.call(
-    Object.assign(engine(9), { _minimaxScores: MinnieMax.prototype._minimaxScores }), T.initialState(3), 1);
+    engine(9), T.initialState(3), 1);
   eq("getScoredMoves runs the minimax search", viaPage, await search(T.initialState(3), 1, 9));
   check("and every opening is a draw", viaPage.length === 9 && viaPage.every((m) => m.score === 0), viaPage);
 

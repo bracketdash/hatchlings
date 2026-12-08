@@ -26,6 +26,7 @@ function check(name, ok) {
 }
 const empty = () => [0, 1, 2, 3].map(() => ["e", "e", "e", "e"]);
 const pool = game.getMoves({ state: game.initialState });
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 check("sixteen pieces to give at the start", pool.length === 16 && pool.every((m) => m[0] === "pool"));
 
@@ -40,12 +41,14 @@ check("each piece has four two-way traits", [0, 1, 2, 3].every((i) => new Set(co
 check("each trait splits the set in half", [0, 1, 2, 3].every((i) => codes.filter((p) => p[i] === codes[0][i]).length === 8));
 
 {
-  // Turn order: giving a piece keeps the turn; placing it passes the turn.
+  // Turn order: the giver hands the turn over; the other player places the piece, then gives one.
   const given = game.getNextState({ state: game.initialState, player: 1, move: ["pool", 0, 0] });
-  check("giving keeps the turn with the giver", given.player === 1 && given.state.selectedPiece);
+  check("giving passes the turn to the placer", given.player === 2 && given.state.selectedPiece);
+  check("the board says who places", sandbox.playerFor(given.state) === 2);
   check("only squares are moves while a piece is in hand", game.getMoves({ state: given.state }).every((m) => m[0] === "board") && game.getMoves({ state: given.state }).length === 16);
-  const placed = game.getNextState({ state: given.state, player: 1, move: ["board", 1, 2] });
-  check("placing passes the turn", placed.player === 2 && placed.state.selectedPiece === null);
+  const placed = game.getNextState({ state: given.state, player: 2, move: ["board", 1, 2] });
+  check("the placer gives next", placed.player === 2 && placed.state.selectedPiece === null);
+  check("the board says who gives", sandbox.playerFor(placed.state) === 2 && sandbox.playerFor(game.initialState) === 1);
   check("a placed piece leaves the pool", game.getMoves({ state: placed.state }).length === 15);
 }
 
@@ -108,13 +111,37 @@ const pick = (pred) => codes.filter(pred);
   }
 }
 {
-  // The player who places the winning piece wins; the one who must move next loses.
+  // The player who places the winning piece wins.
   const b = empty();
   pick((p) => p[3] === "s").slice(0, 4).forEach((p, i) => (b[0][i] = p));
   const state = { board: b, selectedPiece: null };
-  const self = { isGameOver: game.isGameOver };
-  check("the next player has lost", game.getStateScore({ minnie: self, state, player: 2, movesRemaining: 0, currPlayer: 2 }) < 0);
-  check("the placer has won", game.getStateScore({ minnie: self, state, player: 1, movesRemaining: 0, currPlayer: 2 }) > 0);
+  check("the placer has won", game.getStateScore({ state, player: 2, movesRemaining: 0, currPlayer: 2 }) > 0);
+  check("the other player has lost", game.getStateScore({ state, player: 1, movesRemaining: 0, currPlayer: 2 }) < 0);
+}
+
+/* ---------- the advice, from MinnieMax's minimax search ---------- */
+const MinnieMax = require("../../../logic/minnie-max.js");
+const engine = (movesAhead) => Object.assign({}, game, { movesAhead, el: null });
+const best = (state, player, movesAhead = 4) =>
+  MinnieMax.prototype._minimaxScores.call(engine(movesAhead), state, player);
+{
+  check("the app searches in minimax mode", game.mode === "minimax" && typeof game.getStateKey === "function");
+  // Three tall pieces in row 0; a fourth tall piece in hand wins at (0, 3).
+  const talls = pick((p) => p[0] === "b");
+  const shorts = pick((p) => p[0] === "l");
+  const b = empty();
+  talls.slice(0, 3).forEach((p, i) => (b[0][i] = p));
+  const inHand = pool.find((m) => codeOf(m) === talls[3]);
+  const state = { board: b, selectedPiece: [inHand[1], inHand[2]] };
+  const placing = best(state, sandbox.playerFor(state));
+  check("places the winning piece on the winning square", same(placing[0].move, ["board", 0, 3]) && placing[0].score > 0);
+  // With no piece in hand, giving any tall piece loses at once: give a short one.
+  const giving = { board: b.map((r) => r.slice()), selectedPiece: null };
+  giving.board[3][3] = shorts[0];
+  const g = best(giving, sandbox.playerFor(giving));
+  const given = codeOf(g[0].move);
+  check("never gives away a winning piece", given[0] === "l");
+  check("knows that giving a tall piece loses", g.filter((m) => codeOf(m.move)[0] === "b").every((m) => m.score < 0));
 }
 
 console.log(`${passed} passed, ${failed} failed`);

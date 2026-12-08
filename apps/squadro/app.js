@@ -39,7 +39,9 @@ function isPiece(candidate) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "squadrohelper",
-  initialMovesAhead: 8,
+  initialMovesAhead: 10,
+  mode: "minimax",
+  getStateKey: ({ state, player }) => state.flat().join("") + player,
   initialState: [
     [" ", "v", "v", "v", "v", "v", " "],
     [">", "+", "+", "+", "+", "+", "-"],
