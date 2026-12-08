@@ -1,0 +1,224 @@
+/* Terraforming Mars Tracker: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+[hidden] { display: none !important; }
+button { touch-action: manipulation; }
+
+h2 { margin: var(--hl-space-6) 0 var(--hl-space-2); }
+
+.note {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  line-height: 1.4;
+  margin: 0 0 var(--hl-space-3);
+}
+
+.note.tiles { margin: var(--hl-space-3) 0 0; text-align: center; }
+
+select { cursor: pointer; padding: 0 6px; }
+
+/* ---------- generation ---------- */
+
+.gen {
+  align-items: center;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  color: var(--hl-text);
+  display: flex;
+  font-size: var(--hl-text-md);
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+
+.gen select { margin: 0 4px; width: 60px; }
+.left { color: var(--hl-muted); font-size: var(--hl-text-sm); }
+.left.done { color: var(--hl-success); font-weight: var(--hl-weight-bold); }
+
+/* ---------- Mars ---------- */
+
+.params { display: flex; flex-direction: column; gap: var(--hl-space-2); }
+.param { align-items: center; display: flex; gap: 6px; }
+.param label { color: var(--hl-text); flex: 1 1 auto; font-size: var(--hl-text-md); }
+.param select { text-align: center; width: 104px; }
+
+/* +2 °C, +1%, +1: the main way to raise Mars. */
+.raise {
+  background: var(--hl-accent);
+  border-color: var(--hl-accent);
+  color: var(--hl-accent-text);
+  padding: 0;
+  width: 66px;
+}
+
+.raise:hover:not(:disabled) { background: var(--hl-accent-hover); }
+.params + .note { margin: var(--hl-space-2) 0 0; }
+
+/* ---------- steppers: − n + ---------- */
+
+.stepper {
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  box-shadow: var(--hl-shadow-sm);
+  display: flex;
+  flex: none;
+  height: var(--hl-control-h);
+  overflow: hidden;
+}
+
+.stepper:focus-within { border-color: var(--hl-accent); box-shadow: var(--hl-ring); }
+
+.stepper input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--hl-ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-bold);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  text-align: center;
+  width: 44px;
+}
+
+.stepper input:focus { box-shadow: none; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper.negative input { color: var(--hl-danger); }
+
+.step {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--hl-muted);
+  font-size: 18px;
+  height: 100%;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 32px;
+}
+
+.step:hover:not(:disabled) { background: var(--hl-surface-2); color: var(--hl-ink); }
+
+/* ---------- resources ---------- */
+
+.resources { align-items: center; display: grid; gap: var(--hl-space-2) 6px; grid-template-columns: 1fr auto auto; }
+
+.resources .col {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-xs);
+  font-weight: var(--hl-weight-bold);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.resources .name {
+  color: var(--hl-ink);
+  font-size: var(--hl-text-md);
+  font-weight: var(--hl-weight-medium);
+  line-height: 1.15;
+  min-width: 0;
+  padding-left: 11px;
+  position: relative;
+}
+
+/* Each resource's colour, as a bar beside its name. */
+.resources .name::before { border-radius: 2px; content: ''; height: 100%; left: 0; position: absolute; top: 0; width: 4px; }
+.name.mc::before { background: var(--hl-piece-yellow); }
+.name.steel::before { background: #a0703f; }
+.name.titanium::before { background: var(--hl-piece-dark); }
+.name.plants::before { background: var(--hl-piece-green); }
+.name.energy::before { background: var(--hl-piece-purple); }
+.name.heat::before { background: var(--hl-piece-orange); }
+
+.resources .name small { color: var(--hl-muted); display: block; font-size: 11px; font-weight: 400; }
+
+/* Production sits on a faintly tinted field. */
+.stepper.prod { background: var(--hl-surface-2); }
+
+/* ---------- actions ---------- */
+
+.actions { display: grid; gap: var(--hl-space-2); grid-template-columns: 1fr 1fr; }
+.actions.projects { grid-template-columns: 1fr 1fr 1fr; }
+
+.sub {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-xs);
+  font-weight: var(--hl-weight-bold);
+  letter-spacing: 0.06em;
+  margin: var(--hl-space-4) 0 var(--hl-space-2);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.act,
+.production {
+  flex-direction: column;
+  gap: 2px;
+  height: auto;
+  line-height: 1.2;
+  padding: 8px 4px;
+  white-space: normal;
+}
+
+.act small,
+.production small { color: var(--hl-muted); display: block; font-size: 11px; font-weight: 400; }
+.act:disabled small { color: var(--hl-faint); }
+
+/* The end-of-generation button. */
+.production {
+  background: var(--hl-accent);
+  border-color: var(--hl-accent);
+  color: var(--hl-accent-text);
+  font-size: 16px;
+  font-weight: var(--hl-weight-bold);
+  margin-top: var(--hl-space-5);
+  padding: 10px;
+  width: 100%;
+}
+
+.production small { color: inherit; font-size: 12px; opacity: 0.8; }
+.production:hover:not(:disabled) { background: var(--hl-accent-hover); }
+
+/* ---------- message ---------- */
+
+.message {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-md);
+  line-height: 1.4;
+  margin: var(--hl-space-4) 0 0;
+  min-height: 1.4em;
+  text-align: center;
+}
+
+.message span { display: block; }
+.message:empty { display: none; }
+
+.message .outcome {
+  border-radius: var(--hl-radius-lg);
+  font-size: 16px;
+  font-weight: var(--hl-weight-bold);
+  margin-top: var(--hl-space-2);
+  padding: 12px;
+}
+
+.message.won .outcome { background: var(--hl-success-soft); color: var(--hl-success); }
+.message.lost .outcome { background: var(--hl-danger-soft); color: var(--hl-danger); }
+
+.minor { display: flex; gap: 6px; justify-content: center; margin-top: var(--hl-space-4); }
+.minor button { font-size: var(--hl-text-sm); height: var(--hl-control-h-sm); }
+
+/* ---------- card effects ---------- */
+
+.fields { display: flex; flex-direction: column; gap: var(--hl-space-2); }
+.fields label { align-items: center; color: var(--hl-text); display: flex; font-size: var(--hl-text-md); justify-content: space-between; }
+.fields select { width: 110px; }
