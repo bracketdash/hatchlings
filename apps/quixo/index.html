@@ -16,16 +16,20 @@
         <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
         <h1>Quixo Helper</h1>
       </div>
-      <div class="container">
-        <p class="status" id="status" aria-live="polite"></p>
-        <div class="board" id="board"></div>
-        <p class="hint hl-hint" id="hint"></p>
-        <div class="tools">
-          <button type="button" id="switch-turn"></button>
-          <button type="button" id="edit">Edit board</button>
-          <button type="button" id="clear" hidden>Clear board</button>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="status" id="status" aria-live="polite"></p>
+          <div class="board" id="board"></div>
         </div>
-        <div class="minniemax"></div>
+        <div class="hl-pane hl-pane--middle">
+          <p class="hint hl-hint" id="hint"></p>
+          <div class="tools">
+            <button type="button" id="switch-turn"></button>
+            <button type="button" id="edit">Edit board</button>
+            <button type="button" id="clear" hidden>Clear board</button>
+          </div>
+          <div class="minniemax"></div>
+        </div>
       </div>
     </main>
     <script src="../../logic/minnie-max.js"></script>

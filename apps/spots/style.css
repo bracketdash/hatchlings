@@ -4,7 +4,7 @@
 [hidden] { display: none !important; }
 
 h2 { margin: var(--hl-space-6) 0 var(--hl-space-1); }
-h2:first-child { margin-top: 0; }
+h2:first-child:not(.hl-pane + .hl-pane > *) { margin-top: 0; }
 
 .note {
   color: var(--hl-muted);

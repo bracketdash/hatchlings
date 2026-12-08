@@ -70,3 +70,8 @@
 #message:empty {
   display: none;
 }
+
+/* Larger screens: the board scales with the column above it. */
+.app-container > .boardbox {
+  zoom: var(--hl-zoom);
+}

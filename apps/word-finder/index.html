@@ -16,54 +16,58 @@
         <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
         <h1>Word Finder</h1>
       </div>
-      <div class="container">
-        <h2>Word clues</h2>
-        <small>Leave blank if no clues; "?" for unknowns</small>
-        <input type="text" name="template" />
-        <h2>Word length</h2>
-        <small>Leave blank if no length constraints</small>
-        <input type="number" name="length" />
-        <fieldset id="lengthfieldset" class="closed">
-          <label>
-            <input type="radio" name="lengthtype" value="exact" checked />
-            <span>Above is <strong>exact</strong> length</span>
-          </label>
-          <label>
-            <input type="radio" name="lengthtype" value="min" />
-            <span>Above is <strong>minimum</strong> length</span>
-          </label>
-          <label>
-            <input type="radio" name="lengthtype" value="max" />
-            <span>Above is <strong>maximum</strong> length</span>
-          </label>
-        </fieldset>
-        <h2>Letters</h2>
-        <small>Leave blank for no letter constraints</small>
-        <input type="text" name="tray" />
-        <fieldset id="trayfieldset" class="closed">
-          <label>
-            <input type="radio" name="traytype" value="somere" checked />
-            <span>Can use some or all, repeats allowed</span>
-          </label>
-          <label>
-            <input type="radio" name="traytype" value="someno" />
-            <span>Can use some or all, no repeats</span>
-          </label>
-          <label>
-            <input type="radio" name="traytype" value="allre" />
-            <span>Must use all, repeats allowed</span>
-          </label>
-          <label>
-            <input type="radio" name="traytype" value="allno" />
-            <span>Must use all, no repeats</span>
-          </label>
-          <label>
-            <input type="radio" name="traytype" value="none" />
-            <span>Must use <strong>none</strong></span>
-          </label>
-        </fieldset>
-        <h2>Results</h2>
-        <div class="results"></div>
+      <div class="container hl-panes">
+        <div class="hl-pane hl-pane--sticky">
+          <h2>Word clues</h2>
+          <small>Leave blank if no clues; "?" for unknowns</small>
+          <input type="text" name="template" />
+          <h2>Word length</h2>
+          <small>Leave blank if no length constraints</small>
+          <input type="number" name="length" />
+          <fieldset id="lengthfieldset" class="closed">
+            <label>
+              <input type="radio" name="lengthtype" value="exact" checked />
+              <span>Above is <strong>exact</strong> length</span>
+            </label>
+            <label>
+              <input type="radio" name="lengthtype" value="min" />
+              <span>Above is <strong>minimum</strong> length</span>
+            </label>
+            <label>
+              <input type="radio" name="lengthtype" value="max" />
+              <span>Above is <strong>maximum</strong> length</span>
+            </label>
+          </fieldset>
+          <h2>Letters</h2>
+          <small>Leave blank for no letter constraints</small>
+          <input type="text" name="tray" />
+          <fieldset id="trayfieldset" class="closed">
+            <label>
+              <input type="radio" name="traytype" value="somere" checked />
+              <span>Can use some or all, repeats allowed</span>
+            </label>
+            <label>
+              <input type="radio" name="traytype" value="someno" />
+              <span>Can use some or all, no repeats</span>
+            </label>
+            <label>
+              <input type="radio" name="traytype" value="allre" />
+              <span>Must use all, repeats allowed</span>
+            </label>
+            <label>
+              <input type="radio" name="traytype" value="allno" />
+              <span>Must use all, no repeats</span>
+            </label>
+            <label>
+              <input type="radio" name="traytype" value="none" />
+              <span>Must use <strong>none</strong></span>
+            </label>
+          </fieldset>
+        </div>
+        <div class="hl-pane">
+          <h2>Results</h2>
+          <div class="results"></div>
+        </div>
       </div>
     </main>
     <script src="../../words/data/all.js"></script>

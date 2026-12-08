@@ -16,33 +16,37 @@
         <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
         <h1>Yhatzee Companion</h1>
       </div>
-      <div class="container">
-        <h2>Current roll</h2>
-        <div class="dice">
-          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
-          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
-          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
-          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
-          <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <h2>Current roll</h2>
+          <div class="dice">
+            <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+            <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+            <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+            <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+            <input type="text" inputmode="numeric" placeholder="?" aria-label="Die" />
+          </div>
+          <h2>Combos already used</h2>
+          <p class="hl-hint">Tap a combo once you've scored it.</p>
+          <div class="used"></div>
         </div>
-        <h2>Combos already used</h2>
-        <p class="hl-hint">Tap a combo once you've scored it.</p>
-        <div class="used"></div>
-        <h2>AI suggestion</h2>
-        <p class="suggestion no-suggestion">
-          Enter your dice above for an AI suggestion.
-        </p>
-        <div class="your-combos hidden">
-          <table>
-            <thead>
-              <tr>
-                <th>Combo</th>
-                <th>Points</th>
-                <th>Max</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+        <div class="hl-pane">
+          <h2>AI suggestion</h2>
+          <p class="suggestion no-suggestion">
+            Enter your dice above for an AI suggestion.
+          </p>
+          <div class="your-combos hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>Combo</th>
+                  <th>Points</th>
+                  <th>Max</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </main>

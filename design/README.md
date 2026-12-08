@@ -1,4 +1,4 @@
-# Hatchlings design language
+# Hatchlings design system
 
 One look for the Hatchlings directory and every app it links to. This folder holds:
 
@@ -90,6 +90,9 @@ New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badg
 7. **Fits a 375px phone.**
    - The column is 352px and never wider than the screen minus 24px.
    - Nothing may spill past the edge. Each app's tests already check this.
+8. **Grows on bigger screens.**
+   - Phones keep exactly the 352px column. Nothing for bigger screens applies below 720px wide.
+   - On a tablet or computer the column scales up to fill the room, and apps with a board and a panel set them side by side.
 
 ## 3. Using the stylesheet
 
@@ -172,6 +175,7 @@ Piece colours, for players, dice, pegs and markers: `--hl-piece-red`, `-orange`,
 | Corners | 5px tiles and cells; 8px controls and app thumbnails; 12px panels; round pills |
 | Depth | `--hl-shadow-sm` on buttons and keys, `--hl-shadow` on raised things, `--hl-shadow-raised` on the rare thing that floats above the page. Hairlines only, never glossy. |
 | Column | `--hl-width: 352px`, never wider than the screen minus 24px |
+| Larger screens | `--hl-zoom` scales the column: 1.15 from 720×600, 1.25 from 1024×720, 1.4 from 1280×800, 1.5 from 1600×940, 1.75 from 2400×1300. `--hl-gutter: 48px` between panes. |
 | Controls | 34px tall, 28px for small ones; list rows and keys 44px |
 | Tiles | `--hl-tile: 40px` for letter tiles, `--hl-cell: 36px` for grid cells. Apps can resize these to fit their board. |
 
@@ -195,7 +199,32 @@ Each one is shown on the specimen page (`index.html`).
 - The **directory's tagline** uses `<p class="hl-subtitle">` with `class="header hl-header--stacked"`.
 - **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one.
 - **`.hl-lead`** is one centred grey line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Wordle, BoxOff, Pathfinder, both Mastermind apps, Dice Sandbox, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
-- **`.hl-footer`** is a small grey line for credits and word-list attributions. Cryptogram and Hangman already have them in their READMEs.
+- **`.hl-footer`** is a small grey line for credits and word-list attributions. Cryptogram and Hangman already have them in their READMEs. For more than one line, put each in its own `<p>`.
+
+### Larger screens
+
+Every app is designed for a phone first. Bigger screens get two things on top, and neither applies below 720px wide, so phones never change.
+
+**The column scales up.** `.app-container > .container` gets `zoom: var(--hl-zoom)`. Boards, tiles, text and tap targets all grow together and keep the proportions they were tuned to. Each step needs a minimum width *and* height, so a board never outgrows a short laptop window. The header grows a little too (56px, 24px title). The directory doesn't scale: it sets `zoom: 1` and spreads its thumbnails over more columns instead.
+
+**Two panes, side by side.** An app with a board and a panel (or a form and its results) can opt in:
+
+```html
+<div class="container hl-panes">
+  <div class="hl-pane"> … the board … </div>
+  <div class="hl-pane hl-pane--middle"> … pieces, Think N moves ahead, buttons … </div>
+</div>
+```
+
+- Below 960px wide a pane is `display: contents`, so its children behave exactly as if the wrapper weren't there.
+- From 960px the panes sit side by side, each one column wide, `--hl-gutter` apart, centred as a pair. The first child of each pane loses its top margin, so the two tops line up.
+- **`--hl-pane-1` / `--hl-pane-2`** on the container let a pane grow when there's room, up to that width (Word Finder's results, 640px). A pane never shrinks below `--hl-width`.
+- **`.hl-pane--middle`** centres a short pane on a tall board (the Minnie Max apps).
+- **`.hl-pane--sticky`** keeps a pane in view while the other one scrolls (Word Finder's clues, the Mastermind suggestion).
+- **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
+- A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
+
+Apps that use panes: Boop, Quarto, Quixo, Squadro, Mastermind Helper, Mastermind+, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Text
 
@@ -323,7 +352,7 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 
 ### Directory
 
-`.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` description.
+`.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` description. On a tablet or computer the directory page spreads it to as many columns as fit (about 160px each, up to a 1200px page), with the search beside the category shortcuts.
 
 - **Thumbnails** get a thin grey frame with 8px corners instead of the thick blue outline and 20px corners.
 - **Pointing at a tile** darkens its frame and tints its name. Nothing moves.
@@ -424,6 +453,7 @@ Most screens are a centred column, so a few pixels off shows. The rules the apps
 - [ ] One primary button at most; every control a real button or input, or given a role and `tabindex`
 - [ ] Success, danger and warning use the shared tokens
 - [ ] Nothing spills past a 375px screen
+- [ ] Checked on a laptop (1440×820) and a big desktop (1920×970); if the app has a board and a panel, they use `.hl-panes`
 - [ ] If dark mode is turned on, the board checked in dark too
 - [ ] One `.hl-lead` line under the header if the app needs an introduction; board help as `.hl-hint` under the board
 - [ ] Symbols in small buttons drawn, not typed; nothing 1.5px or more off centre

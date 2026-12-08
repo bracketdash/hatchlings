@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hatchlings Design</title>
+    <title>Hatchlings Design System</title>
     <link rel="stylesheet" href="hatchlings.css" />
     <meta name="theme-color" content="#28343f" />
     <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
     <script src="hatchlings.js" defer></script>
     <style>
       /* ------------------------------------------------------------------
-         Specimen-only layout (sp- prefix). Not part of the design language.
+         Specimen-only layout (sp- prefix). Not part of the design system.
          ------------------------------------------------------------------ */
       .sp-layout {
         display: grid;
@@ -91,6 +91,18 @@
       .sp-phone .container { max-width: calc(100% - 24px); }
       .sp-phone-caption { color: var(--hl-muted); font-size: 13px; margin-top: 10px; text-align: center; }
 
+      /* "Larger screens": a tiny desktop window with the two panes drawn in. */
+      .sp-desk { background: var(--hl-surface-2); border: 1px solid var(--hl-line-strong); border-radius: 10px; margin: 0 auto; max-width: 520px; overflow: hidden; }
+      .sp-desk-bar { background: var(--hl-header-bg); height: 18px; }
+      .sp-desk-panes { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; margin: 0 auto; max-width: 380px; padding: 18px 12px 22px; }
+      .sp-desk-pane { align-items: center; background: var(--hl-surface); border: 1px dashed var(--hl-line-strong); border-radius: 8px; color: var(--hl-muted); display: flex; font-size: 12px; justify-content: center; min-height: 64px; padding: 8px; text-align: center; }
+      .sp-desk-pane.is-board { aspect-ratio: 1; background: var(--hl-wood); border-style: solid; border-color: var(--hl-wood-edge); color: var(--hl-piece-dark); }
+      .sp-desk-pane:not(.is-board) { align-self: center; }
+
+      @media (min-width: 1400px) {
+        .sp-layout { grid-template-columns: 200px minmax(0, 880px); }
+      }
+
       @media (max-width: 900px) {
         .sp-layout { display: block; padding: 0 12px 64px; }
         .sp-nav { background: var(--hl-surface); border-bottom: 1px solid var(--hl-line); display: flex; gap: 4px; margin: 0 -12px 24px; overflow-x: auto; padding: 8px 12px; position: sticky; top: 0; z-index: 5; }
@@ -105,7 +117,7 @@
     <main class="app-container">
       <div class="header">
         <a class="hl-home" href="../index.html" aria-label="All Hatchlings"></a>
-        <h1>Hatchlings Design</h1>
+        <h1>Hatchlings Design System</h1>
       </div>
 
       <div class="sp-layout">
@@ -119,6 +131,7 @@
           <a href="#space">Space &amp; shape</a>
           <h4>Components</h4>
           <a href="#frame">Page frame</a>
+          <a href="#larger">Larger screens</a>
           <a href="#buttons">Buttons</a>
           <a href="#choosing">Choosing</a>
           <a href="#numbers">Numbers</a>
@@ -134,7 +147,7 @@
         <div class="sp-main">
           <!-- =========================================================== -->
           <section class="sp-intro sp-section" id="principles">
-            <h1>Hatchlings design language <span class="hl-badge hl-badge--accent sp-version">v2</span></h1>
+            <h1>Hatchlings design system <span class="hl-badge hl-badge--accent sp-version">v2</span></h1>
             <p>One quiet, consistent look for the Hatchlings directory and every helper app it links to. The frame stays neutral so each game's board and pieces carry the colour.</p>
             <p>Every app loads <code>hatchlings.css</code> from this folder, before its own stylesheet, and reaches for the pieces below. <a href="README.md">The guide</a> covers the details and each app's move.</p>
             <div class="sp-principles">
@@ -143,7 +156,7 @@
               <div class="sp-principle"><b>One accent, used sparingly</b><span>Steel blue means main action, suggestion, selection or focus. Nothing else.</span></div>
               <div class="sp-principle"><b>Colour means the same everywhere</b><span>Green is right, amber is close, red is wrong, accent is "try this".</span></div>
               <div class="sp-principle"><b>Quiet until needed</b><span>Hints are small, extras fold away, status takes one line.</span></div>
-              <div class="sp-principle"><b>Fits a phone, works by keyboard</b><span>352px column, 34px controls, real buttons, one focus ring.</span></div>
+              <div class="sp-principle"><b>Fits a phone, works by keyboard</b><span>352px column on a phone, scaled up on a computer. 34px controls, real buttons, one focus ring.</span></div>
             </div>
           </section>
 
@@ -294,6 +307,50 @@
                   <div class="header hl-header--stacked"><h1>Hatchlings</h1><p class="hl-subtitle">Little apps by Michael Hatch</p></div>
                 </div>
                 <p class="sp-caption">The directory's stacked header with its tagline.</p>
+              </div>
+            </section>
+
+            <section class="sp-section" id="larger">
+              <h2>Larger screens</h2>
+              <p class="sp-desc">Phones keep the 352px column exactly. From 720px wide the column scales up with <code>zoom</code>, so a board, its text and its targets grow together. From 960px an app with a board and a panel can set them side by side with <code>.hl-panes</code>; below that each <code>.hl-pane</code> is <code>display: contents</code> and changes nothing.</p>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--dots">
+                  <div class="sp-desk" aria-hidden="true">
+                    <div class="sp-desk-bar"></div>
+                    <div class="sp-desk-panes">
+                      <div class="sp-desk-pane is-board">Board</div>
+                      <div class="sp-desk-pane">Pieces, Think N moves ahead, New Game</div>
+                    </div>
+                  </div>
+                </div>
+                <p class="sp-caption">On a computer: the board in the first pane, the rest beside it, <code>--hl-gutter</code> apart and centred as a pair.</p>
+                <details class="sp-code sp-code--static"><summary>Markup</summary><pre>&lt;div class="container hl-panes"&gt;
+  &lt;div class="hl-pane"&gt; … the board … &lt;/div&gt;
+  &lt;div class="hl-pane hl-pane--middle"&gt; … pieces, Think, buttons … &lt;/div&gt;
+&lt;/div&gt;</pre></details>
+              </div>
+              <div class="sp-cols">
+                <div>
+                  <span class="hl-label">How much the column grows</span>
+                  <table class="hl-table sp-steps">
+                    <thead><tr><th>Window at least</th><th class="hl-num">--hl-zoom</th></tr></thead>
+                    <tbody>
+                      <tr><td>under 720 wide</td><td class="hl-num">1</td></tr>
+                      <tr><td>720 × 600</td><td class="hl-num">1.15</td></tr>
+                      <tr><td>1024 × 720</td><td class="hl-num">1.25</td></tr>
+                      <tr><td>1280 × 800</td><td class="hl-num">1.4</td></tr>
+                      <tr><td>1600 × 940</td><td class="hl-num">1.5</td></tr>
+                      <tr><td>2400 × 1300</td><td class="hl-num">1.75</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  <span class="hl-label">Pane options</span>
+                  <p><code>.hl-pane--middle</code> centres a short pane on a tall board.</p>
+                  <p><code>.hl-pane--sticky</code> keeps a pane in view while the other one scrolls.</p>
+                  <p><code>--hl-pane-1</code> and <code>--hl-pane-2</code> let a pane grow up to that width when there's room. A pane never shrinks below the column.</p>
+                  <p>Below 960px wide a pane disappears, so watch <code>:first-child</code> and <code>+</code> rules: they now see the pane's children.</p>
+                </div>
               </div>
             </section>
 
@@ -587,7 +644,7 @@
             </section>
           </div>
 
-          <p class="hl-footer">Hatchlings design language v2 · <a href="hatchlings.css">hatchlings.css</a> · <a href="README.md">guide</a></p>
+          <p class="hl-footer">Hatchlings design system v2 · <a href="hatchlings.css">hatchlings.css</a> · <a href="README.md">guide</a></p>
         </div>
       </div>
     </main>
@@ -625,7 +682,7 @@
         return lines.map((l) => l.slice(indent)).join("\n");
       }
       const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      document.querySelectorAll(".sp-code").forEach((d) => {
+      document.querySelectorAll(".sp-code:not(.sp-code--static)").forEach((d) => {
         const demo = d.parentElement.querySelector(".sp-demo");
         d.querySelector("pre").innerHTML = escape(tidy(demo.innerHTML));
       });

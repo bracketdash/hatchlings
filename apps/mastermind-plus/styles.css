@@ -134,3 +134,8 @@
   cursor: default;
   pointer-events: none;
 }
+
+/* Larger screens: your next guess sits beside the history, so it needs no rule above it. */
+@media (min-width: 960px) {
+  .hl-pane > .divider { border-top: 0; padding-top: 0; }
+}

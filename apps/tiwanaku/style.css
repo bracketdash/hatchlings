@@ -4,7 +4,8 @@
 [hidden] { display: none !important; }
 
 .container { align-items: center; display: flex; flex-direction: column; }
-.container > :not(.board-wrap) { width: 100%; }
+.container > :not(.board-wrap),
+.container > .hl-pane > :not(.board-wrap) { width: 100%; }
 
 h2 { margin: var(--hl-space-5) 0 var(--hl-space-2); }
 
@@ -170,3 +171,14 @@ h2 { margin: var(--hl-space-5) 0 var(--hl-space-2); }
 
 .minor { display: flex; gap: 6px; justify-content: center; margin-top: var(--hl-space-3); }
 .minor button { font-size: var(--hl-text-sm); height: var(--hl-control-h-sm); }
+
+/* ---------- larger screens: the board beside the brushes ---------- */
+@media (min-width: 960px) {
+  .container.hl-panes { --hl-gutter: var(--hl-space-6); --hl-pane-1: 408px; }
+  .hl-pane > .board-wrap { margin: 0 auto; width: fit-content; }
+  .hl-pane .grid { --cell: min(64px, calc(344px / var(--cols))); }
+}
+
+@media (min-width: 1280px) {
+  .hl-pane .grid { --cell: min(64px, calc(400px / var(--cols))); }
+}

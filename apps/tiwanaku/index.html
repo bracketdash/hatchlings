@@ -68,31 +68,35 @@
       <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
       <h1>Tiwanaku Solver</h1>
     </div>
-    <div class="container">
-      <div class="sizes hl-segmented hl-segmented--block" role="radiogroup" aria-label="Board size" id="sizes"></div>
+    <div class="container hl-panes">
+      <div class="hl-pane">
+        <div class="sizes hl-segmented hl-segmented--block" role="radiogroup" aria-label="Board size" id="sizes"></div>
 
-      <div class="board-wrap">
-        <div id="grid" class="grid" role="grid" aria-label="Board"></div>
+        <div class="board-wrap">
+          <div id="grid" class="grid" role="grid" aria-label="Board"></div>
+        </div>
       </div>
 
-      <h2>Terrain</h2>
-      <div class="palette terrains" id="terrain-brushes" role="radiogroup" aria-label="Terrain"></div>
-      <h2>Crop</h2>
-      <div class="palette crops" id="crop-brushes" role="radiogroup" aria-label="Crop"></div>
+      <div class="hl-pane">
+        <h2>Terrain</h2>
+        <div class="palette terrains" id="terrain-brushes" role="radiogroup" aria-label="Terrain"></div>
+        <h2>Crop</h2>
+        <div class="palette crops" id="crop-brushes" role="radiogroup" aria-label="Crop"></div>
 
-      <div class="actions">
-        <button class="button toggle" id="terrains-btn" data-action="toggle-terrains" aria-pressed="false" title="Show which terrains could still be under each hidden tile (T)">Possible Terrains</button>
-        <button class="button toggle" id="cands-btn" data-action="toggle-cands" aria-pressed="false" title="Show which crops could still go on each tile (C)">Possible Crops</button>
-      </div>
-      <button class="button solve" id="solve-btn" data-action="solve" title="Fill in every crop the clues decide (Enter)">Solve Puzzle</button>
-      <div class="status-bar" id="status-bar"></div>
-      <p class="message" id="message" aria-live="polite"></p>
+        <div class="actions">
+          <button class="button toggle" id="terrains-btn" data-action="toggle-terrains" aria-pressed="false" title="Show which terrains could still be under each hidden tile (T)">Possible Terrains</button>
+          <button class="button toggle" id="cands-btn" data-action="toggle-cands" aria-pressed="false" title="Show which crops could still go on each tile (C)">Possible Crops</button>
+        </div>
+        <button class="button solve" id="solve-btn" data-action="solve" title="Fill in every crop the clues decide (Enter)">Solve Puzzle</button>
+        <div class="status-bar" id="status-bar"></div>
+        <p class="message" id="message" aria-live="polite"></p>
 
-      <div class="minor">
-        <button data-action="undo" id="undo-btn">Undo</button>
-        <button data-action="redo" id="redo-btn">Redo</button>
-        <button data-action="example" id="example-btn" title="Fill the board with a random example">Example</button>
-        <button data-action="clear" id="clear-btn">Clear</button>
+        <div class="minor">
+          <button data-action="undo" id="undo-btn">Undo</button>
+          <button data-action="redo" id="redo-btn">Redo</button>
+          <button data-action="example" id="example-btn" title="Fill the board with a random example">Example</button>
+          <button data-action="clear" id="clear-btn">Clear</button>
+        </div>
       </div>
     </div>
   </main>

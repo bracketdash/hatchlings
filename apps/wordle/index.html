@@ -16,73 +16,77 @@
         <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
         <h1>Wordle Helper</h1>
       </div>
-      <div class="container">
-        <div class="row">
-          <div class="word">
-            <input type="text" placeholder="?" />
-            <input type="text" placeholder="?" />
-            <input type="text" placeholder="?" />
-            <input type="text" placeholder="?" />
-            <input type="text" placeholder="?" />
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <div class="row">
+            <div class="word">
+              <input type="text" placeholder="?" />
+              <input type="text" placeholder="?" />
+              <input type="text" placeholder="?" />
+              <input type="text" placeholder="?" />
+              <input type="text" placeholder="?" />
+            </div>
+            <div class="controls">
+              <div class="column">
+                <div class="green"></div>
+                <div class="yellow"></div>
+                <div class="gray"></div>
+              </div>
+              <div class="column">
+                <div class="green"></div>
+                <div class="yellow"></div>
+                <div class="gray"></div>
+              </div>
+              <div class="column">
+                <div class="green"></div>
+                <div class="yellow"></div>
+                <div class="gray"></div>
+              </div>
+              <div class="column">
+                <div class="green"></div>
+                <div class="yellow"></div>
+                <div class="gray"></div>
+              </div>
+              <div class="column">
+                <div class="green"></div>
+                <div class="yellow"></div>
+                <div class="gray"></div>
+              </div>
+            </div>
           </div>
-          <div class="controls">
-            <div class="column">
-              <div class="green"></div>
-              <div class="yellow"></div>
-              <div class="gray"></div>
-            </div>
-            <div class="column">
-              <div class="green"></div>
-              <div class="yellow"></div>
-              <div class="gray"></div>
-            </div>
-            <div class="column">
-              <div class="green"></div>
-              <div class="yellow"></div>
-              <div class="gray"></div>
-            </div>
-            <div class="column">
-              <div class="green"></div>
-              <div class="yellow"></div>
-              <div class="gray"></div>
-            </div>
-            <div class="column">
-              <div class="green"></div>
-              <div class="yellow"></div>
-              <div class="gray"></div>
-            </div>
+          <div class="minus-plus">
+            <button id="btn-minus" class="button disabled" type="button" aria-disabled="true" title="Remove the last row" aria-label="Remove the last row">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+            </button>
+            <button id="btn-plus" class="button plus" type="button" title="Add a new row" aria-label="Add a new row">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
+            </button>
           </div>
         </div>
-        <div class="minus-plus">
-          <button id="btn-minus" class="button disabled" type="button" aria-disabled="true" title="Remove the last row" aria-label="Remove the last row">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
-          </button>
-          <button id="btn-plus" class="button plus" type="button" title="Add a new row" aria-label="Add a new row">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
-          </button>
-        </div>
-        <div class="ai-suggestion">
-          <h2>AI Suggestion</h2>
-          <button id="btn-copy" class="button copy" type="button">Copy to above</button>
-        </div>
-        <div class="row ai">
-          <div class="word">
-            <input type="text" placeholder="?" value="C" disabled />
-            <input type="text" placeholder="?" value="R" disabled />
-            <input type="text" placeholder="?" value="A" disabled />
-            <input type="text" placeholder="?" value="T" disabled />
-            <input type="text" placeholder="?" value="E" disabled />
+        <div class="hl-pane">
+          <div class="ai-suggestion">
+            <h2>AI Suggestion</h2>
+            <button id="btn-copy" class="button copy" type="button">Copy to above</button>
           </div>
-          <div id="msg-incomplete" class="message hidden">
-            Please finish filling in the guesses so far, then the AI will make a
-            suggestion.
-          </div>
-          <div id="msg-unavailable" class="message hidden">
-            No suggestion available! Double-check the letters and colors above;
-            if those are all correct, the wordlist may be outdated.
-          </div>
-          <div id="msg-success" class="message hidden">
-            Puzzle solved! Come back soon!
+          <div class="row ai">
+            <div class="word">
+              <input type="text" placeholder="?" value="C" disabled />
+              <input type="text" placeholder="?" value="R" disabled />
+              <input type="text" placeholder="?" value="A" disabled />
+              <input type="text" placeholder="?" value="T" disabled />
+              <input type="text" placeholder="?" value="E" disabled />
+            </div>
+            <div id="msg-incomplete" class="message hidden">
+              Please finish filling in the guesses so far, then the AI will make a
+              suggestion.
+            </div>
+            <div id="msg-unavailable" class="message hidden">
+              No suggestion available! Double-check the letters and colors above;
+              if those are all correct, the wordlist may be outdated.
+            </div>
+            <div id="msg-success" class="message hidden">
+              Puzzle solved! Come back soon!
+            </div>
           </div>
         </div>
       </div>

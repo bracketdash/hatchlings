@@ -16,57 +16,61 @@
         <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
         <h1>Mastermind+</h1>
       </div>
-      <div class="container">
-        <p class="hl-lead">Pick four colours and submit. Red pins: right colour, right place. White: right colour, wrong place.</p>
-        <div id="history-placeholder" class="history-row">
-          <div class="sequence">
-            <div class="g"></div>
-            <div class="g"></div>
-            <div class="g"></div>
-            <div class="g"></div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-lead">Pick four colours and submit. Red pins: right colour, right place. White: right colour, wrong place.</p>
+          <div id="history-placeholder" class="history-row">
+            <div class="sequence">
+              <div class="g"></div>
+              <div class="g"></div>
+              <div class="g"></div>
+              <div class="g"></div>
+            </div>
+            <div class="pegs"></div>
           </div>
-          <div class="pegs"></div>
+          <div id="history"></div>
         </div>
-        <div id="history"></div>
-        <div class="divider"><span class="hl-label">Your next guess</span></div>
-        <div class="guess-row">
-          <div class="controls">
-            <div class="column">
-              <div class="a selected"></div>
-              <div class="b"></div>
-              <div class="c"></div>
-              <div class="d"></div>
-              <div class="e"></div>
-              <div class="f"></div>
+        <div class="hl-pane hl-pane--sticky">
+          <div class="divider"><span class="hl-label">Your next guess</span></div>
+          <div class="guess-row">
+            <div class="controls">
+              <div class="column">
+                <div class="a selected"></div>
+                <div class="b"></div>
+                <div class="c"></div>
+                <div class="d"></div>
+                <div class="e"></div>
+                <div class="f"></div>
+              </div>
+              <div class="column">
+                <div class="a selected"></div>
+                <div class="b"></div>
+                <div class="c"></div>
+                <div class="d"></div>
+                <div class="e"></div>
+                <div class="f"></div>
+              </div>
+              <div class="column">
+                <div class="a selected"></div>
+                <div class="b"></div>
+                <div class="c"></div>
+                <div class="d"></div>
+                <div class="e"></div>
+                <div class="f"></div>
+              </div>
+              <div class="column">
+                <div class="a selected"></div>
+                <div class="b"></div>
+                <div class="c"></div>
+                <div class="d"></div>
+                <div class="e"></div>
+                <div class="f"></div>
+              </div>
             </div>
-            <div class="column">
-              <div class="a selected"></div>
-              <div class="b"></div>
-              <div class="c"></div>
-              <div class="d"></div>
-              <div class="e"></div>
-              <div class="f"></div>
+            <div class="actions">
+              <button id="btn-submit" class="hl-btn--primary hl-btn--block">Submit</button>
+              <button id="btn-undo" class="hl-btn--block disabled">Undo</button>
             </div>
-            <div class="column">
-              <div class="a selected"></div>
-              <div class="b"></div>
-              <div class="c"></div>
-              <div class="d"></div>
-              <div class="e"></div>
-              <div class="f"></div>
-            </div>
-            <div class="column">
-              <div class="a selected"></div>
-              <div class="b"></div>
-              <div class="c"></div>
-              <div class="d"></div>
-              <div class="e"></div>
-              <div class="f"></div>
-            </div>
-          </div>
-          <div class="actions">
-            <button id="btn-submit" class="hl-btn--primary hl-btn--block">Submit</button>
-            <button id="btn-undo" class="hl-btn--block disabled">Undo</button>
           </div>
         </div>
       </div>

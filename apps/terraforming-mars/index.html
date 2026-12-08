@@ -13,65 +13,69 @@
   <body>
     <main class="app-container">
       <div class="header"><a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a><h1>Terraforming Mars Tracker</h1></div>
-      <div class="container">
-        <div class="gen">
-          <span>Generation <select id="gen" data-key="gen" aria-label="Generation"></select> of 14</span>
-          <span id="left" class="left"></span>
-        </div>
-
-        <h2>Mars</h2>
-        <div class="params">
-          <div class="param">
-            <label for="temp">Temperature</label>
-            <select id="temp" data-key="temp"></select>
-            <button type="button" class="raise" data-raise="temp">+2 &deg;C</button>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <div class="gen">
+            <span>Generation <select id="gen" data-key="gen" aria-label="Generation"></select> of 14</span>
+            <span id="left" class="left"></span>
           </div>
-          <div class="param">
-            <label for="oxygen">Oxygen</label>
-            <select id="oxygen" data-key="oxygen"></select>
-            <button type="button" class="raise" data-raise="oxygen">+1%</button>
+
+          <h2>Mars</h2>
+          <div class="params">
+            <div class="param">
+              <label for="temp">Temperature</label>
+              <select id="temp" data-key="temp"></select>
+              <button type="button" class="raise" data-raise="temp">+2 &deg;C</button>
+            </div>
+            <div class="param">
+              <label for="oxygen">Oxygen</label>
+              <select id="oxygen" data-key="oxygen"></select>
+              <button type="button" class="raise" data-raise="oxygen">+1%</button>
+            </div>
+            <div class="param">
+              <label for="oceans">Oceans</label>
+              <select id="oceans" data-key="oceans"></select>
+              <button type="button" class="raise" data-raise="oceans">+1</button>
+            </div>
+            <div class="param">
+              <label for="tr">Terraform rating</label>
+              <span class="stepper" data-key="tr"></span>
+            </div>
           </div>
-          <div class="param">
-            <label for="oceans">Oceans</label>
-            <select id="oceans" data-key="oceans"></select>
-            <button type="button" class="raise" data-raise="oceans">+1</button>
-          </div>
-          <div class="param">
-            <label for="tr">Terraform rating</label>
-            <span class="stepper" data-key="tr"></span>
+          <p class="note">Each raise adds 1 TR and gives the board's bonus. Use the lists to correct a value without them.</p>
+
+          <h2>Resources</h2>
+          <div class="resources" id="resources">
+            <span></span><span class="col">Stock</span><span class="col">Production</span>
           </div>
         </div>
-        <p class="note">Each raise adds 1 TR and gives the board's bonus. Use the lists to correct a value without them.</p>
 
-        <h2>Resources</h2>
-        <div class="resources" id="resources">
-          <span></span><span class="col">Stock</span><span class="col">Production</span>
-        </div>
+        <div class="hl-pane">
+          <h2>Actions</h2>
+          <div class="actions">
+            <button type="button" class="act" data-act="greenery">Plants to greenery<small id="greenery-cost"></small></button>
+            <button type="button" class="act" data-act="heat">Heat to temperature<small>8 heat</small></button>
+          </div>
+          <p class="sub">Standard projects</p>
+          <div class="actions projects" id="projects"></div>
 
-        <h2>Actions</h2>
-        <div class="actions">
-          <button type="button" class="act" data-act="greenery">Plants to greenery<small id="greenery-cost"></small></button>
-          <button type="button" class="act" data-act="heat">Heat to temperature<small>8 heat</small></button>
-        </div>
-        <p class="sub">Standard projects</p>
-        <div class="actions projects" id="projects"></div>
+          <p class="note tiles">Add tile placement bonuses yourself, like 2 MC for each ocean next to a new tile.</p>
 
-        <p class="note tiles">Add tile placement bonuses yourself, like 2 MC for each ocean next to a new tile.</p>
+          <button type="button" class="production" data-act="production">Production phase<small id="income"></small></button>
 
-        <button type="button" class="production" data-act="production">Production phase<small id="income"></small></button>
+          <div id="message" class="message" aria-live="polite"></div>
 
-        <div id="message" class="message" aria-live="polite"></div>
+          <div class="minor">
+            <button type="button" data-act="undo" id="undo">Undo</button>
+            <button type="button" data-act="reset">Start over</button>
+          </div>
 
-        <div class="minor">
-          <button type="button" data-act="undo" id="undo">Undo</button>
-          <button type="button" data-act="reset">Start over</button>
-        </div>
-
-        <h2>Card effects</h2>
-        <div class="fields">
-          <label>Steel is worth <select data-key="steelValue" id="steelValue"></select></label>
-          <label>Titanium is worth <select data-key="titaniumValue" id="titaniumValue"></select></label>
-          <label>A greenery costs <select data-key="greeneryCost" id="greeneryCost"></select></label>
+          <h2>Card effects</h2>
+          <div class="fields">
+            <label>Steel is worth <select data-key="steelValue" id="steelValue"></select></label>
+            <label>Titanium is worth <select data-key="titaniumValue" id="titaniumValue"></select></label>
+            <label>A greenery costs <select data-key="greeneryCost" id="greeneryCost"></select></label>
+          </div>
         </div>
       </div>
     </main>

@@ -18,17 +18,19 @@
         <p class="hl-subtitle">Little apps by Michael Hatch</p>
       </div>
       <div class="container">
-        <div class="search" role="search">
-          <label class="hl-sr-only" for="search">Search the apps</label>
-          <input id="search" type="search" placeholder="Search 22 apps" autocomplete="off" spellcheck="false" />
-          <kbd class="hl-kbd" aria-hidden="true">/</kbd>
+        <div class="top">
+          <div class="search" role="search">
+            <label class="hl-sr-only" for="search">Search the apps</label>
+            <input id="search" type="search" placeholder="Search 22 apps" autocomplete="off" spellcheck="false" />
+            <kbd class="hl-kbd" aria-hidden="true">/</kbd>
+          </div>
+          <nav class="jump hl-chips" aria-label="Categories">
+            <a class="hl-chip" href="#word">Word Puzzle Solvers</a>
+            <a class="hl-chip" href="#logic">Logic Puzzle Solvers</a>
+            <a class="hl-chip" href="#strategy">Duel Game Trainers</a>
+            <a class="hl-chip" href="#tabletop">Tabletop Companions</a>
+          </nav>
         </div>
-        <nav class="jump hl-chips" aria-label="Categories">
-          <a class="hl-chip" href="#word">Word Puzzle Solvers</a>
-          <a class="hl-chip" href="#logic">Logic Puzzle Solvers</a>
-          <a class="hl-chip" href="#strategy">Duel Game Trainers</a>
-          <a class="hl-chip" href="#tabletop">Tabletop Companions</a>
-        </nav>
         <p class="hl-status is-quiet" id="no-results" aria-live="polite" hidden></p>
 
         <section class="category" id="word" aria-labelledby="word-title">
@@ -232,10 +234,10 @@
           </div>
         </section>
 
-        <p class="hl-footer">
-          Each app is free and open source.
-          <a href="https://github.com/bracketdash">See them on GitHub</a>
-        </p>
+        <footer class="hl-footer">
+          <p>Hatchlings use a shared design system. <a href="design/index.html">See it here</a></p>
+          <p>Everything above is free and open source. <a href="https://github.com/bracketdash">See them on GitHub</a></p>
+        </footer>
       </div>
     </main>
     <script src="search.js"></script>

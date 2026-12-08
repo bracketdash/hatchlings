@@ -167,3 +167,60 @@ button.category-toggle {
     display: block;
   }
 }
+
+/* ---------- larger screens ---------- */
+
+/* The directory doesn't scale up like an app: it spreads out instead.
+   Wider screens get more thumbnails per row, and the search sits beside
+   the category shortcuts. Phones keep the two-column list above. */
+@media (min-width: 720px) {
+  .app-container > .container {
+    max-width: none;
+    width: min(100% - 48px, 1200px);
+    zoom: 1;
+  }
+
+  .hl-apps {
+    gap: var(--hl-space-6) var(--hl-space-5);
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .category-toggle,
+  button.category-toggle {
+    width: auto;
+  }
+
+  .category-head > h2 {
+    flex: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .top {
+    align-items: center;
+    display: flex;
+    gap: var(--hl-space-3) var(--hl-space-5);
+  }
+
+  .top > .search {
+    flex: 0 0 340px;
+  }
+
+  .top > .jump {
+    margin: 0;
+  }
+
+  .hl-apps {
+    grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+  }
+}
+
+@media (min-width: 1600px) {
+  .app-container > .container {
+    width: min(100% - 64px, 1360px);
+  }
+
+  .hl-apps {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}

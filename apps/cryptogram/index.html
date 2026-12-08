@@ -16,29 +16,33 @@
         <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
         <h1>Cryptogram Solver</h1>
       </div>
-      <div class="container">
-        <label class="label" for="puzzle">Puzzle</label>
-        <textarea id="puzzle" class="hl-input-puzzle" rows="4" spellcheck="false" autocapitalize="characters"
-          placeholder="Type or paste a cryptogram here"></textarea>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <label class="label" for="puzzle">Puzzle</label>
+          <textarea id="puzzle" class="hl-input-puzzle" rows="4" spellcheck="false" autocapitalize="characters"
+            placeholder="Type or paste a cryptogram here"></textarea>
 
-        <label class="option hl-switch">
-          <input type="checkbox" id="allow-self" />
-          Letters may stand for themselves
-        </label>
+          <label class="option hl-switch">
+            <input type="checkbox" id="allow-self" />
+            Letters may stand for themselves
+          </label>
 
-        <div class="row">
-          <button type="button" id="example">Random Puzzle</button>
-          <button type="button" id="clear-puzzle" class="hl-btn--quiet">Clear</button>
-          <button type="button" id="solve" class="hl-btn--primary">Solve</button>
+          <div class="row">
+            <button type="button" id="example">Random Puzzle</button>
+            <button type="button" id="clear-puzzle" class="hl-btn--quiet">Clear</button>
+            <button type="button" id="solve" class="hl-btn--primary">Solve</button>
+          </div>
         </div>
 
-        <div id="results" hidden>
-          <div class="board" id="board" aria-label="Puzzle letters"></div>
-          <p class="status" id="status" aria-live="polite"></p>
-          <div class="answers" id="answers" hidden>
-            <button type="button" id="prev" class="hl-btn--icon hl-btn--sm" aria-label="Previous answer">◀</button>
-            <span id="answer-label"></span>
-            <button type="button" id="next" class="hl-btn--icon hl-btn--sm" aria-label="Next answer">▶</button>
+        <div class="hl-pane">
+          <div id="results" hidden>
+            <div class="board" id="board" aria-label="Puzzle letters"></div>
+            <p class="status" id="status" aria-live="polite"></p>
+            <div class="answers" id="answers" hidden>
+              <button type="button" id="prev" class="hl-btn--icon hl-btn--sm" aria-label="Previous answer">◀</button>
+              <span id="answer-label"></span>
+              <button type="button" id="next" class="hl-btn--icon hl-btn--sm" aria-label="Next answer">▶</button>
+            </div>
           </div>
         </div>
       </div>

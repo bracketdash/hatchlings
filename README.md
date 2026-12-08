@@ -63,4 +63,4 @@ Search reads everything in each tile, plus its keywords and category, so a new a
 
 ## Design
 
-The page and every app share one look: [the design language](https://bracketdash.github.io/hatchlings/design/), defined in `design/hatchlings.css`. Every page loads that one file, so a change there reaches every app.
+The page and every app share one look: [the design system](https://bracketdash.github.io/hatchlings/design/), defined in `design/hatchlings.css`. Every page loads that one file, so a change there reaches every app.

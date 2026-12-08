@@ -1,5 +1,5 @@
 /*
- * Hatchlings design language — shared stylesheet, v2
+ * Hatchlings design system — shared stylesheet, v2
  *
  * Copy this file into an app's folder as hatchlings.css and load it BEFORE the
  * app's own stylesheet:
@@ -562,6 +562,8 @@
 }
 
 .hl-footer a { color: inherit; }
+.hl-footer > p { margin: 0; }
+.hl-footer > p + p { margin-top: var(--hl-space-1); }
 
 /* ======================================================================
    4. Layout helpers
@@ -623,7 +625,7 @@
   text-transform: uppercase;
 }
 
-.hl-label:first-child { margin-top: 0; }
+.hl-label:first-child:not(.hl-pane > *) { margin-top: 0; } /* a pane on a phone is invisible */
 
 /* One line of help under a control. */
 .hl-hint {
@@ -1851,4 +1853,72 @@ input.hl-cell { min-height: 0; }
 @media (max-width: 380px) {
   .header > h1 { font-size: 20px; }
   .hl-results--columns { columns: 2; }
+}
+
+/* ======================================================================
+   16. Larger screens
+   Phones get exactly the layout above: nothing here applies below 720px.
+   From a small tablet up the app column grows with the screen. Everything
+   in .container is scaled with zoom, so boards, tiles, text and targets
+   keep the proportions they were tuned to. Each step needs both width and
+   height, so a board never outgrows a short laptop window.
+   ====================================================================== */
+
+:root {
+  --hl-zoom: 1;                /* how much the app column is scaled */
+  --hl-gutter: var(--hl-space-7); /* space between panes, before zoom */
+}
+
+@media (min-width: 720px) and (min-height: 600px) { :root { --hl-zoom: 1.15; } }
+@media (min-width: 1024px) and (min-height: 720px) { :root { --hl-zoom: 1.25; } }
+@media (min-width: 1280px) and (min-height: 800px) { :root { --hl-zoom: 1.4; } }
+@media (min-width: 1600px) and (min-height: 940px) { :root { --hl-zoom: 1.5; } }
+@media (min-width: 2400px) and (min-height: 1300px) { :root { --hl-zoom: 1.75; } }
+
+.app-container > .container {
+  zoom: var(--hl-zoom);
+}
+
+@media (min-width: 720px) and (min-height: 600px) {
+  .header { min-height: 56px; }
+  .header > h1 { font-size: 24px; }
+}
+
+/* Two panes. Opt in with <div class="container hl-panes"> holding two
+   <div class="hl-pane">. On phones and narrow tablets a pane is
+   display: contents, so the page is the same single column it always was.
+   From 960px the panes sit side by side, each one app column wide. To let
+   a pane grow when there's room (a long list of results, say), set
+   --hl-pane-1 or --hl-pane-2 on the container to its widest width. */
+.hl-pane { display: contents; }
+
+@media (min-width: 960px) {
+  .app-container > .container.hl-panes {
+    align-items: start;
+    column-gap: var(--hl-gutter);
+    display: grid;
+    grid-template-columns:
+      minmax(var(--hl-width), var(--hl-pane-1, var(--hl-width)))
+      minmax(var(--hl-width), var(--hl-pane-2, var(--hl-width)));
+    justify-content: center;
+    max-width: none;
+    padding-left: var(--hl-space-4);
+    padding-right: var(--hl-space-4);
+    width: auto;
+  }
+
+  /* Until the second pane has something to show (results not in yet),
+     the first one stays centred on its own. */
+  .app-container > .container.hl-panes:not(:has(> .hl-pane + .hl-pane > :not([hidden]))) {
+    grid-template-columns: minmax(var(--hl-width), var(--hl-pane-1, var(--hl-width)));
+  }
+
+  .hl-panes > .hl-pane { display: block; min-width: 0; }
+  .hl-panes > .hl-pane > :first-child { margin-top: 0; }
+
+  /* A short pane beside a tall board: centre it on the board. */
+  .hl-panes > .hl-pane--middle { align-self: center; }
+
+  /* Keep the board in view while the other pane scrolls. */
+  .hl-panes > .hl-pane--sticky { position: sticky; top: var(--hl-space-5); }
 }

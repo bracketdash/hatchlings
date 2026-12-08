@@ -180,3 +180,8 @@
   height: 52px;
   width: 52px;
 }
+
+/* Larger screens: the best guess sits beside your rows, so it needs no rule above it. */
+@media (min-width: 960px) {
+  .hl-pane > .suggestion-head { border-top: 0; padding-top: 0; }
+}

@@ -16,63 +16,67 @@
         <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
         <h1>Quarto Helper</h1>
       </div>
-      <div class="container mode-selecting">
-        <p class="hl-lead step step-selecting">Tap the piece you've been given (or are giving). The ringed piece is the best one to hand over.</p>
-        <p class="hl-lead step step-placing">Now tap a square to place it. The ringed square is the best spot.</p>
-        <div class="board">
-          <div class="row">
-            <div class="empty"></div>
-            <div class="empty"></div>
-            <div class="empty"></div>
-            <div class="empty"></div>
-          </div>
-          <div class="row">
-            <div class="empty"></div>
-            <div class="empty"></div>
-            <div class="empty"></div>
-            <div class="empty"></div>
-          </div>
-          <div class="row">
-            <div class="empty"></div>
-            <div class="empty"></div>
-            <div class="empty"></div>
-            <div class="empty"></div>
-          </div>
-          <div class="row">
-            <div class="empty"></div>
-            <div class="empty"></div>
-            <div class="empty"></div>
-            <div class="empty"></div>
-          </div>
-        </div>
-        <span class="hl-label pool-label">Pieces left</span>
-        <div class="pool">
-          <div class="row">
-            <div class="little lime hollow square"></div>
-            <div class="little lime solid circle"></div>
-            <div class="little orange hollow square"></div>
-            <div class="little orange solid circle"></div>
-          </div>
-          <div class="row">
-            <div class="little lime solid square"></div>
-            <div class="little lime hollow circle"></div>
-            <div class="little orange solid square"></div>
-            <div class="little orange hollow circle"></div>
-          </div>
-          <div class="row">
-            <div class="big lime hollow square"></div>
-            <div class="big lime solid circle"></div>
-            <div class="big orange hollow square"></div>
-            <div class="big orange solid circle"></div>
-          </div>
-          <div class="row">
-            <div class="big lime solid square"></div>
-            <div class="big lime hollow circle"></div>
-            <div class="big orange solid square"></div>
-            <div class="big orange hollow circle"></div>
+      <div class="container hl-panes mode-selecting">
+        <div class="hl-pane">
+          <p class="hl-lead step step-selecting">Tap the piece you've been given (or are giving). The ringed piece is the best one to hand over.</p>
+          <p class="hl-lead step step-placing">Now tap a square to place it. The ringed square is the best spot.</p>
+          <div class="board">
+            <div class="row">
+              <div class="empty"></div>
+              <div class="empty"></div>
+              <div class="empty"></div>
+              <div class="empty"></div>
+            </div>
+            <div class="row">
+              <div class="empty"></div>
+              <div class="empty"></div>
+              <div class="empty"></div>
+              <div class="empty"></div>
+            </div>
+            <div class="row">
+              <div class="empty"></div>
+              <div class="empty"></div>
+              <div class="empty"></div>
+              <div class="empty"></div>
+            </div>
+            <div class="row">
+              <div class="empty"></div>
+              <div class="empty"></div>
+              <div class="empty"></div>
+              <div class="empty"></div>
+            </div>
           </div>
         </div>
-        <div class="minniemax"></div>
+        <div class="hl-pane hl-pane--middle">
+          <span class="hl-label pool-label">Pieces left</span>
+          <div class="pool">
+            <div class="row">
+              <div class="little lime hollow square"></div>
+              <div class="little lime solid circle"></div>
+              <div class="little orange hollow square"></div>
+              <div class="little orange solid circle"></div>
+            </div>
+            <div class="row">
+              <div class="little lime solid square"></div>
+              <div class="little lime hollow circle"></div>
+              <div class="little orange solid square"></div>
+              <div class="little orange hollow circle"></div>
+            </div>
+            <div class="row">
+              <div class="big lime hollow square"></div>
+              <div class="big lime solid circle"></div>
+              <div class="big orange hollow square"></div>
+              <div class="big orange solid circle"></div>
+            </div>
+            <div class="row">
+              <div class="big lime solid square"></div>
+              <div class="big lime hollow circle"></div>
+              <div class="big orange solid square"></div>
+              <div class="big orange hollow circle"></div>
+            </div>
+          </div>
+          <div class="minniemax"></div>
+        </div>
       </div>
     </main>
     <script src="../../logic/minnie-max.js"></script>
