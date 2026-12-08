@@ -1,0 +1,241 @@
+/* Wordle Helper: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+.container {
+  text-align: center;
+}
+
+.row {
+  margin-top: var(--hl-space-4);
+}
+
+.hl-lead + .row {
+  margin-top: 0;
+}
+
+.word,
+.controls,
+.column,
+.minus-plus,
+.ai-suggestion {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+.word,
+.controls {
+  gap: 8px;
+}
+
+/* A guess: five letter tiles, filled in the colour the game gave each one. */
+.word > input {
+  background: var(--hl-muted);
+  border: 2px solid var(--hl-muted);
+  border-radius: var(--hl-radius-sm);
+  box-shadow: none;
+  caret-color: transparent;
+  color: var(--hl-surface);
+  font-size: 30px;
+  font-weight: 700;
+  height: 60px;
+  min-height: 0;
+  padding: 0;
+  text-align: center;
+  text-transform: uppercase;
+  transition: background-color var(--hl-ease), border-color var(--hl-ease);
+  width: 60px;
+}
+
+.word > input.green {
+  background: var(--hl-success);
+  border-color: var(--hl-success);
+  color: var(--hl-on-color);
+}
+
+.word > input.yellow {
+  background: var(--hl-warning);
+  border-color: var(--hl-warning);
+  color: var(--hl-on-color);
+}
+
+/* Not typed yet. */
+.word > input:placeholder-shown {
+  background: var(--hl-surface);
+  border-color: var(--hl-line);
+}
+
+.word > input::placeholder {
+  color: var(--hl-line-strong);
+  font-weight: 400;
+}
+
+.word > input:focus,
+.word > input:focus-visible {
+  background: var(--hl-surface);
+  border-color: var(--hl-accent);
+  box-shadow: var(--hl-ring);
+  color: var(--hl-ink);
+  outline: none;
+}
+
+/* Under each tile: tap the colour the game showed. */
+.controls {
+  margin-top: 6px;
+}
+
+.column {
+  gap: 3px;
+  width: 60px;
+}
+
+.column > div {
+  border-radius: 4px;
+  cursor: pointer;
+  flex: 1;
+  height: 18px;
+  transition: filter var(--hl-ease);
+}
+
+.column > div:hover {
+  filter: brightness(1.12);
+}
+
+.column > div.green {
+  background: var(--hl-success);
+}
+
+.column > div.yellow {
+  background: var(--hl-warning);
+}
+
+.column > div.gray {
+  background: var(--hl-muted);
+}
+
+/* Add or remove a guess. */
+.minus-plus {
+  gap: var(--hl-space-2);
+  margin-top: var(--hl-space-5);
+}
+
+.minus-plus > .button {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius);
+  box-shadow: var(--hl-shadow-sm);
+  cursor: pointer;
+  display: flex;
+  color: var(--hl-text);
+  height: 34px;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  user-select: none;
+  width: 34px;
+}
+
+/* Drawn rather than typed, so the − and + sit dead centre. */
+.minus-plus > .button svg {
+  fill: none;
+  height: 16px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.2;
+  width: 16px;
+}
+
+.minus-plus > .button:hover {
+  background: var(--hl-surface-2);
+}
+
+.minus-plus > .button.plus {
+  color: var(--hl-success);
+}
+
+.minus-plus > .button.minus {
+  color: var(--hl-danger);
+}
+
+.minus-plus > .button.disabled,
+.minus-plus > .button.disabled:hover {
+  background: var(--hl-surface);
+  box-shadow: none;
+  color: var(--hl-faint);
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* The suggestion. */
+.ai-suggestion {
+  align-items: center;
+  border-top: 1px solid var(--hl-line);
+  justify-content: space-between;
+  margin-top: var(--hl-space-6);
+  padding-top: var(--hl-space-4);
+}
+
+.ai-suggestion > h2 {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-xs);
+  font-weight: var(--hl-weight-bold);
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.button.copy {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: calc(var(--hl-radius) - 2px);
+  box-shadow: var(--hl-shadow-sm);
+  color: var(--hl-text);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--hl-text-sm);
+  font-weight: var(--hl-weight-medium);
+  height: 28px;
+  min-height: 0;
+  padding: 0 10px;
+  user-select: none;
+}
+
+.button.copy:not(.disabled):hover {
+  background: var(--hl-surface-2);
+}
+
+.button.copy.disabled,
+.button.copy.disabled:hover {
+  box-shadow: none;
+  color: var(--hl-faint);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ai > .word > input,
+.ai > .word > input:placeholder-shown {
+  background: var(--hl-accent-soft);
+  border-color: var(--hl-accent-line);
+  color: var(--hl-accent-ink);
+  opacity: 1;
+  -webkit-text-fill-color: var(--hl-accent-ink);
+  user-select: none;
+}
+
+.ai > .word > input::selection {
+  background: none;
+}
+
+.message {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  line-height: 1.45;
+  padding: var(--hl-space-3) var(--hl-space-4) 0;
+}
+
+.message.hidden {
+  display: none;
+}

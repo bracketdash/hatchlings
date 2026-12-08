@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wordle Helper</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Wordle Helper</h1>
+      </div>
+      <div class="container">
+        <p class="hl-lead">Type each guess, then tap the colour the game gave each letter.</p>
+        <div class="row">
+          <div class="word">
+            <input type="text" placeholder="?" />
+            <input type="text" placeholder="?" />
+            <input type="text" placeholder="?" />
+            <input type="text" placeholder="?" />
+            <input type="text" placeholder="?" />
+          </div>
+          <div class="controls">
+            <div class="column">
+              <div class="green"></div>
+              <div class="yellow"></div>
+              <div class="gray"></div>
+            </div>
+            <div class="column">
+              <div class="green"></div>
+              <div class="yellow"></div>
+              <div class="gray"></div>
+            </div>
+            <div class="column">
+              <div class="green"></div>
+              <div class="yellow"></div>
+              <div class="gray"></div>
+            </div>
+            <div class="column">
+              <div class="green"></div>
+              <div class="yellow"></div>
+              <div class="gray"></div>
+            </div>
+            <div class="column">
+              <div class="green"></div>
+              <div class="yellow"></div>
+              <div class="gray"></div>
+            </div>
+          </div>
+        </div>
+        <div class="minus-plus">
+          <button id="btn-minus" class="button disabled" type="button" aria-disabled="true" title="Remove the last row" aria-label="Remove the last row">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+          </button>
+          <button id="btn-plus" class="button plus" type="button" title="Add a new row" aria-label="Add a new row">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
+          </button>
+        </div>
+        <div class="ai-suggestion">
+          <h2>AI Suggestion</h2>
+          <button id="btn-copy" class="button copy" type="button">Copy to above</button>
+        </div>
+        <div class="row ai">
+          <div class="word">
+            <input type="text" placeholder="?" value="C" disabled />
+            <input type="text" placeholder="?" value="R" disabled />
+            <input type="text" placeholder="?" value="A" disabled />
+            <input type="text" placeholder="?" value="T" disabled />
+            <input type="text" placeholder="?" value="E" disabled />
+          </div>
+          <div id="msg-incomplete" class="message hidden">
+            Please finish filling in the guesses so far, then the AI will make a
+            suggestion.
+          </div>
+          <div id="msg-unavailable" class="message hidden">
+            No suggestion available! Double-check the letters and colors above;
+            if those are all correct, the wordlist may be outdated.
+          </div>
+          <div id="msg-success" class="message hidden">
+            Puzzle solved! Come back soon!
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="compressed.js"></script>
+    <script src="solver.js"></script>
+    <script src="navigation.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
