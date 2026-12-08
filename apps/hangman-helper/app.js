@@ -1,4 +1,5 @@
 const H = window.HangmanSolver;
+const P = window.HangmanPuzzles;
 const boardTextarea = document.querySelector("textarea");
 const lettersBox = document.querySelector(".letters");
 
@@ -14,6 +15,7 @@ let advice = null; // the solver's last answer, for the tests
 renderLetters();
 
 boardTextarea.addEventListener("input", handleBoardChange);
+document.getElementById("random").addEventListener("click", fillRandom);
 
 // Unpacking the word lists takes a moment: let the page show first.
 setTimeout(() => {
@@ -82,8 +84,25 @@ function renderLetters() {
   });
 }
 
+let lastPuzzle = null;
+
+/** Fill in a saying part way through a game: some letters showing, some crossed off. */
+function fillRandom(event) {
+  if (event) event.preventDefault(); // the link sits inside the board's label
+  let puzzle;
+  do puzzle = P.PUZZLES[Math.floor(Math.random() * P.PUZZLES.length)];
+  while (puzzle === lastPuzzle);
+  lastPuzzle = puzzle;
+  boardTextarea.value = P.board(puzzle);
+  Array.from(lettersBox.children).forEach((letterbox, index) => {
+    letterbox.classList.toggle(CROSSED, puzzle.missed.includes(alphabet[index].toUpperCase()));
+  });
+  handleBoardChange();
+}
+
 window.HangmanApp = {
   checkBoard,
+  fillRandom,
   get dict() { return dict; },
   get advice() { return advice; },
 };

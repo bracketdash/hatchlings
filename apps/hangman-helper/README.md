@@ -1,7 +1,7 @@
 # Hangman Helper
 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/hangman-helper/
-2. Input the board, with any known letters and "?" for unknown letters.
+2. Input the board, with any known letters and "?" for unknown letters, or tap "random puzzle" to try one.
 3. Click on letters to mark them as already tried.
 4. See the suggested letter in green, and the probabilities of other possible letters.
 

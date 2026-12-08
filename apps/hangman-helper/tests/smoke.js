@@ -5,7 +5,7 @@
   const frame = document.getElementById("app");
   const out = document.getElementById("results");
   const summary = document.getElementById("summary");
-  await Promise.all(["../index.html", "../app.js", "../solver.js", "../styles.css"]
+  await Promise.all(["../index.html", "../app.js", "../solver.js", "../puzzles.js", "../styles.css"]
     .map((u) => fetch(u, { cache: "reload" })));
   let win, doc, passed = 0, failed = 0;
   const failures = [];
@@ -112,6 +112,25 @@
     type("?ATCH");
     check("planning ahead is quick", performance.now() - t1 < 500, Math.round(performance.now() - t1) + " ms");
     check("and gives a letter", suggested().length === 1);
+  });
+
+  await section("Random puzzle", async () => {
+    await load();
+    const link = $(".hl-hint #random");
+    check("the help text offers a random puzzle", !!link && /fill with a random puzzle\.$/.test(link.parentElement.textContent));
+    click(link);
+    const board = $("textarea").value;
+    const P = win.HangmanPuzzles;
+    const puzzle = P.PUZZLES.find((p) => P.board(p) === board);
+    check("fills the board with one of the puzzles", !!puzzle, board);
+    check("with blanks to guess", board.includes("?"));
+    eq("and the misses crossed off", $$(".letterbox.crossed-off").map((b) => b.querySelector(".letter").textContent.toUpperCase()).join(""),
+      [...puzzle.missed].sort().join(""));
+    check("the letters showing are marked", [...puzzle.shown].every((l) => box(l.toLowerCase()).classList.contains("on-board")));
+    eq("and a letter is suggested", suggested().length, 1);
+    click(link);
+    check("another click gives another puzzle", $("textarea").value !== board && P.PUZZLES.some((p) => P.board(p) === $("textarea").value));
+    type("");
   });
 
   await section("Phone layout", async () => {

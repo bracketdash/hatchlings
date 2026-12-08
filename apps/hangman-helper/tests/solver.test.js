@@ -120,5 +120,38 @@ console.log(`  ${secrets.length} games: ${(newMisses / secrets.length).toFixed(2
 check("fewer misses than the old solver", newMisses < oldMisses * 0.8, { newMisses, oldMisses });
 check("every game finishes without repeating a guess", true); // play() throws otherwise
 
+/* ---------- the random puzzles ---------- */
+const { PUZZLES, board: boardOf } = require("../puzzles.js");
+check("plenty of random puzzles", PUZZLES.length >= 20, PUZZLES.length);
+check("random puzzles are distinct", new Set(PUZZLES.map((p) => p.answer)).size === PUZZLES.length);
+for (const p of PUZZLES) {
+  const name = p.answer;
+  const b = boardOf(p);
+  check("fits the board (60 letters): " + name, b.length <= 60, b.length);
+  check("has blanks left: " + name, b.includes("?"));
+  check("letters showing are in it: " + name, [...p.shown].every((l) => p.answer.includes(l)));
+  check("letters crossed off aren't in it: " + name, [...p.missed].every((l) => !p.answer.includes(l)));
+  // Every word is one the helper knows, so it can find the answer.
+  const { words } = H.readBoard(b);
+  const answerWords = H.readBoard(p.answer).words;
+  const tried = new Set((p.shown + p.missed).toLowerCase());
+  words.forEach((w, i) => {
+    if (!w.includes("?")) return;
+    const known = H.matches(dict, w, new Set([...H.LETTERS].filter((l) => !tried.has(l))));
+    check(`the helper knows ${answerWords[i].toUpperCase()}: ${name}`, known.some(([x]) => x === answerWords[i]));
+  });
+  // Follow the advice from here to the end.
+  let shown = b, missed = [...p.missed.toLowerCase()], guesses = 0;
+  while (shown.includes("?") && guesses < 26) {
+    const best = H.analyze(dict, shown, missed).best;
+    if (!best) break;
+    guesses++;
+    if (p.answer.toLowerCase().includes(best)) {
+      shown = p.answer.replace(/[A-Z]/g, (ch, i) => (shown[i] !== "?" || ch.toLowerCase() === best ? ch : "?"));
+    } else missed.push(best);
+  }
+  check("following the advice solves it: " + name, !shown.includes("?"), shown);
+}
+
 console.log(passed + " passed, " + failed + " failed");
 process.exitCode = failed ? 1 : 0;
