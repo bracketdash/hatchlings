@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mastermind+</title>
+    <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+        <h1>Mastermind+</h1>
+      </div>
+      <div class="container">
+        <p class="hl-lead">Pick four colours and submit. Red pins: right colour, right place. White: right colour, wrong place.</p>
+        <div id="history-placeholder" class="history-row">
+          <div class="sequence">
+            <div class="g"></div>
+            <div class="g"></div>
+            <div class="g"></div>
+            <div class="g"></div>
+          </div>
+          <div class="pegs"></div>
+        </div>
+        <div id="history"></div>
+        <div class="divider"><span class="hl-label">Your next guess</span></div>
+        <div class="guess-row">
+          <div class="controls">
+            <div class="column">
+              <div class="a selected"></div>
+              <div class="b"></div>
+              <div class="c"></div>
+              <div class="d"></div>
+              <div class="e"></div>
+              <div class="f"></div>
+            </div>
+            <div class="column">
+              <div class="a selected"></div>
+              <div class="b"></div>
+              <div class="c"></div>
+              <div class="d"></div>
+              <div class="e"></div>
+              <div class="f"></div>
+            </div>
+            <div class="column">
+              <div class="a selected"></div>
+              <div class="b"></div>
+              <div class="c"></div>
+              <div class="d"></div>
+              <div class="e"></div>
+              <div class="f"></div>
+            </div>
+            <div class="column">
+              <div class="a selected"></div>
+              <div class="b"></div>
+              <div class="c"></div>
+              <div class="d"></div>
+              <div class="e"></div>
+              <div class="f"></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="btn-submit" class="hl-btn--primary hl-btn--block">Submit</button>
+            <button id="btn-undo" class="hl-btn--block disabled">Undo</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="game.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

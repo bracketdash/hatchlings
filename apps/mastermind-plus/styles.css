@@ -1,0 +1,136 @@
+/* Mastermind+: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+/* ---------- past guesses ---------- */
+
+.history-row {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--hl-space-3);
+}
+
+.history-row.hidden {
+  display: none;
+}
+
+.sequence {
+  display: flex;
+  gap: 8px;
+}
+
+.sequence > div {
+  border-radius: var(--hl-radius);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.12);
+  height: 50px;
+  width: 50px;
+}
+
+/* Up to four pins, two to a row, always centred in the well: one pin sits
+   in the middle, three sit two over one. */
+.pegs {
+  align-content: center;
+  background: var(--hl-surface-3);
+  border-radius: var(--hl-radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  padding: 0 6px;
+  height: 50px;
+  width: 50px;
+}
+
+.pegs > div {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+  height: 16px;
+  width: 16px;
+}
+
+.pegs > .red {
+  background: var(--hl-piece-red);
+}
+
+.pegs > .white {
+  background: var(--hl-piece-light);
+  box-shadow: inset 0 0 0 1px var(--hl-line-strong);
+}
+
+/* ---------- colours ---------- */
+
+.a { background: var(--hl-piece-red); }
+.b { background: var(--hl-piece-blue); }
+.c { background: var(--hl-piece-green); }
+.d { background: var(--hl-piece-yellow); }
+.e { background: var(--hl-piece-purple); }
+.f { background: var(--hl-piece-orange); }
+
+/* An empty slot before the first guess. */
+.g {
+  background: var(--hl-surface-3);
+  box-shadow: inset 0 0 0 1px var(--hl-line) !important;
+}
+
+/* ---------- the next guess ---------- */
+
+.divider {
+  border-top: 1px solid var(--hl-line);
+  margin: var(--hl-space-5) 0 var(--hl-space-3);
+  padding-top: var(--hl-space-3);
+}
+
+.divider .hl-label {
+  margin: 0;
+}
+
+.guess-row {
+  display: flex;
+  gap: var(--hl-space-4);
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
+.controls > .column {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 50px;
+}
+
+.controls > .column > div {
+  border-radius: var(--hl-radius-sm);
+  cursor: pointer;
+  height: 26px;
+  transition: opacity var(--hl-ease);
+  width: 100%;
+}
+
+.controls > .column > div.selected {
+  box-shadow: 0 0 0 2px var(--hl-surface), 0 0 0 4px var(--hl-ink);
+  cursor: default;
+}
+
+.controls > .column > div:not(.selected) {
+  opacity: 0.3;
+}
+
+.controls > .column > div:not(.selected):hover {
+  opacity: 0.6;
+}
+
+.actions {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--hl-space-2);
+}
+
+#btn-undo.disabled {
+  color: var(--hl-faint);
+  cursor: default;
+  pointer-events: none;
+}
