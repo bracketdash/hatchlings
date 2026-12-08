@@ -1,0 +1,129 @@
+/* Boop Helper: only what's particular to this app.
+   The frame and colours come from hatchlings.css.
+   Player one plays lime, player two orange. */
+
+.container {
+  user-select: none;
+}
+
+/* ---------- board: a 6 × 6 bed on a soft tray ---------- */
+
+.board {
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 7px;
+  width: fit-content;
+}
+
+.row {
+  display: flex;
+  gap: 4px;
+}
+
+.row > div {
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: var(--hl-radius-sm);
+  height: 51px;
+  position: relative;
+  transition: background-color var(--hl-ease);
+  width: 51px;
+}
+
+/* Kittens (little) and cats (big). */
+.row .big::after,
+.row .little::after,
+.pieces .big::after,
+.pieces .little::after {
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.15);
+  content: "";
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.row .big::after { height: 34px; width: 34px; }
+.row .little::after { height: 18px; width: 18px; }
+
+.row .one::after { background: var(--hl-piece-lime); }
+.row .two::after { background: var(--hl-piece-orange); }
+
+/* The AI's best square for the player to move. */
+.row .suggested { box-shadow: inset 0 0 0 3px var(--hl-accent); }
+
+.piece-selected .row > .empty {
+  cursor: pointer;
+}
+
+.piece-selected .row > .empty:hover {
+  background: var(--hl-accent-soft);
+}
+
+.legend {
+  margin: var(--hl-space-3) 0 0;
+  text-align: center;
+}
+
+/* ---------- the two piles of pieces still to play ---------- */
+
+.pieces {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: var(--hl-space-4);
+}
+
+.pieces > div {
+  align-content: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 170px;
+}
+
+.pieces > div:nth-child(1) {
+  flex-direction: row-reverse;
+}
+
+.pieces > div > div {
+  border-radius: var(--hl-radius);
+  height: 38px;
+  position: relative;
+  transition: background-color var(--hl-ease), box-shadow var(--hl-ease);
+  width: 38px;
+}
+
+.pieces .big::after { height: 28px; width: 28px; }
+.pieces .little::after { height: 15px; width: 15px; }
+
+.pieces > div:nth-child(1) > div::after { background: var(--hl-piece-lime); }
+.pieces > div:nth-child(2) > div::after { background: var(--hl-piece-orange); }
+
+.pieces .big,
+.pieces .little {
+  cursor: pointer;
+}
+
+.pieces .big:hover,
+.pieces .little:hover {
+  background: var(--hl-surface-3);
+}
+
+/* The kind of piece the AI suggests playing. */
+.pieces .suggested {
+  box-shadow: inset 0 0 0 2px var(--hl-accent-line, var(--hl-accent));
+}
+
+/* The piece in hand. */
+.pieces .selected,
+.pieces .selected:hover {
+  background: var(--hl-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--hl-accent);
+}
