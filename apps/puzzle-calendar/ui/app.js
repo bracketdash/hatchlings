@@ -34,7 +34,10 @@ function getShowingText(total) {
   return `${prettyDate}: solution ${selectedIndex + 1} of ${total}`;
 }
 
-const rowStops = [6, 12, 19, 26, 33, 40, 43];
+// Where each of the 43 squares sits: rows of 6, 6, 7, 7, 7, 7 and 3.
+const ROW_LENGTHS = [6, 6, 7, 7, 7, 7, 3];
+const places = ROW_LENGTHS.flatMap((length, row) => Array.from({ length }, (_, col) => ({ row, col })));
+const indexAt = (row, col) => places.findIndex((p) => p.row === row && p.col === col);
 
 function renderSolution() {
   const dateSolutions = solutions[selectedDate];
@@ -42,16 +45,7 @@ function renderSolution() {
   showing.innerHTML = getShowingText(dateSolutions.length);
   for (let i = 0; i < 43; i++) {
     const square = squares[i];
-    let row = 0;
-    let col = i;
-    rowStops.some((stop) => {
-      if (i >= stop) {
-        row++;
-        col = i - stop;
-      } else {
-        return true;
-      }
-    });
+    const { row, col } = places[i];
     square.className = "";
     if (solution[i] !== "O") {
       square.classList.add("covered");
@@ -59,31 +53,19 @@ function renderSolution() {
     } else {
       delete square.dataset.piece;
     }
-    if (
-      row > 0 &&
-      i !== 18 &&
-      ((row !== 2 &&
-        solution[i] !== solution[i - (rowStops[row] - rowStops[row - 1])]) ||
-        (row === 2 && solution[i] !== solution[i - 6]))
-    ) {
-      square.classList.add("top");
-    }
-    if (
-      !(col === 5 || col === rowStops[row] - rowStops[row - 1] - 1) &&
-      solution[i] !== solution[i + 1]
-    ) {
-      square.classList.add("right");
-    }
-    if (
-      i < 37 &&
-      ((row > 0 &&
-        solution[i] !== solution[i + (rowStops[row] - rowStops[row - 1])]) ||
-        (i < 6 && solution[i] !== solution[i + 6]))
-    ) {
-      square.classList.add("bottom");
-    }
-    if (col > 0 && solution[i] !== solution[i - 1]) {
-      square.classList.add("left");
+    // A groove wherever the next square isn't part of the same piece,
+    // the edge of the board included, so every piece is inset alike.
+    const differs = (r, c) => {
+      const j = indexAt(r, c);
+      return j < 0 || solution[j] !== solution[i];
+    };
+    if (differs(row - 1, col)) square.classList.add("top");
+    if (differs(row, col + 1)) square.classList.add("right");
+    if (differs(row + 1, col)) square.classList.add("bottom");
+    if (differs(row, col - 1)) square.classList.add("left");
+    // Where the groove turns an inside corner of a piece, fill that corner too.
+    for (const [dr, dc, name] of [[-1, -1, "top-left"], [-1, 1, "top-right"], [1, -1, "bottom-left"], [1, 1, "bottom-right"]]) {
+      if (!differs(row + dr, col) && !differs(row, col + dc) && differs(row + dr, col + dc)) square.classList.add(name);
     }
   }
 }
