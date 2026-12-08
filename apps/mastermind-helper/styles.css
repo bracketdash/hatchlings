@@ -1,0 +1,182 @@
+/* Mastermind Helper: only what's particular to this app.
+   The frame and colours come from hatchlings.css. */
+
+.rows > div {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  padding-top: var(--hl-space-3);
+}
+
+.colors {
+  display: flex;
+  gap: 6px;
+}
+
+/* One peg: its frame shows the chosen colour; tap a swatch inside to change it. */
+.colors > div {
+  background: var(--hl-surface);
+  border: 3px solid var(--hl-line);
+  border-radius: var(--hl-radius);
+  display: grid;
+  gap: 2px;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  width: 60px;
+}
+
+.colors > div > div {
+  border-radius: 3px;
+  cursor: pointer;
+  height: 16px;
+  transition: opacity var(--hl-ease);
+}
+
+.a > div:not(.a):not(:hover),
+.b > div:not(.b):not(:hover),
+.c > div:not(.c):not(:hover),
+.d > div:not(.d):not(:hover),
+.e > div:not(.e):not(:hover),
+.f > div:not(.f):not(:hover) {
+  opacity: 0.3;
+}
+
+.colors > div.a { border-color: var(--hl-piece-red); }
+.colors > div.b { border-color: var(--hl-piece-blue); }
+.colors > div.c { border-color: var(--hl-piece-green); }
+.colors > div.d { border-color: var(--hl-piece-yellow); }
+.colors > div.e { border-color: var(--hl-piece-purple); }
+.colors > div.f { border-color: var(--hl-piece-orange); }
+
+.colors > div > div.a, .suggestion > div.a { background: var(--hl-piece-red); }
+.colors > div > div.b, .suggestion > div.b { background: var(--hl-piece-blue); }
+.colors > div > div.c, .suggestion > div.c { background: var(--hl-piece-green); }
+.colors > div > div.d, .suggestion > div.d { background: var(--hl-piece-yellow); }
+.colors > div > div.e, .suggestion > div.e { background: var(--hl-piece-purple); }
+.colors > div > div.f, .suggestion > div.f { background: var(--hl-piece-orange); }
+
+/* Red and white pins, typed as numbers. */
+.pins {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.pins > input {
+  -moz-appearance: textfield;
+  border: 1px solid var(--hl-line-strong);
+  border-radius: 50%;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  text-align: center;
+  width: 28px;
+}
+
+.pins > input:first-child {
+  background: var(--hl-piece-red);
+  border-color: var(--hl-piece-red);
+  color: #fff;
+}
+
+.pins > input:last-child {
+  background: var(--hl-piece-light);
+  color: #2b2418;
+}
+
+.pins > input::-webkit-outer-spin-button,
+.pins > input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Remove this row / add one after it. */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.controls > button {
+  font-size: 0;
+  height: 28px;
+  padding: 0;
+  position: relative;
+  width: 28px;
+}
+
+/* × and +, drawn so they sit dead centre. */
+.controls > button::before,
+.controls > button::after {
+  background: currentColor;
+  border-radius: 1px;
+  content: "";
+  height: 2px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  width: 12px;
+}
+
+.controls > button:first-child {
+  color: var(--hl-danger);
+}
+
+.controls > button:first-child::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.controls > button:first-child::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.controls > button:last-child {
+  color: var(--hl-success);
+}
+
+.controls > button:last-child::before {
+  transform: translate(-50%, -50%);
+}
+
+.controls > button:last-child::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.controls > button:disabled {
+  color: var(--hl-faint);
+}
+
+/* The suggestion. */
+.suggestion-head {
+  border-top: 1px solid var(--hl-line);
+  margin-top: var(--hl-space-5);
+  padding-top: var(--hl-space-4);
+}
+
+.suggestion-head .hl-label {
+  margin: 0;
+  text-align: center;
+}
+
+.suggestion {
+  background: var(--hl-accent-soft);
+  border-radius: var(--hl-radius-lg);
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: var(--hl-space-2);
+  padding: var(--hl-space-4);
+}
+
+.suggestion > div {
+  border-radius: var(--hl-radius);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.12);
+  height: 52px;
+  width: 52px;
+}
