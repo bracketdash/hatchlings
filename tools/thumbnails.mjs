@@ -1,4 +1,4 @@
-// Take a light and a dark 444x550 thumbnail of each live Hatchlings app,
+// Take a light and a dark 444x550 thumbnail of each Hatchlings app in apps/,
 // with the app set up in a typical state first (see APPS below).
 //   node tools/thumbnails.mjs images            every app
 //   node tools/thumbnails.mjs images wordle     just one (by image name)
@@ -6,15 +6,18 @@
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const OUT = process.argv[2];
 const ONLY = process.argv.slice(3);
-const BASE = "https://bracketdash.github.io";
+// The apps are read straight from this folder; set HL_BASE to use a server instead,
+// such as https://bracketdash.github.io/hatchlings.
+const BASE = process.env.HL_BASE || pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..")).href;
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PORT = 9333;
 
-// Each app: repo path, image name, and a setup script run in the page (may be async).
+// Each app: folder in apps/, image name, and a setup script run in the page (may be async).
 const APPS = [
   ["bananagrams", "bananagrams", `
     const t = document.getElementById('tiles'); t.value = 'HATCHLINGSAREFUN'; t.dispatchEvent(new Event('input', {bubbles:true}));
@@ -114,7 +117,7 @@ await send("Emulation.setDeviceMetricsOverride", { width: 444, height: 550, devi
 for (const [repo, name, setup] of APPS) {
   if (ONLY.length && !ONLY.includes(name)) continue;
   const loaded = once("Page.loadEventFired");
-  await send("Page.navigate", { url: `${BASE}/${repo}/?t=${Date.now()}` });
+  await send("Page.navigate", { url: `${BASE}/apps/${repo}/index.html?t=${Date.now()}` });
   await loaded;
   await sleep(1000);
   try {

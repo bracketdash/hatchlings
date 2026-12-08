@@ -1,6 +1,6 @@
 # Word Finder
 
-1. Go here: https://bracketdash.github.io/word-finder/
+1. Go here: https://bracketdash.github.io/hatchlings/apps/word-finder/
 2. Enter the word clues if any letters are known ("?" for unknown letters)
    - Leave blank before first known letter if number of letters before is unknown
    - Leave blank after last known letter if number of letters after is unknown

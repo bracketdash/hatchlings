@@ -4,7 +4,8 @@ One look for the Hatchlings directory and every app it links to. This folder hol
 
 | File | What it is |
 | --- | --- |
-| `hatchlings.css` | The shared stylesheet. Copy it into each app as-is. |
+| `hatchlings.css` | The shared stylesheet. Every app loads this one file from `../../design/`. |
+| `hatchlings.js` | The light / dark switch in each header. Also loaded from here by every app. |
 | `index.html` | The specimen page: principles, sample screens, foundations and every component with its markup, in light and dark. |
 | `README.md` | This guide: what the apps do today, the rules, and how to move each app over. |
 
@@ -92,10 +93,10 @@ New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badg
 
 ## 3. Using the stylesheet
 
-Copy `hatchlings.css` into the app's folder, next to its own stylesheet, and load it first:
+Load `hatchlings.css` from this folder, before the app's own stylesheet. Apps live in `apps/<name>/`, so the path is `../../design/`:
 
 ```html
-<link rel="stylesheet" href="hatchlings.css" />
+<link rel="stylesheet" href="../../design/hatchlings.css" />
 <link rel="stylesheet" href="styles.css" />
 <meta name="theme-color" content="#28343f" />
 ```
@@ -107,23 +108,25 @@ How it's built:
 - **Opt-in components.** Every component is a class starting `hl-`, so it can't clash with an app's own `.row`, `.tile`, `.board` or `.cell`.
 - **Same frame names.** The page frame keeps `.app-container`, `.header` and `.container`, so the markup doesn't change.
 
-**Theme switching.** Every Hatchlings app shares one origin (bracketdash.github.io), so one saved choice can drive them all. Put this one line right after the stylesheets, before anything paints:
+**Theme switching.** Every Hatchlings app is served from the same place, so one saved choice can drive them all. Put this one line right after the stylesheets, before anything paints:
 
 ```html
 <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
 ```
 
-With nothing saved, the app follows the device. Then load `hatchlings.js` (copied beside `hatchlings.css`, like the stylesheet) to put a light / dark switch at the right of the header:
+With nothing saved, the app follows the device. Then load `hatchlings.js` to put a light / dark switch at the right of the header:
 
 ```html
-<script src="hatchlings.js" defer></script>
+<script src="../../design/hatchlings.js" defer></script>
 ```
 
 The switch saves `hl-theme`, so flipping it in one app flips every app.
 
 **Dark mode** is opt-in. Add `data-hl-theme="auto"` to `<html>` to follow the device setting, or `"dark"` to force it. Without it the page is always light. Turn it on for an app only after checking its own board colours in dark mode: anything the app hard-codes, such as Tiwanaku's terrain, won't change by itself.
 
-When the shared file changes, copy it again into each app. The copy in `hatchlings/design/` is the master; never edit an app's copy. Put app-specific changes in the app's own stylesheet.
+Every app loads these files from here, so a change to `hatchlings.css` reaches every app at once: check a few apps in light and dark after changing it. Put app-specific changes in the app's own stylesheet.
+
+The home button in each header (`.hl-home`) links to `../../index.html`, so the directory and every app work when opened straight from disk.
 
 ## 4. Tokens
 
@@ -181,7 +184,7 @@ Each one is shown on the specimen page (`index.html`).
 ```html
 <main class="app-container">
   <div class="header">
-    <a class="hl-home" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings"></a>
+    <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
     <h1>Quixo Helper</h1>
   </div>
   <div class="container"> … </div>
@@ -387,7 +390,7 @@ Every app with game or puzzle logic checks it against the game's rules with plai
 
 - Apps that load `hatchlings.css` then match automatically, and other users of the library see no change.
 - Optionally, add `part="..."` attributes so apps can tweak more with `::part()`.
-- Then copy the updated `minnie-max.js` into each of the five apps.
+- All five apps load the one copy in `logic/minnie-max.js`, so the change reaches them all at once.
 
 ### Tiwanaku and other "picture of the game" boards
 
