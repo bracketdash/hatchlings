@@ -91,10 +91,22 @@
   top: 50%;
 }
 
-/* The move the AI suggests. */
+/* The move the AI suggests. Its ring sits in the 3px gap around the square,
+   drawn on its own layer above the square's pips and lifted above the
+   squares beside it, so nothing covers it. */
 .row > .suggested {
   background: var(--hl-accent);
-  box-shadow: 0 0 0 2px var(--hl-wood-edge), 0 0 0 4px var(--hl-accent);
+  z-index: 1;
+}
+
+.row > .suggested::before {
+  border: 2px solid var(--hl-accent);
+  border-radius: calc(var(--hl-radius-sm) + 3px);
+  content: "";
+  inset: -3px;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
 }
 
 /* ---------- pips: how far each piece moves from that rail ---------- */
@@ -147,9 +159,4 @@
   height: 5px;
   margin: 2px;
   width: 5px;
-}
-
-.legend {
-  margin: var(--hl-space-3) 0 0;
-  text-align: center;
 }
