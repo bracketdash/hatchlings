@@ -1,0 +1,172 @@
+/* Tiwanaku Solver: only what's particular to this app.
+   The frame and colours come from hatchlings.css; the board keeps the game's own colours. */
+
+[hidden] { display: none !important; }
+
+.container { align-items: center; display: flex; flex-direction: column; }
+.container > :not(.board-wrap) { width: 100%; }
+
+h2 { margin: var(--hl-space-5) 0 var(--hl-space-2); }
+
+/* ---------- board size ---------- */
+.sizes { margin-bottom: var(--hl-space-4); }
+.sizes button { font-size: var(--hl-text-sm); }
+
+/* ---------- board (the dark game board with its tiles) ---------- */
+.board-wrap { position: relative; }
+.grid {
+  --cell: clamp(34px, calc((min(100vw, 560px) - 24px) / var(--cols)), 64px);
+  display: grid; grid-template-columns: repeat(var(--cols), var(--cell));
+  border: 4px solid #2f2a25; border-radius: var(--hl-radius-lg); overflow: hidden;
+  background: #2f2a25; box-shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 4px 16px rgba(60, 40, 20, .12);
+  touch-action: none;
+}
+
+.cell {
+  width: var(--cell); height: var(--cell); position: relative; cursor: pointer; user-select: none;
+  background: var(--tile, #4b433c);
+  border-right: 1px solid rgba(0, 0, 0, .14); border-bottom: 1px solid rgba(0, 0, 0, .14);
+  display: grid; place-items: center;
+  transition: filter .12s;
+}
+.cell.edge-r { border-right: 3px solid #2f2a25; }
+.cell.edge-b { border-bottom: 3px solid #2f2a25; }
+.cell:hover { filter: brightness(1.08); }
+
+.cell.hidden {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .10), transparent 55%),
+    linear-gradient(160deg, #5a5048, #463e37);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .04);
+}
+.cell.hidden:hover { filter: brightness(1.25); }
+
+.ticon {
+  position: absolute; right: 6%; bottom: 6%; width: 32%; height: 32%;
+  color: rgba(255, 255, 255, .6); pointer-events: none;
+}
+.ticon.q { position: static; width: 36%; height: 36%; color: rgba(255, 255, 255, .22); }
+.cell:has(.token) .ticon, .cell:has(.pencil) .ticon { width: 24%; height: 24%; color: rgba(255, 255, 255, .45); }
+
+/* Crop token: the plant picture in a white disc ringed in the crop's colour,
+   with the crop's level on a small badge (the number the puzzle logic uses). */
+.token {
+  --tok: #555;
+  position: relative; display: inline-grid; place-items: center; width: 60%; aspect-ratio: 1; border-radius: 50%;
+  background: #fff; color: var(--tok);
+  box-shadow: 0 0 0 calc(var(--cell, 44px) * .045) var(--tok) inset, 0 2px 4px rgba(0, 0, 0, .3);
+  line-height: 1; pointer-events: none; flex: none;
+}
+.token .crop-ic { width: 66%; height: 66%; }
+.token b {
+  position: absolute; right: -12%; bottom: -12%; min-width: 46%; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; background: var(--tok); color: #fff;
+  font-size: calc(var(--cell, 44px) * .19); font-weight: 800; box-shadow: 0 0 0 2px #fff;
+}
+
+/* Possible crops (pencil marks) */
+.pencil {
+  position: absolute; inset: 6% 8% 30% 8%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr);
+  font-size: calc(var(--cell) * .2); font-weight: 700; color: rgba(255, 255, 255, .96); pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+}
+.pencil span { display: grid; place-items: center; line-height: 1; }
+.cell.light .pencil { color: #4a3600; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
+/* Only one possibility left: a dashed ghost token. */
+.cell.sure .pencil { inset: 0; display: grid; place-items: center; grid-template: none; }
+.cell.sure .pencil span:empty { display: none; }
+.cell.sure .pencil span {
+  width: 52%; aspect-ratio: 1; border-radius: 50%; border: 3px dashed #fff3a8; color: #fff3a8;
+  font-size: calc(var(--cell) * .3); background: rgba(0, 0, 0, .18);
+}
+.cell.light.sure .pencil span { border-color: #7a5600; color: #5a3f00; background: rgba(255, 255, 255, .35); }
+
+/* Possible terrains on a hidden tile: a 2 x 2 key of the terrain colours
+   (Grass, Rock / Dirt, Sand), with the ruled-out ones left empty. */
+.tmarks {
+  position: absolute; inset: 16%; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 10%;
+  pointer-events: none;
+}
+.tmarks span { border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.tmarks span.on { background: var(--m); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.cell:has(.tmarks) .ticon.q { display: none; }
+/* Only one terrain left: a dashed ghost of that tile. */
+.cell.tsure .tmarks { inset: 12%; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.cell.tsure .tmarks span {
+  display: grid; place-items: center; background: var(--m); border: 2px dashed rgba(255, 255, 255, .9);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4); color: rgba(255, 255, 255, .9); opacity: .9;
+}
+.cell.tsure .tmarks svg { width: calc(var(--cell) * .42); height: calc(var(--cell) * .42); }
+
+/* Rule problems */
+.cell.conflict::before {
+  content: ""; position: absolute; inset: 7%; border: 3px solid #ff3b2f; border-radius: 50%;
+  pointer-events: none; animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: .45; } }
+
+/* Crops the solver filled in: a green ring, like the solved digits in the other solvers. */
+.cell.solved .token { box-shadow: 0 0 0 calc(var(--cell) * .045) var(--tok) inset, 0 0 0 3px #0b0, 0 2px 6px rgba(0, 0, 0, .35); }
+.cell.solved .token { animation: pop .3s ease-out backwards; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+
+/* ---------- brushes ---------- */
+.palette { display: flex; gap: 6px; }
+.brush {
+  align-items: center; background: none; border: 1px solid transparent; border-radius: var(--hl-radius);
+  box-shadow: none; color: var(--hl-muted); display: flex; flex: 1 1 0; flex-direction: column; font-size: 11px;
+  font-weight: var(--hl-weight-medium); gap: 4px; height: auto; line-height: 1.15; min-width: 0; padding: 6px 2px 7px;
+  white-space: normal;
+}
+.brush:hover:not(:disabled) { background: var(--hl-surface-2); }
+.brush:active:not(:disabled) { background: var(--hl-surface-3); }
+.brush[aria-checked="true"] {
+  background: var(--hl-accent-soft); border-color: var(--hl-accent); color: var(--hl-accent-ink); font-weight: var(--hl-weight-bold);
+}
+.brush .swatch {
+  width: 44px; height: 44px; border-radius: var(--hl-radius-sm); background: var(--tile); display: grid; place-items: center;
+  color: rgba(255, 255, 255, .85); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+}
+.brush .swatch svg { width: 26px; height: 26px; }
+.brush .swatch.hidden { background: linear-gradient(160deg, #5a5048, #463e37); color: rgba(255, 255, 255, .4); }
+.brush .token { --cell: 66px; width: 40px; height: 40px; margin: 2px 0; }
+.brush .none-mark {
+  width: 40px; height: 40px; margin: 2px 0; border-radius: 50%; border: 2px dashed var(--hl-line-strong); color: var(--hl-faint);
+  display: grid; place-items: center; font-size: 20px;
+}
+
+/* ---------- actions ---------- */
+.actions { display: flex; gap: var(--hl-space-2); margin: var(--hl-space-6) 0 var(--hl-space-2); }
+.button { white-space: nowrap; }
+
+/* Possible Terrains / Possible Crops: on-off buttons. */
+.button.toggle { flex: 1 1 0; }
+.button.toggle[aria-pressed="true"] { background: var(--hl-accent); border-color: var(--hl-accent); color: var(--hl-accent-text); }
+.button.toggle[aria-pressed="true"]:hover:not(:disabled) { background: var(--hl-accent-hover); }
+
+/* Solve: the main button, green while there's something to solve. */
+.button.solve {
+  background: var(--hl-success); border-color: var(--hl-success); color: var(--hl-on-color);
+  font-size: 15px; font-weight: var(--hl-weight-bold); height: 42px; width: 100%;
+}
+.button.solve:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-success) 88%, #000); }
+.button.solve.ready { animation: glow 1.6s ease-in-out infinite; box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl-success) 25%, transparent); }
+.button.solve.showing { animation: none; background: var(--hl-accent); border-color: var(--hl-accent); box-shadow: none; color: var(--hl-accent-text); }
+.button.solve.showing:hover:not(:disabled) { background: var(--hl-accent-hover); }
+.button.solve:disabled { background: var(--hl-surface-3); border-color: var(--hl-line); color: var(--hl-muted); font-weight: var(--hl-weight-medium); opacity: 1; }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hl-success) 12%, transparent); } }
+
+/* A thin bar: working, solved or impossible. */
+.status-bar { background: var(--hl-surface-3); border-radius: var(--hl-radius-round); height: 6px; margin: var(--hl-space-3) auto 0; transition: background-color var(--hl-ease); }
+.status-bar.thinking { animation: hl-bar-pulse 1s ease-in-out infinite alternate; background: var(--hl-accent); }
+.status-bar.complete { background: var(--hl-success); }
+.status-bar.invalid { background: var(--hl-danger); }
+@keyframes hl-bar-pulse { from { opacity: .45; } to { opacity: 1; } }
+
+.message { color: var(--hl-muted); font-size: var(--hl-text-md); line-height: 1.4; margin: var(--hl-space-2) 0 0; min-height: 2.8em; text-align: center; }
+.message span { display: block; }
+.message.invalid { color: var(--hl-danger); }
+.message.complete { color: var(--hl-success); }
+
+.minor { display: flex; gap: 6px; justify-content: center; margin-top: var(--hl-space-3); }
+.minor button { font-size: var(--hl-text-sm); height: var(--hl-control-h-sm); }
