@@ -81,6 +81,11 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const i of [4, 0, 2]) { TicTacToeApp.play(TicTacToeApp.minnie, i); await wait(400); }
     document.getElementById('show-all').click(); await wait(800);`],
+  ["sudoku", "sudoku", `
+    const data = new DataTransfer(); data.setData('text/plain', '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79');
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); await wait(200);
+    for (let i = 0; i < 6; i++) { document.getElementById('fill').click(); await wait(150); }
+    await wait(400); localStorage.removeItem('sudokusolver');`],
   ["terraforming-mars", "terraformingmars", `await wait(500);`],
   ["tiwanaku", "tiwanaku", `document.getElementById('example-btn').click(); await wait(800);`],
   ["yhatzee", "yhatzee", `

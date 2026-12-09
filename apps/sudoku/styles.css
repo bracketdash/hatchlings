@@ -1,0 +1,233 @@
+/* Sudoku Solver: only what's particular to this app.
+   The frame, controls and colours come from hatchlings.css. */
+
+.lead {
+  margin-bottom: var(--hl-space-3);
+}
+
+/* ---------- the board ---------- */
+
+.board-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.board {
+  --cell: 33px;
+  --box-gap: 3px;
+  --hl-cell: var(--cell);
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board[data-size="6"] { --cell: 45px; --box-gap: 4px; }
+.board[data-size="4"] { --cell: 60px; --box-gap: 5px; }
+
+.cell {
+  min-height: 0;
+  padding: 0;
+  position: relative;
+  touch-action: manipulation;
+  transition: background-color var(--hl-ease), border-color var(--hl-ease), box-shadow var(--hl-ease);
+  width: var(--cell);
+}
+
+/* The extra rules' squares: the diagonals and the shaded boxes, tinted so they're easy to spot. */
+.cell { --tint: var(--hl-surface); }
+.cell.is-given { --tint: var(--hl-surface-3); }
+.cell.on-diagonal { background: color-mix(in srgb, var(--hl-piece-purple) 26%, var(--tint)); }
+.cell.in-window { background: color-mix(in srgb, var(--hl-warning) 22%, var(--tint)); }
+.cell.on-diagonal.in-window { background: color-mix(in srgb, var(--hl-warning) 18%, color-mix(in srgb, var(--hl-piece-purple) 22%, var(--tint))); }
+
+/* Numbers from the puzzle (or typed in) sit on grey; the helper's are in accent type. */
+.cell.is-given {
+  background: var(--hl-surface-3);
+  border-color: var(--hl-surface-3);
+}
+
+.cell.is-given.on-diagonal { background: color-mix(in srgb, var(--hl-piece-purple) 26%, var(--tint)); }
+.cell.is-given.in-window { background: color-mix(in srgb, var(--hl-warning) 22%, var(--tint)); }
+.cell.is-given.on-diagonal.in-window { background: color-mix(in srgb, var(--hl-warning) 18%, color-mix(in srgb, var(--hl-piece-purple) 22%, var(--tint))); }
+
+.cell.is-solved {
+  font-weight: var(--hl-weight-bold);
+}
+
+/* The same number elsewhere on the board, as a reading aid. */
+.cell.same {
+  background: color-mix(in srgb, var(--hl-accent) 22%, var(--hl-surface));
+  border-color: color-mix(in srgb, var(--hl-accent) 40%, var(--hl-line-strong));
+}
+
+/* A hint: the unit it's about, the squares its reasons point to, and the square itself. */
+.cell.zone {
+  background: color-mix(in srgb, var(--hl-accent) 17%, var(--hl-surface));
+  border-color: color-mix(in srgb, var(--hl-accent) 45%, var(--hl-line-strong));
+}
+
+.cell.zone.is-given {
+  background: color-mix(in srgb, var(--hl-accent) 18%, var(--hl-surface-3));
+}
+
+.cell.marked {
+  outline: 2px dashed var(--hl-accent);
+  outline-offset: -4px;
+}
+
+.cell.is-suggested {
+  background: color-mix(in srgb, var(--hl-accent) 28%, var(--hl-surface));
+  border-color: var(--hl-accent);
+  box-shadow: inset 0 0 0 1px var(--hl-accent);
+  z-index: 1;
+}
+
+/* The hinted number, pencilled faintly into its square until it's filled in. */
+.ghost {
+  color: var(--hl-accent);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.cell.is-selected {
+  box-shadow: 0 0 0 2px var(--hl-accent);
+  z-index: 2;
+}
+
+/* A clash: stays red whatever else the square is. */
+.cell.is-error {
+  background: var(--hl-danger-soft);
+  border-color: var(--hl-danger);
+  color: var(--hl-danger);
+}
+
+/* Probably wrong, when the board has no answer. */
+.cell.suspect {
+  outline: 2px dashed var(--hl-danger);
+  outline-offset: -4px;
+}
+
+/* Pencil marks: what an empty square could still be. */
+.cands {
+  color: var(--hl-muted);
+  display: grid;
+  font-size: calc(var(--cell) * 0.27);
+  font-weight: var(--hl-weight-medium);
+  grid-template-columns: repeat(var(--across), 1fr);
+  height: 100%;
+  line-height: 1;
+  padding: 2px;
+  pointer-events: none;
+  width: 100%;
+}
+
+.cands > i {
+  align-items: center;
+  display: flex;
+  font-style: normal;
+  justify-content: center;
+}
+
+/* ---------- the number pad ---------- */
+
+.pad {
+  margin: var(--hl-space-3) auto 0;
+  max-width: 340px;
+}
+
+.pad .hl-key {
+  min-height: 46px;
+}
+
+.pad .hl-key > small {
+  font-size: 10px;
+  text-transform: none;
+}
+
+.pad .erase > span {
+  font-size: var(--hl-text-lg);
+  font-weight: var(--hl-weight-medium);
+}
+
+/* ---------- the advice ---------- */
+
+.advice {
+  margin-top: var(--hl-space-5);
+}
+
+.advice .why {
+  color: var(--hl-text);
+  margin: 0;
+}
+
+.advice.trouble {
+  background: var(--hl-danger-soft);
+}
+
+.advice.trouble .hl-answer {
+  color: var(--hl-danger);
+}
+
+.steps {
+  color: var(--hl-text);
+  margin: 0 0 var(--hl-space-2);
+  padding-left: 1.3em;
+}
+
+.steps > li + li {
+  margin-top: var(--hl-space-1);
+}
+
+.steps[hidden],
+.actions[hidden] {
+  display: none;
+}
+
+.actions {
+  border-top: 1px solid color-mix(in srgb, var(--hl-accent) 20%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  margin-top: var(--hl-space-3);
+  padding-top: var(--hl-space-3);
+}
+
+.actions > .hl-btn--primary {
+  flex: 1 1 auto;
+}
+
+/* ---------- rules and tools ---------- */
+
+.sizes {
+  margin-top: var(--hl-space-5);
+}
+
+.hl-options {
+  margin-top: var(--hl-space-3);
+}
+
+.hl-options > label[hidden] {
+  display: none;
+}
+
+.tools {
+  display: flex;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin: var(--hl-space-4) 0 var(--hl-space-2);
+}
+
+.paste {
+  margin: 0 0 var(--hl-space-5);
+  text-align: center;
+}
+
+/* Larger screens: the advice sits beside the board, so it starts at the top of its pane. */
+@media (min-width: 960px) {
+  .hl-pane > .advice { margin-top: 0; }
+}

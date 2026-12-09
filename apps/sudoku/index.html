@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sudoku Solver</title>
+    <meta name="description" content="Stuck on a sudoku? Type it in for the next step and why, or the whole answer. Classic, mini, diagonal and Windoku." />
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Sudoku Solver</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-lead lead">Type in your puzzle, then get the next step.</p>
+          <div class="board-wrap">
+            <div class="board" id="board" role="grid" aria-label="Sudoku board"></div>
+          </div>
+          <div class="hl-keys pad" id="pad" aria-label="Numbers"></div>
+        </div>
+
+        <div class="hl-pane">
+          <section class="hl-panel hl-panel--advice advice" id="advice" aria-live="polite">
+            <p class="hl-answer" id="answer"></p>
+            <ol class="steps" id="steps" hidden></ol>
+            <p class="why" id="why"></p>
+            <div class="actions" id="actions" hidden>
+              <button type="button" class="hl-btn--primary" id="fill">Fill it in</button>
+              <button type="button" class="hl-btn--quiet" id="solve-all">Solve it all</button>
+            </div>
+          </section>
+
+          <div class="hl-segmented hl-segmented--block sizes" id="sizes" role="radiogroup" aria-label="Board size">
+            <button type="button" role="radio" data-size="9">9 × 9</button>
+            <button type="button" role="radio" data-size="6">6 × 6</button>
+            <button type="button" role="radio" data-size="4">4 × 4</button>
+          </div>
+          <div class="hl-options">
+            <label><span>Diagonals need <span class="range">1 to 9</span> too</span> <span class="hl-switch"><input type="checkbox" id="diagonal" /></span></label>
+            <label id="windows-row"><span>Four shaded boxes need 1 to 9 too</span> <span class="hl-switch"><input type="checkbox" id="windows" /></span></label>
+            <label>Show what each square could be <span class="hl-switch"><input type="checkbox" id="show-candidates" /></span></label>
+          </div>
+          <div class="tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="example">Example</button>
+            <button type="button" id="clear">Clear</button>
+          </div>
+          <p class="hl-hint paste">Tip: paste a puzzle written as digits, with 0 or . for blanks.</p>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/random.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
