@@ -273,15 +273,15 @@
   }
 
   /** Read a row's controls back into the game. */
+  // Only the typed guess is read on "input". A dropdown fires "input" before "change",
+  // and redrawing then would put the old value back before "change" could read the new one.
   el.rows.addEventListener("input", (e) => {
     const li = e.target.closest(".row");
-    if (!li) return;
+    if (!li || !e.target.classList.contains("entry")) return;
     const i = Number(li.dataset.index);
-    if (e.target.classList.contains("entry")) {
-      const clean = e.target.value.replace(/\D/g, "").slice(0, config.length);
-      if (clean !== e.target.value) e.target.value = clean;
-      rows[i] = { ...rows[i], code: clean };
-    }
+    const clean = e.target.value.replace(/\D/g, "").slice(0, config.length);
+    if (clean !== e.target.value) e.target.value = clean;
+    rows[i] = { ...rows[i], code: clean };
     save();
     think();
   });

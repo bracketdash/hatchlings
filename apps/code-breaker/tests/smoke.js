@@ -52,8 +52,10 @@
   const why = () => $('#why').textContent;
   const note = i => row(i).querySelector('.row-note').textContent;
   const pick = i => row(i).querySelector('.pick-code').textContent;
+  /** Pick from a dropdown as a browser does: "input" first, then "change". */
   async function choose(node, value) {
     node.value = value;
+    node.dispatchEvent(new win.Event('input', { bubbles: true }));
     node.dispatchEvent(new win.Event('change', { bubbles: true }));
     await settle();
   }
@@ -130,6 +132,8 @@
 
   await section('Giving feedback', async () => {
     await setFeedback(0, 0, 2);
+    check('the dropdowns keep what was picked', row(0).querySelector('[data-f="bulls"]').value === '0' && row(0).querySelector('[data-f="cows"]').value === '2' &&
+      app().rows[0].bulls === 0 && app().rows[0].cows === 2, JSON.stringify(app().rows[0]));
     check('the row says how many codes fit now', /^\d+ codes fit after this$/.test(note(0)), note(0));
     check('the next guess follows', /^Try/.test(answer()) && !$('#use').hidden, answer());
     const left = Number(note(0).match(/\d+/)[0]);
