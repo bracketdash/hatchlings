@@ -1,0 +1,322 @@
+/* Code Breaker: only what's particular to this app.
+   The frame, controls and colours come from hatchlings.css. */
+
+.tabs {
+  margin-bottom: var(--hl-space-4);
+}
+
+[role="tabpanel"][hidden] {
+  display: none;
+}
+
+/* ---------- setup ---------- */
+
+.setup .hl-lead {
+  margin-bottom: var(--hl-space-4);
+}
+
+.range {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--hl-space-2);
+}
+
+.range > label {
+  align-items: center;
+  color: var(--hl-muted);
+  display: inline-flex;
+  font-size: var(--hl-text-sm);
+  gap: 6px;
+}
+
+.range select {
+  width: 64px;
+}
+
+.setup .hl-options {
+  margin: 0 0 var(--hl-space-4);
+}
+
+.possible {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  margin: 0 0 var(--hl-space-3);
+  text-align: center;
+}
+
+.setup .hl-notice {
+  margin: 0 0 var(--hl-space-3);
+}
+
+.setup .hl-notice[hidden] {
+  display: none;
+}
+
+.cleared .hl-btn--link {
+  margin-left: 4px;
+}
+
+#start {
+  margin-bottom: var(--hl-space-5);
+}
+
+/* ---------- the guesses ---------- */
+
+.summary {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  margin: 0 0 var(--hl-space-3);
+}
+
+.rows-head {
+  color: var(--hl-muted);
+  display: flex;
+  font-size: var(--hl-text-xs);
+  font-weight: var(--hl-weight-medium);
+  justify-content: space-between;
+  letter-spacing: 0.04em;
+  padding: 0 46px 4px 38px;
+  text-transform: uppercase;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hl-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  padding: 10px 44px 8px 10px;
+  position: relative;
+}
+
+/* The guess and the helper's pick share a line; a long code pushes the pick onto the next. */
+.top {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.row.is-stuck {
+  background: var(--hl-danger-soft);
+  border-color: var(--hl-danger);
+}
+
+.row.is-won {
+  background: var(--hl-success-soft);
+  border-color: var(--hl-success);
+}
+
+.num {
+  color: var(--hl-muted);
+  flex: 0 0 18px;
+  font-size: var(--hl-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-bold);
+  line-height: 38px;
+  text-align: right;
+}
+
+.entry {
+  font-size: 20px;
+  font-weight: var(--hl-weight-bold);
+  height: 38px;
+  letter-spacing: 0.3em;
+  max-width: 100%;
+  padding: 0 0 0 12px;
+  width: calc(var(--n, 4) * 1.02em + 26px);
+}
+
+.feedback,
+.row-note {
+  padding-left: 28px;
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+
+.feedback > label {
+  align-items: center;
+  color: var(--hl-muted);
+  display: inline-flex;
+  font-size: var(--hl-text-sm);
+  gap: 6px;
+}
+
+.feedback > label[hidden] {
+  display: none;
+}
+
+.feedback select {
+  height: 32px;
+  min-width: 58px;
+  padding-bottom: 0;
+  padding-top: 0;
+}
+
+.row-note {
+  margin: 4px 0 0;
+  min-height: 1.2em;
+}
+
+.row.is-won .row-note {
+  color: var(--hl-success);
+  font-weight: var(--hl-weight-bold);
+}
+
+/* What the helper would have picked before this guess. */
+.pick {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: auto;
+  padding-top: 2px;
+}
+
+.pick-note {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-xs);
+  white-space: nowrap;
+}
+
+.took-pick .pick-note {
+  color: var(--hl-success);
+  font-weight: var(--hl-weight-medium);
+}
+
+.thinking {
+  color: var(--hl-faint);
+}
+
+.remove {
+  height: 28px;
+  min-height: 0;
+  position: absolute;
+  right: 8px;
+  top: 10px;
+  width: 28px;
+}
+
+/* A code drawn as a row of little digit tiles. */
+.code {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.code > i {
+  align-items: center;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line-strong);
+  border-radius: 4px;
+  color: var(--hl-ink);
+  display: inline-flex;
+  font-family: var(--hl-font-mono);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: var(--hl-weight-bold);
+  height: 22px;
+  justify-content: center;
+  width: 17px;
+}
+
+.empty {
+  margin: var(--hl-space-2) 0 0;
+  text-align: center;
+}
+
+.empty[hidden] {
+  display: none;
+}
+
+.row-tools {
+  display: flex;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin: var(--hl-space-4) 0 var(--hl-space-4);
+}
+
+/* ---------- the next guess ---------- */
+
+.next {
+  margin-bottom: var(--hl-space-5);
+}
+
+.next[hidden] {
+  display: none;
+}
+
+.next-label {
+  display: block;
+  margin: 0 0 var(--hl-space-1);
+}
+
+.next .hl-answer .code {
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.next .hl-answer .code > i {
+  background: var(--hl-surface);
+  border-color: var(--hl-accent);
+  color: var(--hl-accent-ink);
+  font-size: 20px;
+  height: 34px;
+  width: 26px;
+}
+
+.next .why {
+  color: var(--hl-text);
+  margin: 0;
+}
+
+.next .actions {
+  border-top: 1px solid color-mix(in srgb, var(--hl-accent) 20%, transparent);
+  margin-top: var(--hl-space-3);
+  padding-top: var(--hl-space-3);
+}
+
+.next #use {
+  width: 100%;
+}
+
+.next #use[hidden] {
+  display: none;
+}
+
+.next .actions:has(#use[hidden]) {
+  display: none;
+}
+
+.next.trouble {
+  background: var(--hl-danger-soft);
+}
+
+.next.trouble .hl-answer {
+  color: var(--hl-danger);
+}
+
+.next.done {
+  background: var(--hl-success-soft);
+}
+
+.next.done .hl-answer {
+  color: var(--hl-success);
+}
+
+/* Larger screens: the next guess sits beside the guesses. */
+@media (min-width: 960px) {
+  .hl-pane > .next { margin-top: 0; }
+}

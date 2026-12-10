@@ -19,29 +19,21 @@ const PORT = 9333;
 
 // Each app: folder in apps/, image name, and a setup script run in the page (may be async).
 const APPS = [
-  ["bananagrams", "bananagrams", `
-    const t = document.getElementById('tiles'); t.value = 'HATCHLINGSAREFUN'; t.dispatchEvent(new Event('input', {bubbles:true}));
-    document.getElementById('solve').click();
-    for (let i = 0; i < 60 && !document.querySelector('.message.is-done, .message.is-error'); i++) await wait(250);`],
-  ["cryptogram", "cryptogram", `document.getElementById('example').click(); await wait(500); document.getElementById('solve').click(); await wait(2500);`],
-  ["hangman-helper", "hangman", `
-    const ta = document.querySelector('textarea'); ta.value = "?NE FLE? ?VER THE CUCK??'S NEST"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
-  ["word-finder", "wordfinder", `
-    const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new KeyboardEvent('keyup', {bubbles:true})); await wait(2500);`],
-  ["wordle", "wordle", ``],
   ["box-off", "boxoff", ``],
+  ["code-breaker", "codebreaker", `
+    localStorage.removeItem('codebreaker'); document.getElementById('new-game').click();
+    document.getElementById('start').click(); await wait(500);
+    const sel = (i, f, v) => { const s = document.querySelectorAll('.row')[i].querySelector('[data-f=' + f + ']'); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); };
+    document.getElementById('use').click(); sel(0, 'bulls', '0'); sel(0, 'cows', '2'); await wait(800);
+    document.getElementById('use').click(); sel(1, 'bulls', '1'); sel(1, 'cows', '1'); await wait(800);
+    document.getElementById('use').click(); await wait(800); document.activeElement.blur();
+    localStorage.removeItem('codebreaker');`],
   ["criss-cross", "crisscross", `
     // 8 1 6 / 3 5 7 / 4 9 2 with only + and -, so the order of operations can't matter.
     const vals = ['+','-','3', '-','+','+', '+','+','15', '+','+','-', '+','-','11', '9','15','11'];
     const ins = [...document.querySelectorAll('.grid input')];
     ins.forEach((el, i) => { el.value = vals[i]; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new KeyboardEvent('keyup', {key: vals[i], bubbles:true})); });
     await wait(4000);`],
-  ["mastermind-helper", "mastermindhelper", `
-    const s = [...document.querySelectorAll('.rows > div:first-child .colors > div')];
-    s[1].querySelector('.c').click(); s[2].querySelector('.d').click(); s[3].querySelector('.e').click();
-    const p = document.querySelectorAll('.pins input'); p[0].value = 1; p[1].value = 2;
-    p.forEach(x => { x.dispatchEvent(new Event('input', {bubbles:true})); x.dispatchEvent(new Event('change', {bubbles:true})); });
-    document.querySelector('.controls button:last-child').click(); await wait(1500);`],
   ["mastermind-plus", "mastermindplus", `
     const col = i => document.querySelectorAll('.column')[i];
     col(1).children[2].click(); col(3).children[4].click(); document.getElementById('btn-submit').click();
@@ -54,13 +46,11 @@ const APPS = [
   ["skyscrapers", "skyscrapers", `
     const i = [...document.querySelectorAll('input')]; const set = (k, v) => { i[k].value = v; i[k].dispatchEvent(new KeyboardEvent('keyup', {bubbles:true})); };
     set(0, 5); set(4, 1); await wait(3000);`],
-  ["battleship", "battleship", `
-    await wait(300); document.getElementById('new-game').click(); await wait(300);
-    const fire = async (cell, result) => { document.querySelector('#sea [data-cell="' + cell + '"]').click(); await wait(50);
-      document.querySelector('#results [data-result="' + result + '"]').click(); await wait(250); };
-    for (const [cell, result] of [[44,'miss'],[22,'miss'],[66,'miss'],[27,'hit'],[37,'hit'],[47,'miss'],[81,'hit'],[82,'sunk'],[13,'miss']]) await fire(cell, result);
-    if (!document.getElementById('show-odds').checked) document.getElementById('show-odds').click();
-    await wait(800); localStorage.removeItem('battleshiphelper');`],
+  ["sudoku", "sudoku", `
+    const data = new DataTransfer(); data.setData('text/plain', '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79');
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); await wait(200);
+    for (let i = 0; i < 6; i++) { document.getElementById('fill').click(); await wait(150); }
+    await wait(400); localStorage.removeItem('sudokusolver');`],
   ["boop", "boop", `
     await wait(1500);
     document.querySelector('.pieces > div:nth-child(1) .little').click(); document.querySelectorAll('.row')[2].children[2].click(); await wait(3000);
@@ -72,20 +62,22 @@ const APPS = [
   ["quixo", "quixo", `
     await wait(1500); document.querySelector('.cube.takeable').click(); await wait(300); document.querySelector('.slot.active').click(); await wait(3000);`],
   ["squadro", "squadro", `await wait(3000);`],
+  ["tic-tac-toe", "tictactoe", `
+    localStorage.clear(); await wait(300);
+    for (const i of [4, 0, 2]) { TicTacToeApp.play(TicTacToeApp.minnie, i); await wait(400); }
+    document.getElementById('show-all').click(); await wait(800);`],
+  ["battleship", "battleship", `
+    await wait(300); document.getElementById('new-game').click(); await wait(300);
+    const fire = async (cell, result) => { document.querySelector('#sea [data-cell="' + cell + '"]').click(); await wait(50);
+      document.querySelector('#results [data-result="' + result + '"]').click(); await wait(250); };
+    for (const [cell, result] of [[44,'miss'],[22,'miss'],[66,'miss'],[27,'hit'],[37,'hit'],[47,'miss'],[81,'hit'],[82,'sunk'],[13,'miss']]) await fire(cell, result);
+    if (!document.getElementById('show-odds').checked) document.getElementById('show-odds').click();
+    await wait(800); localStorage.removeItem('battleshiphelper');`],
   ["dice-sandbox", "dice", `
     const b = document.querySelectorAll('.add-button'); [0,0,0,1,1,2,3,3,3].forEach(i => b[i].click()); await wait(600);`],
   ["spots", "spots", `
     const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
     document.querySelector('.space').click(); await wait(1500);`],
-  ["tic-tac-toe", "tictactoe", `
-    localStorage.clear(); await wait(300);
-    for (const i of [4, 0, 2]) { TicTacToeApp.play(TicTacToeApp.minnie, i); await wait(400); }
-    document.getElementById('show-all').click(); await wait(800);`],
-  ["sudoku", "sudoku", `
-    const data = new DataTransfer(); data.setData('text/plain', '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79');
-    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); await wait(200);
-    for (let i = 0; i < 6; i++) { document.getElementById('fill').click(); await wait(150); }
-    await wait(400); localStorage.removeItem('sudokusolver');`],
   ["terraforming-mars", "terraformingmars", `await wait(500);`],
   ["tiwanaku", "tiwanaku", `document.getElementById('example-btn').click(); await wait(800);`],
   ["yhatzee", "yhatzee", `
@@ -94,6 +86,16 @@ const APPS = [
     [3,3,4,5,6].forEach((v, i) => { d[i].focus(); d[i].dispatchEvent(new KeyboardEvent('keydown', {key: String(v), bubbles:true, cancelable:true})); d[i].value ||= String(v);
       d[i].dispatchEvent(new Event('input', {bubbles:true})); d[i].dispatchEvent(new KeyboardEvent('keyup', {key: String(v), bubbles:true})); });
     d[4].blur(); await wait(800);`],
+  ["bananagrams", "bananagrams", `
+    const t = document.getElementById('tiles'); t.value = 'HATCHLINGSAREFUN'; t.dispatchEvent(new Event('input', {bubbles:true}));
+    document.getElementById('solve').click();
+    for (let i = 0; i < 60 && !document.querySelector('.message.is-done, .message.is-error'); i++) await wait(250);`],
+  ["cryptogram", "cryptogram", `document.getElementById('example').click(); await wait(500); document.getElementById('solve').click(); await wait(2500);`],
+  ["hangman-helper", "hangman", `
+    const ta = document.querySelector('textarea'); ta.value = "?NE FLE? ?VER THE CUCK??'S NEST"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
+  ["word-finder", "wordfinder", `
+    const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new KeyboardEvent('keyup', {bubbles:true})); await wait(2500);`],
+  ["wordle", "wordle", ``],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

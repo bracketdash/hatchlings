@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code Breaker</title>
+    <meta name="description" content="The best next guess for Mastermind-style code-breaking games: Bulls and Cows, colour pegs or any digits, with or without repeats." />
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Code Breaker</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <div class="hl-segmented hl-segmented--block tabs" role="tablist" aria-label="Code Breaker">
+            <button type="button" role="tab" id="tab-setup" data-tab="setup" aria-controls="setup">Setup</button>
+            <button type="button" role="tab" id="tab-solver" data-tab="solver" aria-controls="solver">Solver</button>
+          </div>
+
+          <section id="setup" class="setup" role="tabpanel" aria-labelledby="tab-setup">
+            <p class="hl-lead">First, tell it how your game works.</p>
+            <div class="hl-field hl-field--inline">
+              <span class="hl-field__label" id="length-label">Code length</span>
+              <div class="hl-stepper" role="group" aria-labelledby="length-label">
+                <button type="button" id="shorter" aria-label="Shorter">−</button>
+                <output id="length">4</output>
+                <button type="button" id="longer" aria-label="Longer">+</button>
+              </div>
+            </div>
+            <div class="hl-field hl-field--inline">
+              <span class="hl-field__label">Each digit</span>
+              <span class="range">
+                <label>from <select id="low" aria-label="Lowest digit"><option value="0">0</option><option value="1">1</option></select></label>
+                <label>to <select id="high" aria-label="Highest digit"></select></label>
+              </span>
+            </div>
+            <div class="hl-options">
+              <label>Secret code may have repeats <span class="hl-switch"><input type="checkbox" id="secret-repeats" /></span></label>
+              <label>Guesses may have repeats <span class="hl-switch"><input type="checkbox" id="guess-repeats" /></span></label>
+            </div>
+            <label class="hl-field feedback-field">
+              <span class="hl-field__label">Feedback after each guess</span>
+              <select id="feedback">
+                <option value="both">Bulls and cows</option>
+                <option value="bulls">Just bulls</option>
+                <option value="cows">Just cows</option>
+              </select>
+              <span class="hl-hint" id="feedback-hint"></span>
+            </label>
+            <p class="possible" id="possible"></p>
+            <p class="hl-notice hl-notice--danger" id="problem" hidden></p>
+            <p class="hl-notice cleared" id="cleared" hidden>
+              <span id="cleared-text"></span>
+              <button type="button" class="hl-btn--link" id="restore">Bring them back</button>
+            </p>
+            <button type="button" class="hl-btn--primary hl-btn--block" id="start">Start breaking</button>
+          </section>
+
+          <section id="solver" class="solver" role="tabpanel" aria-labelledby="tab-solver" hidden>
+            <p class="summary"><span id="summary"></span> <button type="button" class="hl-btn--link" id="change">Change</button></p>
+            <div class="rows-head" aria-hidden="true">
+              <span>Your guesses</span>
+              <span>Helper's pick</span>
+            </div>
+            <ol class="rows" id="rows"></ol>
+            <p class="hl-hint empty" id="empty">No guesses yet. Use the helper's pick, or add your own.</p>
+            <div class="row-tools">
+              <button type="button" id="add">Add my own guess</button>
+              <button type="button" id="new-game">New game</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="hl-pane hl-pane--sticky">
+          <section class="hl-panel hl-panel--advice next" id="next" aria-live="polite" hidden>
+            <span class="hl-label next-label">Best next guess</span>
+            <p class="hl-answer" id="answer"></p>
+            <p class="why" id="why"></p>
+            <div class="actions" id="actions">
+              <button type="button" class="hl-btn--primary" id="use">Use this guess</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/codes.js"></script>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -5,8 +5,8 @@ Code shared by the puzzle and strategy apps. Each file works in a page (as a pla
 | File | Global | What it does | Used by |
 | --- | --- | --- | --- |
 | `minnie-max.js` | `MinnieMax` | The look-ahead engine and control bar for two-player games: suggests moves, keeps the history, undo and new game. Version 3; see below | Boop, Mancala Helper, Quarto, Quixo, Squadro, Tic-Tac-Toe |
-| `codes.js` | `HLCodes` | Code-breaking arithmetic: score a guess, list every code, check a code against clues | Mastermind Helper, Mastermind+ |
-| `random.js` | `HLRandom` | `shuffle(list, rng)` and `seeded(seed)`, a repeatable stand-in for `Math.random` | Battleship Helper, BoxOff Automator, Cryptogram, Sudoku Solver, Tiwanaku, and the tests that play random games |
+| `codes.js` | `HLCodes` | Code-breaking arithmetic: score a guess, list every code, check a code against clues, list the possible scores | Code Breaker (its feedback choices, and its tests check its own fast scorer against this one), Mastermind+ |
+| `random.js` | `HLRandom` | `shuffle(list, rng)` and `seeded(seed)`, a repeatable stand-in for `Math.random` | Battleship Helper, BoxOff Automator, Code Breaker, Cryptogram, Sudoku Solver, Tiwanaku, and the tests that play random games |
 | `tests/logic.test.js` | | Checks for `codes.js` and `random.js` | |
 | `tests/minnie-max.test.js` | | Checks both MinnieMax modes on small game trees and on Nim | |
 

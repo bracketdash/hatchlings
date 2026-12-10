@@ -14,7 +14,7 @@ Everything is plain HTML, CSS and JavaScript with no build step. Open `index.htm
 | `apps/<name>/` | One folder per app, each with its own `index.html`, scripts and `README.md`, and `tests/` for any with game or puzzle logic |
 | [`design/`](design/README.md) | The shared look: `hatchlings.css`, the light / dark switch in `hatchlings.js`, and the specimen page |
 | [`words/`](words/README.md) | The shared word lists, and the code that packs and unpacks them |
-| [`logic/`](logic/README.md) | Code shared by the puzzle and strategy apps: the MinnieMax engine, Mastermind scoring, shuffling |
+| [`logic/`](logic/README.md) | Code shared by the puzzle and strategy apps: the MinnieMax engine, code-breaking scores, shuffling |
 | `images/` | Tile thumbnails, light and dark |
 | `tools/` | `test.js` runs every test; `thumbnails.mjs` makes the thumbnails |
 

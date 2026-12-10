@@ -198,7 +198,7 @@ Each one is shown on the specimen page (`index.html`).
 - The **home link** is a quiet way back to the directory, in the header's left corner. Every app has one. Leave it empty; the chevron is drawn in CSS.
 - The **directory's tagline** uses `<p class="hl-subtitle">` with `class="header hl-header--stacked"`.
 - **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one.
-- **`.hl-lead`** is one centred grey line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Wordle, BoxOff, Pathfinder, both Mastermind apps, Dice Sandbox, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
+- **`.hl-lead`** is one centred grey line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Wordle, BoxOff, Pathfinder, Code Breaker, Mastermind+, Dice Sandbox, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
 - **`.hl-footer`** is a small grey line for credits, as at the foot of the directory. For more than one line, put each in its own `<p>`.
 
 ### Larger screens
@@ -220,11 +220,11 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - From 960px the panes sit side by side, each one column wide, `--hl-gutter` apart, centred as a pair. The first child of each pane loses its top margin, so the two tops line up.
 - **`--hl-pane-1` / `--hl-pane-2`** on the container let a pane grow when there's room, up to that width (Word Finder's results, 640px). A pane never shrinks below `--hl-width`.
 - **`.hl-pane--middle`** centres a short pane on a tall board (the Minnie Max apps).
-- **`.hl-pane--sticky`** keeps a pane in view while the other one scrolls (Word Finder's clues, the Mastermind suggestion).
+- **`.hl-pane--sticky`** keeps a pane in view while the other one scrolls (Word Finder's clues, Code Breaker's next guess).
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Battleship, Boop, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Mastermind Helper, Mastermind+, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Battleship, Boop, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Mastermind+, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -281,7 +281,7 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 | --- | --- |
 | `.hl-stepper` | − value +, for counts. |
 | `.hl-stepper--vertical` | ▲ value ▼, the "Think N moves ahead" control |
-| `.hl-plusminus` | The small green + and red − beside rows (Wordle, Mastermind) |
+| `.hl-plusminus` | The small green + and red − beside rows. No app uses it at the moment. |
 | `<input type="number">` | Already styled |
 
 ### Fields
@@ -394,12 +394,12 @@ Every app has been moved over. The steps and the table below record what changed
 | Battleship Helper | `battleship` | Sea → a 10 × 10 grid of `<button>`s (heat from `--hl-warning`, hits and sunk ships from `--hl-danger`, the suggestion `--hl-accent-soft`); advice → `.hl-panel--advice` + `.hl-answer`; fleets → `.hl-segmented`; rules → `.hl-switch` |
 | Boop Helper | `boop` | Minnie Max (see below). Cat colours → piece tokens. |
 | BoxOff Automator | `box-off` | Colour-cube pieces → piece tokens; actions → buttons |
+| Code Breaker | `code-breaker` | Setup and Solver tabs → `.hl-segmented` with `role="tab"`; length → `.hl-stepper`; repeats → `.hl-switch` in `.hl-options`; fields → `.hl-field`; guesses → `.hl-input-puzzle` with `<select>`s for the feedback; next guess → `.hl-panel--advice` in a sticky pane; a setup that can't work → `.hl-notice--danger` |
 | Criss-Cross Solver | `criss-cross` | Grid → `.hl-grid`/`.hl-cell` with `.is-blocked` |
 | Cryptogram Solver | `cryptogram` | `input.plain` → `.hl-blank` (`.solver` → `.is-hint`, clash → `.is-error`); key → `.hl-details` + `.hl-keys` (13 columns); allow-self → `.hl-switch`; `.label` → `.hl-label`; Solve stays primary |
 | Dice Sandbox | `dice-sandbox` | Dice colours (yellow, blue, pink, black) → piece tokens; the add and remove controls → `.hl-btn--icon` / `.hl-btn--danger` |
 | Hangman Helper | `hangman-helper` | The specimen page's "In context" sample shows the target. `.letterbox` → `.hl-key` (`.on-board` → `.is-used`, `.crossed-off` → `.is-crossed`, `.suggested` → `.is-suggested`), 7 columns; textarea → `.hl-input-puzzle` |
 | Mancala Helper | `mancala-helper` | Minnie Max; pits → `.hl-cell` or `.hl-dot`-style pits on a `.hl-board` tray |
-| Mastermind Helper | `mastermind-helper` | Peg colours → piece tokens; ± → `.hl-plusminus` |
 | Mastermind+ | `mastermind-plus` | Peg colours `.a`–`.g` → piece tokens; red/white key pegs → `--hl-danger` and `--hl-piece-light`; `.actions > div` → `<button>` |
 | Pathfinder | `pathfinder` | `.status-bar` states → `.hl-status.is-busy/.is-done/.is-error`; `.button` → `<button>` |
 | Puzzle Calendar | `puzzle-calendar` | Move the inline styles into a `styles.css`; grid → `.hl-grid`; piece colours → piece tokens |
@@ -419,7 +419,7 @@ Every app has been moved over. The steps and the table below record what changed
 
 ### Tests
 
-Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Mastermind Helper, Mastermind+, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Tic-Tac-Toe, Wordle and Yhatzee. Battleship, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by.
+Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Mastermind+, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Tic-Tac-Toe, Wordle and Yhatzee. Battleship, Code Breaker, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by.
 
 ### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro, Tic-Tac-Toe)
 
