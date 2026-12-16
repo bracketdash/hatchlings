@@ -220,11 +220,11 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - From 960px the panes sit side by side, each one column wide, `--hl-gutter` apart, centred as a pair. The first child of each pane loses its top margin, so the two tops line up.
 - **`--hl-pane-1` / `--hl-pane-2`** on the container let a pane grow when there's room, up to that width (Word Finder's results, 640px). A pane never shrinks below `--hl-width`.
 - **`.hl-pane--middle`** centres a short pane on a tall board (the Minnie Max apps).
-- **`.hl-pane--sticky`** keeps a pane in view while the other one scrolls (Word Finder's clues, Code Breaker's next guess).
+- **`.hl-pane--sticky`** keeps a pane in view while the other one scrolls (Word Finder's clues, Code Breaker's next guess, Boggle's board beside its long word list).
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Battleship, Boop, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Mastermind+, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Battleship, Boggle, Boop, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Mastermind+, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -391,6 +391,7 @@ Every app has been moved over. The steps and the table below record what changed
 | App | Folder | Notes |
 | --- | --- | --- |
 | Bananagrams Solver | `bananagrams` | Board cells → `.hl-tile.hl-tile--wood`; `#solve` → `.hl-btn--primary`; `#message` → `.hl-status` |
+| Boggle Solver | `boggle` | Sizes → `.hl-segmented`; board → `input.hl-tile` in `.hl-board`, a word's path in accent with links drawn across the gaps; shortest word → `.hl-field--inline`; words → `.hl-results`, each with a small SVG board |
 | Battleship Helper | `battleship` | Sea → a 10 × 10 grid of `<button>`s (heat from `--hl-warning`, hits and sunk ships from `--hl-danger`, the suggestion `--hl-accent-soft`); advice → `.hl-panel--advice` + `.hl-answer`; fleets → `.hl-segmented`; rules → `.hl-switch` |
 | Boop Helper | `boop` | Minnie Max (see below). Cat colours → piece tokens. |
 | BoxOff Automator | `box-off` | Colour-cube pieces → piece tokens; actions → buttons |
@@ -419,7 +420,7 @@ Every app has been moved over. The steps and the table below record what changed
 
 ### Tests
 
-Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Mastermind+, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Tic-Tac-Toe, Wordle and Yhatzee. Battleship, Code Breaker, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by.
+Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Mastermind+, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Tic-Tac-Toe, Wordle and Yhatzee. Battleship, Boggle, Code Breaker, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by.
 
 ### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro, Tic-Tac-Toe)
 

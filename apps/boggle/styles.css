@@ -1,0 +1,165 @@
+/* Boggle Solver: only what's particular to this app.
+   The frame, controls and colours come from hatchlings.css. */
+
+.lead {
+  margin-bottom: var(--hl-space-3);
+}
+
+/* ---------- the board ---------- */
+
+.board-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.board {
+  --hl-tile: 60px;
+  --gap: 8px;
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(var(--n), var(--hl-tile));
+  padding: var(--hl-space-4);
+  position: relative; /* for the path's line */
+}
+
+.board[data-size="5"] { --hl-tile: 50px; --gap: 7px; }
+.board[data-size="6"] { --hl-tile: 42px; --gap: 6px; }
+
+.cell {
+  text-transform: none; /* "Qu" keeps its small u; single letters are upper case already */
+  touch-action: manipulation;
+}
+
+.cell.is-qu { font-size: calc(var(--hl-tile) * 0.4); }
+
+/* A word's path: the cells in accent, linked across the gaps, the first one ringed. */
+.cell.on-path {
+  background: var(--hl-accent);
+  border-color: var(--hl-accent);
+  color: var(--hl-on-color);
+}
+
+.cell.path-start {
+  outline: 2px solid var(--hl-ink);
+  outline-offset: 2px;
+}
+
+.board.is-tracing .cell:not(.on-path) { color: var(--hl-faint); }
+
+.trail {
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+
+.trail line {
+  stroke: var(--hl-accent);
+  stroke-linecap: round;
+  stroke-width: var(--link);
+}
+
+.tools {
+  display: flex;
+  gap: var(--hl-space-2);
+  justify-content: center;
+}
+
+.shortest {
+  margin: var(--hl-space-4) auto 0;
+  width: fit-content;
+}
+
+.tip {
+  margin-top: var(--hl-space-3);
+  text-align: center;
+}
+
+/* ---------- the words ---------- */
+
+.results { margin-top: var(--hl-space-5); }
+
+.waiting {
+  color: var(--hl-muted);
+  margin: 0;
+  text-align: center;
+}
+
+.found-head {
+  align-items: center;
+  display: flex;
+  gap: var(--hl-space-3);
+  justify-content: space-between;
+}
+
+.total { margin: 0; }
+
+.words.hl-results {
+  max-height: none;
+  overflow: visible;
+}
+
+.words > li {
+  gap: var(--hl-space-3);
+  justify-content: flex-start;
+  min-height: 52px;
+  padding: 6px var(--hl-space-3);
+}
+
+.words > li:hover,
+.words > li.is-lit { background: var(--hl-surface-2); cursor: default; }
+
+.words .word {
+  flex: 1;
+  font-family: var(--hl-font-mono);
+  font-size: var(--hl-text-lg);
+  font-weight: var(--hl-weight-bold);
+  letter-spacing: 0.06em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The small board beside each word. */
+.mini {
+  flex: none;
+  height: var(--mini, 56px);
+  width: var(--mini, 56px);
+}
+
+.words[data-size="5"] { --mini: 62px; }
+.words[data-size="6"] { --mini: 70px; }
+
+.mini rect.m-off { fill: var(--hl-surface-3); }
+.mini rect.m-on { fill: var(--hl-accent); }
+
+.mini .m-links line {
+  stroke: var(--hl-accent);
+  stroke-linecap: round;
+  stroke-width: 2.2;
+}
+
+.mini rect.m-start {
+  stroke: var(--hl-ink);
+  stroke-width: 0.9;
+}
+
+.mini text {
+  dominant-baseline: central;
+  font-family: var(--hl-font);
+  font-size: 5.6px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.mini text.m-off { fill: var(--hl-muted); }
+.mini text.m-on { fill: var(--hl-on-color); }
+
+.board-wrap + .tools { margin-top: 0; }
+
+.more { margin-top: var(--hl-space-2); }
+
+@media (min-width: 960px) {
+  .results { margin-top: 0; }
+}

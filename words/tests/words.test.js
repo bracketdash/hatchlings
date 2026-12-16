@@ -41,7 +41,7 @@ check("words packed by column come back in the same order", () => {
   assert.strictEqual(back[back.length - 1], "abbey");
 });
 
-for (const name of ["all", "bananagrams", "wordle"]) {
+for (const name of ["all", "bananagrams", "enable", "wordle"]) {
   check(`the ${name} list matches lists/${name}.txt`, () => {
     const txt = fs.readFileSync(path.join(__dirname, "..", "lists", name + ".txt"), "utf-8").split(/\r?\n/).filter(Boolean);
     assert.deepStrictEqual(sorted(W.list(name)), sorted(txt));
@@ -49,7 +49,7 @@ for (const name of ["all", "bananagrams", "wordle"]) {
 }
 
 check("the data files are what build.js makes", () => {
-  for (const name of ["all", "bananagrams"]) {
+  for (const name of ["all", "bananagrams", "enable"]) {
     const txt = fs.readFileSync(path.join(__dirname, "..", "lists", name + ".txt"), "utf-8").split(/\r?\n/).filter(Boolean);
     assert.strictEqual(W.packed(name), W.encodeTrie(txt), name);
   }

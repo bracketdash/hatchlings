@@ -11,6 +11,7 @@
    Lists (made from words/lists/*.txt by words/tools/build.js):
      all         every word, packed as a trie            (Hangman, Cryptogram, Word Finder)
      bananagrams words allowed in Bananagrams, as a trie (Bananagrams)
+     enable      the ENABLE word-game list, as a trie     (Boggle)
      wordle      five-letter words, packed by column     (Wordle)
      ranked      the most used words, most used first    (Hangman, Cryptogram) */
 (function (root) {
@@ -106,7 +107,7 @@
 
   /* ---------- the lists ---------- */
 
-  const FORMATS = { all: "trie", bananagrams: "trie", wordle: "columns", ranked: "spaced" };
+  const FORMATS = { all: "trie", bananagrams: "trie", enable: "trie", wordle: "columns", ranked: "spaced" };
 
   /** The packed text of a list, loading its data file in Node if it isn't here yet. */
   function packed(name) {

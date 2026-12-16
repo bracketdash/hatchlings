@@ -90,6 +90,13 @@ const APPS = [
     const t = document.getElementById('tiles'); t.value = 'HATCHLINGSAREFUN'; t.dispatchEvent(new Event('input', {bubbles:true}));
     document.getElementById('solve').click();
     for (let i = 0; i < 60 && !document.querySelector('.message.is-done, .message.is-error'); i++) await wait(250);`],
+  ["boggle", "boggle", `
+    localStorage.removeItem('boggle');
+    const c = document.querySelector('#board .cell'); c.focus(); const dt = new DataTransfer(); dt.setData('text', 'TRESPAINGLOSMEDH');
+    c.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await wait(200);
+    document.activeElement.blur(); window.scrollTo(0, 0);
+    document.querySelectorAll('#words li')[0].dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); await wait(200);
+    localStorage.removeItem('boggle');`],
   ["cryptogram", "cryptogram", `document.getElementById('example').click(); await wait(500); document.getElementById('solve').click(); await wait(2500);`],
   ["hangman-helper", "hangman", `
     const ta = document.querySelector('textarea'); ta.value = "?NE FLE? ?VER THE CUCK??'S NEST"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],

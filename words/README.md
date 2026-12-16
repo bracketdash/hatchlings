@@ -17,6 +17,7 @@ The word lists the word apps share, and the code that packs and unpacks them.
 | --- | --- | --- | --- |
 | `all` | Every word (about 349,000) | trie | Cryptogram, Hangman Helper, Word Finder |
 | `bananagrams` | Words allowed in Bananagrams | trie | Bananagrams |
+| `enable` | The ENABLE word-game list (about 173,000 words, no names; public domain, from [dolph/dictionary](https://github.com/dolph/dictionary)) | trie | Boggle |
 | `wordle` | Five-letter words | columns | Wordle Helper |
 | `ranked` | The 46,000 most used words, most used first ([FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0) | spaces | Cryptogram, Hangman Helper |
 
