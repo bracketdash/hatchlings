@@ -36,12 +36,9 @@ function isPiece(candidate) {
   return ["v", "^", ">", "<"].includes(candidate);
 }
 
-let thinking = 0; // which position the latest suggestion is for
-
 /** A saved step that makes sense: a 7 × 7 board of known marks with five pieces a side. */
-function validStep(h) {
-  const s = h && h.state;
-  if (!(h && (h.player === 1 || h.player === 2)) || !Array.isArray(s) || s.length !== 7) return false;
+function validStep({ state: s }) {
+  if (!Array.isArray(s) || s.length !== 7) return false;
   if (!s.every((row) => Array.isArray(row) && row.length === 7 && row.every((c) => [" ", "v", "^", ">", "<", "+", "-", "|"].includes(c)))) return false;
   const flat = s.flat().join("");
   return flat.replace(/[^v^]/g, "").length === 5 && flat.replace(/[^<>]/g, "").length === 5;
@@ -50,8 +47,9 @@ function validStep(h) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "squadrohelper",
-  initialMovesAhead: 10,
-  mode: "minimax",
+  movesAhead: 10,
+  timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
+  isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   getStateKey: ({ state, player }) => state.flat().join("") + player,
   initialState: [
     [" ", "v", "v", "v", "v", "v", " "],
@@ -210,7 +208,7 @@ new MinnieMax({
     return playerScores[0] >= 4 || playerScores[1] >= 4;
   },
   onChange: ({ minnie }) => {
-    const { state, player } = minnie.getState();
+    const { state } = minnie.getState();
     state.forEach((row, r) => {
       const domCells = Array.from(
         Array.from(document.querySelectorAll(".row"))[r].children
@@ -250,11 +248,9 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
-    const token = ++thinking;
-    if (minnie.isGameOver({ state })) return; // won: nothing to suggest
-    minnie.getScoredMoves(state, player).then((scoredMoves) => {
-      // The board may have changed while it was thinking.
-      if (token !== thinking || !scoredMoves.length) {
+    minnie.getScoredMoves().then((scoredMoves) => {
+      // null: the board changed while it was waiting to think. []: the game is over.
+      if (!scoredMoves || !scoredMoves.length) {
         return;
       }
       const { ri, ci } = scoredMoves[0].move;
@@ -264,9 +260,6 @@ new MinnieMax({
     });
   },
   onReady: ({ minnie }) => {
-    // A save from an older or broken copy: keep the steps that make sense, or start fresh.
-    const saved = Array.isArray(minnie.history) ? minnie.history.filter(validStep) : [];
-    minnie.history = saved.length ? saved : [{ state: minnie.initialState, player: 1 }];
     document.querySelectorAll(".row").forEach((row, ri) => {
       Array.from(row.children).forEach((cell, ci) => {
         cell.addEventListener("click", () => {
@@ -283,11 +276,9 @@ new MinnieMax({
             player,
             move: { ri, ci },
           });
-          minnie.pushState(nextState, nextPlayer);
-          minnie.onChange({ minnie });
+          minnie.pushState(nextState, nextPlayer); // redraws through onChange
         });
       });
     });
-    minnie.onChange({ minnie });
   },
 });

@@ -38,7 +38,7 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     eq('empty stores', stores(), [0, 0]);
     eq('player one (bottom) moves first', turn(), 1);
     check('one pit is ringed, on player one\'s side', ringed().length === 1 && ringed()[0] >= 6, ringed().join());
-    eq('looking 9 moves ahead', shadow('.value').textContent, '9');
+    eq('looking 10 moves ahead', shadow('.value').textContent, '10');
     check('no result while the game is on', result().hidden);
     t.fitsPhone();
   });
@@ -91,9 +91,9 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     await settle();
     eq('New Game sets the board up again', [counts(0), counts(1), stores()], [[4, 4, 4, 4, 4, 4], [4, 4, 4, 4, 4, 4], [0, 0]]);
     await t.click(shadow('.down'));
-    eq('− thinks fewer moves ahead', shadow('.value').textContent, '8');
+    eq('− thinks fewer moves ahead', shadow('.value').textContent, '9');
     await t.click(shadow('.up'));
-    eq('+ more', shadow('.value').textContent, '9');
+    eq('+ more', shadow('.value').textContent, '10');
     // Two quick moves: only the newest board's suggestion may show.
     await t.click(pits(1)[2]);
     await t.click(pits(1)[5]);

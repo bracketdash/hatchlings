@@ -1,18 +1,17 @@
-let thinking = 0; // which position the latest suggestion is for
-
 /** A saved step that makes sense: two stores and two rows of six pits, all whole numbers. */
 const count = (n) => Number.isInteger(n) && n >= 0;
-const validStep = (h) =>
-  h && h.state && (h.player === 1 || h.player === 2) &&
-  Array.isArray(h.state.bigPockets) && h.state.bigPockets.length === 2 && h.state.bigPockets.every(count) &&
-  Array.isArray(h.state.smolPockets) && h.state.smolPockets.length === 2 &&
-  h.state.smolPockets.every((row) => Array.isArray(row) && row.length === 6 && row.every(count));
+const validStep = ({ state }) =>
+  !!state &&
+  Array.isArray(state.bigPockets) && state.bigPockets.length === 2 && state.bigPockets.every(count) &&
+  Array.isArray(state.smolPockets) && state.smolPockets.length === 2 &&
+  state.smolPockets.every((row) => Array.isArray(row) && row.length === 6 && row.every(count));
 
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "mancalahelper",
-  initialMovesAhead: 9,
-  mode: "minimax",
+  movesAhead: 10,
+  timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
+  isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   getStateKey: ({ state, player }) => state.bigPockets.join() + "|" + state.smolPockets.join("|") + "|" + player,
   initialState: {
     bigPockets: [0, 0],
@@ -144,10 +143,9 @@ new MinnieMax({
           : bottom > top ? `Bottom player wins, ${bottom} to ${top}.`
             : `Top player wins, ${top} to ${bottom}.`;
     }
-    const token = ++thinking;
-    minnie.getScoredMoves(state, player).then((scoredMoves) => {
-      // The board may have changed while it was thinking.
-      if (token !== thinking || !scoredMoves.length) {
+    minnie.getScoredMoves().then((scoredMoves) => {
+      // null: the board changed while it was waiting to think. []: the game is over.
+      if (!scoredMoves || !scoredMoves.length) {
         return;
       }
       const [ri, ci] = scoredMoves[0].move;
@@ -155,9 +153,6 @@ new MinnieMax({
     });
   },
   onReady: ({ minnie }) => {
-    // A save from an older or broken copy: keep the steps that make sense, or start fresh.
-    const saved = Array.isArray(minnie.history) ? minnie.history.filter(validStep) : [];
-    minnie.history = saved.length ? saved : [{ state: minnie.initialState, player: 1 }];
     document.querySelectorAll(".row").forEach((row, ri) => {
       Array.from(row.children).forEach((cell, ci) => {
         cell.addEventListener("click", () => {
@@ -177,11 +172,9 @@ new MinnieMax({
             player,
             move: [ri, ci],
           });
-          minnie.pushState(nextState, nextPlayer);
-          minnie.onChange({ minnie });
+          minnie.pushState(nextState, nextPlayer); // redraws through onChange
         });
       });
     });
-    minnie.onChange({ minnie });
   },
 });

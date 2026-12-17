@@ -4,6 +4,7 @@ const SHOW_ALL_KEY = "tictactoehelper-show-all";
 const NAMES = { x: "X", o: "O" };
 const NEXT_CELL = { ".": "x", x: "o", o: "." };
 const DEPTH = { 3: 9, 4: 6 }; // 3 × 3 to the end of the game; 4 × 4 as far as stays quick
+const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 const COUNT = { 3: "three", 4: "four" };
 
 const boardEl = document.getElementById("board");
@@ -18,7 +19,6 @@ const clearEl = document.getElementById("clear");
 
 let scores = null;     // every move with its score, best first, for the position shown
 let searchedTo = 0;    // how many moves ahead those scores looked
-let thinkingToken = 0;
 let editing = null;    // { b, player, top, length } while the board is being edited
 let cells = [];
 
@@ -38,15 +38,16 @@ const shown = (minnie) => {
   return { state: T.stateFor(editing.b, state.size, state.misere), player: editing.player };
 };
 
-function save(minnie) {
-  HLStore.write(STORAGE_KEY, minnie.history); // private mode: carry on
-}
-
-/** Set how far MinnieMax looks, and show it in its control bar. */
-function setMovesAhead(minnie, n) {
-  minnie.movesAhead = n;
-  const value = minnie.el.shadowRoot && minnie.el.shadowRoot.querySelector(".value");
-  if (value) value.textContent = n;
+/**
+ * New Game starts the size and rule being played, and each size has its own depth.
+ * Kept in step with the board shown, so undoing back into another size works too.
+ */
+function matchVariant(minnie) {
+  const { state } = current(minnie);
+  const start = minnie.initialState;
+  if (start.size === state.size && start.misere === state.misere) return;
+  if (start.size !== state.size) minnie.movesAhead = DEPTH[state.size];
+  minnie.initialState = T.initialState(state.size, state.misere);
 }
 
 /* ---------- drawing ---------- */
@@ -161,17 +162,16 @@ function hintText(state, player, over) {
 /* ---------- thinking ---------- */
 
 function think(minnie) {
-  const token = ++thinkingToken;
   scores = null;
   render(minnie);
   if (editing) return;
   const { state, player } = current(minnie);
   if (T.isOver(state)) return;
-  const depth = minnie.movesAhead;
   minnie.getScoredMoves(state, player).then((scored) => {
-    if (token !== thinkingToken) return; // the board changed while thinking
+    if (!scored || editing) return; // the board changed while it was waiting to think
     scores = scored;
-    searchedTo = depth;
+    // How far it really looked: less than asked when every line ends sooner, or time ran out.
+    searchedTo = scored.length ? scored[0].depth : minnie.movesAhead;
     render(minnie);
   });
 }
@@ -183,8 +183,7 @@ function play(minnie, i) {
   const { state, player } = current(minnie);
   if (T.isOver(state) || state.b[i] !== ".") return;
   const next = T.getNextState(state, player, i);
-  minnie.pushState(next.state, next.player);
-  think(minnie);
+  minnie.pushState(next.state, next.player); // onChange thinks about the new board
 }
 
 /** A new game with another size or rule, kept as a step so Undo brings the old game back. */
@@ -192,11 +191,7 @@ function setVariant(minnie, size, misere) {
   const { state } = current(minnie);
   if (state.size === size && state.misere === misere) return;
   editing = null;
-  const fresh = T.initialState(size, misere);
-  minnie.initialState = fresh;
-  if (state.size !== size) setMovesAhead(minnie, DEPTH[size]);
-  minnie.pushState(fresh, 1);
-  think(minnie);
+  minnie.pushState(T.initialState(size, misere), 1); // onChange sets the depth for the size
 }
 
 /** Hand the turn to the other player without moving anything. */
@@ -205,10 +200,8 @@ function switchTurn(minnie) {
     editing.player = T.other(editing.player);
     return render(minnie);
   }
-  const top = minnie.getState();
-  minnie.history[minnie.history.length - 1] = { state: T.normalize(top.state), player: top.player === 2 ? 1 : 2 };
-  save(minnie);
-  think(minnie);
+  const { state, player } = current(minnie);
+  minnie.replaceState(state, T.other(player));
 }
 
 function startEditing(minnie) {
@@ -223,11 +216,8 @@ function stopEditing(minnie) {
   const { state, player: was } = current(minnie);
   editing = null;
   if (b !== state.b) minnie.pushState(T.stateFor(b, state.size, state.misere), player);
-  else if (player !== was) {
-    minnie.history[minnie.history.length - 1] = { state, player };
-    save(minnie);
-  }
-  think(minnie);
+  else if (player !== was) minnie.replaceState(state, player);
+  else think(minnie); // nothing changed: just show the advice again
 }
 
 /** Arrow keys move between squares, skipping taken ones (they can't take focus). */
@@ -245,8 +235,8 @@ function moveFocus(e) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
-  mode: "minimax",
-  initialMovesAhead: DEPTH[3],
+  movesAhead: DEPTH[3],
+  timeLimit: TIME_LIMIT,
   initialState: T.initialState(3),
   getMoves: ({ state }) => T.getMoves(T.normalize(state)),
   getNextState: ({ state, player, move }) => T.getNextState(state, player, move),
@@ -256,17 +246,12 @@ new MinnieMax({
   onChange: ({ minnie }) => {
     // Undo and New Game drop an unfinished edit; changing how far to think keeps it.
     if (editing && (minnie.history.length !== editing.length || minnie.getState() !== editing.top)) editing = null;
+    matchVariant(minnie);
     think(minnie);
   },
   onReady: ({ minnie }) => {
-    // A saved game from an older or broken copy: keep what makes sense, or start fresh.
-    const saved = Array.isArray(minnie.history) ? minnie.history.filter((h) => h && typeof h === "object") : [];
-    minnie.history = saved.length
-      ? saved.map((h) => ({ state: T.normalize(h.state), player: h.player === 2 ? 2 : 1 }))
-      : [{ state: T.initialState(3), player: 1 }];
-    const { state } = current(minnie);
-    minnie.initialState = T.initialState(state.size, state.misere);
-    setMovesAhead(minnie, DEPTH[state.size]);
+    // A saved game from an older or broken copy: a board that makes sense on every step.
+    minnie.history = minnie.history.map(({ state, player }) => ({ state: T.normalize(state), player }));
 
     boardEl.addEventListener("click", (e) => {
       const cell = e.target.closest(".cell");
@@ -300,6 +285,5 @@ new MinnieMax({
       get scores() { return scores; },
       get editing() { return !!editing; },
     };
-    think(minnie);
   },
 });

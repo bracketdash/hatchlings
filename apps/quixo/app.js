@@ -3,10 +3,7 @@ const STORAGE_KEY = "quixohelper";
 const ARROWS = { down: "▼", up: "▲", right: "▶", left: "◀" };
 const NAMES = { x: "X", o: "O" };
 const NEXT_CELL = { ".": "x", x: "o", o: "." };
-const limits = {
-  searchMs: 5000,   // stop looking deeper after this long
-  watchdogMs: 2000, // then give up on a search that never answers
-};
+const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 
 const boardEl = document.getElementById("board");
 const statusEl = document.getElementById("status");
@@ -18,8 +15,6 @@ const clearEl = document.getElementById("clear");
 let selected = null;      // index of the cube picked up, if any
 let suggestion = null;    // best move for the player to move
 let note = "";            // why the suggestion is missing or rougher than usual
-let thinkingToken = 0;
-let search = null;        // { token, deadline, cutShort } for the search running now
 let editing = null;       // { b, player, top, length } while the board is being edited
 
 /* ---------- the board: a 7x7 grid of cubes with push arrows around it ---------- */
@@ -69,10 +64,6 @@ const current = (minnie) => {
 /** What the board shows: the game, or the board being edited. */
 const shown = (minnie) =>
   editing ? { state: Q.stateFor(editing.b, editing.player), player: editing.player } : current(minnie);
-
-function save(minnie) {
-  HLStore.write(STORAGE_KEY, minnie.history); // private mode: carry on
-}
 
 function render(minnie) {
   const { state, player } = shown(minnie);
@@ -131,64 +122,37 @@ function render(minnie) {
   clearEl.hidden = !editing;
 }
 
-/** Use the search's ranking when it ran to the end, a quick one otherwise. */
-function finish(minnie, token, state, player, scored, cutShort) {
-  if (token !== thinkingToken) return; // the board changed while thinking
-  search = null;
-  minnie.el.shadowRoot.querySelector(".thinking-orb").classList.remove("active");
-  thinkingToken++; // a late answer from this search is ignored
-  let ranked = scored;
-  note = "";
-  if (cutShort || !Array.isArray(ranked)) {
-    ranked = Q.quickScoredMoves(state, player);
-    note = "This position took too long to think through, so this is a quicker suggestion. Try thinking fewer moves ahead.";
-  }
-  // The full search already avoids handing over a win; the quick ranking needs pickMove for that.
-  suggestion = note ? Q.pickMove(ranked, state, player) : ranked.length ? ranked[0].move : null;
-  if (!suggestion) note = NAMES[Q.symbolOf(player)] + " has no edge cube it can take, so there is no move to suggest.";
-  render(minnie);
-}
-
 function think(minnie) {
-  const token = ++thinkingToken;
   suggestion = null;
   note = "";
-  search = null;
   render(minnie);
   if (editing) return;
   const { state, player } = current(minnie);
   if (state.w) return;
-  if (!Q.getMoves(state, player).length) return finish(minnie, token, state, player, [], false);
-  search = { token, deadline: 0, cutShort: false };
-  const running = search;
-  let answered = false;
-  let promise;
-  try {
-    promise = minnie.getScoredMoves(state, player);
-  } catch (e) {
-    return finish(minnie, token, state, player, null, true);
+  if (!Q.getMoves(state, player).length) {
+    note = NAMES[Q.symbolOf(player)] + " has no edge cube it can take, so there is no move to suggest.";
+    return render(minnie);
   }
-  promise.then(
-    (scored) => { answered = true; finish(minnie, token, state, player, scored, running.cutShort); },
-    () => { answered = true; finish(minnie, token, state, player, null, true); }
+  const asked = minnie.movesAhead;
+  const started = performance.now();
+  minnie.getScoredMoves(state, player).then(
+    (scored) => {
+      if (!scored || editing) return; // the board changed while it was waiting to think
+      suggestion = scored[0].move;
+      const { depth } = scored[0];
+      // Shallower than asked, and it used all its time: the time limit cut it short.
+      if (depth < asked && performance.now() - started >= minnie.timeLimit) {
+        note = `There wasn't time to look ${asked} moves ahead here, so this suggestion looks ${depth}. Try thinking fewer moves ahead.`;
+      }
+      render(minnie);
+    },
+    () => {
+      // The search failed: a quick one-move suggestion that still won't hand over a win.
+      suggestion = Q.pickMove(Q.quickScoredMoves(state, player), state, player);
+      note = "Something went wrong while thinking, so this is a quicker suggestion.";
+      render(minnie);
+    }
   );
-  // If the search fails part-way it never answers: fall back once it has had its time.
-  setTimeout(function watch() {
-    if (answered || token !== thinkingToken) return;
-    const wait = running.deadline + limits.watchdogMs - performance.now();
-    if (running.deadline && wait > 0) return void setTimeout(watch, wait);
-    finish(minnie, token, state, player, null, true);
-  }, limits.searchMs + limits.watchdogMs);
-}
-
-/** MinnieMax asks for moves at every step of its search: once time is up, say there are none. */
-function movesFor(state, player) {
-  if (search) {
-    const now = performance.now();
-    if (!search.deadline) search.deadline = now + limits.searchMs;
-    else if (now > search.deadline) { search.cutShort = true; return []; }
-  }
-  return Q.getMoves(Q.normalize(state), player === 2 ? 2 : 1);
 }
 
 function play(minnie, move) {
@@ -197,8 +161,7 @@ function play(minnie, move) {
   if (!Q.isLegal(state, player, move)) return;
   const next = Q.getNextState(state, player, move);
   selected = null;
-  minnie.pushState(next.state, next.player);
-  think(minnie);
+  minnie.pushState(next.state, next.player); // onChange thinks about the new board
 }
 
 /** Hand the turn to the other player without moving anything. */
@@ -208,12 +171,9 @@ function switchTurn(minnie) {
     editing.player = Q.other(editing.player);
     return render(minnie);
   }
-  const top = minnie.getState();
-  const player = Q.other(top.player === 2 ? 2 : 1);
-  const b = Q.normalize(top.state).b;
-  minnie.history[minnie.history.length - 1] = { state: Q.stateFor(b, player), player };
-  save(minnie);
-  think(minnie);
+  const { state, player } = current(minnie);
+  const other = Q.other(player);
+  minnie.replaceState(Q.stateFor(state.b, other), other);
 }
 
 function startEditing(minnie) {
@@ -229,21 +189,18 @@ function stopEditing(minnie) {
   const { state, player: was } = current(minnie);
   editing = null;
   if (b !== state.b) minnie.pushState(Q.stateFor(b, player), player);
-  else if (player !== was) {
-    minnie.history[minnie.history.length - 1] = { state: Q.stateFor(b, player), player };
-    save(minnie);
-  }
-  think(minnie);
+  else if (player !== was) minnie.replaceState(Q.stateFor(b, player), player);
+  else think(minnie); // nothing changed: just show the suggestion again
 }
 
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
-  initialMovesAhead: 4,
-  mode: "minimax",
+  movesAhead: 4,
+  timeLimit: TIME_LIMIT,
   getStateKey: ({ state, player }) => state.b + player,
   initialState: Q.initialState(),
-  getMoves: ({ state, player }) => movesFor(state, player),
+  getMoves: ({ state, player }) => Q.getMoves(state, player),
   getNextState: ({ state, player, move }) => Q.getNextState(state, player, move),
   getStateScore: ({ state, player, movesRemaining }) => Q.getStateScore(state, player, movesRemaining),
   isGameOver: ({ state }) => !!state.w,
@@ -254,14 +211,8 @@ new MinnieMax({
     think(minnie);
   },
   onReady: ({ minnie }) => {
-    // A saved game from an older or broken copy: keep what makes sense, or start fresh.
-    const saved = Array.isArray(minnie.history) ? minnie.history.filter((h) => h && typeof h === "object") : [];
-    minnie.history = saved.length
-      ? saved.map((h) => {
-          const player = h.player === 2 ? 2 : 1;
-          return { state: Q.stateFor(Q.normalize(h.state).b, player), player };
-        })
-      : [{ state: Q.initialState(), player: 1 }];
+    // A saved game from an older or broken copy: a board that makes sense, and who has won on it.
+    minnie.history = minnie.history.map(({ state, player }) => ({ state: Q.stateFor(Q.normalize(state).b, player), player }));
     boardEl.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && e.target.matches(".cube, .slot")) {
         e.preventDefault();
@@ -300,12 +251,11 @@ new MinnieMax({
       render(minnie);
     });
     window.QuixoApp = {
-      minnie, play, switchTurn, limits,
+      minnie, play, switchTurn,
       get suggestion() { return suggestion; },
       get selected() { return selected; },
       get editing() { return !!editing; },
       get note() { return note; },
     };
-    think(minnie);
   },
 });

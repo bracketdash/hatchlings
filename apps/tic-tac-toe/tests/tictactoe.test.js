@@ -1,7 +1,5 @@
 // Run with: node tests/tictactoe.test.js   (FUZZ=n for more random games)
 "use strict";
-const fs = require("fs");
-const path = require("path");
 const T = require("../tictactoe.js");
 const { seeded } = require("../../../logic/random.js");
 
@@ -11,28 +9,22 @@ const { check, eq, done } = require("../../../tests/check.js").suite();
 const B = (...rows) => rows.join("");
 const S = (b, misere = false) => T.stateFor(b, Math.sqrt(b.length), misere);
 
-/* ---------- MinnieMax, run headless: the real search, in minimax mode, with a stub control bar ---------- */
-const src = fs.readFileSync(path.join(__dirname, "..", "..", "..", "logic", "minnie-max.js"), "utf8");
-const MinnieMax = new Function(src + "; return MinnieMax;")();
-global.requestAnimationFrame = (f) => f();
-const orb = { classList: { add() {}, remove() {} } };
-function engine(movesAhead) {
-  const fake = {
-    mode: "minimax",
-    movesAhead,
-    el: { shadowRoot: { querySelector: () => orb } },
-    getMoves: ({ state }) => T.getMoves(state),
-    getNextState: ({ state, player, move }) => T.getNextState(state, player, move),
-    getStateScore: ({ state, player, movesRemaining }) => T.getStateScore(state, player, movesRemaining),
-    isGameOver: ({ state }) => T.isOver(state),
-    getStateKey: ({ state, player }) => state.b + player,
-  };
-  return fake;
-}
-/* The thousands of searches below call the search itself: getScoredMoves waits a timer tick
-   before each one (so the page can show the thinking orb), which adds minutes over a run. */
-function search(state, player, movesAhead) {
-  return Promise.resolve(MinnieMax.prototype._minimaxScores.call(engine(movesAhead), state, player));
+/* ---------- MinnieMax on its own: the app's search, with no page ---------- */
+const MinnieMax = require("../../../logic/minnie-max.js");
+// Before each search MinnieMax waits one timer tick, so a page can show its thinking orb. On
+// Windows a tick takes several milliseconds, and this file runs thousands of searches, so here
+// a zero-delay timer runs right away instead.
+const timer = global.setTimeout;
+global.setTimeout = (fn, ms, ...args) => (ms ? timer(fn, ms, ...args) : setImmediate(fn, ...args));
+const rules = {
+  getMoves: ({ state }) => T.getMoves(state),
+  getNextState: ({ state, player, move }) => T.getNextState(state, player, move),
+  getStateScore: ({ state, player, movesRemaining }) => T.getStateScore(state, player, movesRemaining),
+  isGameOver: ({ state }) => T.isOver(state),
+  getStateKey: ({ state, player }) => state.b + player,
+};
+function search(state, player, movesAhead, extra = {}) {
+  return new MinnieMax({ ...rules, movesAhead, ...extra }).getScoredMoves(state, player);
 }
 /** Every move scored, looking to the end of the game. */
 const solve = (b, misere = false) => search(S(b, misere), T.playerToMove(b), T.empties(b));
@@ -58,11 +50,18 @@ function truth(state, player, memo) {
 const NAME = { 1: "win", 0: "draw", "-1": "lose" };
 
 (async () => {
-  /* ---------- the page's way in: getScoredMoves in minimax mode ---------- */
-  const viaPage = await MinnieMax.prototype.getScoredMoves.call(
-    engine(9), T.initialState(3), 1);
-  eq("getScoredMoves runs the minimax search", viaPage, await search(T.initialState(3), 1, 9));
-  check("and every opening is a draw", viaPage.length === 9 && viaPage.every((m) => m.score === 0), viaPage);
+  /* ---------- the app's time limit changes nothing a quick search can finish ---------- */
+  // With a time limit the search stops once every line has ended, so a win's score (WIN plus
+  // the moves left) counts from a shorter depth; what it means stays the same.
+  const meaning = (scored) => scored.map((m) => {
+    const kind = T.outcome(m.score, true);
+    return [m.move, kind, kind === "draw" ? 0 : m.depth - (Math.abs(m.score) - T.WIN)];
+  });
+  const timed = await search(T.initialState(3), 1, 9, { timeLimit: 3000 });
+  eq("with the app's time limit, the same advice", meaning(timed), meaning(await search(T.initialState(3), 1, 9)));
+  check("and every opening is a draw, looking to the end", timed.length === 9 && timed.every((m) => m.score === 0 && m.depth === 9), timed);
+  const midgame = S(B("x.o", ".x.", "..."));
+  eq("and the same wins, losses and how soon, mid-game", meaning(await search(midgame, 2, 9, { timeLimit: 3000 })), meaning(await search(midgame, 2, 9)));
 
   /* ---------- lines ---------- */
   eq("8 lines on 3 × 3", T.LINES[3].length, 8);

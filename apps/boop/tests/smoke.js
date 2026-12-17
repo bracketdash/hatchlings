@@ -40,7 +40,7 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     eq('an empty 6 × 6 bed', board(), rows());
     eq('each player has 8 kittens and no cats', [pieces(0), pieces(1)], [[8, 0], [8, 0]]);
     check('a square and a piece are suggested for player one', $$('.board .suggested').length === 1 && suggestedHand().join() === '0');
-    eq('looking 3 moves ahead', shadow('.value').textContent, '3');
+    eq('looking 4 moves ahead', shadow('.value').textContent, '4');
     t.fitsPhone();
   });
 
@@ -103,8 +103,16 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     await settle();
     eq('New Game clears the bed', [board(), pieces(0)], [rows(), [8, 0]]);
     await t.click(shadow('.up'));
-    eq('+ thinks further ahead', shadow('.value').textContent, '4');
+    eq('+ thinks further ahead', shadow('.value').textContent, '5');
     await t.click(shadow('.down'));
+    await settle();
+    // A piece picked up, then the board redrawn: the piece goes back, so tapping a square does nothing.
+    await t.click(hand(0).find((e) => e.classList.contains('little')));
+    await t.click(shadow('.up'));
+    await t.click(cell(3, 3));
+    await t.click(shadow('.down'));
+    await settle();
+    eq('a picked-up piece is put back when the board is redrawn', [board(), pieces(0)], [rows(), [8, 0]]);
     await t.click(hand(0)[0]); await t.click(cell(0, 0));
     await t.click(hand(1)[0]); await t.click(cell(5, 5));
     await settle();

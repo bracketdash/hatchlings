@@ -162,6 +162,10 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY], note: 'The rules have their own suite: n
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo goes back to 3 × 3', cells().length, 9);
+    eq('looking to the end of the game again', shadow('.value').textContent, '9');
+    await t.click(shadow('.reset'));
+    await settle();
+    eq('and New Game starts a 3 × 3 game', cells().length, 9);
   });
 
   await section('Saved games', async () => {

@@ -40,21 +40,21 @@ function findTriplets(board, pieces) {
   return matches;
 }
 
-let thinking = 0;
-const PIECE_NAMES = { e: "Empty", o: "Lime kitten", O: "Lime cat", t: "Orange kitten", T: "Orange cat" }; // which position the latest suggestion is for
+const PIECE_NAMES = { e: "Empty", o: "Lime kitten", O: "Lime cat", t: "Orange kitten", T: "Orange cat" };
+let selectedPiece = false; // the piece picked up from the pile, waiting for a square
 
 /** A saved step that makes sense: a 6 × 6 board of known pieces, and four piece counts. */
-const validStep = (h) =>
-  h && h.state && (h.player === 1 || h.player === 2) &&
-  Array.isArray(h.state.board) && h.state.board.length === 6 &&
-  h.state.board.every((row) => Array.isArray(row) && row.length === 6 && row.every((c) => ["e", "o", "O", "t", "T"].includes(c))) &&
-  Array.isArray(h.state.pieces) && h.state.pieces.length === 4 && h.state.pieces.every((n) => Number.isInteger(n) && n >= 0 && n <= 8);
+const validStep = ({ state }) =>
+  !!state && Array.isArray(state.board) && state.board.length === 6 &&
+  state.board.every((row) => Array.isArray(row) && row.length === 6 && row.every((c) => ["e", "o", "O", "t", "T"].includes(c))) &&
+  Array.isArray(state.pieces) && state.pieces.length === 4 && state.pieces.every((n) => Number.isInteger(n) && n >= 0 && n <= 8);
 
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "boophelper",
-  initialMovesAhead: 3,
-  mode: "minimax",
+  movesAhead: 4,
+  timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
+  isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   getStateKey: ({ state, player }) => state.board.flat().join("") + state.pieces.join() + player,
   initialState: {
     board: [
@@ -228,6 +228,8 @@ new MinnieMax({
   },
   onChange: ({ minnie }) => {
     const { state, player } = minnie.getState();
+    selectedPiece = false; // the pile is redrawn, so a picked-up piece goes back
+    document.querySelector(".container").classList.remove("piece-selected");
     const rows = document.querySelectorAll(".row");
     state.board.forEach((row, rowIndex) => {
       row.forEach((cell, cellIndex) => {
@@ -272,11 +274,9 @@ new MinnieMax({
         }
       );
     });
-    const token = ++thinking;
-    if (minnie.isGameOver({ state })) return; // won: nothing to suggest
-    minnie.getScoredMoves(state, player).then((scoredMoves) => {
-      // The board may have changed while it was thinking.
-      if (token !== thinking || !scoredMoves.length) {
+    minnie.getScoredMoves().then((scoredMoves) => {
+      // null: the board changed while it was waiting to think. []: the game is over.
+      if (!scoredMoves || !scoredMoves.length) {
         return;
       }
       const [ri, ci, piece] = scoredMoves[0].move;
@@ -291,10 +291,6 @@ new MinnieMax({
     });
   },
   onReady: ({ minnie }) => {
-    // A save from an older or broken copy: keep the steps that make sense, or start fresh.
-    const saved = Array.isArray(minnie.history) ? minnie.history.filter(validStep) : [];
-    minnie.history = saved.length ? saved : [{ state: minnie.initialState, player: 1 }];
-    let selectedPiece = false;
     document.querySelectorAll(".row").forEach((row, ri) => {
       Array.from(row.children).forEach((cell, ci) => {
         cell.addEventListener("click", () => {
@@ -310,12 +306,7 @@ new MinnieMax({
             player,
             move: [ri, ci, selectedPiece],
           });
-          minnie.pushState(nextState, nextPlayer);
-          document
-            .querySelector(".container")
-            .classList.remove("piece-selected");
-          selectedPiece = false;
-          minnie.onChange({ minnie });
+          minnie.pushState(nextState, nextPlayer); // redraws through onChange
         });
       });
     });
@@ -346,6 +337,5 @@ new MinnieMax({
         });
       });
     });
-    minnie.onChange({ minnie });
   },
 });

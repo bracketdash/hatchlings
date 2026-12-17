@@ -5,6 +5,6 @@
 3. See the best next move highlighted. When a side runs out, the rest of the stones go to their stores and it says who won.
 4. Optionally adjust how long the AI thinks and undo moves.
 
-The suggestions come from [MinnieMax](https://github.com/bracketdash/minnie-max) in its minimax mode, which assumes both players play their best, so the suggested move is the one that holds up against the strongest reply. It looks 9 moves ahead by default, counting extra turns.
+The suggestions come from [MinnieMax](https://github.com/bracketdash/minnie-max), which assumes both players play their best, so the suggested move is the one that holds up against the strongest reply. It looks 10 moves ahead by default, counting extra turns. However far ahead you ask it to look, a suggestion comes within three seconds.
 
 Tests: `node tests/rules.test.js` checks sowing, captures, extra turns and the end of the game; `tests/run.html` (served over http) drives the page.

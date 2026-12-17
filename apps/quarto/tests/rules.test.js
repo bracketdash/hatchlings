@@ -98,7 +98,7 @@ const pick = (pred) => codes.filter(pred);
   if (free) {
     const state = { board: free, selectedPiece: null };
     check("a full board ends the game", game.isGameOver({ state }));
-    check("nobody wins a draw", game.getStateScore({ minnie: game, state, player: 1, movesRemaining: 0, currPlayer: 1 }) === 0);
+    check("nobody wins a draw", game.getStateScore({ minnie: game, state, player: 1, movesRemaining: 0, lastPlayer: 1 }) === 0);
     check("no moves are left", game.getMoves({ state }).length === 0);
   }
 }
@@ -107,17 +107,18 @@ const pick = (pred) => codes.filter(pred);
   const b = empty();
   pick((p) => p[3] === "s").slice(0, 4).forEach((p, i) => (b[0][i] = p));
   const state = { board: b, selectedPiece: null };
-  check("the placer has won", game.getStateScore({ state, player: 2, movesRemaining: 0, currPlayer: 2 }) > 0);
-  check("the other player has lost", game.getStateScore({ state, player: 1, movesRemaining: 0, currPlayer: 2 }) < 0);
+  check("the placer has won", game.getStateScore({ state, player: 2, movesRemaining: 0, lastPlayer: 2 }) > 0);
+  check("the other player has lost", game.getStateScore({ state, player: 1, movesRemaining: 0, lastPlayer: 2 }) < 0);
 }
 
-/* ---------- the advice, from MinnieMax's minimax search ---------- */
+/* ---------- the advice, from MinnieMax's search ---------- */
 const MinnieMax = require("../../../logic/minnie-max.js");
-const engine = (movesAhead) => Object.assign({}, game, { movesAhead, el: null });
-const best = (state, player, movesAhead = 4) =>
-  MinnieMax.prototype._minimaxScores.call(engine(movesAhead), state, player);
-{
-  check("the app searches in minimax mode", game.mode === "minimax" && typeof game.getStateKey === "function");
+// The game's own rules and settings, without the control bar or the saved game.
+const { el, localStorageKey, onChange, onReady, ...rules } = game;
+const best = (state, player, movesAhead = 4) => new MinnieMax({ ...rules, movesAhead }).getScoredMoves(state, player);
+(async () => {
+  check("positions are named, so each is worked out once", typeof game.getStateKey === "function");
+  check("a suggestion never takes more than a few seconds", game.timeLimit > 0 && game.timeLimit <= 5000);
   // Three tall pieces in row 0; a fourth tall piece in hand wins at (0, 3).
   const talls = pick((p) => p[0] === "b");
   const shorts = pick((p) => p[0] === "l");
@@ -125,15 +126,14 @@ const best = (state, player, movesAhead = 4) =>
   talls.slice(0, 3).forEach((p, i) => (b[0][i] = p));
   const inHand = pool.find((m) => codeOf(m) === talls[3]);
   const state = { board: b, selectedPiece: [inHand[1], inHand[2]] };
-  const placing = best(state, sandbox.playerFor(state));
+  const placing = await best(state, sandbox.playerFor(state));
   check("places the winning piece on the winning square", same(placing[0].move, ["board", 0, 3]) && placing[0].score > 0);
   // With no piece in hand, giving any tall piece loses at once: give a short one.
   const giving = { board: b.map((r) => r.slice()), selectedPiece: null };
   giving.board[3][3] = shorts[0];
-  const g = best(giving, sandbox.playerFor(giving));
+  const g = await best(giving, sandbox.playerFor(giving));
   const given = codeOf(g[0].move);
   check("never gives away a winning piece", given[0] === "l");
   check("knows that giving a tall piece loses", g.filter((m) => codeOf(m.move)[0] === "b").every((m) => m.score < 0));
-}
-
-done();
+  done();
+})();

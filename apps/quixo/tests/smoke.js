@@ -226,35 +226,30 @@ HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../quixo.js", "..
 
   await section("A search that takes too long", async () => {
     await load([{ state: S(B("x.o..", ".x...", "..o..", "o..x.", ".....")), player: 1 }]);
-    const { limits } = win.QuixoApp;
-    limits.searchMs = 30;
-    click(shadow(".up")); click(shadow(".up")); // 6 moves ahead: far more than 30 ms
+    const { minnie } = win.QuixoApp;
+    eq("a time limit is set", minnie.timeLimit, 3000);
+    minnie.timeLimit = 30;
+    click(shadow(".up")); click(shadow(".up")); click(shadow(".up")); // 7 moves ahead: far more than 30 ms
     await settle();
-    check("falls back to a quick suggestion", /quicker suggestion/.test($("#hint").textContent), $("#hint").textContent);
+    check("says how far it looked instead", /wasn't time to look 7 moves ahead/.test($("#hint").textContent), $("#hint").textContent);
     check("which is legal", Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
     check("thinking orb stops", !shadow(".thinking-orb").classList.contains("active"));
-    limits.searchMs = 5000;
-    click(shadow(".down")); click(shadow(".down"));
+    minnie.timeLimit = 3000;
+    click(shadow(".down")); click(shadow(".down")); click(shadow(".down"));
     await settle();
     check("back to normal at 4 moves", !win.QuixoApp.note && !!win.QuixoApp.suggestion);
   });
 
-  await section("A search that never answers", async () => {
+  await section("A search that fails", async () => {
     await load(null);
-    const { limits, minnie } = win.QuixoApp;
+    const { minnie } = win.QuixoApp;
     const real = minnie.getScoredMoves;
-    limits.searchMs = 20; limits.watchdogMs = 20;
-    minnie.getScoredMoves = () => new Promise(() => {});
+    minnie.getScoredMoves = () => Promise.reject(new Error("broken"));
     click($("#switch-turn"));
     await settle();
     check("still suggests a move", Q().isLegal(state().state, 2, win.QuixoApp.suggestion));
     check("and says it was a quicker one", /quicker suggestion/.test($("#hint").textContent));
-    minnie.getScoredMoves = () => { throw new Error("broken"); };
-    click($("#switch-turn"));
-    await settle();
-    check("a search that throws: still a move", Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
     minnie.getScoredMoves = real;
-    limits.searchMs = 5000; limits.watchdogMs = 2000;
     click(shadow(".reset"));
     await settle();
   });

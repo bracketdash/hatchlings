@@ -1,7 +1,5 @@
 // Run with: node tests/quixo.test.js   (FUZZ=n for more random games)
 "use strict";
-const fs = require("fs");
-const path = require("path");
 const Q = require("../quixo.js");
 
 const { check, eq, done } = require("../../../tests/check.js").suite();
@@ -12,24 +10,17 @@ const S = (b, w = "") => ({ b, w });
 const play = (b, player, from, to) => Q.getNextState(S(b), player, { from, to });
 const at = (r, c) => Q.idx(r, c);
 
-/* ---------- MinnieMax, run headless: the real search with a stub control bar ---------- */
-const src = fs.readFileSync(path.join(__dirname, "..", "..", "..", "logic", "minnie-max.js"), "utf8");
-const MinnieMax = new Function(src + "; return MinnieMax;")();
-global.requestAnimationFrame = (f) => f();
-/** The app's search: minimax mode. Pass mode "average" for MinnieMax's other way, for comparison. */
-function search(state, player, movesAhead, mode = "minimax") {
-  const orb = { classList: { add() {}, remove() {} } };
-  const fake = {
+/* ---------- MinnieMax on its own: the app's search, with no page ---------- */
+const MinnieMax = require("../../../logic/minnie-max.js");
+function search(state, player, movesAhead) {
+  return new MinnieMax({
     movesAhead,
-    mode,
     getStateKey: ({ state, player }) => state.b + player,
-    el: { shadowRoot: { querySelector: () => orb } },
     getMoves: ({ state, player }) => Q.getMoves(state, player),
     getNextState: ({ state, player, move }) => Q.getNextState(state, player, move),
     getStateScore: ({ state, player, movesRemaining }) => Q.getStateScore(state, player, movesRemaining),
     isGameOver: ({ state }) => !!state.w,
-  };
-  return MinnieMax.prototype.getScoredMoves.call(fake, state, player);
+  }).getScoredMoves(state, player);
 }
 
 (async () => {
@@ -128,9 +119,6 @@ function search(state, player, movesAhead, mode = "minimax") {
   const after = Q.getNextState(S(threat), 1, reply).state;
   const stillLoses = Q.getMoves(after, 2).some((m) => Q.getNextState(after, 2, m).state.w === "o");
   check("blocks the threat at depth 2", !stillLoses && after.w !== "o", { reply, board: after.b });
-  const avg3 = (await search(S(threat), 1, 3, "average"))[0].move;
-  const avgAfter = Q.getNextState(S(threat), 1, avg3).state;
-  check("averaging's top pick at depth 3 leaves O a win (why the app uses minimax)", Q.hasWinningMove(avgAfter, 2), avg3);
   const reply3 = (await search(S(threat), 1, 3))[0].move;
   const after3 = Q.getNextState(S(threat), 1, reply3).state;
   check("blocks the threat at depth 3", after3.w === "x" ||

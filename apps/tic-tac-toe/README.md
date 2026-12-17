@@ -10,6 +10,6 @@
 6. To match a game already in progress, tap Edit board, tap squares to cycle them between blank, X and O, then tap Done.
 7. Switch whose turn it is at any time, adjust how far the AI looks ahead and undo moves.
 
-The suggestions come from [MinnieMax](https://github.com/bracketdash/minnie-max) in its minimax mode, which assumes both players play their best. Looking 9 moves ahead on 3 × 3 sees every game to its end, so the advice is perfect. On 4 × 4 it looks 6 moves ahead by default; raise it for stronger (slower) advice.
+The suggestions come from [MinnieMax](https://github.com/bracketdash/minnie-max), which assumes both players play their best. Looking 9 moves ahead on 3 × 3 sees every game to its end, so the advice is perfect. On 4 × 4 it looks 6 moves ahead by default; raise it for stronger advice. A suggestion always comes within three seconds, looking as far as it can in that time.
 
 Tests: `node tests/tictactoe.test.js` checks the rules on 3 × 3 and 4 × 4 and in misère, old saves, and that the look-ahead draws every classic opening; `tests/run.html` (served over http) drives the page.

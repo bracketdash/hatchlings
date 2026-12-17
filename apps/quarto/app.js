@@ -75,11 +75,8 @@ function playerFor(state) {
   return state.selectedPiece ? (giver === 1 ? 2 : 1) : giver;
 }
 
-let thinking = 0; // which position the latest suggestion is for
-
 /** A saved step that makes sense: a 4 × 4 board of real pieces, each used once, and a piece to place that isn't on it. */
-function validStep(h) {
-  const s = h && h.state;
+function validStep({ state: s }) {
   if (!s || !Array.isArray(s.board) || s.board.length !== 4) return false;
   if (!s.board.every((row) => Array.isArray(row) && row.length === 4)) return false;
   const placed = s.board.flat().filter((c) => c !== "e");
@@ -92,8 +89,9 @@ function validStep(h) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "quartohelper",
-  initialMovesAhead: 4,
-  mode: "minimax",
+  movesAhead: 4,
+  timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
+  isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   initialState: {
     board: [
       ["e", "e", "e", "e"],
@@ -145,17 +143,17 @@ new MinnieMax({
     };
   },
   // The player who places the piece that makes a Quarto wins; sooner wins score higher.
-  getStateScore: ({ state, player, movesRemaining, currPlayer }) => {
+  getStateScore: ({ state, player, movesRemaining, lastPlayer }) => {
     if (!hasQuarto(state.board)) return 0;
     const score = 1 + movesRemaining;
-    return player === currPlayer ? score : -score;
+    return player === lastPlayer ? score : -score;
   },
   getStateKey: ({ state, player }) => state.board.flat().join("") + (state.selectedPiece || "") + player,
   // Over when someone makes a line of four sharing a trait, or the board fills (a draw).
   isGameOver: ({ state }) =>
     hasQuarto(state.board) || state.board.every((row) => row.every((cell) => cell !== "e")),
   onChange: ({ minnie }) => {
-    const { state, player } = minnie.getState();
+    const { state } = minnie.getState();
     const usedPieces = [];
     const containerClassList = document.querySelector(".container").classList;
     containerClassList.remove("mode-selecting", "mode-placing");
@@ -233,11 +231,9 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
-    const token = ++thinking;
-    if (minnie.isGameOver({ state })) return; // won: nothing to suggest
-    minnie.getScoredMoves(state, player).then((scoredMoves) => {
-      // The board may have changed while it was thinking.
-      if (token !== thinking || !scoredMoves.length) {
+    minnie.getScoredMoves().then((scoredMoves) => {
+      // null: the board changed while it was waiting to think. []: the game is over.
+      if (!scoredMoves || !scoredMoves.length) {
         return;
       }
       const [type, r, c] = scoredMoves[0].move;
@@ -249,11 +245,8 @@ new MinnieMax({
     });
   },
   onReady: ({ minnie }) => {
-    // Games saved by older versions named the giver for both steps of a turn.
-    // A save from a broken copy: keep the steps that make sense, or start fresh.
-    const saved = Array.isArray(minnie.history) ? minnie.history.filter(validStep) : [];
-    minnie.history = (saved.length ? saved : [{ state: minnie.initialState }])
-      .map(({ state }) => ({ state: { ...state, selectedPiece: state.selectedPiece || null }, player: playerFor(state) }));
+    // Games saved by older versions named the giver for both steps of a turn: the board says who it is.
+    minnie.history = minnie.history.map(({ state }) => ({ state: { ...state, selectedPiece: state.selectedPiece || null }, player: playerFor(state) }));
     board.forEach((row, r) => {
       Array.from(row.children).forEach((cell, c) => {
         cell.addEventListener("click", () => {
@@ -270,8 +263,7 @@ new MinnieMax({
             player,
             move: ["board", r, c],
           });
-          minnie.pushState(nextState, nextPlayer);
-          minnie.onChange({ minnie });
+          minnie.pushState(nextState, nextPlayer); // redraws through onChange
         });
       });
     });
@@ -288,11 +280,9 @@ new MinnieMax({
           const { state: nextState, player: nextPlayer } = state.selectedPiece
             ? { state: { ...state, selectedPiece: [r, c] }, player }
             : minnie.getNextState({ state, player, move: ["pool", r, c] });
-          minnie.pushState(nextState, nextPlayer);
-          minnie.onChange({ minnie });
+          minnie.pushState(nextState, nextPlayer); // redraws through onChange
         });
       });
     });
-    minnie.onChange({ minnie });
   },
 });

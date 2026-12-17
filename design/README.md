@@ -435,7 +435,7 @@ border: 1px solid var(--hl-line-strong, #c5ccd3);
 background: var(--hl-accent, #36658c);  /* the orb, while thinking */
 ```
 
-Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All six apps load the one copy in `logic/minnie-max.js` ([MinnieMax 3](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
+Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All six apps load the one copy in `logic/minnie-max.js` ([MinnieMax 4](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
 
 ### Tiwanaku and other "picture of the game" boards
 
