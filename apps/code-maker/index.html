@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code Maker</title>
+    <meta name="description" content="Crack a secret code against a code-maker that never commits to one: Mastermind, Bulls and Cows, or any digits, with or without repeats." />
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Code Maker</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <div class="hl-segmented hl-segmented--block tabs" role="tablist" aria-label="Code Maker">
+            <button type="button" role="tab" id="tab-setup" data-tab="setup" aria-controls="setup">Setup</button>
+            <button type="button" role="tab" id="tab-play" data-tab="play" aria-controls="play">Play</button>
+          </div>
+
+          <section id="setup" class="setup" role="tabpanel" aria-labelledby="tab-setup">
+            <p class="hl-lead">Set up the game, then crack the code.</p>
+            <div class="hl-field hl-field--inline">
+              <span class="hl-field__label" id="length-label">Code length</span>
+              <div class="hl-stepper" role="group" aria-labelledby="length-label">
+                <button type="button" id="shorter" aria-label="Shorter">−</button>
+                <output id="length">4</output>
+                <button type="button" id="longer" aria-label="Longer">+</button>
+              </div>
+            </div>
+            <div class="hl-field hl-field--inline">
+              <span class="hl-field__label">Each digit</span>
+              <span class="range">
+                <label>from <select id="low" aria-label="Lowest digit"><option value="0">0</option><option value="1">1</option></select></label>
+                <label>to <select id="high" aria-label="Highest digit"></select></label>
+              </span>
+            </div>
+            <div class="hl-options">
+              <label>Secret code may have repeats <span class="hl-switch"><input type="checkbox" id="secret-repeats" /></span></label>
+              <label>Guesses may have repeats <span class="hl-switch"><input type="checkbox" id="guess-repeats" /></span></label>
+            </div>
+            <label class="hl-field feedback-field">
+              <span class="hl-field__label">Feedback after each guess</span>
+              <select id="feedback">
+                <option value="both">Bulls and cows</option>
+                <option value="bulls">Just bulls</option>
+                <option value="cows">Just cows</option>
+              </select>
+              <span class="hl-hint" id="feedback-hint"></span>
+            </label>
+            <p class="possible" id="possible"></p>
+            <p class="hl-notice hl-notice--danger" id="problem" hidden></p>
+            <p class="hl-notice cleared" id="cleared" hidden>
+              <span id="cleared-text"></span>
+              <button type="button" class="hl-btn--link" id="restore">Bring them back</button>
+            </p>
+            <button type="button" class="hl-btn--primary hl-btn--block" id="start">Start playing</button>
+          </section>
+
+          <section id="play" class="play" role="tabpanel" aria-labelledby="tab-play" hidden>
+            <p class="summary"><span id="summary"></span> <button type="button" class="hl-btn--link" id="change">Change</button></p>
+            <p class="hl-lead legend" id="legend"></p>
+            <ol class="history" id="history" aria-label="Your guesses"></ol>
+            <div class="history-row placeholder" id="placeholder" aria-hidden="true">
+              <span class="num"></span>
+              <span class="code" id="placeholder-code"></span>
+              <span class="pegs"></span>
+            </div>
+          </section>
+        </div>
+
+        <div class="hl-pane hl-pane--sticky">
+          <section class="next" id="next" aria-label="Your next guess" hidden>
+            <div class="divider"><span class="hl-label" id="next-label">Your next guess</span></div>
+            <div id="entry">
+              <div class="slots code" id="slots" aria-live="polite"></div>
+              <div class="keypad" id="keypad" aria-label="Digits"></div>
+              <div class="actions">
+                <button type="button" id="erase" aria-label="Erase a digit">⌫</button>
+                <button type="button" class="hl-btn--primary" id="submit">Submit</button>
+              </div>
+              <p class="hl-hint entry-hint" id="entry-hint"></p>
+            </div>
+            <div class="over" id="over" hidden>
+              <p class="hl-answer" id="over-title"></p>
+              <p class="over-text" id="over-text"></p>
+            </div>
+            <div class="game-tools">
+              <button type="button" id="undo">Undo</button>
+              <button type="button" id="give-up">Give up</button>
+              <button type="button" id="new-game">New game</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/codes.js"></script>
+    <script src="../code-breaker/solver.js"></script>
+    <script src="maker.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

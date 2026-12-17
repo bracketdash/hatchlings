@@ -28,17 +28,18 @@ const APPS = [
     document.getElementById('use').click(); sel(1, 'bulls', '1'); sel(1, 'cows', '1'); await wait(800);
     document.getElementById('use').click(); await wait(800); document.activeElement.blur();
     localStorage.removeItem('codebreaker');`],
+  ["code-maker", "codemaker", `
+    localStorage.removeItem('codemaker'); document.getElementById('start').click();
+    const key = d => document.querySelector('.key[data-digit="' + d + '"]').click();
+    for (const g of ['1122', '3456', '6543']) { [...g].forEach(key); document.getElementById('submit').click(); await wait(400); }
+    key('2'); key('5'); await wait(200);
+    localStorage.removeItem('codemaker');`],
   ["criss-cross", "crisscross", `
     // 8 1 6 / 3 5 7 / 4 9 2 with only + and -, so the order of operations can't matter.
     const vals = ['+','-','3', '-','+','+', '+','+','15', '+','+','-', '+','-','11', '9','15','11'];
     const ins = [...document.querySelectorAll('.grid input')];
     ins.forEach((el, i) => { el.value = vals[i]; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new KeyboardEvent('keyup', {key: vals[i], bubbles:true})); });
     await wait(4000);`],
-  ["mastermind-plus", "mastermindplus", `
-    const col = i => document.querySelectorAll('.column')[i];
-    col(1).children[2].click(); col(3).children[4].click(); document.getElementById('btn-submit').click();
-    col(0).children[5].click(); col(2).children[1].click(); document.getElementById('btn-submit').click();
-    col(1).children[3].click(); document.getElementById('btn-submit').click(); await wait(500);`],
   ["pathfinder", "pathfinder", `
     const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => i[k].value = v);
     document.querySelector('.button').click(); await wait(5000);`],
