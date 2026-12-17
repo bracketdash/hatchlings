@@ -94,16 +94,16 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
 
   await section('Random puzzles', async () => {
     await load();
-    const seen = new Set();
+    const seen = [];
     for (let i = 0; i < 3; i++) {
       await t.click($('#random'));
       const clues = values().map((v) => Number(v) || 0);
       check(`puzzle ${i + 1}: some clues, the rest blank, the bar reset`, clues.filter(Boolean).length >= 5 && clues.includes(0) && bar() === 'waiting');
-      seen.add(clues.join());
+      seen.push(clues.join());
       await complete();
       check(`puzzle ${i + 1}: completes to a path keeping its clues`, bar() === 'complete' && isPath() && keeps(clues));
     }
-    check('never the same one twice in a row', seen.size === 3);
+    check('never the same one twice in a row', seen.every((s, i) => !i || s !== seen[i - 1]));
     t.fitsPhone();
   });
 

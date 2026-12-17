@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spelling Bee Solver</title>
+    <meta name="description" content="Type in the seven letters of a Spelling Bee puzzle to see every answer, the pangrams and the points, or just the hints grid." />
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Spelling Bee Solver</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane hl-pane--sticky">
+          <p class="hl-lead lead">Type the seven letters, the center one first.</p>
+          <div class="hive" id="hive" role="group" aria-label="The seven letters"></div>
+          <div class="tools">
+            <button type="button" id="random">Random puzzle</button>
+            <button type="button" class="hl-btn--quiet" id="clear">Clear</button>
+          </div>
+          <p class="hl-hint tip">You can also paste all seven at once.</p>
+        </div>
+
+        <div class="hl-pane">
+          <section class="results" aria-live="polite">
+            <p class="waiting" id="waiting"></p>
+            <div id="solved" hidden>
+              <div class="hl-segmented hl-segmented--block views" id="views" role="radiogroup" aria-label="Show">
+                <button type="button" role="radio" data-view="answers">Answers</button>
+                <button type="button" role="radio" data-view="hints">Hints</button>
+              </div>
+
+              <div id="answers">
+                <div class="found-head">
+                  <p class="total" id="total"></p>
+                  <select id="sort" aria-label="Order">
+                    <option value="best">Best first</option>
+                    <option value="az">A to Z</option>
+                    <option value="length">Longest first</option>
+                  </select>
+                </div>
+                <ol class="hl-results words" id="words"></ol>
+                <details class="hl-details rare" id="rare">
+                  <summary id="rare-title"></summary>
+                  <p class="hl-hint">The game leaves out rare words, so these may not count.</p>
+                  <ul class="hl-results hl-results--columns" id="rare-words"></ul>
+                </details>
+              </div>
+
+              <div class="hints" id="hints" hidden>
+                <div class="hl-field">
+                  <label class="hl-field__label" for="found">Words you've found</label>
+                  <textarea id="found" rows="3" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="Type or paste them here" aria-describedby="found-hint"></textarea>
+                  <span class="hl-hint" id="found-hint">They come off the counts below.</span>
+                </div>
+                <p class="hl-status is-quiet" id="left"></p>
+                <div class="grid-wrap">
+                  <table class="hl-table counts" id="grid"></table>
+                </div>
+                <p class="hl-label pairs-title">Two-letter starts</p>
+                <p class="pairs" id="pairs"></p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script src="../../words/data/enable.js"></script>
+    <script src="../../words/data/ranked.js"></script>
+    <script src="../../words/words.js"></script>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="bee.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

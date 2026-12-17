@@ -16,9 +16,9 @@ The word lists the word apps share, and the code that packs and unpacks them.
 | --- | --- | --- | --- |
 | `all` | Every word (about 349,000) | trie | Cryptogram, Hangman Helper, Word Finder |
 | `bananagrams` | Words allowed in Bananagrams | trie | Bananagrams |
-| `enable` | The ENABLE word-game list (about 173,000 words, no names; public domain, from [dolph/dictionary](https://github.com/dolph/dictionary)) | trie | Boggle |
+| `enable` | The ENABLE word-game list (about 173,000 words, no names; public domain, from [dolph/dictionary](https://github.com/dolph/dictionary)) | trie | Boggle, Spelling Bee, Word Ladder |
 | `wordle` | Five-letter words | columns | Wordle Helper |
-| `ranked` | The 46,000 most used words, most used first ([FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0) | spaces | Cryptogram, Hangman Helper |
+| `ranked` | The 46,000 most used words, most used first ([FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0) | spaces | Cryptogram, Hangman Helper, Spelling Bee (which answers are common), Word Ladder (which ladders read best) |
 
 ## Using a list
 
@@ -43,7 +43,7 @@ Each of these took the place of an app's own copy, and was checked to give exact
 | Helper | What it does | Used by |
 | --- | --- | --- |
 | `compileTrie(packed, { parents })` | Reads a packed trie straight into typed arrays (`letter`, `end`, `child`, `next`), with `step(node, l)`, `find(word)` and `has(word)`. With `parents: true`, each node also gets its `parent`, `depth` and a bitmask of its letters. | Bananagrams (with `parents`), Boggle, Word Finder |
-| `wordCosts({ ranked, contractions, all, rank, contraction, rare, rareMinLength, decimals })` | A cost for every word, about how surprising it is in bits: the most used words cost least. Returns a Map. | The `buildDictionary` in Cryptogram (rank 1, rare 17, words of 6 letters or more, 2 decimals) and Hangman Helper (rank 0.6, rare 13) |
+| `wordCosts({ ranked, contractions, all, rank, contraction, rare, rareMinLength, decimals })` | A cost for every word, about how surprising it is in bits: the most used words cost least. Returns a Map. | The `buildDictionary` in Cryptogram (rank 1, rare 17, words of 6 letters or more, 2 decimals) and Hangman Helper (rank 0.6, rare 13); the cost of each rung in Word Ladder (rank 1, rare 18) |
 | `LETTER_FREQ` | How often each letter turns up in English, in percent, a to z | Cryptogram (rarer letters cost a little more), Hangman Helper (the guess for unknown words) |
 
 Also in `HLWords`: `CONTRACTIONS` (words like don't, for apps that read sayings), `FORMATS` (how each list is packed), and `encodeTrie`, `trieWords`, `encodeColumns` and `decodeColumns`, which the build tools and tests use to pack and unpack.

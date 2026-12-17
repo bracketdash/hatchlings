@@ -224,7 +224,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Battleship, Boggle, Boop, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Wordle, Word Finder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Battleship, Boggle, Boop, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -408,6 +408,7 @@ Every app has been moved over. The steps and the table below record what changed
 | Quarto Helper | `quarto` | Minnie Max; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
 | Quixo Helper | `quixo` | Minnie Max; `.status` → `.hl-status`; `.tools` buttons are already close; `.suggested` → accent soft |
 | Skyscrapers Solver | `skyscrapers` | Grid → `.hl-grid` with `.is-clue` edges |
+| Spelling Bee Solver | `spelling-bee` | Built on the system from the start: the hive is seven `input`s cut to hexagons (the center one `--hl-piece-yellow`, focus as an accent fill since the shape cuts off outlines); Answers and Hints → `.hl-segmented`; answers → `.hl-results` with pangrams `.is-best` and an `.hl-badge--accent`; rarer words → `.hl-details` + `.hl-results--columns`; hints grid → `.hl-table` with `tr.is-done` |
 | Spots Helper | `spots` | `.note` → `.hl-hint`; selects already match; completed dogs → `--hl-success` |
 | Squadro Helper | `squadro` | Minnie Max; player colors → piece tokens |
 | Sudoku Solver | `sudoku` | Board → `.hl-cell`s on a grid with spacer tracks between boxes (`.is-given`, `.is-solved`, `.is-selected`, `.is-suggested`, `.is-error`); number pad → `.hl-keys` with counts in `<small>`; advice → `.hl-panel--advice`; sizes → `.hl-segmented`; rules → `.hl-switch`. Diagonals take a `--hl-piece-purple` tint, shaded boxes `--hl-warning`. |
@@ -415,6 +416,7 @@ Every app has been moved over. The steps and the table below record what changed
 | Tic-Tac-Toe Helper | `tic-tac-toe` | Built on the system from the start: board tray, accent suggestion ring, `.hl-segmented` sizes, `.hl-options` switches, Minnie Max in the second pane |
 | Tiwanaku Solver | `tiwanaku` | `.sizes` → `.hl-segmented`; the board keeps its own earthy palette (it's a picture of the game) |
 | Word Finder | `word-finder` | `fieldset` already matches; results → `.hl-results--columns`; `small` hints → `.hl-hint` |
+| Word Ladder Solver | `word-ladder` | Built on the system from the start: the two words → `.hl-field` + `.hl-input-puzzle` with an `.hl-btn--icon` swap; the ladder → rows of `.hl-tile`s (the ends `.is-filled`, each changed letter `.is-suggested`); other ladders → `.hl-btn-group` (◀ 1 of 6 ▶); messages → `.hl-status` |
 | Wordle Helper | `wordle` | Inputs → `input.hl-tile` (green → `.is-correct`, yellow → `.is-present`); ± → `.hl-plusminus`; `.ai-suggestion` → `.hl-panel--advice`; copy → `.hl-btn--quiet` |
 | Yhatzee Companion | `yhatzee` | Dice inputs → `input.hl-tile`; used combos → `.hl-chip.hl-chip--done`; combos table → `.hl-table` with `tr.is-best` |
 | Hatchlings directory | `hatchlings` | Done: loads `design/hatchlings.css` directly, with categories and search |

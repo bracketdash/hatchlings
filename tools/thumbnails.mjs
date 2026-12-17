@@ -103,6 +103,16 @@ const APPS = [
     const ta = document.querySelector('textarea'); ta.value = "?NE FLE? ?VER THE CUCK??'S NEST"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
   ["word-finder", "wordfinder", `
     const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new Event('input', {bubbles:true})); await wait(2500);`],
+  ["spelling-bee", "spellingbee", `
+    localStorage.removeItem('spellingbee');
+    const c = document.querySelector('#hive .cell'); c.focus(); const dt = new DataTransfer(); dt.setData('text', 'TAILNOR');
+    c.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await wait(300);
+    document.activeElement.blur(); localStorage.removeItem('spellingbee');`],
+  ["word-ladder", "wordladder", `
+    localStorage.removeItem('wordladder');
+    const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', {bubbles:true})); };
+    set('from', 'cold'); set('to', 'warm'); await wait(1200);
+    document.activeElement.blur(); localStorage.removeItem('wordladder');`],
   ["wordle", "wordle", ``],
 ];
 
