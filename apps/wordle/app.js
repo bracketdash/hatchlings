@@ -117,10 +117,22 @@ function getLastRow() {
   return rows[rows.length - 1];
 }
 
+// Phone keyboards often send no usable key on keydown; the letter arrives as
+// input instead. Keep one capital letter, and move on as typing does.
+function handleInput(event) {
+  const input = event.target;
+  input.value = input.value.replace(/[^a-z]/gi, "").slice(-1).toUpperCase();
+  const inputs = Array.from(input.closest(".row").querySelectorAll(".word input"));
+  const i = inputs.indexOf(input);
+  if (input.value && i < inputs.length - 1) inputs[i + 1].focus();
+  checkBoard();
+}
+
 function addRowListeners() {
   const row = getLastRow();
   row.querySelectorAll("input").forEach((input) => {
     input.addEventListener("keydown", handleKeydown);
+    input.addEventListener("input", handleInput);
   });
   row.querySelectorAll(".column").forEach((column) => {
     column.querySelectorAll("div").forEach((color) => {
@@ -133,6 +145,7 @@ function removeRowListeners() {
   const row = getLastRow();
   row.querySelectorAll("input").forEach((input) => {
     input.removeEventListener("keydown", handleKeydown);
+    input.removeEventListener("input", handleInput);
   });
   row.querySelectorAll(".column").forEach((column) => {
     column.querySelectorAll("div").forEach((color) => {

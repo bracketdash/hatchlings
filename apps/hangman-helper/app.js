@@ -89,9 +89,7 @@ let lastPuzzle = null;
 /** Fill in a saying part way through a game: some letters showing, some crossed off. */
 function fillRandom(event) {
   if (event) event.preventDefault(); // the link sits inside the board's label
-  let puzzle;
-  do puzzle = P.PUZZLES[Math.floor(Math.random() * P.PUZZLES.length)];
-  while (puzzle === lastPuzzle);
+  const puzzle = HLRandom.another(P.PUZZLES, lastPuzzle);
   lastPuzzle = puzzle;
   boardTextarea.value = P.board(puzzle);
   Array.from(lettersBox.children).forEach((letterbox, index) => {

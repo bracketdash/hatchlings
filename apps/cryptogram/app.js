@@ -289,9 +289,7 @@ let lastQuote = null;
 /** A saying, scrambled with a random key in which no letter stands for itself. */
 function newExample() {
   if (solving) return;
-  let quote;
-  do quote = W.QUOTES[Math.floor(Math.random() * W.QUOTES.length)];
-  while (quote === lastQuote);
+  const quote = HLRandom.another(W.QUOTES, lastQuote);
   lastQuote = quote;
   const plain = quote.text + (quote.by ? " — " + quote.by : "");
   setPuzzle(C.encrypt(plain, C.randomKey()).toUpperCase());

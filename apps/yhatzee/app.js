@@ -106,8 +106,20 @@ function handleKeydown(event) {
 
 generateUsedOptions();
 
+// Phone keyboards often send no usable key on keydown; the digit arrives as
+// input instead. Keep just one die face (1 to 6), and move on as typing does.
+function handleInput(event) {
+  const input = event.target;
+  const faces = input.value.replace(/[^1-6]/g, "");
+  input.value = faces.slice(-1);
+  const i = dice.indexOf(input);
+  if (input.value && i < 4) dice[i + 1].focus();
+  checkBoard();
+}
+
 dice.forEach((input) => {
   input.addEventListener("keydown", handleKeydown);
+  input.addEventListener("input", handleInput);
 });
 
 dice[0].focus();

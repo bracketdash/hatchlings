@@ -40,6 +40,15 @@ function findTriplets(board, pieces) {
   return matches;
 }
 
+let thinking = 0; // which position the latest suggestion is for
+
+/** A saved step that makes sense: a 6 × 6 board of known pieces, and four piece counts. */
+const validStep = (h) =>
+  h && h.state && (h.player === 1 || h.player === 2) &&
+  Array.isArray(h.state.board) && h.state.board.length === 6 &&
+  h.state.board.every((row) => Array.isArray(row) && row.length === 6 && row.every((c) => ["e", "o", "O", "t", "T"].includes(c))) &&
+  Array.isArray(h.state.pieces) && h.state.pieces.length === 4 && h.state.pieces.every((n) => Number.isInteger(n) && n >= 0 && n <= 8);
+
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "boophelper",
@@ -257,8 +266,11 @@ new MinnieMax({
         }
       );
     });
+    const token = ++thinking;
+    if (minnie.isGameOver({ state })) return; // won: nothing to suggest
     minnie.getScoredMoves(state, player).then((scoredMoves) => {
-      if (!scoredMoves.length) {
+      // The board may have changed while it was thinking.
+      if (token !== thinking || !scoredMoves.length) {
         return;
       }
       const [ri, ci, piece] = scoredMoves[0].move;
@@ -273,6 +285,9 @@ new MinnieMax({
     });
   },
   onReady: ({ minnie }) => {
+    // A save from an older or broken copy: keep the steps that make sense, or start fresh.
+    const saved = Array.isArray(minnie.history) ? minnie.history.filter(validStep) : [];
+    minnie.history = saved.length ? saved : [{ state: minnie.initialState, player: 1 }];
     let selectedPiece = false;
     document.querySelectorAll(".row").forEach((row, ri) => {
       Array.from(row.children).forEach((cell, ci) => {
@@ -303,6 +318,10 @@ new MinnieMax({
         piece.addEventListener("click", ({ target }) => {
           const classes = target.classList;
           if (!classes.contains("big") && !classes.contains("little")) {
+            return;
+          }
+          // Only the player whose turn it is can pick up a piece.
+          if (playerIndex !== minnie.getState().player - 1) {
             return;
           }
           if (selectedPiece) {

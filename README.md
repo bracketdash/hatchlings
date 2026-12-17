@@ -28,7 +28,7 @@ npm test                  every test file
 npm test -- wordle quixo  just some
 ```
 
-No packages to install. Each app's tests also run on their own from its folder, such as `node tests/solver.test.js`. Eleven apps also have `tests/run.html`, a check that drives the real page in the browser; serve the repo over http for those. The [tests README](tests/README.md) covers both kinds, and how to write one.
+No packages to install. Each app's tests also run on their own from its folder, such as `node tests/solver.test.js`. Every app also has `tests/run.html`, a check that drives the real page in the browser; serve the repo over http for those, or run them all with `node tools/suites.mjs`. `npm test` also runs `tests/shared.test.js`, which checks that the shared code in `logic/` and `words/` is documented, tested and used, and that no app has written its own copy. The [tests README](tests/README.md) covers both kinds, and how to write one.
 
 ## Adding an app
 

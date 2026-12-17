@@ -1,4 +1,4 @@
-/* Hatchlings random: shuffling, and repeatable random numbers for tests and puzzles.
+/* Hatchlings random: shuffling, picking another at random, and repeatable random numbers for tests and puzzles.
 
    In a page:  <script src="../../logic/random.js"></script>  then HLRandom.shuffle(...)
    In Node:    const HLRandom = require("../../logic/random.js"); */
@@ -14,6 +14,14 @@
     return list;
   }
 
+  /** A random item from `list`, but not `last` when there's another to give (for "another random puzzle"). */
+  function another(list, last, rng = Math.random) {
+    const skip = list.length > 1 ? list.indexOf(last) : -1;
+    if (skip < 0) return list[Math.floor(rng() * list.length)];
+    const i = Math.floor(rng() * (list.length - 1));
+    return list[i >= skip ? i + 1 : i];
+  }
+
   /** A repeatable stand-in for Math.random: the same seed always gives the same numbers. */
   function seeded(seed = 1) {
     let s = seed % 2147483647;
@@ -21,7 +29,7 @@
     return () => (s = (s * 16807) % 2147483647) / 2147483647;
   }
 
-  const api = { shuffle, seeded };
+  const api = { shuffle, another, seeded };
   root.HLRandom = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

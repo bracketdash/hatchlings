@@ -1,3 +1,13 @@
+let thinking = 0; // which position the latest suggestion is for
+
+/** A saved step that makes sense: two stores and two rows of six pits, all whole numbers. */
+const count = (n) => Number.isInteger(n) && n >= 0;
+const validStep = (h) =>
+  h && h.state && (h.player === 1 || h.player === 2) &&
+  Array.isArray(h.state.bigPockets) && h.state.bigPockets.length === 2 && h.state.bigPockets.every(count) &&
+  Array.isArray(h.state.smolPockets) && h.state.smolPockets.length === 2 &&
+  h.state.smolPockets.every((row) => Array.isArray(row) && row.length === 6 && row.every(count));
+
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "mancalahelper",
@@ -123,8 +133,10 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
+    const token = ++thinking;
     minnie.getScoredMoves(state, player).then((scoredMoves) => {
-      if (!scoredMoves.length) {
+      // The board may have changed while it was thinking.
+      if (token !== thinking || !scoredMoves.length) {
         return;
       }
       const [ri, ci] = scoredMoves[0].move;
@@ -132,6 +144,9 @@ new MinnieMax({
     });
   },
   onReady: ({ minnie }) => {
+    // A save from an older or broken copy: keep the steps that make sense, or start fresh.
+    const saved = Array.isArray(minnie.history) ? minnie.history.filter(validStep) : [];
+    minnie.history = saved.length ? saved : [{ state: minnie.initialState, player: 1 }];
     document.querySelectorAll(".row").forEach((row, ri) => {
       Array.from(row.children).forEach((cell, ci) => {
         cell.addEventListener("click", () => {

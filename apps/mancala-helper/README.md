@@ -6,3 +6,5 @@
 4. Optionally adjust how long the AI thinks and undo moves.
 
 The suggestions come from [MinnieMax](https://github.com/bracketdash/minnie-max) in its minimax mode, which assumes both players play their best, so the suggested move is the one that holds up against the strongest reply. It looks 9 moves ahead by default, counting extra turns.
+
+Tests: `node tests/rules.test.js` checks sowing, captures, extra turns and the end of the game; `tests/run.html` (served over http) drives the page.

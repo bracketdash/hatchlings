@@ -127,9 +127,7 @@ let lastPuzzle = null;
 /** Fill in one of the puzzles in puzzles.js; the solver then fills in the numbers. */
 function fillRandom() {
   const puzzles = CrissCrossPuzzles;
-  let puzzle;
-  do puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
-  while (puzzle === lastPuzzle);
+  const puzzle = HLRandom.another(puzzles, lastPuzzle);
   lastPuzzle = puzzle;
   operatorInputs.forEach((input, i) => {
     input.value = puzzle.ops[i];
@@ -145,12 +143,13 @@ function fillRandom() {
 
 document.querySelector("#random").addEventListener("click", fillRandom);
 
+// "input" covers typing on any keyboard, pasting and autofill alike.
 operatorInputs.forEach((el) => {
-  el.addEventListener("keyup", handleKeyupOperator);
+  el.addEventListener("input", handleKeyupOperator);
 });
 
 solutionInputs.forEach((el) => {
-  el.addEventListener("keyup", handleKeyupSolution);
+  el.addEventListener("input", handleKeyupSolution);
 });
 
 if (operatorInputs[0]) {

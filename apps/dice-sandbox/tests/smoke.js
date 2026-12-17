@@ -1,0 +1,109 @@
+'use strict';
+
+/* End-to-end feature tests: drive the app in an iframe through its real controls.
+   Dice Sandbox saves nothing, so there's no key to put back. */
+HLSmoke.run({ note: "The dice come from logic/dice.js, which has its own checks in tests/logic/helpers.test.js." }, async (t) => {
+  const { check, eq, section, tick, $, $$ } = t;
+  let win, doc;
+  async function load() {
+    await t.load(undefined);
+    ({ win, doc } = t);
+  }
+
+  const rows = () => $$('.row');
+  const row = (color) => $(`.row.${color}`);
+  const dice = (color) => [...row(color).querySelectorAll('.dice > div')];
+  const face = (die) => Number(die.querySelector('span').textContent);
+  const hidden = (die, control) => die.querySelector('.' + control).classList.contains('hidden');
+  /** Roll a die of `color`, making it land on `value` (Math.random is the page's own). */
+  async function roll(color, value) {
+    const real = win.Math.random;
+    if (value) win.Math.random = () => (value - 0.5) / 6;
+    try {
+      await t.click(row(color).querySelector('.add-button'));
+    } finally {
+      win.Math.random = real;
+    }
+  }
+  const press = (die, control) => t.click(die.querySelector('.' + control));
+
+  /* ------------------------------------------------------------------ */
+
+  await load();
+
+  await section('First visit', async () => {
+    eq('four colors of dice', rows().map((r) => r.className.replace('row ', '')), ['yellow', 'blue', 'pink', 'black']);
+    check('no dice yet', $$('.dice > div').length === 0);
+    check('each row has a + to roll', rows().every((r) => r.querySelector('.add-button').textContent === '+'));
+    t.fitsPhone();
+  });
+
+  await section('Rolling', async () => {
+    await roll('yellow', 4);
+    eq('a tap on + rolls a die in that row', dice('yellow').map(face), [4]);
+    check('and only that row', dice('blue').length === 0 && dice('pink').length === 0 && dice('black').length === 0);
+    check('a 4 can go up or down', !hidden(dice('yellow')[0], 'increase') && !hidden(dice('yellow')[0], 'decrease'));
+    await roll('yellow', 6);
+    check('a 6 can only go down', hidden(dice('yellow')[1], 'increase') && !hidden(dice('yellow')[1], 'decrease'));
+    await roll('yellow', 1);
+    check('a 1 can only go up', !hidden(dice('yellow')[2], 'increase') && hidden(dice('yellow')[2], 'decrease'));
+    eq('new dice go on the end', dice('yellow').map(face), [4, 6, 1]);
+    await roll('black');
+    const seen = new Set();
+    for (let i = 0; i < 120; i++) { await roll('blue'); }
+    for (const d of dice('blue')) seen.add(face(d));
+    check('real rolls land on 1 to 6', [...seen].every((v) => v >= 1 && v <= 6) && face(dice('black')[0]) >= 1, [...seen].join());
+    eq('and every face turns up', seen.size, 6);
+    t.fitsPhone('a row of 120 dice still fits a phone');
+  });
+
+  await section('Changing a die', async () => {
+    await load();
+    await roll('pink', 5);
+    const die = dice('pink')[0];
+    await press(die, 'increase');
+    eq('+ adds one', face(die), 6);
+    check('at 6 the + goes away', hidden(die, 'increase'));
+    await press(die, 'increase');
+    eq('and 6 is the most', face(die), 6);
+    await press(die, 'decrease');
+    eq('− takes one off', face(die), 5);
+    check('and brings the + back', !hidden(die, 'increase'));
+    for (let i = 0; i < 4; i++) await press(die, 'decrease');
+    eq('down to 1', face(die), 1);
+    check('at 1 the − goes away', hidden(die, 'decrease'));
+    await press(die, 'decrease');
+    eq('and 1 is the least', face(die), 1);
+    await press(die, 'increase');
+    check('going up from 1 brings the − back', face(die) === 2 && !hidden(die, 'decrease'));
+    await roll('pink', 3);
+    await press(dice('pink')[1], 'increase');
+    eq('each die changes on its own', dice('pink').map(face), [2, 4]);
+  });
+
+  await section('Removing a die', async () => {
+    await load();
+    await roll('blue', 2);
+    await roll('blue', 3);
+    await roll('blue', 5);
+    await press(dice('blue')[1], 'remove');
+    check('× fades the die out', dice('blue')[1].classList.contains('removing'));
+    await tick(450);
+    eq('then it\'s gone', dice('blue').map(face), [2, 5]);
+    await press(dice('blue')[0], 'remove');
+    await roll('blue', 6);
+    await tick(450);
+    eq('rolling while one fades out doesn\'t bring it back', dice('blue').map(face), [5, 6]);
+    check('and the new die still works', (await press(dice('blue')[1], 'decrease'), face(dice('blue')[1]) === 5));
+  });
+
+  await section('A big screen', async () => {
+    await load();
+    await roll('yellow', 2);
+    await t.wide(1440, async () => {
+      const r = row('yellow').getBoundingClientRect(), d = dice('yellow')[0].getBoundingClientRect();
+      check('the rows stay in a column in the middle', r.left > 200 && r.right < 1240, `${r.left} to ${r.right}`);
+      check('the die sits in its row', d.top >= r.top && d.bottom <= r.bottom + 1);
+    });
+  });
+});

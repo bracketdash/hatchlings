@@ -89,7 +89,7 @@ New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badg
    - Every control shows the same focus ring.
 7. **Fits a 375px phone.**
    - The column is 352px and never wider than the screen minus 24px.
-   - Nothing may spill past the edge. The browser tests (`tests/run.html`) check this for the apps that have them.
+   - Nothing may spill past the edge. Every app's browser tests (`tests/run.html`) check this.
 8. **Grows on bigger screens.**
    - Phones keep exactly the 352px column. Nothing for bigger screens applies below 720px wide.
    - On a tablet or computer the column scales up to fill the room, and apps with a board and a panel set them side by side.
@@ -420,7 +420,7 @@ Every app has been moved over. The steps and the table below record what changed
 
 ### Tests
 
-Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Tic-Tac-Toe, Wordle and Yhatzee. Battleship, Boggle, Code Breaker, Code Maker, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
+Every app with game or puzzle logic checks it against the game's rules, or against a plain brute-force search, with Node tests in its `tests/` folder (no npm needed); only Dice Sandbox has none, as its rolling is the shared `HLDice.roll`. Every app also has browser tests at `tests/run.html`, which drive the real page at phone width: tapping, typing, saving and reloading, undo, and the big-screen layout. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
 
 ### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro, Tic-Tac-Toe)
 

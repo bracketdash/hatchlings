@@ -21,3 +21,5 @@ On a keyboard, the arrow keys move between squares, digits fill them in, and Bac
 The hints use the techniques people use, in roughly this order: a number with only one place left in a box, row or column; a square with only one number left; a number confined to where a box and a line overlap; pairs and triples of squares (or numbers) that lock each other in; and X-wings. Each hint lists only the steps that lead to it. A few very hard puzzles need tricks beyond these; then the helper says so and takes the next number from the solution.
 
 The Example puzzles only need the first three techniques, so every step can be explained.
+
+Tests: `node tests/engine.test.js` checks the layouts, reading pasted puzzles, the hints, the solver and the puzzle maker; `tests/run.html` (served over http) drives the page.

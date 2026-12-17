@@ -33,26 +33,26 @@ const controlFunctions = {
   },
 };
 
-function registerControl(row, control) {
-  row.querySelectorAll(`.${control}`).forEach((el) => {
-    el.addEventListener("click", controlFunctions[control]);
-  });
+function registerControl(die, control) {
+  die.querySelector(`.${control}`).addEventListener("click", controlFunctions[control]);
 }
 
 function handleClickAddButton({ target }) {
   const row = target.closest(".row");
   const randomValue = HLDice.roll(); // 1 to 6, logic/dice.js
-  row.querySelector(".dice").innerHTML += `
+  // Add just the new die: rebuilding the row would bring back one that's still fading out.
+  row.querySelector(".dice").insertAdjacentHTML("beforeend", `
     <div>
       <span>${randomValue}</span>
       <div class="increase${randomValue > 5 ? " hidden" : ""}" title="Up one">+</div>
       <div class="remove" title="Remove">&times;</div>
       <div class="decrease${randomValue < 2 ? " hidden" : ""}" title="Down one">&minus;</div>
     </div>
-  `;
-  registerControl(row, "increase");
-  registerControl(row, "decrease");
-  registerControl(row, "remove");
+  `);
+  const die = row.querySelector(".dice").lastElementChild;
+  registerControl(die, "increase");
+  registerControl(die, "decrease");
+  registerControl(die, "remove");
 }
 
 addButtons.forEach((addButton) => {

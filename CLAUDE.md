@@ -13,7 +13,8 @@ The standards are written down in this repo. This file is the short version; the
 ## Ground rules
 
 - Plain HTML, CSS and JS. No build step, no npm packages, no frameworks. Every page must work opened straight from disk (`file://`), so all links are relative (`../../design/hatchlings.css`, `../../index.html`).
-- Don't copy shared code into an app. Use `design/`, `words/` and `logic/`; if a second app needs something one app has, move it into one of those (with a test in `tests/logic/` or `tests/words/`, and a row in that folder's README table). Already shared: board neighbors and arrow keys (`HLGrid`), dice odds (`HLDice`), combinations (`HLCombos`), saving and undo (`HLStore`), word tries and word costs (`HLWords`).
+- Don't copy shared code into an app. Use `design/`, `words/` and `logic/`; if a second app needs something one app has, move it into one of those (with a test in `tests/logic/` or `tests/words/`, and a row in that folder's README table). Already shared: board neighbors and arrow keys (`HLGrid`), dice odds and rolls (`HLDice`), combinations and orderings (`HLCombos`), shuffling, "another random puzzle" and seeded randomness (`HLRandom`), saving and undo (`HLStore`), code scoring (`HLCodes`), word tries, word costs and letter frequencies (`HLWords`).
+- Before writing any helper in an app, read the tables in `logic/README.md` and `words/README.md`. Before finishing, run `npm test`: its `tests/shared.test.js` fails if a "Used by" column is out of date, a shared function has no test, or an app does by hand what a helper does (reads `localStorage`, picks with `Math.random() *`, writes its own shuffle, neighbors, permutations or trie). Fix what it says rather than loosening it. When you move something into `logic/` or `words/` because apps each had a copy, add a rule to that test so the copies can't come back.
 - Scripts in `logic/`, and app rule files that tests load, work both as a plain `<script>` (a global such as `HLCodes`) and in Node (`require`).
 
 ## Every app
@@ -23,7 +24,9 @@ The standards are written down in this repo. This file is the short version; the
 - Frame: `main.app-container` > `.header` (with `<a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>` and the `<h1>`) > `.container`. The light / dark switch adds itself to the header.
 - Optional `<p class="hl-lead">` (one centered line saying what the app does) right under the header; help about the board goes under it as `.hl-hint`.
 - Board plus panel: `.container.hl-panes` with two `.hl-pane`s (`--middle`, `--sticky` as needed). Below 960px the panes vanish (`display: contents`).
-- State is saved in `localStorage` under one key per app (for example `boggle`, `codemaker`), through `HLStore.read` / `HLStore.write` (`logic/store.js`), or MinnieMax's `localStorageKey` for the MinnieMax games.
+- State is saved in `localStorage` under one key per app (for example `boggle`, `codemaker`), through `HLStore.read` / `HLStore.write` (`logic/store.js`), or MinnieMax's `localStorageKey` for the MinnieMax games. A save can be old or broken: `HLStore.read` gives back the fallback when one is missing or unreadable, and the app checks the shape of what it gets (as `normalize` does in Terraforming Mars and Tic-Tac-Toe); MinnieMax loads any JSON as it is, so those apps filter `minnie.history` in `onReady` with a `validStep` and start fresh if nothing is left.
+- Text boxes react to the `input` event (phone keyboards often send no useful key events), not `keyup` or `keydown` alone.
+- MinnieMax apps: `getScoredMoves` answers later, so take a token (`const token = ++thinking`) and drop an answer for a board that has since changed; suggest nothing once the game is over.
 
 ## Design in brief
 
@@ -38,22 +41,27 @@ The standards are written down in this repo. This file is the short version; the
 ## Adding an app (the full list is in README.md)
 
 1. Build the folder as above; write its `README.md` in the same style as the others (numbered "how to use", then "How it works", then a tests line).
-2. Tests: Node tests in `tests/*.test.js` (run from the app's folder, no packages) using `require("../../../tests/check.js").suite()`, plus a `tests/run.html` + `tests/smoke.js` browser suite on `HLSmoke.run` (`tests/smoke.js` at the top) that drives the page in a 375px iframe when the app has real UI to exercise. Copy an existing app's, such as Boggle's.
+2. Tests, for every app (`tests/shared.test.js` checks they're there):
+   - Node tests in `tests/*.test.js` (run from the app's folder, no packages) using `require("../../../tests/check.js").suite()`, for whatever logic the app has: check it against the game's rules, or against a plain brute-force search, not against itself. Only an app with no logic of its own skips these, with a reason in the list in `tests/shared.test.js`.
+   - A browser suite: `tests/run.html` + `tests/smoke.js` on `HLSmoke.run` (`tests/smoke.js` at the top), driving the page in a 375px iframe through its real controls: first visit, each feature, bad input, saving and reloading (and a broken save), quick repeated taps, and the big-screen layout. Copy a close one: Boggle or Wordle for a word app, Quarto or Mancala for a MinnieMax game, Skyscrapers for a solver with a "random puzzle" link.
+   - When you fix a bug, add the check that would have caught it, and make sure it fails on the old code.
+   - The app's README ends with a "Tests:" line naming each test file and what it checks.
 3. Thumbnails: add an entry to `APPS` in `tools/thumbnails.mjs` (folder, image name, setup script that puts the app in a typical, interesting state), then `node tools/thumbnails.mjs images <imagename>`. That makes both `images/<imagename>.png` (light) and `images/<imagename>-dark.png` (dark). Both are required. Look at both before committing. Needs Node 22+ and Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`.
 4. `index.html`: copy an `<a class="hl-app">` block into the right category, in alphabetical order, with both thumbnails (`thumb-light`, `thumb-dark`), the name, and search words in `data-keywords` (other names for the game, what it works with). Counts and the "Search N apps" placeholder update themselves.
-5. Update the docs that list apps: the tables in `design/README.md` (section 6, the panes list, the tests paragraph), and `logic/README.md` or `words/README.md` if it uses them.
-6. Run `npm test` and the browser suite; check light and dark at 375px, 1440×820 and 1920×970.
+5. Update the docs that list apps: the tables in `design/README.md` (section 6, the panes list), and the "Used by" column in `logic/README.md` or `words/README.md` for each shared file it loads.
+6. Run `npm test` and `node tools/suites.mjs <name>`; check light and dark at 375px, 1440×820 and 1920×970.
 
 Renaming or rebuilding an app (as Mastermind+ became Code Maker): remove the old folder and thumbnails, and update every place above.
 
 ## Commands
 
 ```
-npm test                      every Node test (words, logic, every app)
+npm test                      every Node test (the shared-code check, words, logic, every app)
 npm test -- boggle sudoku     only paths containing these words
 node tools/thumbnails.mjs images <imagename>
 node words/tools/build.js <list>   after editing words/lists/<list>.txt
-python -m http.server         from the repo root, for apps/<name>/tests/run.html pages
+node tools/suites.mjs         every browser suite in headless Chrome (or name apps: node tools/suites.mjs boggle quarto)
+python -m http.server         from the repo root, to open one apps/<name>/tests/run.html yourself
 ```
 
 This is Windows; the Bash tool is Git Bash (repo at `/m/Code/hatchlings`).

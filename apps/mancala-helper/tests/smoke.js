@@ -1,0 +1,112 @@
+'use strict';
+
+/* End-to-end feature tests: drive the app in an iframe through its real controls.
+   The saved game is put back afterwards. Row 0 (top) is player two's, row 1
+   (bottom) is player one's; the left store is player two's, the right player one's. */
+const KEY = 'mancalahelper';
+HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  let win, doc;
+  async function load(history) {
+    await t.load(history);
+    ({ win, doc } = t);
+    await settle();
+  }
+  /** Wait until a pit is ringed (or the game is over). */
+  const settle = () => until(() => $$('.suggested').length > 0 || $$('.row .cell').every((c) => c.textContent === '0'), { max: 15000 });
+
+  const pits = (row) => [...$$('.row')[row].children];
+  const counts = (row) => pits(row).map((p) => Number(p.textContent));
+  const stores = () => $$('.big-pocket').map((p) => Number(p.textContent));
+  const turn = () => ($('.container').classList.contains('one') ? 1 : $('.container').classList.contains('two') ? 2 : 0);
+  const ringed = () => $$('.row .cell').map((c, i) => (c.classList.contains('suggested') ? i : -1)).filter((i) => i >= 0);
+  const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+  const total = () => counts(0).concat(counts(1), stores()).reduce((a, b) => a + b, 0);
+  async function sow(row, col) {
+    await t.click(pits(row)[col]);
+    await settle();
+  }
+  const saved = (top, bottom, bigPockets, player = 1) => [{ state: { bigPockets, smolPockets: [top, bottom] }, player }];
+
+  /* ------------------------------------------------------------------ */
+
+  await load(null);
+
+  await section('A new game', async () => {
+    eq('four stones in each of the twelve pits', [counts(0), counts(1)], [[4, 4, 4, 4, 4, 4], [4, 4, 4, 4, 4, 4]]);
+    eq('empty stores', stores(), [0, 0]);
+    eq('player one (bottom) moves first', turn(), 1);
+    check('one pit is ringed, on player one\'s side', ringed().length === 1 && ringed()[0] >= 6, ringed().join());
+    eq('looking 9 moves ahead', shadow('.value').textContent, '9');
+    t.fitsPhone();
+  });
+
+  await section('Sowing', async () => {
+    await sow(0, 3);
+    eq('the other player\'s pits can\'t be played', [counts(0), turn()], [[4, 4, 4, 4, 4, 4], 1]);
+    await sow(1, 2);
+    eq('a tap sows one stone into each pit ahead', counts(1), [4, 4, 0, 5, 5, 5]);
+    eq('the last stone lands in the store', stores(), [0, 1]);
+    eq('so player one goes again', turn(), 1);
+    await sow(1, 5);
+    eq('stones carry on round to the other side', [counts(0), counts(1), stores()], [[4, 4, 5, 5, 5, 5], [4, 4, 0, 5, 5, 0], [0, 2]]);
+    eq('then it\'s player two\'s turn', turn(), 2);
+    check('with a pit ringed on their side', ringed().length === 1 && ringed()[0] < 6, ringed().join());
+    eq('no stones are lost', total(), 48);
+    await sow(1, 0);
+    eq('player one\'s pits wait their turn', counts(1)[0], 4);
+    check('an empty pit is marked and does nothing', pits(1)[2].classList.contains('empty') && (await t.click(pits(1)[2]), counts(1)[2] === 0));
+  });
+
+  await section('Capturing and the end', async () => {
+    // Player one's last stone lands in their own empty pit, across from 6 stones.
+    await load(saved([1, 1, 1, 6, 1, 1], [0, 0, 1, 0, 1, 0], [10, 20]));
+    await sow(1, 2);
+    eq('landing in your own empty pit takes the stones across', [counts(0)[3], counts(1)[3], stores()[1]], [0, 0, 27]);
+    await load(saved([0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 3], [20, 24]));
+    await sow(1, 5);
+    check('when a side runs out, the rest go to their stores', counts(0).every((n) => n === 0) && counts(1).every((n) => n === 0) && total() === 48, `${stores()}`);
+    check('and nothing more can be played or ringed', ringed().length === 0);
+  });
+
+  await section('Undo, New Game and thinking', async () => {
+    await load(null);
+    await sow(1, 2);
+    await sow(1, 5);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back the last move', [counts(1), turn()], [[4, 4, 0, 5, 5, 5], 1]);
+    await t.click(shadow('.reset'));
+    await settle();
+    eq('New Game sets the board up again', [counts(0), counts(1), stores()], [[4, 4, 4, 4, 4, 4], [4, 4, 4, 4, 4, 4], [0, 0]]);
+    await t.click(shadow('.down'));
+    eq('− thinks fewer moves ahead', shadow('.value').textContent, '8');
+    await t.click(shadow('.up'));
+    eq('+ more', shadow('.value').textContent, '9');
+    // Two quick moves: only the newest board's suggestion may show.
+    await t.click(pits(1)[2]);
+    await t.click(pits(1)[5]);
+    await settle();
+    await tick(600);
+    check('quick taps never leave an old suggestion ringed', ringed().length === 1 && ringed()[0] < 6, ringed().join());
+  });
+
+  await section('Saved games', async () => {
+    await load(null);
+    await sow(1, 2);
+    await load(undefined);
+    eq('the game is still there after a reload', [counts(1), stores()], [[4, 4, 0, 5, 5, 5], [0, 1]]);
+    await load('{not json');
+    eq('a broken save starts fresh', [counts(1), stores()], [[4, 4, 4, 4, 4, 4], [0, 0]]);
+    await load([{ state: { bigPockets: 'x' }, player: 1 }]);
+    eq('a save from something else starts fresh too', [counts(0), turn(), ringed().length], [[4, 4, 4, 4, 4, 4], 1, 1]);
+  });
+
+  await section('A big screen', async () => {
+    await t.wide(1440, async () => {
+      const b = $('.board').getBoundingClientRect();
+      check('the board sits in the middle', Math.abs((b.left + b.right) / 2 - 720) < 40, `${b.left} ${b.right}`);
+      check('stores either side of the pits', $$('.big-pocket')[0].getBoundingClientRect().right <= pits(0)[0].getBoundingClientRect().left + 1);
+    });
+  });
+});

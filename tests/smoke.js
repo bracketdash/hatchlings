@@ -39,7 +39,7 @@
     doc.head.appendChild(style);
     doc.body.innerHTML = `<div><div id="summary">Running…</div>
       <p>Drives the real app in the frame (375px wide, like a phone). Anything it saves is put back afterwards.
-      Serve the folder over http (e.g. <code>python -m http.server</code>): browsers block the frame on file:// pages.
+      Serve the repo over http (e.g. <code>python -m http.server</code> from its top folder): browsers block the frame on file:// pages.
       ${note || ""}</p><ol id="results"></ol></div><iframe id="app" title="The app under test"></iframe>`;
     return { summary: doc.getElementById("summary"), out: doc.getElementById("results"), frame: doc.getElementById("app") };
   }

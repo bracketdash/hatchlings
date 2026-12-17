@@ -7,3 +7,5 @@
 
 Word lists: the shared `all` and `ranked` lists in [`words/`](../../words/README.md), with word frequencies from
 [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0).
+
+Tests: `node tests/cryptogram.test.js` checks the scrambling and the solver on real sayings; `tests/run.html` (served over http) drives the page.

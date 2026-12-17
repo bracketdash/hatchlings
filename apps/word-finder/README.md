@@ -11,3 +11,5 @@
    - Leave blank for no restrictions
 6. Choose how the letters should be used
 7. See the list of possible words!
+
+Tests: `node tests/finder.test.js` checks the search against a plain filter over the whole word list; `tests/run.html` (served over http) drives the page.

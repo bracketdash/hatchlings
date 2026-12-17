@@ -127,6 +127,14 @@ check("a word keeps its lowest cost, and odd entries are skipped", () => {
   assert.ok(!c.has("ox") && !c.has("Bob") && !c.has("a-b"));
 });
 
+check("every list in FORMATS has its data file, and unpacks by its format", () => {
+  for (const [name, format] of Object.entries(W.FORMATS)) {
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "words", "data", name + ".js")), name);
+    assert.ok(["trie", "columns", "spaced"].includes(format), format);
+  }
+  assert.deepStrictEqual(sorted(Object.keys(W.FORMATS)), sorted(fs.readdirSync(path.join(__dirname, "..", "..", "words", "data")).map((f) => f.slice(0, -3))));
+});
+
 check("letter frequencies cover a to z and add up to about 100", () => {
   assert.strictEqual(W.LETTER_FREQ.length, 26);
   const total = W.LETTER_FREQ.reduce((a, b) => a + b, 0);

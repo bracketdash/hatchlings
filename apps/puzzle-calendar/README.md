@@ -35,3 +35,5 @@ This "best path" requires the fewest average piece moves between days.
 ```
 node lookup mar 12
 ```
+
+Tests: `node tests/solutions.test.cjs` checks that every stored solution lays the eight pieces so only that day's month and date show; `tests/run.html` (served over http) drives the page.

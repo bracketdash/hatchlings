@@ -211,15 +211,8 @@ const Puzzle = (() => {
 
   /* ---------- generator ---------- */
 
-  function permutations(k) {
-    if (k === 0) return [[]];
-    const out = [];
-    for (const p of permutations(k - 1)) {
-      for (let pos = 0; pos <= p.length; pos++) out.push([...p.slice(0, pos), k, ...p.slice(pos)]);
-    }
-    return out;
-  }
-  const PERMS = Array.from({ length: MAX_CROP + 1 }, (_, k) => permutations(k));
+  // Every order of the crops 1..k, for each region size k. Shared: logic/combos.js.
+  const PERMS = Array.from({ length: MAX_CROP + 1 }, (_, k) => HLCombos.permutations(Array.from({ length: k }, (_, i) => i + 1)));
 
   /**
    * Build regions and crops together, one region at a time in reading order.

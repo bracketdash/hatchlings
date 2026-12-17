@@ -36,6 +36,17 @@ function isPiece(candidate) {
   return ["v", "^", ">", "<"].includes(candidate);
 }
 
+let thinking = 0; // which position the latest suggestion is for
+
+/** A saved step that makes sense: a 7 × 7 board of known marks with five pieces a side. */
+function validStep(h) {
+  const s = h && h.state;
+  if (!(h && (h.player === 1 || h.player === 2)) || !Array.isArray(s) || s.length !== 7) return false;
+  if (!s.every((row) => Array.isArray(row) && row.length === 7 && row.every((c) => [" ", "v", "^", ">", "<", "+", "-", "|"].includes(c)))) return false;
+  const flat = s.flat().join("");
+  return flat.replace(/[^v^]/g, "").length === 5 && flat.replace(/[^<>]/g, "").length === 5;
+}
+
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "squadrohelper",
@@ -235,8 +246,11 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
+    const token = ++thinking;
+    if (minnie.isGameOver({ state })) return; // won: nothing to suggest
     minnie.getScoredMoves(state, player).then((scoredMoves) => {
-      if (!scoredMoves.length) {
+      // The board may have changed while it was thinking.
+      if (token !== thinking || !scoredMoves.length) {
         return;
       }
       const { ri, ci } = scoredMoves[0].move;
@@ -246,6 +260,9 @@ new MinnieMax({
     });
   },
   onReady: ({ minnie }) => {
+    // A save from an older or broken copy: keep the steps that make sense, or start fresh.
+    const saved = Array.isArray(minnie.history) ? minnie.history.filter(validStep) : [];
+    minnie.history = saved.length ? saved : [{ state: minnie.initialState, player: 1 }];
     document.querySelectorAll(".row").forEach((row, ri) => {
       Array.from(row.children).forEach((cell, ci) => {
         cell.addEventListener("click", () => {

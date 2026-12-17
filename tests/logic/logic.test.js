@@ -60,4 +60,26 @@ check("shuffle reaches every order", () => {
   assert.strictEqual(seen.size, 6);
 });
 
+check("another never repeats the last one, and reaches all the others evenly", () => {
+  const r = HLRandom.seeded(5);
+  const list = ["a", "b", "c", "d"];
+  const counts = { a: 0, b: 0, c: 0, d: 0 };
+  for (let i = 0; i < 3000; i++) {
+    const got = HLRandom.another(list, "b", r);
+    assert.notStrictEqual(got, "b");
+    counts[got]++;
+  }
+  assert.strictEqual(counts.b, 0);
+  for (const k of ["a", "c", "d"]) assert.ok(counts[k] > 850 && counts[k] < 1150, JSON.stringify(counts));
+});
+
+check("another with no last, an unknown last, or only one item to give", () => {
+  const r = HLRandom.seeded(6);
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) seen.add(HLRandom.another(["a", "b", "c"], null, r));
+  assert.strictEqual(seen.size, 3);
+  assert.strictEqual(HLRandom.another(["only"], "only", r), "only"); // never loops forever
+  assert.strictEqual(HLRandom.another([], null, r), undefined);
+});
+
 done();

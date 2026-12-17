@@ -188,9 +188,7 @@ let lastPuzzle = null;
 /** Fill the clue boxes with one of the puzzles in puzzles.js and solve it. */
 function fillRandom() {
   const puzzles = SkyscrapersPuzzles;
-  let puzzle;
-  do puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
-  while (puzzle === lastPuzzle);
+  const puzzle = HLRandom.another(puzzles, lastPuzzle);
   lastPuzzle = puzzle;
   inputs.forEach((input, i) => {
     input.value = puzzle[i] || "";
@@ -200,8 +198,9 @@ function fillRandom() {
   update(500);
 }
 
+// "input" covers typing on any keyboard, pasting and autofill alike.
 inputs.forEach((input) => {
-  input.addEventListener("keyup", handleKeyup);
+  input.addEventListener("input", handleKeyup);
 });
 document.querySelector("#random").addEventListener("click", fillRandom);
 

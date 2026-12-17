@@ -9,3 +9,5 @@ Tips:
 - You can remove the last row with the minus button
 - Click "Copy to above" when an AI suggestion is available to add it as a new row
 - Lots of love was put into making keyboard navigation of the guesses intuitive; give it a try!
+
+Tests: `node tests/solver.test.js` checks the colors (repeated letters included), the word filter, and solving sample answers; `tests/run.html` (served over http) drives the page.

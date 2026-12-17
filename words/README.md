@@ -46,6 +46,8 @@ Each of these took the place of an app's own copy, and was checked to give exact
 | `wordCosts({ ranked, contractions, all, rank, contraction, rare, rareMinLength, decimals })` | A cost for every word, about how surprising it is in bits: the most used words cost least. Returns a Map. | The `buildDictionary` in Cryptogram (rank 1, rare 17, words of 6 letters or more, 2 decimals) and Hangman Helper (rank 0.6, rare 13) |
 | `LETTER_FREQ` | How often each letter turns up in English, in percent, a to z | Cryptogram (rarer letters cost a little more), Hangman Helper (the guess for unknown words) |
 
+Also in `HLWords`: `CONTRACTIONS` (words like don't, for apps that read sayings), `FORMATS` (how each list is packed), and `encodeTrie`, `trieWords`, `encodeColumns` and `decodeColumns`, which the build tools and tests use to pack and unpack.
+
 In Node, `require("../../words/words.js")` from an app's folder; `list()` loads the data file it needs. The tests for all of this are in `tests/words/` at the top of the repo; they check packing, unpacking, the solver helpers, and that the data matches the lists.
 
 ## Changing a list

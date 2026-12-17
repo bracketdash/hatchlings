@@ -19,3 +19,5 @@ On a keyboard, the arrow keys move between squares, and **M**, **H** and **S** m
 The helper builds thousands of random fleet layouts that fit everything you've marked: no ship on a miss, every hit covered, each sunk ship lying on hits that end at the shot that sank it. The odds on a square are the share of those layouts with a ship there. Hits that belong to a ship still afloat pull the odds toward the squares around them, so the advice switches from hunting to finishing off a wounded ship on its own.
 
 Against random fleets it sinks the classic fleet in about 46 shots on average; firing at random takes about 95. The same marks always give the same advice.
+
+Tests: `node tests/engine.test.js` checks the layouts against the marks and plays whole simulated games; `tests/run.html` (served over http) drives the page.

@@ -20,3 +20,5 @@ Changing the setup starts a new game. **Bring them back** restores your guesses 
 The helper finds every code that fits the answers so far, by a search that drops a whole branch as soon as it can't fit. When far too many fit to list (an 8-digit code from 0 to 9 has 100 million), it works from a spread-out sample instead. Then it tries candidate guesses against those codes and picks the one that leaves the fewest on average, preferring a guess that could be the answer itself. Before the first guess, every guess with the same pattern of repeats is equally good, so it only compares one of each (1123, 1122, 1234 ...).
 
 Against the classic four digits from 1 to 6, it averages about 4.4 guesses and never needs more than 6. Against Bulls and Cows (four different digits from 0 to 9), it averages about 5.1 and rarely needs more than 6.
+
+Tests: `node tests/solver.test.js` checks the search against a brute-force list of codes and plays whole games in every setup; `tests/run.html` (served over http) drives the page.

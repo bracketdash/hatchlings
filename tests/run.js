@@ -1,5 +1,5 @@
 /* Run every test in the directory: each app's tests/*.test.js (or .test.cjs),
-   plus the shared code's tests in tests/words and tests/logic. Each file runs on its own and sets a
+   plus the shared code's tests in tests/words and tests/logic, and tests/shared.test.js. Each file runs on its own and sets a
    failing exit code if any check fails.
 
      npm test                 everything
@@ -19,6 +19,7 @@ function testsIn(tests) {
 }
 
 const dirs = [
+  __dirname, // shared.test.js: the shared code is current and in use
   path.join(__dirname, "words"),
   path.join(__dirname, "logic"),
   ...fs.readdirSync(path.join(ROOT, "apps")).sort().map((d) => path.join(ROOT, "apps", d, "tests")),

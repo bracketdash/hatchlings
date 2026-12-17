@@ -203,7 +203,8 @@ function solve(grid) {
 
 function handleClick() {
   const inputs = [...document.querySelectorAll("input")];
-  const clues = inputs.map(({ value }) => parseInt(value, 10));
+  // Numbers the solver filled in last time aren't clues: the person may have changed one.
+  const clues = inputs.map((input) => (input.classList.contains("solved") ? NaN : parseInt(input.value, 10)));
   if (clues.every((clue) => isNaN(clue))) {
     statusBar.className = "status-bar";
     return;
@@ -234,9 +235,7 @@ let lastPuzzle = null;
 /** Fill the grid with one of the puzzles in puzzles.js, ready to complete. */
 function fillRandom() {
   const puzzles = PathfinderPuzzles;
-  let puzzle;
-  do puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
-  while (puzzle === lastPuzzle);
+  const puzzle = HLRandom.another(puzzles, lastPuzzle);
   lastPuzzle = puzzle;
   document.querySelectorAll(".grid input").forEach((input, i) => {
     input.value = puzzle[i] || "";

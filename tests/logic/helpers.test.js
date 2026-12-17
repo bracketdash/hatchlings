@@ -64,6 +64,8 @@ section("dice", () => {
   const rolls = HLDice.rollMany(600, 6, rng);
   check("rolls are 1 to 6, each turning up", rolls.every((r) => r >= 1 && r <= 6) && new Set(rolls).size === 6);
   eq("a seeded roll repeats", HLDice.rollMany(5, 6, HLRandom.seeded(7)), rolls.slice(0, 5));
+  eq("roll is one die of rollMany", HLDice.roll(6, HLRandom.seeded(7)), rolls[0]);
+  check("roll stays on the die's faces", Array.from({ length: 200 }, () => HLDice.roll(4)).every((r) => r >= 1 && r <= 4));
 });
 
 section("combos", () => {

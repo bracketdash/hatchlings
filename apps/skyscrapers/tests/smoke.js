@@ -1,0 +1,107 @@
+'use strict';
+
+/* End-to-end feature tests: drive the app in an iframe through its real controls.
+   Skyscrapers saves nothing, so there's no key to put back. Clue boxes come in
+   the order top (left to right), left (top to bottom), right, bottom. */
+HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node tests/solver.test.js.' }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  let win, doc;
+  async function load() {
+    await t.load(undefined);
+    ({ win, doc } = t);
+  }
+
+  const clues = () => $$('.board input');
+  const city = () => $$('.city div').map((b) => b.textContent);
+  const bar = () => $('.status-bar').className.replace('status-bar', '').trim() || 'waiting';
+  const settled = () => until(() => bar() !== 'thinking', { max: 5000 });
+  async function type(i, text) {
+    const el = clues()[i];
+    el.focus();
+    el.value = text;
+    el.dispatchEvent(new win.InputEvent('input', { bubbles: true, data: text }));
+    await tick(5);
+  }
+  async function enter(list) {
+    for (let i = 0; i < 20; i++) await type(i, list[i] ? String(list[i]) : '');
+    await settled();
+  }
+  const seen = (line) => line.reduce(([n, top], h) => (h > top ? [n + 1, h] : [n, top]), [0, 0])[0];
+  /** Does the city shown fit the clues on the page: 1 to 5 once in every row and column, and the right count seen from each side? */
+  function fits() {
+    const g = city().map(Number), c = clues().map((i) => Number(i.value) || 0);
+    const row = (r) => g.slice(r * 5, r * 5 + 5), col = (k) => [0, 1, 2, 3, 4].map((r) => g[r * 5 + k]);
+    const lines = [0, 1, 2, 3, 4].flatMap((i) => [row(i), col(i)]);
+    if (!lines.every((l) => [...l].sort().join('') === '12345')) return false;
+    return [0, 1, 2, 3, 4].every((i) =>
+      (!c[i] || seen(col(i)) === c[i]) && (!c[5 + i] || seen(row(i)) === c[5 + i]) &&
+      (!c[10 + i] || seen([...row(i)].reverse()) === c[10 + i]) && (!c[15 + i] || seen([...col(i)].reverse()) === c[15 + i]));
+  }
+  const PUZZLE = [4, 0, 0, 2, 0, 0, 0, 0, 2, 0, 2, 1, 0, 0, 4, 0, 4, 0, 0, 0];
+
+  /* ------------------------------------------------------------------ */
+
+  await load();
+
+  await section('First visit', async () => {
+    eq('twenty clue boxes round a 5 × 5 city', [clues().length, city().length], [20, 25]);
+    check('the city starts empty', city().every((b) => b === ''));
+    check('the first clue box is ready to type in', doc.activeElement === clues()[0]);
+    check('clue boxes bring up a number pad', clues().every((i) => i.inputMode === 'numeric'));
+    eq('the bar waits', bar(), 'waiting');
+    t.fitsPhone();
+  });
+
+  await section('Typing clues', async () => {
+    await type(0, '7');
+    eq('only 1 to 5 can be typed', clues()[0].value, '');
+    await type(0, '35');
+    eq('a second digit takes the place of the first', clues()[0].value, '5');
+    await type(0, '');
+    eq('clearing every clue sets the bar back', bar(), 'waiting');
+    await enter(PUZZLE);
+    eq('as soon as the clues are in, it solves', bar(), 'complete');
+    check('the city fits every clue', fits(), city().join(''));
+    check('each building shows its height', $$('.city div').every((b) => b.dataset.height === b.textContent));
+  });
+
+  await section('Clues that can\'t work', async () => {
+    await type(0, '1');
+    await type(15, '1');
+    await settled();
+    eq('a column seen as 1 from both ends: the bar turns red', bar(), 'invalid');
+    check('and the city empties', city().every((b) => b === ''));
+    await type(15, '');
+    await type(0, '4');
+    await settled();
+    eq('putting the clues back solves it again', bar(), 'complete');
+    check('and it still fits', fits());
+  });
+
+  await section('Random puzzles', async () => {
+    await load();
+    const puzzles = new Set();
+    for (let i = 0; i < 4; i++) {
+      await t.click($('#random'));
+      check(`puzzle ${i + 1}: clues fill in, the old city goes at once`, clues().some((c) => c.value) && city().every((b) => b === ''));
+      await settled();
+      check(`puzzle ${i + 1}: solved, and it fits`, bar() === 'complete' && fits(), city().join(''));
+      puzzles.add(clues().map((c) => c.value).join());
+    }
+    check('never the same one twice in a row', puzzles.size >= 3, puzzles.size);
+    await t.click($('#random'));
+    await t.click($('#random'));
+    await settled();
+    check('tapped twice quickly: only the newest answer shows', fits());
+    t.fitsPhone();
+  });
+
+  await section('A big screen', async () => {
+    await t.wide(1440, async () => {
+      const c = $('.city').getBoundingClientRect();
+      check('the city is square', Math.abs(c.width - c.height) < 3, `${c.width} × ${c.height}`);
+      const b = $('.board').getBoundingClientRect();
+      check('and the board is in the middle', Math.abs((b.left + b.right) / 2 - 720) < 40, `${b.left} ${b.right}`);
+    });
+  });
+});

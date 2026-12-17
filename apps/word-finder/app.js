@@ -16,128 +16,25 @@ let trie = null; // the word list as a flat trie (HLWords.compileTrie), once it 
 
 const MAX_WORDS = 100;
 
-function removeMatchedLetters(word, pattern, lettersToRemove) {
-  const match = pattern.exec(word);
-  const matchIndex = match.index;
-  const matchedPortion = match[0];
-  const chars = word.split("");
-  let searchStartIndex = 0;
-  for (let i = 0; i < lettersToRemove.length; i++) {
-    const letterToRemove = lettersToRemove[i];
-    const letterPosition = matchedPortion.indexOf(
-      letterToRemove,
-      searchStartIndex
-    );
-    if (letterPosition !== -1) {
-      const actualPosition = matchIndex + letterPosition;
-      if (chars[actualPosition] === letterToRemove) {
-        chars[actualPosition] = "";
-      }
-      searchStartIndex = letterPosition + 1;
-    }
-  }
-  const cleanChars = chars.join("").split("");
-  return cleanChars;
-}
-
 function displayWords() {
-  const clues = template.value;
-  const pattern = new RegExp(clues.replaceAll("?", "."));
-  const lettersToRemove = clues.replaceAll("?", "").split("");
   let len = parseInt(length.value, 10);
-  if (isNaN(len)) {
-    len = false;
-  }
-  const lenType = lengthType.find(({ checked }) => checked).value;
-  const letters = tray.value.split("");
-  const lettersType = trayType.find(({ checked }) => checked).value;
-  const words = [];
-  // Depth first, A to Z: each entry is a trie node and the letters that lead to it.
-  const stack = trie ? [[0, ""]] : [];
-  while (stack.length > 0) {
-    const [currentNode, prefix] = stack.pop();
-    if (
-      trie.end[currentNode] &&
-      pattern.test(prefix) &&
-      (!len ||
-        (lenType === "exact" && prefix.length === len) ||
-        (lenType === "min" && prefix.length >= len) ||
-        (lenType === "max" && prefix.length <= len))
-    ) {
-      if (letters.length) {
-        let sansClues = prefix.split("");
-        if (lettersToRemove.length) {
-          sansClues = removeMatchedLetters(prefix, pattern, lettersToRemove);
-        }
-        switch (lettersType) {
-          case "somere":
-            if (!sansClues.some((c) => !letters.includes(c))) {
-              words.push(prefix);
-            }
-            break;
-          case "someno":
-            let isValid = true;
-            let availableLetters = [...letters];
-            if (!sansClues.some((c) => !letters.includes(c))) {
-              for (let i = 0; i < sansClues.length; i++) {
-                const c = sansClues[i];
-                const index = availableLetters.indexOf(c);
-                if (index === -1) {
-                  isValid = false;
-                  break;
-                }
-                availableLetters.splice(index, 1);
-              }
-              if (isValid) {
-                words.push(prefix);
-              }
-            }
-            break;
-          case "allre":
-            if (
-              letters.every((c) => sansClues.includes(c)) &&
-              !sansClues.some((c) => !letters.includes(c))
-            ) {
-              words.push(prefix);
-            }
-            break;
-          case "allno":
-            if (
-              letters.every((c) => sansClues.includes(c)) &&
-              !letters.reduce((r, c) => r.replace(c, ""), sansClues.join(""))
-                .length
-            ) {
-              words.push(prefix);
-            }
-            break;
-          case "none":
-            if (!sansClues.some((c) => letters.includes(c))) {
-              words.push(prefix);
-            }
-            break;
-        }
-      } else {
-        words.push(prefix);
-      }
-    }
-    if (
-      words.length < MAX_WORDS &&
-      (!len || lenType === "min" || prefix.length <= len)
-    ) {
-      const children = [];
-      for (let c = trie.child[currentNode]; c >= 0; c = trie.next[c]) children.push(c);
-      for (let i = children.length - 1; i >= 0; i--) {
-        stack.push([children[i], prefix + String.fromCharCode(97 + trie.letter[children[i]])]);
-      }
-    }
-  }
+  if (isNaN(len)) len = 0;
+  // The search itself is in finder.js.
+  const { words, more } = WordFinder.find(trie, {
+    clues: template.value,
+    length: len,
+    lengthType: lengthType.find(({ checked }) => checked).value,
+    letters: tray.value,
+    lettersType: trayType.find(({ checked }) => checked).value,
+    max: MAX_WORDS,
+  });
   let markup = "";
   words.forEach((word) => {
     markup += `<div>${word}</div>`;
   });
   if (!words.length) {
     markup = '<p class="note">No words match.</p>';
-  } else if (words.length >= MAX_WORDS) {
+  } else if (more) {
     markup += `<p class="note">Showing the first ${MAX_WORDS}. Add clues to narrow the list.</p>`;
   }
   results.innerHTML = markup;

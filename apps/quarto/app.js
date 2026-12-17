@@ -71,6 +71,20 @@ function playerFor(state) {
   return state.selectedPiece ? (giver === 1 ? 2 : 1) : giver;
 }
 
+let thinking = 0; // which position the latest suggestion is for
+
+/** A saved step that makes sense: a 4 × 4 board of real pieces, each used once, and a piece to place that isn't on it. */
+function validStep(h) {
+  const s = h && h.state;
+  if (!s || !Array.isArray(s.board) || s.board.length !== 4) return false;
+  if (!s.board.every((row) => Array.isArray(row) && row.length === 4)) return false;
+  const placed = s.board.flat().filter((c) => c !== "e");
+  if (!placed.every((c) => allPieces.flat().includes(c)) || new Set(placed).size !== placed.length) return false;
+  if (s.selectedPiece === null || s.selectedPiece === undefined) return true;
+  const [r, c] = Array.isArray(s.selectedPiece) ? s.selectedPiece : [];
+  return Number.isInteger(r) && Number.isInteger(c) && r >= 0 && r < 4 && c >= 0 && c < 4 && !placed.includes(allPieces[r][c]);
+}
+
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "quartohelper",
@@ -210,8 +224,11 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
+    const token = ++thinking;
+    if (minnie.isGameOver({ state })) return; // won: nothing to suggest
     minnie.getScoredMoves(state, player).then((scoredMoves) => {
-      if (!scoredMoves.length) {
+      // The board may have changed while it was thinking.
+      if (token !== thinking || !scoredMoves.length) {
         return;
       }
       const [type, r, c] = scoredMoves[0].move;
@@ -224,7 +241,10 @@ new MinnieMax({
   },
   onReady: ({ minnie }) => {
     // Games saved by older versions named the giver for both steps of a turn.
-    minnie.history = minnie.history.map(({ state }) => ({ state, player: playerFor(state) }));
+    // A save from a broken copy: keep the steps that make sense, or start fresh.
+    const saved = Array.isArray(minnie.history) ? minnie.history.filter(validStep) : [];
+    minnie.history = (saved.length ? saved : [{ state: minnie.initialState }])
+      .map(({ state }) => ({ state: { ...state, selectedPiece: state.selectedPiece || null }, player: playerFor(state) }));
     board.forEach((row, r) => {
       Array.from(row.children).forEach((cell, c) => {
         cell.addEventListener("click", () => {
@@ -254,11 +274,11 @@ new MinnieMax({
           if (onBoard || minnie.isGameOver({ state })) {
             return;
           }
-          const { state: nextState, player: nextPlayer } = minnie.getNextState({
-            state,
-            player,
-            move: ["pool", r, c],
-          });
+          if (state.selectedPiece && state.selectedPiece[0] === r && state.selectedPiece[1] === c) return; // already this one
+          // A piece is already picked: this changes which one, and it's still the same player's turn.
+          const { state: nextState, player: nextPlayer } = state.selectedPiece
+            ? { state: { ...state, selectedPiece: [r, c] }, player }
+            : minnie.getNextState({ state, player, move: ["pool", r, c] });
           minnie.pushState(nextState, nextPlayer);
           minnie.onChange({ minnie });
         });

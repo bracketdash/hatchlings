@@ -4,7 +4,8 @@ Everything for testing that more than one app shares: the runner, the two test k
 
 | Path | What it is |
 | --- | --- |
-| `run.js` | Runs every Node test file: `tests/words`, `tests/logic`, then each `apps/*/tests`. `npm test` calls it. |
+| `run.js` | Runs every Node test file: `shared.test.js`, `tests/words`, `tests/logic`, then each `apps/*/tests`. `npm test` calls it. |
+| `shared.test.js` | Keeps the shared code current and in use; see below. |
 | `check.js` | `HLCheck`, the test helpers every Node test file uses: `check`, `eq`, `same`, `section`, and `done` for the "N passed, M failed" line. |
 | `smoke.js` | `HLSmoke`, the browser test kit: draws the test page, loads the app in a 375px frame like a phone, and drives it through its real controls. Needs `check.js` loaded first. |
 | `words/` | Tests for `words/words.js` and the packed lists |
@@ -19,13 +20,28 @@ npm test -- wordle quixo  only paths containing these words
 
 No packages to install. Each file also runs on its own from its folder, such as `node tests/solver.test.js` in an app's folder. `run.js` runs each file from the folder above its `tests/`, prints the file's last line, and fails if any file fails.
 
-The browser suites are `apps/<name>/tests/run.html` (Battleship, Boggle, Code Breaker, Code Maker, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku). Serve the repo over http, since browsers block the frame on `file://` pages:
+Every app has a browser suite at `apps/<name>/tests/run.html`. Serve the repo over http, since browsers block the frame on `file://` pages:
 
 ```
 python -m http.server
 ```
 
 then open, say, http://localhost:8000/apps/boggle/tests/run.html. The page shows every check and a summary ("All 47 checks passed"), and puts it in `window.testResults` too, for a script to read.
+
+To run them all at once, `node tools/suites.mjs` serves the repo, opens each suite in headless Chrome and prints one line per app (`node tools/suites.mjs boggle quarto` for just some). It needs Python and Chrome, like the thumbnail tool, and takes about a minute.
+
+## The shared-code check
+
+`shared.test.js` reads the repo rather than running an app. It fails when:
+
+- a file in `logic/` or a list in `words/data/` has no row in its README table, or a row's "Used by" doesn't name exactly the apps whose `index.html` loads it (apps are matched by the name in their `<h1>`);
+- a shared function isn't used anywhere in `tests/logic/` or `tests/words/`;
+- a page links to a `design/`, `logic/` or `words/` file that isn't there;
+- an app does by hand what a helper does: `localStorage` (use `HLStore`), `Math.random() *` (use `HLRandom.another`, `HLRandom.shuffle` or `HLDice.roll`), or its own `shuffle`, `permutations`, `neighbors`, dice outcomes, word tries or letter frequencies. A line that really must can end in `// shared-ok: why`;
+- an app has no browser suite, no Node tests (unless it's listed with a reason, as Dice Sandbox is), or a README that doesn't name each of its tests;
+- `logic/minnie-max.js` differs from `../minnie-max/minnie-max.js`, when that repo is checked out next door.
+
+When something moves into `logic/` or `words/` because apps were each writing it, add a rule to its list so the copies can't come back.
 
 ## A Node test file
 
