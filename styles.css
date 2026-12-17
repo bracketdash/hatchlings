@@ -142,6 +142,73 @@ button.category-toggle {
   padding-top: var(--hl-space-5);
 }
 
+/* ---------- the MinnieMax card ---------- */
+
+/* A small card under the MinnieMax Trainers, pointing developers to the engine.
+   Its frame and hover follow the app thumbnails; it steps aside while searching. */
+.minniemax-ad {
+  align-items: center;
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  box-shadow: var(--hl-shadow-sm);
+  color: var(--hl-ink);
+  display: flex;
+  gap: var(--hl-space-3);
+  margin-top: var(--hl-space-5);
+  padding: var(--hl-space-3) var(--hl-space-4) var(--hl-space-3) var(--hl-space-3);
+  text-decoration: none;
+  transition: border-color var(--hl-ease);
+}
+
+.minniemax-ad > img {
+  border-radius: var(--hl-radius);
+  flex: none;
+  height: 64px;
+  width: 64px;
+}
+
+.minniemax-ad-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.minniemax-ad-text > strong {
+  font-size: var(--hl-text-md);
+  font-weight: var(--hl-weight-bold);
+}
+
+.minniemax-ad-text > span {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+}
+
+/* An arrow drawn in CSS, like the section chevrons. */
+.minniemax-ad::after {
+  border-right: 2px solid var(--hl-muted);
+  border-top: 2px solid var(--hl-muted);
+  content: "";
+  flex: none;
+  height: 7px;
+  margin-right: 2px;
+  transform: rotate(45deg);
+  transition: border-color var(--hl-ease);
+  width: 7px;
+}
+
+.minniemax-ad:hover { border-color: var(--hl-line-strong); }
+.minniemax-ad:hover strong { color: var(--hl-accent); }
+.minniemax-ad:hover::after { border-color: var(--hl-accent); }
+.minniemax-ad:active { border-color: var(--hl-accent-line); }
+.minniemax-ad:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 3px; }
+
+.app-container:has(.search.has-query) .minniemax-ad {
+  display: none;
+}
+
 /* ---------- thumbnails ---------- */
 
 /* Each app has a light and a dark thumbnail; show the one that matches the theme.
@@ -183,6 +250,11 @@ button.category-toggle {
   .hl-apps {
     gap: var(--hl-space-6) var(--hl-space-5);
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .minniemax-ad {
+    margin-top: var(--hl-space-6);
+    max-width: 640px;
   }
 
   .category-toggle,
