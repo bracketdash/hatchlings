@@ -17,7 +17,7 @@ Code shared by the puzzle and strategy apps. Each file works in a page (as a pla
 - **`"minimax"`** (new in version 3): assumes both players play their best. Each player takes the move that is best for them, so a move is only as good as the opponent's best reply. Alpha-beta pruning skips lines that can't change the answer, and `getStateKey(state, player)` lets it remember positions it has already worked out. **Every Hatchlings duel game uses it.**
 - **`"average"`** (the default, and how versions 1 and 2 worked): ranks each move by the average score at the end of every line of play. Forgiving of a rough scorer, but it can rate a move that hands the opponent a win above a safe one.
 
-Matches between the two, with each app's own rules and scoring, from random openings with each side playing both colours. Draws in Quixo are games still going after 300 moves:
+Matches between the two, with each app's own rules and scoring, from random openings with each side playing both colors. Draws in Quixo are games still going after 300 moves:
 
 | App | Before (average) | Now (minimax) | Result | Time per move, before → now |
 | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Matches between the two, with each app's own rules and scoring, from random open
 
 Tic-Tac-Toe looks 9 moves ahead on 3 × 3, which sees every game to the end, so it plays perfectly.
 
-**Who moves next is whoever decides the next step.** Minimax maximises for the player asking and minimises for the other, by the player `getNextState` hands back. That's how extra turns work (Mancala), and why a game split into steps must name the player who really decides each one: in Quarto the giver hands the turn over, and the other player places the piece and then gives the next one.
+**Who moves next is whoever decides the next step.** Minimax maximizes for the player asking and minimizes for the other, by the player `getNextState` hands back. That's how extra turns work (Mancala), and why a game split into steps must name the player who really decides each one: in Quarto the giver hands the turn over, and the other player places the piece and then gives the next one.
 
 ## Using one
 

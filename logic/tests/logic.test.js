@@ -17,12 +17,12 @@ function check(name, fn) {
 
 /* ---------- codes ---------- */
 check("all right", () => assert.deepStrictEqual(HLCodes.score("abcd", "abcd"), [4, 0]));
-check("all colours, wrong places", () => assert.deepStrictEqual(HLCodes.score("abcd", "dcba"), [0, 4]));
+check("all colors, wrong places", () => assert.deepStrictEqual(HLCodes.score("abcd", "dcba"), [0, 4]));
 check("a repeat in the guess only scores once", () => assert.deepStrictEqual(HLCodes.score("aabb", "abcc"), [1, 1]));
 check("exact takes priority over near", () => assert.deepStrictEqual(HLCodes.score("aaab", "abbb"), [2, 0]));
 check("strings and arrays score the same", () =>
   assert.deepStrictEqual(HLCodes.score(["a", "a", "b", "c"], ["c", "a", "a", "d"]), HLCodes.score("aabc", "caad")));
-check("6 colours, 4 places: 1296 codes", () => {
+check("6 colors, 4 places: 1296 codes", () => {
   const all = HLCodes.allCodes("abcdef", 4);
   assert.strictEqual(all.length, 1296);
   assert.deepStrictEqual(all[0], ["a", "a", "a", "a"]);

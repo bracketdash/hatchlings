@@ -1,5 +1,5 @@
 /* Code Maker: only what's particular to this app.
-   The frame, controls and colours come from hatchlings.css. */
+   The frame, controls and colors come from hatchlings.css. */
 
 .tabs {
   margin-bottom: var(--hl-space-4);
@@ -126,7 +126,7 @@
   text-align: right;
 }
 
-/* A code drawn as a row of coloured digit tiles. */
+/* A code drawn as a row of colored digit tiles. */
 .code {
   display: inline-flex;
   gap: var(--tile-gap);
@@ -155,7 +155,7 @@
   box-shadow: inset 0 0 0 1px var(--hl-line);
 }
 
-/* Each digit has its own colour, like Mastermind's pegs. */
+/* Each digit has its own color, like Mastermind's pegs. */
 .d0 { background: var(--hl-piece-light); color: #353c44 !important; text-shadow: none !important; box-shadow: inset 0 0 0 1px var(--hl-line-strong), inset 0 -3px 0 rgb(0 0 0 / 0.1) !important; }
 .d1 { background: var(--hl-piece-red); }
 .d2 { background: var(--hl-piece-blue); }
@@ -167,7 +167,7 @@
 .d8 { background: var(--hl-piece-pink); }
 .d9 { background: var(--hl-piece-lime); color: #353c44 !important; text-shadow: none !important; }
 
-/* The pins: bulls red, cows white, always centred in the well. */
+/* The pins: bulls red, cows white, always centered in the well. */
 .pegs {
   align-content: center;
   background: var(--hl-surface-3);

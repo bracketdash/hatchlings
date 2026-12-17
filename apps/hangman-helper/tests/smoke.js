@@ -60,7 +60,7 @@
   await section("Typing a board", async () => {
     type("h?ll? w?rld");
     eq("capitals", $("textarea").value, "H?LL? W?RLD");
-    eq("letters on the board are greyed", ["h", "l", "w", "r", "d"].every((l) => box(l).classList.contains("on-board")), true);
+    eq("letters on the board are grayed", ["h", "l", "w", "r", "d"].every((l) => box(l).classList.contains("on-board")), true);
     eq("they get no odds", odds("h"), "-");
     eq("one letter is suggested", suggested().length, 1);
     eq("it's O (hello world)", suggested(), ["o"]);

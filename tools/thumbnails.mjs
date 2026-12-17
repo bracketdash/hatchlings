@@ -153,7 +153,7 @@ for (const [repo, name, setup] of APPS) {
   } catch (err) { console.log(`  ! ${name}: ${err.message}`); }
   for (const theme of ["light", "dark"]) {
     await evaluate(`document.documentElement.dataset.hlTheme = '${theme}'; window.scrollTo(0, 0); document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1`);
-    await sleep(1200); // let colour transitions finish
+    await sleep(1200); // let color transitions finish
     const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 444, height: 550, scale: 1 } });
     writeFileSync(join(OUT, theme === "light" ? `${name}.png` : `${name}-dark.png`), Buffer.from(shot.data, "base64"));
   }

@@ -320,7 +320,7 @@
    * best is null when no code fits. average is how many codes the best guess leaves on
    * average (only when the count is exact). Repeatable: the same game always gives the same advice.
    */
-  function analyse(configIn, clues = []) {
+  function analyze(configIn, clues = []) {
     const config = normalizeConfig(configIn);
     const mode = config.feedback;
     const rng = HLRandom.seeded(hashOf(JSON.stringify([config, clues.map((c) => [c.code, c.bulls, c.cows])])));
@@ -396,7 +396,7 @@
     DEFAULTS, FEEDBACK,
     normalizeConfig, digitCount, codeCount, configProblem, describe,
     parseCode, format, score, feedbackOptions, clueReady, fits,
-    candidates, allGuesses, patternGuesses, analyse, normalizeGame, rowClue,
+    candidates, allGuesses, patternGuesses, analyze, normalizeGame, rowClue,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.CodeBreaker = api;

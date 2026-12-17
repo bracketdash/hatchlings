@@ -126,7 +126,7 @@
           <a href="#principles">Principles</a>
           <a href="#in-context">In context</a>
           <h4>Foundations</h4>
-          <a href="#colour">Colour</a>
+          <a href="#color">Color</a>
           <a href="#type">Type</a>
           <a href="#space">Space &amp; shape</a>
           <h4>Components</h4>
@@ -148,13 +148,13 @@
           <!-- =========================================================== -->
           <section class="sp-intro sp-section" id="principles">
             <h1>Hatchlings design system <span class="hl-badge hl-badge--accent sp-version">v2</span></h1>
-            <p>One quiet, consistent look for the Hatchlings directory and every helper app it links to. The frame stays neutral so each game's board and pieces carry the colour.</p>
+            <p>One quiet, consistent look for the Hatchlings directory and every helper app it links to. The frame stays neutral so each game's board and pieces carry the color.</p>
             <p>Every app loads <code>hatchlings.css</code> from this folder, before its own stylesheet, and reaches for the pieces below. <a href="README.md">The guide</a> covers the details and each app's move.</p>
             <div class="sp-principles">
               <div class="sp-principle"><b>Familiar first</b><span>Fresh paint, same rooms. Layouts, controls and words stay where people expect them.</span></div>
-              <div class="sp-principle"><b>Neutral frame, colourful game</b><span>Greys for the page; colour for pieces and the one thing the app wants you to do.</span></div>
+              <div class="sp-principle"><b>Neutral frame, colorful game</b><span>Grays for the page; color for pieces and the one thing the app wants you to do.</span></div>
               <div class="sp-principle"><b>One accent, used sparingly</b><span>Steel blue means main action, suggestion, selection or focus. Nothing else.</span></div>
-              <div class="sp-principle"><b>Colour means the same everywhere</b><span>Green is right, amber is close, red is wrong, accent is "try this".</span></div>
+              <div class="sp-principle"><b>Color means the same everywhere</b><span>Green is right, amber is close, red is wrong, accent is "try this".</span></div>
               <div class="sp-principle"><b>Quiet until needed</b><span>Hints are small, extras fold away, status takes one line.</span></div>
               <div class="sp-principle"><b>Fits a phone, works by keyboard</b><span>352px column on a phone, scaled up on a computer. 34px controls, real buttons, one focus ring.</span></div>
             </div>
@@ -224,9 +224,9 @@
           <div class="sp-group">
             <p class="sp-eyebrow">Foundations</p>
 
-            <section class="sp-section" id="colour">
-              <h2>Colour</h2>
-              <p class="sp-desc">A cool slate scale for everything structural, one steel-blue accent, three meaning colours and a set of muted piece colours. Use the sun and moon button at the top right to see the dark set.</p>
+            <section class="sp-section" id="color">
+              <h2>Color</h2>
+              <p class="sp-desc">A cool slate scale for everything structural, one steel-blue accent, three meaning colors and a set of muted piece colors. Use the sun and moon button at the top right to see the dark set.</p>
               <h3>Neutrals</h3>
               <div class="sp-swatches" data-swatches="ink:Headings, tile letters|text:Body text|muted:Labels, hints|faint:Placeholders, used-up|line:Hairlines|line-strong:Control borders|surface:Page, buttons|surface-2:Sunken, hover|surface-3:Pressed, tracks|surface-4:Switch track"></div>
               <h3>Accent and frame</h3>
@@ -294,7 +294,7 @@
 
             <section class="sp-section" id="frame">
               <h2>Page frame</h2>
-              <p class="sp-desc">The slate header with the app's name, an optional way home, and the centred 352px column. Same class names as today. An app that needs an introduction gives it one <code>.hl-lead</code> line at the top of the column; help about a board goes under the board as <code>.hl-hint</code>.</p>
+              <p class="sp-desc">The slate header with the app's name, an optional way home, and the centered 352px column. Same class names as today. An app that needs an introduction gives it one <code>.hl-lead</code> line at the top of the column; help about a board goes under the board as <code>.hl-hint</code>.</p>
               <div class="sp-example">
                 <div class="sp-demo" style="padding: 0">
                   <div class="header"><a class="hl-home" href="#frame" aria-label="All Hatchlings"></a><h1>Quixo Helper</h1></div>
@@ -323,7 +323,7 @@
                     </div>
                   </div>
                 </div>
-                <p class="sp-caption">On a computer: the board in the first pane, the rest beside it, <code>--hl-gutter</code> apart and centred as a pair.</p>
+                <p class="sp-caption">On a computer: the board in the first pane, the rest beside it, <code>--hl-gutter</code> apart and centered as a pair.</p>
                 <details class="sp-code sp-code--static"><summary>Markup</summary><pre>&lt;div class="container hl-panes"&gt;
   &lt;div class="hl-pane"&gt; … the board … &lt;/div&gt;
   &lt;div class="hl-pane hl-pane--middle"&gt; … pieces, Think, buttons … &lt;/div&gt;
@@ -346,7 +346,7 @@
                 </div>
                 <div>
                   <span class="hl-label">Pane options</span>
-                  <p><code>.hl-pane--middle</code> centres a short pane on a tall board.</p>
+                  <p><code>.hl-pane--middle</code> centers a short pane on a tall board.</p>
                   <p><code>.hl-pane--sticky</code> keeps a pane in view while the other one scrolls.</p>
                   <p><code>--hl-pane-1</code> and <code>--hl-pane-2</code> let a pane grow up to that width when there's room. A pane never shrinks below the column.</p>
                   <p>Below 960px wide a pane disappears, so watch <code>:first-child</code> and <code>+</code> rules: they now see the pane's children.</p>
@@ -580,7 +580,7 @@
 
             <section class="sp-section" id="grids">
               <h2>Grids &amp; pieces</h2>
-              <p class="sp-desc">Number grids on a soft tray, and round pieces in the muted piece colours.</p>
+              <p class="sp-desc">Number grids on a soft tray, and round pieces in the muted piece colors.</p>
               <div class="sp-cols">
                 <div class="sp-example">
                   <div class="sp-demo">
@@ -650,7 +650,7 @@
     </main>
 
     <script>
-      // ---------- Specimen-only behaviour ----------
+      // ---------- Specimen-only behavior ----------
       const root = document.documentElement;
       const css = (name) => getComputedStyle(root).getPropertyValue("--hl-" + name).trim();
 
@@ -668,7 +668,7 @@
         `<code>space-${n} · ${css("space-" + n)}</code><div class="sp-bar" style="width: var(--hl-space-${n})"></div>`).join("");
 
       // The light / dark switch is the shared one in the header (hatchlings.js).
-      // The swatches print each colour's value, so redraw them whenever the theme changes.
+      // The swatches print each color's value, so redraw them whenever the theme changes.
       new MutationObserver(drawSwatches).observe(root, { attributes: true, attributeFilter: ["data-hl-theme"] });
       matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawSwatches);
       drawSwatches();

@@ -111,7 +111,7 @@
     check("moves on to the next empty box", doc.activeElement === tiles("L")[0]);
     type(doc.activeElement, "H");
     eq("capitals work too", app().state.guesses.L, "h");
-    check("your letters are not the solver's colour", !tiles("X")[0].classList.contains("solver"));
+    check("your letters are not the solver's color", !tiles("X")[0].classList.contains("solver"));
     type(tiles("M")[0], "i");
     eq("every M becomes I", tiles("M").map((i) => i.value), ["I", "I"]);
     type(tiles("M")[0], "IS");
@@ -198,7 +198,7 @@
     const n = app().answers.length;
     check("a short saying has a few answers", n > 1, n);
     check("they can be stepped through", !$("#answers").hidden);
-    check("labelled", /^Answer 1 of \d+ \(likeliest\)/.test($("#answer-label").textContent), $("#answer-label").textContent);
+    check("labeled", /^Answer 1 of \d+ \(likeliest\)/.test($("#answer-label").textContent), $("#answer-label").textContent);
     const first = shown();
     click($("#next"));
     check("next shows another", shown() !== first && /^Answer 2 of/.test($("#answer-label").textContent));

@@ -399,7 +399,7 @@
     const across = L.size / L.boxW, down = L.size / L.boxH;
     const v = down === 3 ? ["top", "middle", "bottom"][Math.floor(i / across)] : ["top", "bottom"][Math.floor(i / across)];
     const h = across === 3 ? ["left", "middle", "right"][i % across] : ["left", "right"][i % across];
-    return v === "middle" && h === "middle" ? "centre" : `${v}-${h}`;
+    return v === "middle" && h === "middle" ? "center" : `${v}-${h}`;
   }
 
   function unitName(L, u) {
@@ -491,7 +491,7 @@
    *   mode "solved"  every square filled, no clashes
    *   mode "hint"    the next step: hint, words, and the solution
    */
-  function analyse(state) {
+  function analyze(state) {
     const L = layout(state.size, state);
     const grid = state.grid;
     const filled = grid.filter(Boolean).length;
@@ -547,7 +547,7 @@
     SIZES, RANK,
     techniques: { hiddenSingle, nakedSingle, locked, nakedSubset, hiddenSubset, xwing },
     layout, emptyGrid, candidates, conflicts, solve, hint, logicSolve, generate,
-    cellName, unitName, explain, suspects, analyse, normalize, parse, digitsOf, popcount,
+    cellName, unitName, explain, suspects, analyze, normalize, parse, digitsOf, popcount,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Sudoku = api;

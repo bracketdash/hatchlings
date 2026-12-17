@@ -34,7 +34,7 @@ eq("an unknown size is 9 × 9", S.layout(7).size, 9);
 check("layouts are cached", S.layout(9, {}) === L9);
 eq("peers on a 9 × 9", L9.peers[0].length, 20);
 eq("a corner square sees its diagonal too", S.layout(9, { diagonal: true }).peers[0].length, 26);
-eq("the centre sees both diagonals", S.layout(9, { diagonal: true }).peers[40].length, 32);
+eq("the center sees both diagonals", S.layout(9, { diagonal: true }).peers[40].length, 32);
 {
   const L6 = S.layout(6);
   const boxes = L6.units.filter((u) => u.kind === "box");
@@ -231,7 +231,7 @@ eq("a number too big for the board", S.parse("5...............", 4), null);
 /* ---------- names ---------- */
 {
   const boxes = (L) => L.units.filter((u) => u.kind === "box").map((u) => S.unitName(L, L.units.indexOf(u)));
-  eq("9 × 9 box names", boxes(L9), ["the top-left box", "the top-middle box", "the top-right box", "the middle-left box", "the centre box",
+  eq("9 × 9 box names", boxes(L9), ["the top-left box", "the top-middle box", "the top-right box", "the middle-left box", "the center box",
     "the middle-right box", "the bottom-left box", "the bottom-middle box", "the bottom-right box"]);
   eq("6 × 6 box names", boxes(S.layout(6)), ["the top-left box", "the top-right box", "the middle-left box", "the middle-right box",
     "the bottom-left box", "the bottom-right box"]);
@@ -269,27 +269,27 @@ check("and stops where the techniques run out", !S.logicSolve(L9, HARD).solved &
 /* ---------- the advice ---------- */
 {
   const state = (grid, extra = {}) => ({ size: 9, diagonal: false, windows: false, grid, by: S.emptyGrid(L9), ...extra });
-  eq("an empty board", S.analyse(state(S.emptyGrid(L9))).mode, "empty");
+  eq("an empty board", S.analyze(state(S.emptyGrid(L9))).mode, "empty");
   const clash = EASY.slice();
   clash[2] = 5;
-  const a = S.analyse(state(clash));
+  const a = S.analyze(state(clash));
   eq("a clash", [a.mode, a.title], ["clash", "Two 5s in the top-left box"]);
   const wrong = EASY.slice();
   wrong[2] = 2;
-  const w = S.analyse(state(wrong));
+  const w = S.analyze(state(wrong));
   check("no answer, with the wrong square among the suspects", w.mode === "none" && w.suspects.includes(2) && w.suspects.length <= 6, w.suspects);
   const byHelper = S.emptyGrid(L9);
   byHelper[2] = 1;
   check("squares the helper filled aren't suspects", !S.suspects(L9, wrong, byHelper).includes(2));
-  eq("a few numbers in: more than one answer", S.analyse(state(EASY.map((v, i) => (i < 20 ? v : 0)))).mode, "open");
-  const h = S.analyse(state(EASY));
+  eq("a few numbers in: more than one answer", S.analyze(state(EASY.map((v, i) => (i < 20 ? v : 0)))).mode, "open");
+  const h = S.analyze(state(EASY));
   check("a hint", h.mode === "hint" && h.words.answer === "8 goes in row 1, column 6" && JSON.stringify(h.solution) === JSON.stringify(EASY_ANSWER), h.words);
-  eq("solved", S.analyse(state(EASY_ANSWER)).title, "Every row, column and box is complete.");
+  eq("solved", S.analyze(state(EASY_ANSWER)).title, "Every row, column and box is complete.");
   const X = S.solve(S.layout(9, { diagonal: true, windows: true }), S.emptyGrid(L9), { limit: 1 }).solution;
-  eq("solved with every rule", S.analyse(state(X, { diagonal: true, windows: true })).title,
+  eq("solved with every rule", S.analyze(state(X, { diagonal: true, windows: true })).title,
     "Every row, column, box, diagonal and shaded box is complete.");
   const t = Date.now();
-  S.analyse(state(HARD));
+  S.analyze(state(HARD));
   check("advice for a hard puzzle is quick", Date.now() - t < 500, Date.now() - t);
 }
 

@@ -129,7 +129,7 @@ function render(minnie) {
 
   let hint = hintText(state, player, over);
   if (live && showAllEl.checked && scores.some((s) => verdict(s, state).kind === "even")) {
-    hint += ` Unlabelled squares have no sure result within ${searchedTo} moves.`;
+    hint += ` Unlabeled squares have no sure result within ${searchedTo} moves.`;
   }
   hintEl.textContent = hint;
 

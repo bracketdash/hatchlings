@@ -73,7 +73,7 @@ const NAME = { 1: "win", 0: "draw", "-1": "lose" };
   eq("8 lines on 3 × 3", T.LINES[3].length, 8);
   eq("10 lines on 4 × 4", T.LINES[4].length, 10);
   eq("4 × 4 anti-diagonal", T.LINES[4][9], [3, 6, 9, 12]);
-  eq("moves come centre first", T.getMoves(T.initialState(3))[0], 4);
+  eq("moves come center first", T.getMoves(T.initialState(3))[0], 4);
   eq("all nine squares to start", T.getMoves(T.initialState(3)).length, 9);
 
   /* ---------- playing ---------- */
@@ -142,8 +142,8 @@ const NAME = { 1: "win", 0: "draw", "-1": "lose" };
   /* ---------- known results ---------- */
   check("classic: every opening draws", outcomes(await solve(".........")).every((o) => o === "draw"));
   const misere = await solve(".........", true);
-  eq("misère: the centre is the only opening that doesn't lose", misere.filter((m) => T.outcome(m.score, true) !== "lose").map((m) => m.move), [4]);
-  check("X wins after O answers the centre on an edge", T.outcome((await solve(B("...", "ox.", "...")))[0].score, true) === "win");
+  eq("misère: the center is the only opening that doesn't lose", misere.filter((m) => T.outcome(m.score, true) !== "lose").map((m) => m.move), [4]);
+  check("X wins after O answers the center on an edge", T.outcome((await solve(B("...", "ox.", "...")))[0].score, true) === "win");
   const fork = (await solve(B("x..", ".o.", "..x")))[0];
   check("O must take an edge against opposite corners", [1, 3, 5, 7].includes(fork.move) && T.outcome(fork.score, true) === "draw", fork);
   eq("takes a win in one", (await solve(B("xx.", "oo.", "...")))[0].move, 2);

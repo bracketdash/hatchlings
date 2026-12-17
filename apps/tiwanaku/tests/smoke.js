@@ -76,15 +76,15 @@
 
   await section('First visit', () => {
     check('Hatchlings header says Tiwanaku Solver', $('.header h1').textContent === 'Tiwanaku Solver' && doc.title === 'Tiwanaku Solver');
-    check('theme colour matches the header', $('meta[name="theme-color"]').content === win.getComputedStyle(doc.documentElement).getPropertyValue('--hl-header-bg').trim());
+    check('theme color matches the header', $('meta[name="theme-color"]').content === win.getComputedStyle(doc.documentElement).getPropertyValue('--hl-header-bg').trim());
     {
-      // The header colour comes from the shared stylesheet, light or dark.
+      // The header color comes from the shared stylesheet, light or dark.
       const probe = doc.createElement('i');
       probe.style.color = win.getComputedStyle(doc.documentElement).getPropertyValue('--hl-header-bg');
       doc.body.appendChild(probe);
       const want = win.getComputedStyle(probe).color;
       probe.remove();
-      check('header uses the Hatchlings header colour', !!want && win.getComputedStyle($('.header')).backgroundColor === want);
+      check('header uses the Hatchlings header color', !!want && win.getComputedStyle($('.header')).backgroundColor === want);
     }
     check('long board, every tile hidden', $$('.cell').length === 45 && $$('.cell.hidden').length === 45);
     check('Long is the chosen size', size('classic').getAttribute('aria-checked') === 'true' && size('short').getAttribute('aria-checked') === 'false');

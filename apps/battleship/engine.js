@@ -175,7 +175,7 @@
    *   ranked           unshot squares, most likely first
    *   hitsAfloat       hits that belong to a ship still afloat, as far as we can tell
    */
-  function analyse(game, options = {}) {
+  function analyze(game, options = {}) {
     const ships = FLEETS[game.fleet].ships;
     const status = fleetStatus(game);
     const afloat = status.filter((s) => !s.sunk);
@@ -291,8 +291,8 @@
     const ranked = [];
     for (let c = 0; c < CELLS; c++) if (!shotAt[c]) ranked.push(c);
     // Most likely first; on a tie, nearer the middle (which also keeps the advice steady).
-    const centre = (c) => Math.abs((c % SIZE) - 4.5) + Math.abs(Math.floor(c / SIZE) - 4.5);
-    ranked.sort((a, b) => odds[b] - odds[a] || centre(a) - centre(b) || a - b);
+    const center = (c) => Math.abs((c % SIZE) - 4.5) + Math.abs(Math.floor(c / SIZE) - 4.5);
+    ranked.sort((a, b) => odds[b] - odds[a] || center(a) - center(b) || a - b);
     const best = done || !ranked.length || odds[ranked[0]] <= 0 ? null : ranked[0];
     return { ok: true, odds, sunkCells, best, ranked, kept, afloat: afloat.map((s) => s.index), hitsAfloat, done };
   }
@@ -328,7 +328,7 @@
 
   const api = {
     SIZE, CELLS, COLS, FLEETS,
-    coord, placements, newGame, normalize, fleetStatus, mark, sinkChoices, analyse, randomLayout,
+    coord, placements, newGame, normalize, fleetStatus, mark, sinkChoices, analyze, randomLayout,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Battleship = api;

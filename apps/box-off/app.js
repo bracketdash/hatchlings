@@ -46,7 +46,7 @@ function getMoves(board) {
   return moves;
 }
 
-// Sixteen pegs of each colour, shuffled, so every colour pairs up and a clear board is possible.
+// Sixteen pegs of each color, shuffled, so every color pairs up and a clear board is possible.
 function newBoard(random = Math.random) {
   const pegs = shuffle(["r", "g", "b", "y"].flatMap((color) => new Array(16).fill(color)), random);
   return new Array(8).fill(null).map((_, r) => pegs.slice(r * 8, r * 8 + 8));

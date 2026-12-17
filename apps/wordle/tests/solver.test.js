@@ -26,19 +26,19 @@ function check(name, ok) {
     console.log("FAIL", name);
   }
 }
-const colours = (s) => s.split("").map((c) => ({ g: "green", y: "yellow", x: "gray" })[c]);
+const colors = (s) => s.split("").map((c) => ({ g: "green", y: "yellow", x: "gray" })[c]);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // feedback follows the game's rules for repeated letters.
-check("all green", same(feedback("crane", "crane"), colours("ggggg")));
-check("all gray", same(feedback("crane", "mouth"), colours("xxxxx")));
-check("plain yellow", same(feedback("crane", "react"), colours("yygxy")));
-check("extra copy in guess is gray", same(feedback("speed", "abide"), colours("xxyxy")));
-check("green claims the copy first", same(feedback("eerie", "crane"), colours("xxyxg")));
-check("two copies, both found", same(feedback("llama", "hello"), colours("yyxxx")));
-check("one copy, two in guess, second is gray", same(feedback("lolly", "world"), colours("xgxgx")));
-check("yellow then green of the same letter", same(feedback("babes", "abbey"), colours("yyggx")));
-check("three copies, answer has one", same(feedback("eerie", "theme"), colours("xxxxg").map((c, i) => (i === 0 ? "yellow" : c))));
+check("all green", same(feedback("crane", "crane"), colors("ggggg")));
+check("all gray", same(feedback("crane", "mouth"), colors("xxxxx")));
+check("plain yellow", same(feedback("crane", "react"), colors("yygxy")));
+check("extra copy in guess is gray", same(feedback("speed", "abide"), colors("xxyxy")));
+check("green claims the copy first", same(feedback("eerie", "crane"), colors("xxyxg")));
+check("two copies, both found", same(feedback("llama", "hello"), colors("yyxxx")));
+check("one copy, two in guess, second is gray", same(feedback("lolly", "world"), colors("xgxgx")));
+check("yellow then green of the same letter", same(feedback("babes", "abbey"), colors("yyggx")));
+check("three copies, answer has one", same(feedback("eerie", "theme"), colors("xxxxg").map((c, i) => (i === 0 ? "yellow" : c))));
 
 // The old solver wrongly demanded two A's here: A green in the first guess,
 // then a yellow A elsewhere in the second.
@@ -68,8 +68,8 @@ for (const answer of sample) {
   check(`solves ${answer} (${turns} guesses after crate)`, guess === answer);
 }
 
-// Nothing fits impossible colours.
-check("no word fits contradictory colours", nextBestGuess([["crane", colours("ggggg")], ["crane", colours("xxxxx")]]) === false);
+// Nothing fits impossible colors.
+check("no word fits contradictory colors", nextBestGuess([["crane", colors("ggggg")], ["crane", colors("xxxxx")]]) === false);
 
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

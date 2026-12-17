@@ -34,8 +34,8 @@ const TRIE = B.compileTrie(W.packed("enable"));
 eq("a typed letter", ["a", "B", " c ", "7", "", "xy"].map(B.cellValue), ["a", "b", "c", "", "", "y"]);
 eq("Q is the Qu cube", ["q", "Q", "qu", "QU", "aq"].map(B.cellValue), ["qu", "qu", "qu", "qu", "qu"]);
 eq("pasted text", B.splitCells("Quit q-i T"), ["qu", "i", "t", "qu", "i", "t"]);
-eq("corners, edges and the middle", [0, 1, 5].map((i) => B.neighbours(4)[i].length), [3, 5, 8]);
-eq("the 6 × 6 middle", B.neighbours(6)[14].sort((a, b) => a - b), [7, 8, 9, 13, 15, 19, 20, 21]);
+eq("corners, edges and the middle", [0, 1, 5].map((i) => B.neighbors(4)[i].length), [3, 5, 8]);
+eq("the 6 × 6 middle", B.neighbors(6)[14].sort((a, b) => a - b), [7, 8, 9, 13, 15, 19, 20, 21]);
 
 /* ---------- rolling ---------- */
 for (const size of [4, 5]) {
@@ -70,7 +70,7 @@ eq("6 × 6 pays more past 8 letters", ["scratchy", "scratches", "earthquake"].ma
 
 /** Can `word` be traced on the board? A plain search over the board, written apart from solve(). */
 function traceable(cells, size, word) {
-  const near = B.neighbours(size);
+  const near = B.neighbors(size);
   const used = new Set();
   const go = (cell, at) => {
     const piece = cells[cell];

@@ -75,7 +75,7 @@
       setTimeout(() => {
         if (mine !== token) return;
         const [cfg, clues] = JSON.parse(k);
-        cache.set(k, CB.analyse(cfg, clues.map(([code, bulls, cows]) => ({ code: code.split("").map(Number), bulls, cows }))));
+        cache.set(k, CB.analyze(cfg, clues.map(([code, bulls, cows]) => ({ code: code.split("").map(Number), bulls, cows }))));
         render();
         step();
       }, 0);
@@ -85,7 +85,7 @@
   /* ---------- setup ---------- */
 
   const FEEDBACK_HINTS = {
-    both: "Bulls: right digit, right place. Cows: right digit, wrong place. (Red and white pegs, in a colour game.)",
+    both: "Bulls: right digit, right place. Cows: right digit, wrong place. (Red and white pegs, in a color game.)",
     bulls: "Only how many digits are right and in the right place.",
     cows: "Only how many digits are right but in the wrong place.",
   };

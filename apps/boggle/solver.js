@@ -99,9 +99,9 @@
   }
 
   /** The cells that touch each cell, on a size × size board. */
-  const neighbourCache = {};
-  function neighbours(size) {
-    if (neighbourCache[size]) return neighbourCache[size];
+  const neighborCache = {};
+  function neighbors(size) {
+    if (neighborCache[size]) return neighborCache[size];
     const out = [];
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
@@ -115,7 +115,7 @@
         out.push(list);
       }
     }
-    return (neighbourCache[size] = out);
+    return (neighborCache[size] = out);
   }
 
   /** A shaken board: the real cubes for 4 × 4 and 5 × 5, letter frequencies for 6 × 6. */
@@ -154,7 +154,7 @@
   function solve(cells, size, trie, { min = SIZES[size] ? SIZES[size].min : 3 } = {}) {
     const n = size * size;
     if (!Array.isArray(cells) || cells.length !== n || cells.some((c) => !/^[a-z]{1,2}$/.test(c))) return [];
-    const near = neighbours(size);
+    const near = neighbors(size);
     const codes = cells.map((c) => [...c].map((ch) => ch.charCodeAt(0) - 97));
     const used = new Uint8Array(n);
     const path = [];
@@ -192,7 +192,7 @@
   /** Does `path` spell `word` on the board, following the rules? */
   function validPath(cells, size, word, path) {
     if (!path.length || new Set(path).size !== path.length) return false;
-    const near = neighbours(size);
+    const near = neighbors(size);
     for (let i = 1; i < path.length; i++) if (!near[path[i - 1]].includes(path[i])) return false;
     return path.map((i) => cells[i]).join("") === word;
   }
@@ -211,7 +211,7 @@
   }
 
   const api = {
-    LETTERS, DICE, SIZES, SORTS, compileTrie, step, has, cellValue, splitCells, neighbours,
+    LETTERS, DICE, SIZES, SORTS, compileTrie, step, has, cellValue, splitCells, neighbors,
     roll, points, solve, validPath, normalize,
   };
   root.Boggle = api;

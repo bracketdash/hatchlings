@@ -145,7 +145,7 @@ function validateCluesWithRange(clues, minValue, maxValue, sequenceLength) {
     const a = clues[i];
     const b = clues[i + 1];
     // Each step moves one square, so two numbers k apart can be at most k
-    // squares apart, and (like a chessboard) on the same colour only when k is even.
+    // squares apart, and (like a chessboard) on the same color only when k is even.
     const steps = b.value - a.value;
     const distance =
       Math.abs(row(a.index) - row(b.index)) + Math.abs(col(a.index) - col(b.index));
@@ -216,7 +216,7 @@ function handleClick() {
       return;
     }
     inputs.forEach((input, index) => {
-      // Numbers the solver found are shown in the accent colour.
+      // Numbers the solver found are shown in the accent color.
       input.classList.toggle("solved", isNaN(clues[index]));
       input.value = solution[index];
     });

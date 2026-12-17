@@ -28,7 +28,7 @@ const board = (...rows) => rows.map((r) => r.replace(/\./g, "e").split(""));
 const show = (b) => b.map((r) => r.join("").replace(/e/g, ".")).join("/");
 const play = (state, player, move) => game.getNextState({ state, player, move });
 
-// Placing boops neighbours one space away.
+// Placing boops neighbors one space away.
 {
   const state = { board: board("......", "......", "..t...", "......", "......", "......"), pieces: [8, 0, 7, 0] };
   const { state: s, player } = play(state, 1, [3, 3, "o"]);

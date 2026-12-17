@@ -32,7 +32,7 @@ rows.forEach((n, r) => {
 });
 check("43 squares", cells.length === 43 && labels.length === 43);
 
-// Each piece's shape, normalised, in all its turns and flips.
+// Each piece's shape, normalized, in all its turns and flips.
 const norm = (pts) => {
   const r0 = Math.min(...pts.map((p) => p[0]));
   const c0 = Math.min(...pts.map((p) => p[1]));

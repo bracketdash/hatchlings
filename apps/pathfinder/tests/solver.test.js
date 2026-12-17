@@ -89,12 +89,12 @@ check(`solves ${PUZZLES} random puzzles without the 1`, solved === PUZZLES, solv
 }
 
 {
-  // 1 and 36 in opposite corners: both on the same chessboard colour, so no path.
+  // 1 and 36 in opposite corners: both on the same chessboard color, so no path.
   const clues = new Array(36).fill(NaN);
   clues[0] = 1;
   clues[35] = 36;
   const t = Date.now();
-  check("same-colour ends are ruled out at once", solve(clues) === null && Date.now() - t < 200);
+  check("same-color ends are ruled out at once", solve(clues) === null && Date.now() - t < 200);
 }
 {
   const clues = new Array(36).fill(NaN);

@@ -33,13 +33,13 @@
   /**
    * SVG links between each pair of cells in a path: short bars across the gap,
    * so the lit cells read as one chain without covering any letter.
-   * `centre(i)` gives a cell's middle; `tile` is a cell's width.
+   * `center(i)` gives a cell's middle; `tile` is a cell's width.
    */
-  function links(path, centre, tile) {
+  function links(path, center, tile) {
     let out = "";
     for (let k = 1; k < path.length; k++) {
-      const [x1, y1] = centre(path[k - 1]);
-      const [x2, y2] = centre(path[k]);
+      const [x1, y1] = center(path[k - 1]);
+      const [x2, y2] = center(path[k]);
       const dx = x2 - x1, dy = y2 - y1;
       const len = Math.hypot(dx, dy);
       const trim = (dx && dy ? 0.56 : 0.4) * tile; // diagonals start out near the corner
@@ -287,15 +287,15 @@
     const n = state.size;
     const unit = 10;
     const on = new Set(path);
-    const centre = (i) => [(i % n) * unit + unit / 2, Math.floor(i / n) * unit + unit / 2];
+    const center = (i) => [(i % n) * unit + unit / 2, Math.floor(i / n) * unit + unit / 2];
     let svg = `<svg class="mini" viewBox="-0.5 -0.5 ${n * unit + 1} ${n * unit + 1}" aria-hidden="true">`;
     state.cells.forEach((cell, i) => {
-      const [x, y] = centre(i);
+      const [x, y] = center(i);
       svg += `<rect class="${on.has(i) ? "m-on" : "m-off"}${path[0] === i ? " m-start" : ""}" x="${x - 4.4}" y="${y - 4.4}" width="8.8" height="8.8" rx="1.6"/>`;
     });
-    svg += `<g class="m-links">${links(path, centre, 8.8)}</g>`;
+    svg += `<g class="m-links">${links(path, center, 8.8)}</g>`;
     state.cells.forEach((cell, i) => {
-      const [x, y] = centre(i);
+      const [x, y] = center(i);
       svg += `<text class="${on.has(i) ? "m-on" : "m-off"}" x="${x}" y="${y}">${show(cell)}</text>`;
     });
     return svg + "</svg>";

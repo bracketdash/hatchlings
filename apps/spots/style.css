@@ -1,5 +1,5 @@
 /* Spots Helper: only what's particular to this app.
-   The frame and colours come from hatchlings.css. */
+   The frame and colors come from hatchlings.css. */
 
 [hidden] { display: none !important; }
 
@@ -91,7 +91,7 @@ select { cursor: pointer; padding: 0 6px; }
 .flip[aria-pressed="true"] { background: var(--hl-surface-3); color: var(--hl-muted); }
 .slot.down select { background: var(--hl-surface-2); color: var(--hl-faint); text-decoration: line-through; }
 
-/* Each trick's colour, as a stripe down the left of its menu. */
+/* Each trick's color, as a stripe down the left of its menu. */
 .tricks select.red { border-left: 6px solid var(--hl-piece-red); }
 .tricks select.green { border-left: 6px solid var(--hl-piece-green); }
 .tricks select.blue { border-left: 6px solid var(--hl-piece-blue); }

@@ -20,7 +20,7 @@
 
   let state = S.normalize(null);
   let history = [];      // earlier states, for Undo
-  let analysis = null;   // S.analyse(state)
+  let analysis = null;   // S.analyze(state)
   let selected = 0;      // the square the number pad types into
 
   /* ---------- saving ---------- */
@@ -228,7 +228,7 @@
   }
 
   function update() {
-    analysis = S.analyse(state);
+    analysis = S.analyze(state);
     build();
     renderBoard();
     renderAdvice();

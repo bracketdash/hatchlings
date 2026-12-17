@@ -163,7 +163,7 @@
 
   /**
    * Where the board stands: { kind, text, solvable }.
-   * kind is the status bar colour: '' (waiting), 'complete' or 'invalid'.
+   * kind is the status bar color: '' (waiting), 'complete' or 'invalid'.
    */
   function status() {
     const b = state.board;

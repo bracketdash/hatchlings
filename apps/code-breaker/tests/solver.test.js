@@ -94,39 +94,39 @@ check("just bulls needs only bulls", CB.clueReady(clue("1122", 2, null), { ...MM
 
 /* ---------- suggestions ---------- */
 {
-  const first = CB.analyse(MM, []);
+  const first = CB.analyze(MM, []);
   check("Mastermind opens with a pair and two singles, or two pairs", /^(1123|1122)$/.test(CB.format(first.best)), CB.format(first.best));
-  eq("Bulls and Cows opens with four different digits", CB.format(CB.analyse(BC, []).best), "0123");
-  const one = CB.analyse(MM, [clue("1122", 4, 0)]);
+  eq("Bulls and Cows opens with four different digits", CB.format(CB.analyze(BC, []).best), "0123");
+  const one = CB.analyze(MM, [clue("1122", 4, 0)]);
   eq("one code left: that's the guess", [one.count, CB.format(one.best), one.bestFits, one.average], [1, "1122", true, 0]);
   // Find a game with just two codes left, by following the suggestions toward a secret.
   let twoClues = null;
   for (let s = 0; s < 1296 && !twoClues; s += 37) {
     const secret = CB.allGuesses(MM)[s], clues = [];
     for (let t = 0; t < 6; t++) {
-      const a = CB.analyse(MM, clues);
+      const a = CB.analyze(MM, clues);
       if (a.count === 2) { twoClues = clues.slice(); break; }
       if (a.count < 2) break;
       const sc = CB.score(a.best, secret);
       clues.push({ code: a.best, bulls: sc.bulls, cows: sc.cows });
     }
   }
-  const two = twoClues && CB.analyse(MM, twoClues);
+  const two = twoClues && CB.analyze(MM, twoClues);
   check("with two left, guess one of them", two && two.count === 2 && two.bestFits && two.codes.some((c) => CB.format(c) === CB.format(two.best)), two);
   const cowsOnly = { ...BC, feedback: "cows" };
   check("a guess that didn't win can't be the secret, even with no cows to tell",
     !CB.candidates(cowsOnly, [clue("0251", null, 0)]).codes.some((c) => CB.format(c) === "0251"));
-  const none = CB.analyse(MM, [clue("1111", 4, 0), clue("1111", 0, 0)]);
+  const none = CB.analyze(MM, [clue("1111", 4, 0), clue("1111", 0, 0)]);
   eq("nothing fits, nothing suggested", [none.count, none.best], [0, null]);
-  const mid = CB.analyse(MM, [clue("1122", 0, 1)]);
+  const mid = CB.analyze(MM, [clue("1122", 0, 1)]);
   check("the average is worked out", mid.exact && mid.average > 0 && mid.average < mid.count, mid.average);
-  const again = CB.analyse(MM, [clue("1122", 0, 1)]);
+  const again = CB.analyze(MM, [clue("1122", 0, 1)]);
   eq("the same game gives the same advice", CB.format(again.best), CB.format(mid.best));
   const strict = { ...MM, guessRepeats: false };
-  const s1 = CB.analyse(strict, [clue("1234", 0, 1)]);
+  const s1 = CB.analyze(strict, [clue("1234", 0, 1)]);
   check("suggestions follow the guess rules", !CB.parseCode(CB.format(s1.best), strict).problem, CB.format(s1.best));
   const loose = { ...BC, guessRepeats: true };
-  check("guesses may repeat even when the secret can't", CB.analyse(loose, [clue("0123", 0, 0)]).best.length === 4);
+  check("guesses may repeat even when the secret can't", CB.analyze(loose, [clue("0123", 0, 0)]).best.length === 4);
   check("patterns before any guess: 15 for four of six", CB.patternGuesses(MM).length === 15);
   check("and one when guesses can't repeat", CB.patternGuesses(BC).length === 1);
 }
@@ -136,7 +136,7 @@ const GAMES = Number(process.env.GAMES) || 8;
 function play(config, secret) {
   const clues = [];
   for (let turn = 1; turn <= 20; turn++) {
-    const a = CB.analyse(config, clues);
+    const a = CB.analyze(config, clues);
     if (!a.best) return { turns: turn, lost: true };
     const s = CB.score(a.best, secret);
     if (s.bulls === config.length) return { turns: turn };

@@ -1,5 +1,5 @@
 /* Terraforming Mars Tracker: only what's particular to this app.
-   The frame and colours come from hatchlings.css. */
+   The frame and colors come from hatchlings.css. */
 
 [hidden] { display: none !important; }
 button { touch-action: manipulation; }
@@ -131,7 +131,7 @@ select { cursor: pointer; padding: 0 6px; }
   position: relative;
 }
 
-/* Each resource's colour, as a bar beside its name. */
+/* Each resource's color, as a bar beside its name. */
 .resources .name::before { border-radius: 2px; content: ''; height: 100%; left: 0; position: absolute; top: 0; width: 4px; }
 .name.mc::before { background: var(--hl-piece-yellow); }
 .name.steel::before { background: #a0703f; }

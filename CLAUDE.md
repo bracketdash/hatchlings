@@ -20,18 +20,18 @@ The standards are written down in this repo. This file is the short version; the
 - `apps/<name>/` with `index.html`, `app.js`, `styles.css`, `README.md`, and usually a rules or solver file plus `tests/`.
 - In `<head>`, in this order: `../../design/hatchlings.css`, the app's `styles.css`, the one-line theme script (`dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"`), `../../design/hatchlings.js` with `defer`, and `<meta name="theme-color" content="#28343f">`. Copy the exact block from an existing app such as `apps/boggle/index.html`.
 - Frame: `main.app-container` > `.header` (with `<a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>` and the `<h1>`) > `.container`. The light / dark switch adds itself to the header.
-- Optional `<p class="hl-lead">` (one centred line saying what the app does) right under the header; help about the board goes under it as `.hl-hint`.
+- Optional `<p class="hl-lead">` (one centered line saying what the app does) right under the header; help about the board goes under it as `.hl-hint`.
 - Board plus panel: `.container.hl-panes` with two `.hl-pane`s (`--middle`, `--sticky` as needed). Below 960px the panes vanish (`display: contents`).
 - State is saved in `localStorage` under one key per app (for example `boggle`, `codemaker`).
 
 ## Design in brief
 
 - Phone first: a 352px column, never wider than the screen minus 24px, nothing spilling at 375px. From 720px the column scales with `--hl-zoom`; nothing for big screens applies below 720px.
-- Neutral slate frame, colourful game. One accent (`--hl-accent`), used only for the main action, the suggestion, the selection and focus.
-- Colour meanings: green (`--hl-success`) right or done, amber (`--hl-warning`) close, red (`--hl-danger`) wrong or remove, accent "the app suggests this". Pieces use the `--hl-piece-*` tokens. Never hard-code a colour the tokens cover.
-- Every control is a real `<button>`, `<input>` or `<select>`. At most one `.hl-btn--primary` per screen. Controls 34px tall (small 28px), rows and keys 44px. Symbols in small buttons (− + ×) are drawn as SVG, not typed. Nothing 1.5px or more off centre.
+- Neutral slate frame, colorful game. One accent (`--hl-accent`), used only for the main action, the suggestion, the selection and focus.
+- Color meanings: green (`--hl-success`) right or done, amber (`--hl-warning`) close, red (`--hl-danger`) wrong or remove, accent "the app suggests this". Pieces use the `--hl-piece-*` tokens. Never hard-code a color the tokens cover.
+- Every control is a real `<button>`, `<input>` or `<select>`. At most one `.hl-btn--primary` per screen. Controls 34px tall (small 28px), rows and keys 44px. Symbols in small buttons (− + ×) are drawn as SVG, not typed. Nothing 1.5px or more off center.
 - Use the `hl-` components (`.hl-segmented`, `.hl-switch`, `.hl-options`, `.hl-stepper`, `.hl-panel--advice` + `.hl-answer`, `.hl-status`, `.hl-results`, `.hl-tile`, `.hl-cell`, `.hl-keys`, `.hl-details` and so on) before writing new CSS. The app's own classes must not start with `hl-`.
-- Dark mode: every app supports it. Check the board's own colours in dark too.
+- Dark mode: every app supports it. Check the board's own colors in dark too.
 - Respect "reduce motion".
 
 ## Adding an app (the full list is in README.md)
@@ -59,7 +59,7 @@ This is Windows; the Bash tool is Git Bash (repo at `/m/Code/hatchlings`).
 
 ## Writing style
 
-- Plain, friendly, British-leaning English (colour, centre, grey). Short sentences. Docs say why, not only what.
+- Plain, friendly American English (color, center, gray). Short sentences. Docs say why, not only what.
 - In the UI: few words, no jargon. Hidden depth: the app shows one suggestion or answer, not its workings.
 - Commits: a sentence-case summary in the imperative ("Add Boggle Solver, and the ENABLE word list", "Code Breaker: keep the bulls and cows picked from the dropdowns"), then a wrapped paragraph or two on what changed for the person using it, then the Co-Authored-By line.
 - Ask before committing or pushing; a push to `main` goes live.

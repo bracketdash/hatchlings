@@ -4,7 +4,7 @@
  * Tiwanaku puzzle engine: board model, region detection, random puzzle
  * generator and a constraint solver. No DOM code lives here.
  *
- * Puzzle rules modelled:
+ * Puzzle rules modeled:
  *   - Orthogonally connected tiles of the same terrain form one region.
  *   - A region has 1..MAX_CROP tiles; a region of N tiles holds crops 1..N once each.
  *   - Two regions of the same terrain never touch, not even diagonally.
@@ -40,7 +40,7 @@ const Puzzle = (() => {
 
   const neighborCache = new Map();
 
-  /** Orthogonal and 8-way neighbour lists for every cell of a rows x cols grid. */
+  /** Orthogonal and 8-way neighbor lists for every cell of a rows x cols grid. */
   function neighbors(rows, cols) {
     const key = rows + 'x' + cols;
     let nb = neighborCache.get(key);
@@ -120,7 +120,7 @@ const Puzzle = (() => {
   /**
    * Connected same-terrain components of the revealed tiles.
    * id[i] is the region index of cell i (-1 if unrevealed).
-   * A region is `closed` when none of its orthogonal neighbours is unrevealed,
+   * A region is `closed` when none of its orthogonal neighbors is unrevealed,
    * i.e. it cannot grow any further.
    */
   function findRegions(b) {
@@ -191,7 +191,7 @@ const Puzzle = (() => {
     const rng = opts.rng || Math.random;
     let total = 0, result = null;
 
-    // Randomised depth-first runs with growing node limits ("restarts"): a bad
+    // Randomized depth-first runs with growing node limits ("restarts"): a bad
     // early guess is abandoned quickly instead of being searched exhaustively.
     for (let limit = 64; ; limit *= 2) {
       const runLimit = Math.min(limit, budget - total);
@@ -258,7 +258,7 @@ const Puzzle = (() => {
   function buildRegionsAndCrops(rows, cols, rng) {
     const n = rows * cols, { orth, around } = neighbors(rows, cols);
     const reg = new Array(n).fill(-1), crop = new Array(n).fill(0);
-    const sizeWeights = [1, 4, 8, 10, 10]; // sizes 1..5, favour big regions
+    const sizeWeights = [1, 4, 8, 10, 10]; // sizes 1..5, favor big regions
     let nodes = 0, regions = 0;
 
     const fits = (i, v) => around[i].every(j => crop[j] !== v);

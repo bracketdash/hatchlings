@@ -1,12 +1,12 @@
 /* Puzzle Calendar Solver: only what's particular to this app.
-   The frame and colours come from hatchlings.css. */
+   The frame and colors come from hatchlings.css. */
 
 .container {
   user-select: none;
 }
 
 /* The calendar board: a wooden tray of squares. The eight pieces lie on top,
-   each in its own colour; the two squares left showing are today's date. */
+   each in its own color; the two squares left showing are today's date. */
 .board {
   background: var(--hl-wood-edge);
   border-radius: var(--hl-radius-lg);
@@ -20,11 +20,11 @@
 }
 
 .row > div {
-  /* Where a square's neighbour isn't part of the same piece (the
-     top/right/bottom/left classes), a 2px band of the tray's colour runs along
+  /* Where a square's neighbor isn't part of the same piece (the
+     top/right/bottom/left classes), a 2px band of the tray's color runs along
      that side, leaving a groove; inside a piece there's none, so it reads as
      one shape. The bands are flat inset shadows, not borders: borders of two
-     colours meet on a slant and leave notches at the corners. */
+     colors meet on a slant and leave notches at the corners. */
   --piece: var(--hl-wood);
   --groove: var(--hl-wood-edge);
   --top: 0 0 transparent;

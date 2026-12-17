@@ -83,23 +83,23 @@ eq("an unknown fleet starts a new game", B.normalize({ fleet: "pirates", shots: 
 
 /* ---------- odds ---------- */
 {
-  const a = B.analyse(B.newGame(), { samples: 6000 });
+  const a = B.analyze(B.newGame(), { samples: 6000 });
   const sum = a.odds.reduce((s, x) => s + x, 0);
   check("an empty board has advice", a.ok && a.best !== null && !a.done);
   check("the odds add up to the fleet's 17 squares", near(sum, 17, 1e-6), sum);
   check("the middle beats the corner", a.odds[at("E5")] > a.odds[at("A1")] * 1.5, [a.odds[at("E5")], a.odds[at("A1")]]);
   check("the board is close to symmetric", near(a.odds[at("A1")], a.odds[at("J10")], 0.05) && near(a.odds[at("E5")], a.odds[at("F6")], 0.05));
   check("the best square is near the middle", Math.abs((a.best % 10) - 4.5) <= 2 && Math.abs(Math.floor(a.best / 10) - 4.5) <= 2, B.coord(a.best));
-  eq("the same board gives the same advice", B.analyse(B.newGame()).best, B.analyse(B.newGame()).best);
+  eq("the same board gives the same advice", B.analyze(B.newGame()).best, B.analyze(B.newGame()).best);
 }
 {
-  const a = B.analyse(game("classic", "E5 miss"));
+  const a = B.analyze(game("classic", "E5 miss"));
   eq("a miss is empty", a.odds[at("E5")], 0);
   check("and the advice never repeats a shot", a.best !== at("E5") && !a.ranked.includes(at("E5")));
 }
 {
   // A hit with nothing else known: the next shot goes beside it.
-  const a = B.analyse(game("classic", "E5 hit"));
+  const a = B.analyze(game("classic", "E5 hit"));
   const beside = ["E4", "E6", "D5", "F5"].map(at);
   check("after a hit, fire beside it", beside.includes(a.best), B.coord(a.best));
   check("the squares beside a hit are likely ships", beside.every((c) => a.odds[c] > 0.3), beside.map((c) => a.odds[c].toFixed(2)));
@@ -107,18 +107,18 @@ eq("an unknown fleet starts a new game", B.normalize({ fleet: "pirates", shots: 
 }
 {
   // Two hits in a column: keep going along the line.
-  const a = B.analyse(game("classic", "E5 hit", "E6 hit"));
+  const a = B.analyze(game("classic", "E5 hit", "E6 hit"));
   check("two hits in a line: carry on along it", [at("E4"), at("E7")].includes(a.best), B.coord(a.best));
   check("the line's ends beat its sides", a.odds[at("E4")] > a.odds[at("D5")] && a.odds[at("E7")] > a.odds[at("F6")]);
 }
 {
   // Blocked on one end: the other end is the place.
-  const a = B.analyse(game("classic", "E5 hit", "E6 hit", "E7 miss"));
+  const a = B.analyze(game("classic", "E5 hit", "E6 hit", "E7 miss"));
   eq("blocked at one end, try the other", B.coord(a.best), "E4");
 }
 {
   // A sunk destroyer: its squares are known, and the hunt starts over.
-  const a = B.analyse(game("classic", "E5 hit", "E6 sunk 4"));
+  const a = B.analyze(game("classic", "E5 hit", "E6 sunk 4"));
   eq("the sunk ship's squares are known", a.sunkCells.sort((x, y) => x - y), [at("E5"), at("E6")]);
   eq("no hits are left afloat", a.hitsAfloat, []);
   eq("four ships still to find", a.afloat, [0, 1, 2, 3]);
@@ -127,35 +127,35 @@ eq("an unknown fleet starts a new game", B.normalize({ fleet: "pirates", shots: 
 }
 {
   // Three hits in a row and the destroyer sunk at the end: the other hit belongs to another ship.
-  const a = B.analyse(game("classic", "E4 hit", "E5 hit", "E6 sunk 4"));
+  const a = B.analyze(game("classic", "E4 hit", "E5 hit", "E6 sunk 4"));
   eq("the destroyer is the last two", a.sunkCells.sort((x, y) => x - y), [at("E5"), at("E6")]);
   eq("so E4 is a ship still afloat", a.hitsAfloat, [at("E4")]);
   check("so fire around E4", ["E3", "D4", "F4"].map(at).includes(a.best), B.coord(a.best));
 }
 {
   // When ships can't touch, the squares around a sunk ship are empty.
-  const a = B.analyse(game("seabattle", "E5 hit", "E6 sunk 3"));
+  const a = B.analyze(game("seabattle", "E5 hit", "E6 sunk 3"));
   const around = ["D4", "E4", "F4", "D5", "F5", "D6", "F6", "D7", "E7", "F7"].map(at);
   check("no ship touches a sunk one", around.every((c) => a.odds[c] === 0), around.filter((c) => a.odds[c] > 0).map(B.coord));
   check("the ring is never suggested", !around.includes(a.best));
-  const touching = B.analyse(B.mark(game("seabattle", "E5 hit", "E6 sunk 3"), 0, "miss"));
-  check("and a game that allows touching doesn't rule them out", B.analyse({ ...game("seabattle", "E5 hit", "E6 sunk 3"), touch: true }).odds[at("E7")] > 0 && touching.ok);
+  const touching = B.analyze(B.mark(game("seabattle", "E5 hit", "E6 sunk 3"), 0, "miss"));
+  check("and a game that allows touching doesn't rule them out", B.analyze({ ...game("seabattle", "E5 hit", "E6 sunk 3"), touch: true }).odds[at("E7")] > 0 && touching.ok);
 }
 {
-  // Diagonal neighbours of a hit can't hold a ship when ships don't touch.
-  const a = B.analyse(game("seabattle", "E5 hit"));
+  // Diagonal neighbors of a hit can't hold a ship when ships don't touch.
+  const a = B.analyze(game("seabattle", "E5 hit"));
   check("no touching: a hit's corners are empty", ["D4", "F4", "D6", "F6"].map(at).every((c) => a.odds[c] === 0));
 }
 
 /* ---------- impossible boards ---------- */
 {
   const boxed = game("classic", "E5 hit", "E4 miss", "E6 miss", "D5 miss", "F5 miss");
-  const a = B.analyse(boxed);
+  const a = B.analyze(boxed);
   check("a hit boxed in by misses fits no ship", !a.ok && a.best === null);
-  check("not in sea battle either, unless it was sunk", !B.analyse({ ...boxed, fleet: "seabattle", touch: false }).ok);
-  check("a one sunk there is fine", B.analyse(B.mark({ ...boxed, fleet: "seabattle", touch: false }, at("E5"), 6)).ok);
-  check("two hits boxed in, not sunk, can't be the destroyer", !B.analyse(game("classic", "A1 hit", "A2 hit", "A3 miss", "B1 miss", "B2 miss")).ok);
-  check("a sinking shot with no ship that fits", !B.analyse(game("classic", "E5 sunk 0")).ok);
+  check("not in sea battle either, unless it was sunk", !B.analyze({ ...boxed, fleet: "seabattle", touch: false }).ok);
+  check("a one sunk there is fine", B.analyze(B.mark({ ...boxed, fleet: "seabattle", touch: false }, at("E5"), 6)).ok);
+  check("two hits boxed in, not sunk, can't be the destroyer", !B.analyze(game("classic", "A1 hit", "A2 hit", "A3 miss", "B1 miss", "B2 miss")).ok);
+  check("a sinking shot with no ship that fits", !B.analyze(game("classic", "E5 sunk 0")).ok);
 }
 
 /* ---------- the end ---------- */
@@ -164,7 +164,7 @@ eq("an unknown fleet starts a new game", B.normalize({ fleet: "pirates", shots: 
     "A3 hit", "B3 sunk 3", "D3 hit", "E3 sunk 4", "G3 hit", "H3 sunk 5",
     "A5 hit", "B5 hit", "C5 sunk 1", "E5 hit", "F5 hit", "G5 sunk 2",
     "A7 hit", "B7 hit", "C7 hit", "D7 sunk 0");
-  const a = B.analyse(g);
+  const a = B.analyze(g);
   check("every ship sunk: done", a.ok && a.done && a.best === null, { ok: a.ok, done: a.done });
 }
 
@@ -176,7 +176,7 @@ function play(fleet, rng, samples) {
   const left = layout.map((cells) => cells.length);
   let g = B.newGame(fleet);
   for (let shot = 0; shot < 100; shot++) {
-    const a = B.analyse(g, { samples });
+    const a = B.analyze(g, { samples });
     if (!a.ok) return { error: "no layout fits", shots: g.shots };
     if (a.done) return { shots: g.shots.length };
     if (g.shots.some((s) => s.cell === a.best)) return { error: "repeated a shot" };
@@ -204,7 +204,7 @@ function play(fleet, rng, samples) {
   const sea = play("seabattle", rng, 1000);
   check("a sea battle game ends too", !sea.error && sea.shots < 100, sea);
   const t = performance.now();
-  B.analyse(game("classic", "E5 hit", "C3 miss", "H8 miss"));
+  B.analyze(game("classic", "E5 hit", "C3 miss", "H8 miss"));
   const ms = performance.now() - t;
   check("advice takes well under a second", ms < 1000, Math.round(ms));
 }

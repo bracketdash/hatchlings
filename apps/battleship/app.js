@@ -224,7 +224,7 @@
     // Let the marks show before the odds are worked out.
     setTimeout(() => {
       if (mine !== token) return;
-      analysis = B.analyse(game, { budgetMs: 400 });
+      analysis = B.analyze(game, { budgetMs: 400 });
       render();
     }, 0);
   }

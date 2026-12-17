@@ -1,7 +1,7 @@
 // The answer list, shared from words/ (loaded before this file).
 const words = HLWords.list("wordle");
 
-// The colours Wordle shows for `guess` when the answer is `answer`. Greens are
+// The colors Wordle shows for `guess` when the answer is `answer`. Greens are
 // marked first; each other letter turns yellow only while the answer still has
 // an unclaimed copy of it, so repeated letters come out the way the game does them.
 function feedback(guess, answer) {
@@ -24,7 +24,7 @@ function feedback(guess, answer) {
 }
 
 // A word could still be the answer if every guess so far would have got
-// exactly the colours the game gave it.
+// exactly the colors the game gave it.
 function fitsHistory(word, history) {
   return history.every(([guess, colors]) =>
     feedback(guess, word).every((color, i) => color === colors[i])

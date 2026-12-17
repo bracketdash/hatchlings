@@ -1,5 +1,5 @@
 /* Sudoku Solver: only what's particular to this app.
-   The frame, controls and colours come from hatchlings.css. */
+   The frame, controls and colors come from hatchlings.css. */
 
 .lead {
   margin-bottom: var(--hl-space-3);
@@ -45,7 +45,7 @@
 .cell.in-window { background: color-mix(in srgb, var(--hl-warning) 22%, var(--tint)); }
 .cell.on-diagonal.in-window { background: color-mix(in srgb, var(--hl-warning) 18%, color-mix(in srgb, var(--hl-piece-purple) 22%, var(--tint))); }
 
-/* Numbers from the puzzle (or typed in) sit on grey; the helper's are in accent type. */
+/* Numbers from the puzzle (or typed in) sit on gray; the helper's are in accent type. */
 .cell.is-given {
   background: var(--hl-surface-3);
   border-color: var(--hl-surface-3);
@@ -87,7 +87,7 @@
   z-index: 1;
 }
 
-/* The hinted number, pencilled faintly into its square until it's filled in. */
+/* The hinted number, penciled faintly into its square until it's filled in. */
 .ghost {
   color: var(--hl-accent);
   opacity: 0.6;

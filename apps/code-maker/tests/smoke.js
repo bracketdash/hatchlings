@@ -204,7 +204,7 @@
     check('the next guess sits beside the guesses', next.left > hist.right, `${next.left} ${hist.right}`);
     click($('#tab-setup'));
     const setup = $('#setup').getBoundingClientRect();
-    check('the setup sits alone, centred', $('#next').hidden && Math.abs(mid($('#setup')) - win.innerWidth / 2) < 40, `${setup.left} ${setup.right} ${win.innerWidth}`);
+    check('the setup sits alone, centered', $('#next').hidden && Math.abs(mid($('#setup')) - win.innerWidth / 2) < 40, `${setup.left} ${setup.right} ${win.innerWidth}`);
     frame.style.width = '';
   });
 

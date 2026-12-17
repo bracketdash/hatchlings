@@ -264,7 +264,7 @@
     click($('#tab-setup'));
     await settle();
     const setup = $('#setup').getBoundingClientRect();
-    check('the setup sits alone, centred', $('#next').hidden && Math.abs((setup.left + setup.right) / 2 - win.innerWidth / 2) < 40, `${setup.left} ${setup.right} ${win.innerWidth}`);
+    check('the setup sits alone, centered', $('#next').hidden && Math.abs((setup.left + setup.right) / 2 - win.innerWidth / 2) < 40, `${setup.left} ${setup.right} ${win.innerWidth}`);
     frame.style.width = '';
   });
 

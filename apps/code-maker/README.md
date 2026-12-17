@@ -5,7 +5,7 @@ Crack a secret code, Mastermind-style, against a code-maker that never actually 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/code-maker/
 2. On the **Setup** tab, choose the game, with the same choices as [Code Breaker](../code-breaker/):
    - **Code length**: 2 to 8.
-   - **Each digit**: from 0 or 1, up to any digit from 1 to 9. Each digit has its own colour, like Mastermind's pegs.
+   - **Each digit**: from 0 or 1, up to any digit from 1 to 9. Each digit has its own color, like Mastermind's pegs.
    - **Secret code may have repeats** and **Guesses may have repeats**.
    - **Feedback after each guess**: bulls and cows (red and white pins), just bulls, or just cows.
 3. Tap **Start playing**. Tap or type a guess, then **Submit** it (or press Enter).

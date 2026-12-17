@@ -1,11 +1,11 @@
 # Code Breaker
 
-A helper for any guess-the-secret-code game: Mastermind-style colour pegs, Bulls and Cows, Bagels (Pico Fermi) and the like.
+A helper for any guess-the-secret-code game: Mastermind-style color pegs, Bulls and Cows, Bagels (Pico Fermi) and the like.
 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/code-breaker/
 2. On the **Setup** tab, tell it how your game works:
    - **Code length**: 2 to 8.
-   - **Each digit**: from 0 or 1, up to any digit from 1 to 9. For a colour game, number the colours.
+   - **Each digit**: from 0 or 1, up to any digit from 1 to 9. For a color game, number the colors.
    - **Secret code may have repeats** and **Guesses may have repeats**.
    - **Feedback after each guess**: bulls and cows (right place, and right digit in the wrong place, like red and white pegs), just bulls, or just cows.
 3. Tap **Start breaking**. The **Solver** tab shows the best next guess.

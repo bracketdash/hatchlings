@@ -160,11 +160,11 @@
 
   await section('Tricks', async () => {
     onlyTricks('howl', 'walk', 'run', 'rollover', 'fetch', 'stay');
-    check('each trick has its colour', $(trick(0)).classList.contains('red') && $(trick(5)).classList.contains('green'));
+    check('each trick has its color', $(trick(0)).classList.contains('red') && $(trick(5)).classList.contains('green'));
     check('hovering a trick shows its text', $(trick(5)).title === win.Spots.TRICK.stay.text);
     flip(1);
     check('the button flips a trick face down', st().down[1] === true && $(`.flip[data-trick="1"]`).textContent === 'Down');
-    check('a face-down trick is greyed out', $$('.slot')[1].classList.contains('down'));
+    check('a face-down trick is grayed out', $$('.slot')[1].classList.contains('down'));
     check('focus stays on the button', doc.activeElement === $('.flip[data-trick="1"]'));
     check('the button says what it shows', $('.flip[data-trick="1"]').getAttribute('aria-label') === 'Walk is face down');
     flip(1);
@@ -203,7 +203,7 @@
 
   await section('Best move card', async () => {
     check('says Best move', $('#best .label').textContent === 'Best move');
-    check('has the trick colour', /\b(red|green|blue|yellow|purple|score)\b/.test($('#best .chip').className));
+    check('has the trick color', /\b(red|green|blue|yellow|purple|score)\b/.test($('#best .chip').className));
     check('shows the odds in words', /fills|treats|bust|scores|banks|no change/.test($('#best .stats').textContent), $('#best .stats').textContent);
     check('gives at least one tip', tips().length >= 1);
     check('message names the same move', msg() === `Best move: ${bestName()}.`);

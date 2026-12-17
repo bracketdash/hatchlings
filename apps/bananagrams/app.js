@@ -128,7 +128,7 @@ function render() {
   );
 }
 
-/** Colour the status line to match what the solver is doing. */
+/** Color the status line to match what the solver is doing. */
 function setMessageState(state) {
   messageBox.className = "message hl-status " + state;
   // Room is held for the growing board only while the search runs, so the
@@ -168,7 +168,7 @@ solveButton.addEventListener("click", solveBoard);
 window.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape" && job && !job.stopped) {
     job.stopped = true;
-    messageBox.textContent = "Cancelling...";
+    messageBox.textContent = "Canceling...";
     setMessageState("is-quiet");
     queueRender();
   }

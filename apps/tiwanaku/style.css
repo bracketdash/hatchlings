@@ -1,5 +1,5 @@
 /* Tiwanaku Solver: only what's particular to this app.
-   The frame and colours come from hatchlings.css; the board keeps the game's own colours. */
+   The frame and colors come from hatchlings.css; the board keeps the game's own colors. */
 
 [hidden] { display: none !important; }
 
@@ -49,7 +49,7 @@ h2 { margin: var(--hl-space-5) 0 var(--hl-space-2); }
 .ticon.q { position: static; width: 36%; height: 36%; color: rgba(255, 255, 255, .22); }
 .cell:has(.token) .ticon, .cell:has(.pencil) .ticon { width: 24%; height: 24%; color: rgba(255, 255, 255, .45); }
 
-/* Crop token: the plant picture in a white disc ringed in the crop's colour,
+/* Crop token: the plant picture in a white disc ringed in the crop's color,
    with the crop's level on a small badge (the number the puzzle logic uses). */
 .token {
   --tok: #555;
@@ -82,7 +82,7 @@ h2 { margin: var(--hl-space-5) 0 var(--hl-space-2); }
 }
 .cell.light.sure .pencil span { border-color: #7a5600; color: #5a3f00; background: rgba(255, 255, 255, .35); }
 
-/* Possible terrains on a hidden tile: a 2 x 2 key of the terrain colours
+/* Possible terrains on a hidden tile: a 2 x 2 key of the terrain colors
    (Grass, Rock / Dirt, Sand), with the ruled-out ones left empty. */
 .tmarks {
   position: absolute; inset: 16%; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 10%;

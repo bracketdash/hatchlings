@@ -1,5 +1,5 @@
 /* Battleship Helper: only what's particular to this app.
-   The frame, controls and colours come from hatchlings.css. */
+   The frame, controls and colors come from hatchlings.css. */
 
 .lead {
   margin-bottom: var(--hl-space-3);
@@ -73,7 +73,7 @@
   pointer-events: none;
 }
 
-/* A miss: a small grey peg in open water. */
+/* A miss: a small gray peg in open water. */
 .cell.miss {
   background: var(--hl-surface-2);
   border-color: var(--hl-line);

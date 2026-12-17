@@ -158,7 +158,7 @@ for (const setup of SETUPS) {
     const clues = [];
     let won = false, t = 0;
     for (; t < 15 && !won; t++) {
-      const r = CM.respond(c, clues, CB.analyse(c, clues).best);
+      const r = CM.respond(c, clues, CB.analyze(c, clues).best);
       clues.push(r.clue);
       won = r.win;
     }

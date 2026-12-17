@@ -118,7 +118,7 @@
     check('the puzzle is in', grid() === S().parse(EASY, 9).join(''));
     check('a hint', answer() === '8 goes in row 1, column 6', answer());
     check('and why', why() === "It's the only square in the top-middle box where an 8 can go.", why());
-    check('the square is ringed, with the number pencilled in', cell(5).classList.contains('is-suggested') && cell(5).textContent === '8');
+    check('the square is ringed, with the number penciled in', cell(5).classList.contains('is-suggested') && cell(5).textContent === '8');
     check('the box it is about is shaded', [3, 4, 12, 13, 14, 21, 22, 23].every(c => cell(c).classList.contains('zone')) && !cell(5).classList.contains('zone'));
     check('the buttons say what they do', $('#fill').textContent === 'Fill in the 8' && !$('#actions').hidden);
     await paste('1.2.\n....\n....\n....');

@@ -17,10 +17,10 @@ No build step, no npm. `hatchlings.css` is plain CSS with custom properties, and
 
 Before this design system, each app lived in its own repository. Every one was a single page of plain HTML, CSS and JS built from the same starting point:
 
-- A **blue header bar** (`#369`), with the app's name centred in 24px white type.
-- A **narrow centred column**, 352px wide. Some used 347, 350, 354 or 360. Some shrank on phones, others didn't.
+- A **blue header bar** (`#369`), with the app's name centered in 24px white type.
+- A **narrow centered column**, 352px wide. Some used 347, 350, 354 or 360. Some shrank on phones, others didn't.
 - The **Helvetica / Arial** font stack, usually at 14px, 16px, 18px, 20px or 24px.
-- **Grey buttons** (`#e5e5e5` with a `#bbb` border, 3–6px corners), sometimes with a blue main button.
+- **Gray buttons** (`#e5e5e5` with a `#bbb` border, 3–6px corners), sometimes with a blue main button.
 - **Boards and tiles** that made up most of each screen: letter boxes, number grids, pegs, dice and pieces.
 
 What the apps were going for was clear and worth keeping:
@@ -35,33 +35,33 @@ What had drifted:
 - **Blue everywhere.** The header, main buttons, link text, selection, suggestions, focus rings, thinking orbs and thumbnail borders were all the same `#369` family. Nothing stood out because everything did.
 - **Buttons didn't match.** Heights ran from 24 to 40px, corners from 3 to 6px, and some buttons were `<div>`s with no keyboard support.
 - **Three greens for "good"** (`#0b0`, `#080`, Wordle's `#538d4e`) and several reds (`#911`, `#c33`, `#e74c3c`).
-- **Piece colours straight from a flat-UI palette** (`#e74c3c`, `#3498db`, `#2ecc71`, `#f1c40f` ...), which fought each other on white.
-- **Labels were styled differently in each app:** italic grey in some, bold blue in others, plain `<h2>` in the rest.
+- **Piece colors straight from a flat-UI palette** (`#e74c3c`, `#3498db`, `#2ecc71`, `#f1c40f` ...), which fought each other on white.
+- **Labels were styled differently in each app:** italic gray in some, bold blue in others, plain `<h2>` in the rest.
 - **Some layouts broke on phones,** because only some containers had `max-width: calc(100% - 16px)`.
 
 ## What changed in v2, and why
 
-v1 standardised what was already there. v2 is a finishing pass, aimed at making the apps feel complete and ready for people who've never seen them, without changing how anything works.
+v1 standardized what was already there. v2 is a finishing pass, aimed at making the apps feel complete and ready for people who've never seen them, without changing how anything works.
 
 | Area | v1 | v2 | Why |
 | --- | --- | --- | --- |
-| Greys | Mixed cool greys | One slate scale, ink to page | Every grey belongs to the same family, so borders, hints and panels never look slightly off. |
-| Buttons | Grey face | White face, hairline border, faint shadow, medium weight | Grey buttons look disabled next to white boards; white ones look clickable and quieter. |
+| Grays | Mixed cool grays | One slate scale, ink to page | Every gray belongs to the same family, so borders, hints and panels never look slightly off. |
+| Buttons | Gray face | White face, hairline border, faint shadow, medium weight | Gray buttons look disabled next to white boards; white ones look clickable and quieter. |
 | Main button | Accent with a darker border | Solid accent, semibold; hover darkens | Clearer as "the" action, with no outline fighting the fill. |
 | Control height | 32px | 34px (small 28px); rows and keys 44px | Easier to hit with a thumb, and still fits the 352px column. |
 | Corners | 4 / 6 / 10 / 18 | 5 / 8 / 12 | One family: tiles, then controls and thumbnails, then panels. Slightly softer than v1 without going bubbly. |
 | Header | 48px, title 24 / regular | 52px, title 22 / medium, darker slate | A smaller, firmer title looks deliberate rather than default. |
-| Group labels | 13px grey semibold | 12px grey caps, letter-spaced | Clearly a label rather than body text, and takes less room. |
+| Group labels | 13px gray semibold | 12px gray caps, letter-spaced | Clearly a label rather than body text, and takes less room. |
 | Focus | Outline only | Outline on buttons; soft accent ring on fields | Typing fields show focus the way people expect from good forms. |
 | Selects | Each browser's own arrow | One flat chevron | Looks the same on every phone and computer. |
 | Segmented | Bordered box | Sunken track with a raised white thumb | The familiar phone-settings look, so it reads as a switch between options. |
-| Chips | Colour only when chosen | Colour plus a small tick | The chosen state doesn't rely on colour alone. |
-| Status | Plain text states | Spinner while busy, tick when done | State is visible at a glance, again not by colour alone. |
+| Chips | Color only when chosen | Color plus a small tick | The chosen state doesn't rely on color alone. |
+| Status | Plain text states | Spinner while busy, tick when done | State is visible at a glance, again not by color alone. |
 | Panels | Border and shadow | Border only; the advice panel is a soft accent fill | Flatter and calmer; the suggestion stands out by tint, not by shadow. |
-| Notices | Coloured edge | Coloured edge on a matching soft fill | Easier to spot in a busy screen. |
+| Notices | Colored edge | Colored edge on a matching soft fill | Easier to spot in a busy screen. |
 | Disclosures | ▸ triangle at left | Chevron at right, 44px tap row | Matches what people know from phone settings screens. |
 | Home link | "‹" character | CSS-drawn chevron, 36px target | Crisp at any size, and identical on every device. |
-| Dark mode | none | Opt-in with `data-hl-theme` | Many people browse in dark mode, especially beside a game at night. Opt-in, so an app turns it on only once its own board colours have been checked. |
+| Dark mode | none | Opt-in with `data-hl-theme` | Many people browse in dark mode, especially beside a game at night. Opt-in, so an app turns it on only once its own board colors have been checked. |
 | Motion | Fixed | Every transition respects "reduce motion" | Accessibility. |
 
 New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badge`, `.hl-kbd`, `.hl-lead`, `.hl-tiles`, `.hl-header-end` and `.hl-sr-only`. A plain `<button aria-pressed="true">` now shows as "on".
@@ -69,20 +69,20 @@ New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badg
 ## 2. Principles
 
 1. **Familiar first.** Keep each app's layout, controls and wording. This is a fresh coat of paint, so nobody has to learn an app again.
-2. **Neutral frame, colourful game.** The page is greys. Colour goes on the pieces and on the one thing the app wants you to do.
+2. **Neutral frame, colorful game.** The page is grays. Color goes on the pieces and on the one thing the app wants you to do.
 3. **One accent, used sparingly.** A calm steel blue (`--hl-accent`), used only for:
    - the main action;
    - the current suggestion;
    - what's selected;
    - focus.
 
-   Everything else is grey.
-4. **Colour means the same thing everywhere.**
+   Everything else is gray.
+4. **Color means the same thing everywhere.**
    - Green: right, solved or done.
    - Amber: close or present elsewhere.
    - Red: wrong, clash or remove.
    - Accent: "the app suggests this".
-5. **Quiet until needed.** Hints are small and grey. Extras (rules, keys, settings) live in a collapsed `details` box. Status messages sit in one line.
+5. **Quiet until needed.** Hints are small and gray. Extras (rules, keys, settings) live in a collapsed `details` box. Status messages sit in one line.
 6. **Touchable and keyboardable.**
    - Controls are at least 34px tall, 28px for small ones; list rows and keys are 44px.
    - Every control is a real `<button>`, `<input>` or `<select>`, or has `role` and `tabindex`.
@@ -125,7 +125,7 @@ With nothing saved, the app follows the device. Then load `hatchlings.js` to put
 
 The switch saves `hl-theme`, so flipping it in one app flips every app.
 
-**Dark mode** is opt-in. Add `data-hl-theme="auto"` to `<html>` to follow the device setting, or `"dark"` to force it. Without it the page is always light. Turn it on for an app only after checking its own board colours in dark mode: anything the app hard-codes, such as Tiwanaku's terrain, won't change by itself.
+**Dark mode** is opt-in. Add `data-hl-theme="auto"` to `<html>` to follow the device setting, or `"dark"` to force it. Without it the page is always light. Turn it on for an app only after checking its own board colors in dark mode: anything the app hard-codes, such as Tiwanaku's terrain, won't change by itself.
 
 Every app loads these files from here, so a change to `hatchlings.css` reaches every app at once: check a few apps in light and dark after changing it. Put app-specific changes in the app's own stylesheet.
 
@@ -133,7 +133,7 @@ The home button in each header (`.hl-home`) links to `../../index.html`, so the 
 
 ## 4. Tokens
 
-### Colour
+### Color
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ The home button in each header (`.hl-home`) links to `../../index.html`, so the 
 | `--hl-danger` / `-soft` | `#b73b34` / `#fbe8e6` | Wrong, clash, remove |
 | `--hl-on-color` | `#ffffff` | Text on solid green, amber or red |
 
-Piece colours, for players, dice, pegs and markers: `--hl-piece-red`, `-orange`, `-yellow`, `-lime`, `-green`, `-teal`, `-blue`, `-purple`, `-pink`, `-dark` and `-light`. They are muted versions of the colours the apps use now, so they sit together on white without buzzing. `--hl-wood` and `--hl-wood-edge` colour physical letter tiles.
+Piece colors, for players, dice, pegs and markers: `--hl-piece-red`, `-orange`, `-yellow`, `-lime`, `-green`, `-teal`, `-blue`, `-purple`, `-pink`, `-dark` and `-light`. They are muted versions of the colors the apps use now, so they sit together on white without buzzing. `--hl-wood` and `--hl-wood-edge` color physical letter tiles.
 
 ### Type
 
@@ -198,8 +198,8 @@ Each one is shown on the specimen page (`index.html`).
 - The **home link** is a quiet way back to the directory, in the header's left corner. Every app has one. Leave it empty; the chevron is drawn in CSS.
 - The **directory's tagline** uses `<p class="hl-subtitle">` with `class="header hl-header--stacked"`.
 - **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one.
-- **`.hl-lead`** is one centred grey line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Wordle, BoxOff, Pathfinder, Code Breaker, Code Maker, Dice Sandbox, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
-- **`.hl-footer`** is a small grey line for credits, as at the foot of the directory. For more than one line, put each in its own `<p>`.
+- **`.hl-lead`** is one centered gray line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Wordle, BoxOff, Pathfinder, Code Breaker, Code Maker, Dice Sandbox, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
+- **`.hl-footer`** is a small gray line for credits, as at the foot of the directory. For more than one line, put each in its own `<p>`.
 
 ### Larger screens
 
@@ -217,9 +217,9 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 ```
 
 - Below 960px wide a pane is `display: contents`, so its children behave exactly as if the wrapper weren't there.
-- From 960px the panes sit side by side, each one column wide, `--hl-gutter` apart, centred as a pair. The first child of each pane loses its top margin, so the two tops line up.
+- From 960px the panes sit side by side, each one column wide, `--hl-gutter` apart, centered as a pair. The first child of each pane loses its top margin, so the two tops line up.
 - **`--hl-pane-1` / `--hl-pane-2`** on the container let a pane grow when there's room, up to that width (Word Finder's results, 640px). A pane never shrinks below `--hl-width`.
-- **`.hl-pane--middle`** centres a short pane on a tall board (the Minnie Max apps).
+- **`.hl-pane--middle`** centers a short pane on a tall board (the Minnie Max apps).
 - **`.hl-pane--sticky`** keeps a pane in view while the other one scrolls (Word Finder's clues, Code Breaker's next guess, Boggle's board beside its long word list).
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
@@ -230,17 +230,17 @@ Apps that use panes: Battleship, Boggle, Boop, Quarto, Quixo, Squadro, Sudoku, T
 
 | Class | Use |
 | --- | --- |
-| `.hl-row` | A centred, wrapping row of controls. `--start`, `--end` and `--between` align it; `--nowrap` keeps it on one line; `--tight` closes the gaps. |
+| `.hl-row` | A centered, wrapping row of controls. `--start`, `--end` and `--between` align it; `--nowrap` keeps it on one line; `--tight` closes the gaps. |
 | `.hl-stack` | A column with even gaps |
 | `.hl-grow` | Takes the spare room in a row |
 | `.hl-divider` | A hairline between sections (on an `<hr>`) |
-| `.hl-center`, `.hl-mono`, `.hl-muted`, `.hl-nums` | Centred text, monospace, grey, and numbers that line up |
+| `.hl-center`, `.hl-mono`, `.hl-muted`, `.hl-nums` | Centered text, monospace, gray, and numbers that line up |
 
 ### Text
 
 | Class | Use | Replaces |
 | --- | --- | --- |
-| `.hl-label` | A small heading over a group: "Your dogs", "Mars", "Suggestion". Grey, 13px, semibold. | The italic grey and bold blue labels |
+| `.hl-label` | A small heading over a group: "Your dogs", "Mars", "Suggestion". Gray, 13px, semibold. | The italic gray and bold blue labels |
 | `.hl-hint` | One line of help under a control | The various `small`, `.note` and `.hint` styles |
 | `.hl-kbd` | A key in a shortcut hint | |
 | `.hl-sr-only` | Text for screen readers only. When a panel already shows the answer, the status line that announces it moves here, so nothing is said twice on screen (Spots' best move). | |
@@ -250,7 +250,7 @@ Apps that use panes: Battleship, Boggle, Boop, Quarto, Quixo, Squadro, Sudoku, T
 
 | Markup | What it is |
 | --- | --- |
-| `<button>` | The default grey button. It needs no class. |
+| `<button>` | The default gray button. It needs no class. |
 | `.hl-btn--primary` | The one main action on a screen: Solve, Suggest. At most one per screen. |
 | `.hl-btn--quiet` | Low-key actions that don't need a box: Clear, Reset, Copy |
 | `.hl-btn--danger` | Remove a die or a row, clear everything |
@@ -262,7 +262,7 @@ Apps that use panes: Battleship, Boggle, Boop, Quarto, Quixo, Squadro, Sudoku, T
 
 Disabled buttons fade. Hover and press darken the face one step. Nothing jumps or changes size.
 
-Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px stroke, not typed as characters. A typed "-" or "+" sits on the font's baseline, a pixel or two off the button's centre; a drawn one is exact. Wordle's row buttons show the pattern.
+Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px stroke, not typed as characters. A typed "-" or "+" sits on the font's baseline, a pixel or two off the button's center; a drawn one is exact. Wordle's row buttons show the pattern.
 
 ### Choosing
 
@@ -301,8 +301,8 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 | `.hl-meter` | A name, a value and a progress bar together, for Terraforming Mars' parameters |
 | `.hl-answer` | The big line inside the advice panel: "Guess E" |
 | `.hl-badge` | A small count or tag; `--accent`, `--success`, `--warning`, `--danger` |
-| `.hl-panel` | A grouped box. `.hl-panel--advice` is the soft accent box for the app's suggestion; `.hl-panel--sunken` is grey. |
-| `.hl-notice` | A short note with a coloured left edge: `--success`, `--warning` or `--danger` |
+| `.hl-panel` | A grouped box. `.hl-panel--advice` is the soft accent box for the app's suggestion; `.hl-panel--sunken` is gray. |
+| `.hl-notice` | A short note with a colored left edge: `--success`, `--warning` or `--danger` |
 | `.hl-details` | Collapsible extras, such as rules, the cipher key or advanced settings |
 
 ### Lists
@@ -324,7 +324,7 @@ The look that ties the puzzle apps together.
 | `.is-filled` | Dark outline |
 | `.is-correct` | Green |
 | `.is-present` | Amber |
-| `.is-absent` | Grey |
+| `.is-absent` | Gray |
 | `.is-suggested` | Accent |
 | `.is-error` | Red |
 
@@ -354,17 +354,17 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | `.is-error` | Wrong |
 | `.is-clue` | Edge clues, as in Skyscrapers |
 
-**`.hl-dot`** is a round piece or marker. Colour it with `.hl-dot--red` and so on, or set `--hl-dot`. `.hl-dot--hollow` gives a ring. Size it with `--hl-dot-size`.
+**`.hl-dot`** is a round piece or marker. Color it with `.hl-dot--red` and so on, or set `--hl-dot`. `.hl-dot--hollow` gives a ring. Size it with `--hl-dot-size`.
 
-**`.hl-board`** is a soft grey tray behind a board, which sets it apart from the controls.
+**`.hl-board`** is a soft gray tray behind a board, which sets it apart from the controls.
 
-**`.hl-orb`** is the thinking orb. It is grey at rest and pulses in the accent colour with `.is-active`. It respects the "reduce motion" setting.
+**`.hl-orb`** is the thinking orb. It is gray at rest and pulses in the accent color with `.is-active`. It respects the "reduce motion" setting.
 
 ### Directory
 
 `.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` description. On a tablet or computer the directory page spreads it to as many columns as fit (about 160px each, up to a 1200px page), with the search beside the category shortcuts.
 
-- **Thumbnails** get a thin grey frame with 8px corners instead of the thick blue outline and 20px corners.
+- **Thumbnails** get a thin gray frame with 8px corners instead of the thick blue outline and 20px corners.
 - **Pointing at a tile** darkens its frame and tints its name. Nothing moves.
 - **Names** are dark, and turn accent on hover.
 
@@ -385,30 +385,30 @@ Every app has been moved over. The steps and the table below record what changed
 
 - Replace `#369`, `#47a` and `#258` with the accent tokens wherever they mean "main action" or "suggested". Where they're just decoration, use a neutral.
 - Replace `#0b0`, `#080` and `#538d4e` with `--hl-success`; `#911`, `#c33` and `#e74c3c` with `--hl-danger`.
-- Replace hand-made grey buttons with plain `<button>`s, or add `.hl-btn` to `<div>` buttons.
-- Use `.hl-label` for italic grey or blue section labels.
+- Replace hand-made gray buttons with plain `<button>`s, or add `.hl-btn` to `<div>` buttons.
+- Use `.hl-label` for italic gray or blue section labels.
 
 | App | Folder | Notes |
 | --- | --- | --- |
 | Bananagrams Solver | `bananagrams` | Board cells → `.hl-tile.hl-tile--wood`; `#solve` → `.hl-btn--primary`; `#message` → `.hl-status` |
 | Boggle Solver | `boggle` | Sizes → `.hl-segmented`; board → `input.hl-tile` in `.hl-board`, a word's path in accent with links drawn across the gaps; shortest word → `.hl-field--inline`; words → `.hl-results`, each with a small SVG board |
 | Battleship Helper | `battleship` | Sea → a 10 × 10 grid of `<button>`s (heat from `--hl-warning`, hits and sunk ships from `--hl-danger`, the suggestion `--hl-accent-soft`); advice → `.hl-panel--advice` + `.hl-answer`; fleets → `.hl-segmented`; rules → `.hl-switch` |
-| Boop Helper | `boop` | Minnie Max (see below). Cat colours → piece tokens. |
-| BoxOff Automator | `box-off` | Colour-cube pieces → piece tokens; actions → buttons |
+| Boop Helper | `boop` | Minnie Max (see below). Cat colors → piece tokens. |
+| BoxOff Automator | `box-off` | Color-cube pieces → piece tokens; actions → buttons |
 | Code Breaker | `code-breaker` | Setup and Solver tabs → `.hl-segmented` with `role="tab"`; length → `.hl-stepper`; repeats → `.hl-switch` in `.hl-options`; fields → `.hl-field`; guesses → `.hl-input-puzzle` with `<select>`s for the feedback; next guess → `.hl-panel--advice` in a sticky pane; a setup that can't work → `.hl-notice--danger` |
-| Code Maker | `code-maker` | Rebuilt from Mastermind+ with Code Breaker's setup: digit tiles `.d0`–`.d9` → piece tokens; red/white key pins → `--hl-piece-red` and `--hl-piece-light`; colour columns → a keypad of `<button>`s |
+| Code Maker | `code-maker` | Rebuilt from Mastermind+ with Code Breaker's setup: digit tiles `.d0`–`.d9` → piece tokens; red/white key pins → `--hl-piece-red` and `--hl-piece-light`; color columns → a keypad of `<button>`s |
 | Criss-Cross Solver | `criss-cross` | Grid → `.hl-grid`/`.hl-cell` with `.is-blocked` |
 | Cryptogram Solver | `cryptogram` | `input.plain` → `.hl-blank` (`.solver` → `.is-hint`, clash → `.is-error`); key → `.hl-details` + `.hl-keys` (13 columns); allow-self → `.hl-switch`; `.label` → `.hl-label`; Solve stays primary |
-| Dice Sandbox | `dice-sandbox` | Dice colours (yellow, blue, pink, black) → piece tokens; the add and remove controls → `.hl-btn--icon` / `.hl-btn--danger` |
+| Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the add and remove controls → `.hl-btn--icon` / `.hl-btn--danger` |
 | Hangman Helper | `hangman-helper` | The specimen page's "In context" sample shows the target. `.letterbox` → `.hl-key` (`.on-board` → `.is-used`, `.crossed-off` → `.is-crossed`, `.suggested` → `.is-suggested`), 7 columns; textarea → `.hl-input-puzzle` |
 | Mancala Helper | `mancala-helper` | Minnie Max; pits → `.hl-cell` or `.hl-dot`-style pits on a `.hl-board` tray |
 | Pathfinder | `pathfinder` | `.status-bar` states → `.hl-status.is-busy/.is-done/.is-error`; `.button` → `<button>` |
-| Puzzle Calendar | `puzzle-calendar` | Move the inline styles into a `styles.css`; grid → `.hl-grid`; piece colours → piece tokens |
+| Puzzle Calendar | `puzzle-calendar` | Move the inline styles into a `styles.css`; grid → `.hl-grid`; piece colors → piece tokens |
 | Quarto Helper | `quarto` | Minnie Max; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
 | Quixo Helper | `quixo` | Minnie Max; `.status` → `.hl-status`; `.tools` buttons are already close; `.suggested` → accent soft |
 | Skyscrapers Solver | `skyscrapers` | Grid → `.hl-grid` with `.is-clue` edges |
 | Spots Helper | `spots` | `.note` → `.hl-hint`; selects already match; completed dogs → `--hl-success` |
-| Squadro Helper | `squadro` | Minnie Max; player colours → piece tokens |
+| Squadro Helper | `squadro` | Minnie Max; player colors → piece tokens |
 | Sudoku Solver | `sudoku` | Board → `.hl-cell`s on a grid with spacer tracks between boxes (`.is-given`, `.is-solved`, `.is-selected`, `.is-suggested`, `.is-error`); number pad → `.hl-keys` with counts in `<small>`; advice → `.hl-panel--advice`; sizes → `.hl-segmented`; rules → `.hl-switch`. Diagonals take a `--hl-piece-purple` tint, shaded boxes `--hl-warning`. |
 | Terraforming Mars | `terraforming-mars` | Many sections: `h2` + `.hl-label`; numbers → `.hl-stepper`; parameter bars → `.hl-meter` |
 | Tic-Tac-Toe Helper | `tic-tac-toe` | Built on the system from the start: board tray, accent suggestion ring, `.hl-segmented` sizes, `.hl-options` switches, Minnie Max in the second pane |
@@ -436,7 +436,7 @@ Apps that load `hatchlings.css` match automatically, in light and dark, and othe
 
 ### Tiwanaku and other "picture of the game" boards
 
-Some boards copy the real game's look, such as Tiwanaku's terrain colours or Quixo's cubes. Keep those colours; they're part of what makes the app easy to match against the table. Use the shared tokens for everything around the board.
+Some boards copy the real game's look, such as Tiwanaku's terrain colors or Quixo's cubes. Keep those colors; they're part of what makes the app easy to match against the table. Use the shared tokens for everything around the board.
 
 ## 7. Thumbnails
 
@@ -448,12 +448,12 @@ Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mj
 
 The new `.hl-app` frame shows them at the same 444:550 ratio.
 
-### Centring
+### Centering
 
-Most screens are a centred column, so a few pixels off shows. The rules the apps follow:
+Most screens are a centered column, so a few pixels off shows. The rules the apps follow:
 
-- **Centre the group, not the first item.** A row like Minnie Max's "Think [3] moves ahead ●" is centred as a whole.
-- **Fill wells from the middle.** A well that holds a varying number of things, such as Code Maker's key pins, centres what it holds: one pin sits in the middle, three sit two over one.
+- **Center the group, not the first item.** A row like Minnie Max's "Think [3] moves ahead ●" is centered as a whole.
+- **Fill wells from the middle.** A well that holds a varying number of things, such as Code Maker's key pins, centers what it holds: one pin sits in the middle, three sit two over one.
 - **Hold space only while it's needed.** Bananagrams keeps room for the growing board only while it searches, so "Solved!" sits right under the finished board.
 - **Check it.** A quick script in the browser that compares each control's content box with its text or icon catches anything 1.5px or more off; every app passes.
 
@@ -461,13 +461,13 @@ Most screens are a centred column, so a few pixels off shows. The rules the apps
 
 - [ ] `hatchlings.css` loaded from `../../design/`, before the app's own stylesheet
 - [ ] Frame rules removed from the app's stylesheet; header is slate; home link added
-- [ ] No `#369` family left except where it's deliberately a piece colour
+- [ ] No `#369` family left except where it's deliberately a piece color
 - [ ] One primary button at most; every control a real button or input, or given a role and `tabindex`
 - [ ] Success, danger and warning use the shared tokens
 - [ ] Nothing spills past a 375px screen
 - [ ] Checked on a laptop (1440×820) and a big desktop (1920×970); if the app has a board and a panel, they use `.hl-panes`
 - [ ] If dark mode is turned on, the board checked in dark too
 - [ ] One `.hl-lead` line under the header if the app needs an introduction; board help as `.hl-hint` under the board
-- [ ] Symbols in small buttons drawn, not typed; nothing 1.5px or more off centre
+- [ ] Symbols in small buttons drawn, not typed; nothing 1.5px or more off center
 - [ ] App tests pass, including the rules tests in `tests/` (run with `node tests/<name>.test.js`)
 - [ ] Thumbnail retaken

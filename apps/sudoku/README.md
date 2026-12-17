@@ -4,7 +4,7 @@
 2. Type in your puzzle as it stands: tap a square, then a number (or use your keyboard). You can also paste a whole puzzle written as digits, with `0` or `.` for blanks.
 3. Once only one answer fits, the helper rings the next square you can fill, pencils in its number, and says why: "It's the only square in the top-middle box where an 8 can go."
 4. When getting there takes a few steps of ruling numbers out, it lists those steps first and marks the squares they mention.
-5. Tap **Fill in the 8** to take the hint, or **Solve it all** to fill in every square. The helper's numbers are coloured so you can tell them from yours.
+5. Tap **Fill in the 8** to take the hint, or **Solve it all** to fill in every square. The helper's numbers are colored so you can tell them from yours.
 6. Pick the puzzle you're playing:
    - **9 × 9**, **6 × 6** or **4 × 4**: the mini sizes are great for younger players.
    - **Diagonals need 1 to 9 too** (X-Sudoku): both long diagonals hold every number once.

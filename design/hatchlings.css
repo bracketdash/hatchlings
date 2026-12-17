@@ -27,7 +27,7 @@
 :root {
   color-scheme: light;
 
-  /* Neutrals: one cool slate hue from ink to page, so greys never clash. */
+  /* Neutrals: one cool slate hue from ink to page, so grays never clash. */
   --hl-ink: #1d2733;           /* headings, letters on tiles */
   --hl-text: #2f3b48;          /* body text */
   --hl-muted: #5f6c7a;         /* labels, hints, secondary numbers (5.4:1 on white) */
@@ -46,7 +46,7 @@
   --hl-accent-soft: #e8f0f6;   /* selected / suggested fill */
   --hl-accent-line: #a9c2d6;   /* selected / suggested outline */
   --hl-accent-text: #ffffff;   /* text on accent */
-  --hl-accent-ink: #284d6a;    /* accent-coloured text on soft fill */
+  --hl-accent-ink: #284d6a;    /* accent-colored text on soft fill */
   --hl-ring: 0 0 0 3px rgb(54 101 140 / 0.28);
 
   /* The header bar: calm slate rather than bright blue. */
@@ -61,7 +61,7 @@
   --hl-warning-soft: #fbf1d9;
   --hl-danger: #b73b34;        /* clash, wrong, remove */
   --hl-danger-soft: #fbe8e6;
-  --hl-on-color: #ffffff;      /* text on a solid meaning colour */
+  --hl-on-color: #ffffff;      /* text on a solid meaning color */
 
   /* Game pieces and players: muted so they read on white and side by side. */
   --hl-piece-red: #c9554c;
@@ -123,7 +123,7 @@
   --hl-ease: 140ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Dark, on request. Pieces and meaning colours stay recognisable. */
+/* Dark, on request. Pieces and meaning colors stay recognizable. */
 :root[data-hl-theme="dark"] {
   color-scheme: dark;
   --hl-ink: #eef2f6;
@@ -948,7 +948,7 @@ button.hl-btn--primary:disabled {
   color: var(--hl-accent-ink);
 }
 
-/* A small tick in front of a chosen chip, so the state doesn't rely on colour. */
+/* A small tick in front of a chosen chip, so the state doesn't rely on color. */
 .hl-chip:has(input:checked)::before,
 .hl-chip[aria-pressed="true"]::before,
 .hl-chip.is-selected::before {
@@ -1079,7 +1079,7 @@ button.hl-btn--primary:disabled {
   border-radius: 0;
   box-shadow: none;
   color: var(--hl-muted);
-  font-size: 0; /* the − and + are drawn below, so they sit dead centre */
+  font-size: 0; /* the − and + are drawn below, so they sit dead center */
   height: auto;
   padding: 0;
   position: relative;
@@ -1163,7 +1163,7 @@ button.hl-btn--primary:disabled {
 }
 
 .hl-plusminus > button {
-  font-size: 0; /* the − and + are drawn below, so they sit dead centre */
+  font-size: 0; /* the − and + are drawn below, so they sit dead center */
   height: var(--hl-control-h-sm);
   padding: 0;
   position: relative;
@@ -1310,7 +1310,7 @@ select.is-invalid:focus {
 
 .hl-progress.is-done > span { background: var(--hl-success); }
 
-/* A labelled meter: name at the left, value at the right, bar below. */
+/* A labeled meter: name at the left, value at the right, bar below. */
 .hl-meter {
   display: grid;
   gap: 6px;
@@ -1707,7 +1707,7 @@ input.hl-cell { min-height: 0; }
 .hl-cell.is-error { background: var(--hl-danger-soft); border-color: var(--hl-danger); color: var(--hl-danger); }
 .hl-cell.is-clue { background: transparent; border-color: transparent; color: var(--hl-muted); font-size: calc(var(--hl-cell) * 0.38); }
 
-/* A round piece or marker. Set --hl-dot to a piece colour. */
+/* A round piece or marker. Set --hl-dot to a piece color. */
 .hl-dot {
   background: var(--hl-dot, var(--hl-piece-dark));
   border-radius: 50%;
@@ -1908,7 +1908,7 @@ input.hl-cell { min-height: 0; }
   }
 
   /* Until the second pane has something to show (results not in yet),
-     the first one stays centred on its own. */
+     the first one stays centered on its own. */
   .app-container > .container.hl-panes:not(:has(> .hl-pane + .hl-pane > :not([hidden]))) {
     grid-template-columns: minmax(var(--hl-width), var(--hl-pane-1, var(--hl-width)));
   }
@@ -1916,7 +1916,7 @@ input.hl-cell { min-height: 0; }
   .hl-panes > .hl-pane { display: block; min-width: 0; }
   .hl-panes > .hl-pane > :first-child { margin-top: 0; }
 
-  /* A short pane beside a tall board: centre it on the board. */
+  /* A short pane beside a tall board: center it on the board. */
   .hl-panes > .hl-pane--middle { align-self: center; }
 
   /* Keep the board in view while the other pane scrolls. */

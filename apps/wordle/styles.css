@@ -1,5 +1,5 @@
 /* Wordle Helper: only what's particular to this app.
-   The frame and colours come from hatchlings.css. */
+   The frame and colors come from hatchlings.css. */
 
 .container {
   text-align: center;
@@ -28,7 +28,7 @@
   gap: 8px;
 }
 
-/* A guess: five letter tiles, filled in the colour the game gave each one. */
+/* A guess: five letter tiles, filled in the color the game gave each one. */
 .word > input {
   background: var(--hl-muted);
   border: 2px solid var(--hl-muted);
@@ -79,7 +79,7 @@
   outline: none;
 }
 
-/* Under each tile: tap the colour the game showed. */
+/* Under each tile: tap the color the game showed. */
 .controls {
   margin-top: 6px;
 }
@@ -137,7 +137,7 @@
   width: 34px;
 }
 
-/* Drawn rather than typed, so the − and + sit dead centre. */
+/* Drawn rather than typed, so the − and + sit dead center. */
 .minus-plus > .button svg {
   fill: none;
   height: 16px;

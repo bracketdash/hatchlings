@@ -1,5 +1,5 @@
 /* Quixo Helper: only what's particular to this app.
-   The frame and colours come from hatchlings.css. */
+   The frame and colors come from hatchlings.css. */
 
 [hidden] {
   display: none !important;
@@ -100,7 +100,7 @@
   opacity: 1;
 }
 
-/* X: two crossed bars. O: a ring. Both keep their colour on the light wood in dark mode. */
+/* X: two crossed bars. O: a ring. Both keep their color on the light wood in dark mode. */
 .x::before,
 .x::after {
   background: #36658c;

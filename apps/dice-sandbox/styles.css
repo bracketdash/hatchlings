@@ -1,11 +1,11 @@
 /* Dice Sandbox: only what's particular to this app.
-   The frame and colours come from hatchlings.css. */
+   The frame and colors come from hatchlings.css. */
 
 .container {
   user-select: none;
 }
 
-/* One row per colour: the + die, then the dice rolled so far. */
+/* One row per color: the + die, then the dice rolled so far. */
 .row {
   --die: var(--hl-piece-blue);
   --pip: #fff;
@@ -39,7 +39,7 @@
   width: 56px;
 }
 
-/* The + die: an outline in the row's colour. */
+/* The + die: an outline in the row's color. */
 .add-button {
   border: 2px dashed var(--die);
   color: var(--die);
@@ -103,7 +103,7 @@
   width: 18px;
 }
 
-/* The symbols are drawn, not typed, so they sit dead centre at this small size. */
+/* The symbols are drawn, not typed, so they sit dead center at this small size. */
 .dice > div > div {
   font-size: 0;
 }
