@@ -58,6 +58,14 @@ section("grid", () => {
     return l.every((i, k) => i >= 0 && i < 42 && HLGrid.rowCol(i, 7)[0] === r0 + k * (r1 - r0) && HLGrid.rowCol(i, 7)[1] === c0 + k * (c1 - c0));
   }));
   check("lines: kept once worked out", HLGrid.lines(5, 6) === HLGrid.lines(5, 6, 6));
+  const rays = HLGrid.rays(8);
+  eq("rays: a corner has 3 directions, each 7 long", rays[0].map((r) => r.length), [7, 7, 7]);
+  eq("rays: from the corner, across, down and the diagonal, nearest first", rays[0], [[1, 2, 3, 4, 5, 6, 7], [8, 16, 24, 32, 40, 48, 56], [9, 18, 27, 36, 45, 54, 63]]);
+  eq("rays: a middle square has all 8", rays[27].length, 8);
+  eq("rays: up and to the left from d4", rays[27][0], [18, 9, 0]);
+  eq("rays: every square reaches what a queen would (8 × 8: 1456)", rays.reduce((n, r) => n + r.reduce((m, ray) => m + ray.length, 0), 0), 1456);
+  eq("rays: on a board wider than tall", HLGrid.rays(3, 2)[0], [[1, 2], [3], [4]]);
+  check("rays: kept once worked out", HLGrid.rays(8) === HLGrid.rays(8, 8));
 });
 
 section("dice", () => {

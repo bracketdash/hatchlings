@@ -224,7 +224,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Battleship, Boggle, Boop, Connect Four, Gobblet Gobblers, Pentago, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Battleship, Boggle, Boop, Connect Four, Gobblet Gobblers, Pentago, Quarto, Quixo, Reversi, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -418,6 +418,7 @@ Every app has been moved over. The steps and the table below record what changed
 | Mancala Helper | `mancala-helper` | Minnie Max; pits → `.hl-cell` or `.hl-dot`-style pits on a `.hl-board` tray |
 | Pathfinder | `pathfinder` | `.status-bar` states → `.hl-status.is-busy/.is-done/.is-error`; `.button` → `<button>` |
 | Pentago Helper | `pentago` | Built on the system from the start: `.hl-turn`; four blocks of `.hl-dot` marbles on `--hl-wood`; the suggested square an `.hl-dot--ghost.is-suggested` and its twist an `.hl-btn--icon.is-suggested` under the board, with the block to twist ringed in the accent; the winning five `.is-won` |
+| Reversi Helper | `reversi` | Built on the system from the start: `.hl-turn`; `.hl-dot` discs on a felt of `--hl-piece-green`; the suggestion an `.hl-dot--ghost.is-suggested`, the other moves small ghosts; Pass is a `<button class="is-suggested">`, shown only when it's the move |
 | Puzzle Calendar | `puzzle-calendar` | Move the inline styles into a `styles.css`; grid → `.hl-grid`; piece colors → piece tokens |
 | Quarto Helper | `quarto` | Minnie Max; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
 | Quixo Helper | `quixo` | Minnie Max; `.status` → `.hl-status`; `.tools` buttons are already close; `.suggested` → accent soft |
@@ -437,9 +438,9 @@ Every app has been moved over. The steps and the table below record what changed
 
 ### Tests
 
-Every app with game or puzzle logic checks it against the game's rules, or against a plain brute-force search, with Node tests in its `tests/` folder (no npm needed); only Dice Sandbox has none, as its rolling is the shared `HLDice.roll`. Every app also has browser tests at `tests/run.html`, which drive the real page at phone width: tapping, typing, saving and reloading, undo, and the big-screen layout. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Connect Four, Gobblet Gobblers, Pentago, Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
+Every app with game or puzzle logic checks it against the game's rules, or against a plain brute-force search, with Node tests in its `tests/` folder (no npm needed); only Dice Sandbox has none, as its rolling is the shared `HLDice.roll`. Every app also has browser tests at `tests/run.html`, which drive the real page at phone width: tapping, typing, saving and reloading, undo, and the big-screen layout. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Connect Four, Gobblet Gobblers, Pentago, Quixo, Reversi and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
 
-### Minnie Max apps (Boop, Connect Four, Gobblet Gobblers, Mancala, Pentago, Quarto, Quixo, Squadro, Tic-Tac-Toe)
+### Minnie Max apps (Boop, Connect Four, Gobblet Gobblers, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe)
 
 `minnie-max.js` draws its "Think N moves ahead" control, the thinking orb, and the New Game and Undo buttons inside a **shadow root**. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
 

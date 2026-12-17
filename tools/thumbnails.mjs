@@ -69,6 +69,10 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const m of [{i:7,q:1,d:1},{i:10,q:0,d:1},{i:8,q:3,d:-1},{i:28,q:2,d:1},{i:13,q:3,d:1},{i:22,q:2,d:-1}]) { PentagoApp.play(PentagoApp.minnie, m); await wait(300); }
     await wait(2500); localStorage.clear();`],
+  ["reversi", "reversi", `
+    localStorage.clear(); await wait(300);
+    for (let k = 0; k < 14; k++) { const { state, player } = ReversiApp.minnie.getState(); const moves = Reversi.getMoves(state, player); ReversiApp.play(ReversiApp.minnie, moves[(k * 7) % moves.length]); await wait(150); }
+    await wait(2500); localStorage.clear();`],
   ["quarto", "quarto", `
     await wait(1500); document.querySelectorAll('.pool .row')[2].children[1].click(); await wait(2500);
     document.querySelector('.board .row').children[0].click(); await wait(3000);`],

@@ -118,7 +118,35 @@
     return out;
   }
 
-  const api = { neighbors, at, rowCol, distance, arrow, lines };
+  const rayCache = new Map();
+
+  /**
+   * For every square, the squares in each of the 8 directions, nearest first, out to
+   * the edge: what a queen could reach on an empty board, or the discs a Reversi move
+   * might flip. Directions with no squares are left out. Worked out once per size, then
+   * kept, so don't change them.
+   */
+  function rays(cols, rows = cols) {
+    const key = rows + "x" + cols;
+    if (rayCache.has(key)) return rayCache.get(key);
+    const ways = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+    const out = [];
+    for (let i = 0; i < rows * cols; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const mine = [];
+      for (const [dr, dc] of ways) {
+        const ray = [];
+        for (let k = 1, j; (j = at(r + dr * k, c + dc * k, cols, rows)) >= 0; k++) ray.push(j);
+        if (ray.length) mine.push(ray);
+      }
+      out.push(mine);
+    }
+    rayCache.set(key, out);
+    return out;
+  }
+
+  const api = { neighbors, at, rowCol, distance, arrow, lines, rays };
   root.HLGrid = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
