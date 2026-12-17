@@ -4,10 +4,10 @@ Code shared by the puzzle and strategy apps. Each file works in a page (as a pla
 
 | File | Global | What it does | Used by |
 | --- | --- | --- | --- |
-| `minnie-max.js` | `MinnieMax` | The look-ahead engine and control bar for two-player games: suggests moves, keeps the history, undo and new game. Version 4; see below | Boop, Mancala Helper, Quarto, Quixo, Squadro, Tic-Tac-Toe |
+| `minnie-max.js` | `MinnieMax` | The look-ahead engine and control bar for two-player games: suggests moves, keeps the history, undo and new game. Version 4; see below | Boop, Connect Four, Mancala Helper, Quarto, Quixo, Squadro, Tic-Tac-Toe |
 | `codes.js` | `HLCodes` | Code-breaking arithmetic: score a guess, list every code, check a code against clues, list the possible scores | Code Breaker (its feedback choices, and its tests check its own fast scorer against this one), and Code Maker through Code Breaker's rules |
 | `random.js` | `HLRandom` | `shuffle(list, rng)`; `another(list, last, rng)`, a random item that isn't the last one (for "random puzzle" links); and `seeded(seed)`, a repeatable stand-in for `Math.random` | Shuffling in Battleship Helper, BoxOff Automator, Code Breaker, Sudoku Solver and Tiwanaku; the same answer every time for the same game in Code Maker; random puzzles in Criss-Cross, Cryptogram, Hangman Helper, Pathfinder, Skyscrapers, Spelling Bee and Word Ladder; and the tests that play random games |
-| `grid.js` | `HLGrid` | Squares on a board numbered row by row: the squares touching each one (across and down, or all 8 ways), row and column, distance, and where an arrow key goes (stopping at the edge, wrapping, running on like reading, or skipping taken squares) | Battleship Helper (the water around a ship, arrow keys), Boggle (which letters touch, arrow keys), Sudoku Solver (arrow keys), Tic-Tac-Toe (arrow keys that jump over taken squares), Tiwanaku (which squares touch) |
+| `grid.js` | `HLGrid` | Squares on a board numbered row by row: the squares touching each one (across and down, or all 8 ways), row and column, distance, where an arrow key goes (stopping at the edge, wrapping, running on like reading, or skipping taken squares), and every straight line of N squares (for three, four or five in a row) | Battleship Helper (the water around a ship, arrow keys), Boggle (which letters touch, arrow keys), Connect Four (every four, arrow keys while editing), Sudoku Solver (arrow keys), Tic-Tac-Toe (its lines, and arrow keys that jump over taken squares), Tiwanaku (which squares touch) |
 | `dice.js` | `HLDice` | Every way some dice can land, each with its chance (five dice: 252 ways, not 7776 rolls); counts and faces; rolling | Dice Sandbox (rolling), Spots (every roll the look-ahead weighs), Yhatzee Companion (the odds of each reroll) |
 | `combos.js` | `HLCombos` | Choosing k things from a list, every choice of a few, and every ordering | Sudoku Solver (naked and hidden sets), Tiwanaku (every order of a region's crops), Yhatzee Companion (which dice to reroll) |
 | `store.js` | `HLStore` | Saving in the browser: read a save or start fresh if it's missing or broken, write one or carry on in private browsing, shrink it when storage is full; and an undo history with a limit | Saving in Battleship Helper, Boggle, Code Breaker, Code Maker, Cryptogram, Spelling Bee, Spots, Sudoku Solver, Terraforming Mars, Tic-Tac-Toe, Tiwanaku (which shrinks its undo history when storage is full) and Word Ladder; the undo history in Battleship Helper, Sudoku Solver and Terraforming Mars. The MinnieMax games save their games through MinnieMax itself; Tic-Tac-Toe uses `HLStore` only for its show-all setting |
@@ -18,18 +18,19 @@ The tests for these are in [`tests/logic/`](../tests/README.md) at the top of th
 
 `minnie-max.js` is [MinnieMax](https://github.com/bracketdash/minnie-max) 4, copied in unchanged (its full guide is in that repo's README). It plays minimax: each player takes the move that's best for them, so a move is only as good as the opponent's best reply. Alpha-beta pruning skips lines that can't change the answer, and `getStateKey` lets it remember positions it has already worked out. Every move gets an exact score, not just the best one.
 
-How the six games use it:
+How the games use it:
 
 | App | Looks ahead | Notes |
 | --- | --- | --- |
 | Boop | 4 moves | |
+| Connect Four | 8 | A board is judged by the fours each player could still make, and the middle column |
 | Mancala Helper | 10 | Extra turns: the player `getNextState` hands back moves next |
 | Quarto | 4 steps | Giving a piece and placing one are separate steps, each named for the player who decides it |
 | Quixo | 4 | Says so when the time limit cut a search short |
 | Squadro | 10 | |
 | Tic-Tac-Toe | 9 on 3 × 3 (to the end of every game), 6 on 4 × 4 | Labels every square win, draw or lose from the exact scores |
 
-Each sets `timeLimit: 3000`. However far ahead a player asks it to look, a suggestion comes within three seconds: MinnieMax looks 1 move ahead, then 2, and so on, and keeps the deepest answer it finished in time. Each also passes `isValidState` (a `validStep` that checks the board's shape), so an old or broken save can't break the page.
+Each sets `timeLimit: 3000`. However far ahead a player asks it to look, a suggestion comes within three seconds: MinnieMax looks 1 move ahead, then 2, and so on, and keeps the deepest answer it finished in time. Each also checks saved steps, so an old or broken save can't break the page: most pass `isValidState` (a `validStep` that checks the board's shape), and Quixo and Tic-Tac-Toe tidy each saved step in `onReady` instead.
 
 The pattern every game follows:
 

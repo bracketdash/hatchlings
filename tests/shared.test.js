@@ -101,6 +101,7 @@ section("no app does by hand what a shared helper does", () => {
     [/function\s+(shuffle|another|seeded)\b/, "logic/random.js"],
     [/function\s+(combinations|subsets|permutations)\b/, "HLCombos (logic/combos.js)"],
     [/function\s+(neighbors|rowCol|distance)\b|for\s*\(\s*let\s+d[rc]\s*=\s*-1\s*;/, "HLGrid (logic/grid.js)"],
+    [/function\s+(lines|windows|allLines)\b|lines\.push\(Array\.from/, "HLGrid.lines (logic/grid.js), every straight line of N squares"],
     [/function\s+(outcomes|rollMany|diceOf|countsOf)\b/, "HLDice (logic/dice.js)"],
     [/function\s+(compileTrie|parseTrie|encodeTrie|trieWords|wordCosts)\b|etaoin/i, "HLWords (words/words.js)"],
   ];

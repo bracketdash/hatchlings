@@ -91,7 +91,34 @@
     return i;
   }
 
-  const api = { neighbors, at, rowCol, distance, arrow };
+  const lineCache = new Map();
+
+  /**
+   * Every straight run of `length` squares: across, down, and both diagonals, as
+   * lists of square numbers (for three, four or five in a row). Runs are listed by
+   * their first square, row by row; each list runs left to right, or top to bottom.
+   * Worked out once per size, then kept, so don't change them.
+   */
+  function lines(length, cols, rows = cols) {
+    const key = length + ":" + rows + "x" + cols;
+    if (lineCache.has(key)) return lineCache.get(key);
+    const out = [];
+    const ways = [[0, 1], [1, 0], [1, 1], [1, -1]]; // across, down, down-right, down-left
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        for (const [dr, dc] of ways) {
+          const er = r + dr * (length - 1);
+          const ec = c + dc * (length - 1);
+          if (er >= rows || ec < 0 || ec >= cols) continue;
+          out.push(Array.from({ length }, (_, k) => (r + dr * k) * cols + c + dc * k));
+        }
+      }
+    }
+    lineCache.set(key, out);
+    return out;
+  }
+
+  const api = { neighbors, at, rowCol, distance, arrow, lines };
   root.HLGrid = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

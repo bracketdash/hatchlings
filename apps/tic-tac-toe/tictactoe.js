@@ -7,7 +7,7 @@
  *   w       the winner, "x" or "o", or "" while nobody has won
  * Player 1 plays X and player 2 plays O. X moves first.
  *
- * The page runs MinnieMax in "minimax" mode with these functions. A win scores
+ * The page runs MinnieMax with these functions. A win scores
  * WIN plus the moves left to look ahead, so a sooner win scores higher; a
  * position the search stops short of scores by its open lines.
  */
@@ -22,18 +22,11 @@
   const symbolOf = (player) => SYMBOLS[player];
   const other = (player) => (player === 1 ? 2 : 1);
 
-  /** Every row, column and both diagonals, as lists of square numbers. */
+  const Grid = typeof HLGrid !== "undefined" ? HLGrid : require("../../logic/grid.js");
+
+  /** Every row, column and both diagonals, as lists of square numbers (logic/grid.js). */
   const LINES = {};
-  for (const n of SIZES) {
-    const lines = [];
-    for (let k = 0; k < n; k++) {
-      lines.push(Array.from({ length: n }, (_, j) => k * n + j));
-      lines.push(Array.from({ length: n }, (_, j) => j * n + k));
-    }
-    lines.push(Array.from({ length: n }, (_, j) => j * n + j));
-    lines.push(Array.from({ length: n }, (_, j) => j * n + n - 1 - j));
-    LINES[n] = lines;
-  }
+  for (const n of SIZES) LINES[n] = Grid.lines(n, n);
 
   /** Squares nearest the middle first: good moves come up sooner, so the search prunes more. */
   const ORDER = {};

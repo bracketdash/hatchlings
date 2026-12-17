@@ -224,7 +224,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Battleship, Boggle, Boop, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Battleship, Boggle, Boop, Connect Four, Quarto, Quixo, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -355,7 +355,17 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | `.is-error` | Wrong |
 | `.is-clue` | Edge clues, as in Skyscrapers |
 
-**`.hl-dot`** is a round piece or marker. Color it with `.hl-dot--red` and so on, or set `--hl-dot`. `.hl-dot--hollow` gives a ring. Size it with `--hl-dot-size`.
+**`.hl-dot`** is a round piece or marker. Color it with `.hl-dot--red` and so on, or set `--hl-dot`. `.hl-dot--hollow` gives a ring. Size it with `--hl-dot-size`. For two-player boards:
+
+| Class | Use |
+| --- | --- |
+| `.hl-dot--ghost` | A faint copy of a piece, where one would go |
+| `.is-suggested` | An accent ring: the piece to move, or (with `--ghost`) the move the app suggests |
+| `.is-won` | A green ring on the pieces that made the winning line |
+
+The rings sit just outside the piece with a gap in the color behind it. On a board that isn't `--hl-surface`, set `--hl-ring-gap` to the board's color.
+
+**`.hl-turn`** says whose turn it is above a two-player board, with a small piece first: `<p class="hl-turn"><span class="hl-dot hl-dot--red"></span>Red to move</p>`. Add `.is-over` when the game has ended, for "Red wins!" or "It's a draw." in green.
 
 **`.hl-board`** is a soft gray tray behind a board, which sets it apart from the controls.
 
@@ -398,6 +408,7 @@ Every app has been moved over. The steps and the table below record what changed
 | BoxOff Automator | `box-off` | Color-cube pieces → piece tokens; actions → buttons |
 | Code Breaker | `code-breaker` | Setup and Solver tabs → `.hl-segmented` with `role="tab"`; length → `.hl-stepper`; repeats → `.hl-switch` in `.hl-options`; fields → `.hl-field`; guesses → `.hl-input-puzzle` with `<select>`s for the feedback; next guess → `.hl-panel--advice` in a sticky pane; a setup that can't work → `.hl-notice--danger` |
 | Code Maker | `code-maker` | Rebuilt from Mastermind+ with Code Breaker's setup: digit tiles `.d0`–`.d9` → piece tokens; red/white key pins → `--hl-piece-red` and `--hl-piece-light`; color columns → a keypad of `<button>`s |
+| Connect Four Helper | `connect-four` | Built on the system from the start: `.hl-turn` above a tray of round holes (`.hl-dot`s), the suggestion an `.hl-dot--ghost.is-suggested` in an accent-soft column, the winning four `.is-won`; Done is `.hl-btn--primary` while editing |
 | Criss-Cross Solver | `criss-cross` | Grid → `.hl-grid`/`.hl-cell` with `.is-blocked` |
 | Cryptogram Solver | `cryptogram` | `input.plain` → `.hl-blank` (`.solver` → `.is-hint`, clash → `.is-error`); key → `.hl-details` + `.hl-keys` (13 columns); allow-self → `.hl-switch`; `.label` → `.hl-label`; Solve stays primary |
 | Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the add and remove controls → `.hl-btn--icon` / `.hl-btn--danger` |
@@ -423,9 +434,9 @@ Every app has been moved over. The steps and the table below record what changed
 
 ### Tests
 
-Every app with game or puzzle logic checks it against the game's rules, or against a plain brute-force search, with Node tests in its `tests/` folder (no npm needed); only Dice Sandbox has none, as its rolling is the shared `HLDice.roll`. Every app also has browser tests at `tests/run.html`, which drive the real page at phone width: tapping, typing, saving and reloading, undo, and the big-screen layout. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
+Every app with game or puzzle logic checks it against the game's rules, or against a plain brute-force search, with Node tests in its `tests/` folder (no npm needed); only Dice Sandbox has none, as its rolling is the shared `HLDice.roll`. Every app also has browser tests at `tests/run.html`, which drive the real page at phone width: tapping, typing, saving and reloading, undo, and the big-screen layout. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Connect Four, Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
 
-### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro, Tic-Tac-Toe)
+### Minnie Max apps (Boop, Connect Four, Mancala, Quarto, Quixo, Squadro, Tic-Tac-Toe)
 
 `minnie-max.js` draws its "Think N moves ahead" control, the thinking orb, and the New Game and Undo buttons inside a **shadow root**. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
 
@@ -435,7 +446,7 @@ border: 1px solid var(--hl-line-strong, #c5ccd3);
 background: var(--hl-accent, #36658c);  /* the orb, while thinking */
 ```
 
-Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All six apps load the one copy in `logic/minnie-max.js` ([MinnieMax 4](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
+Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All of them load the one copy in `logic/minnie-max.js` ([MinnieMax 4](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
 
 ### Tiwanaku and other "picture of the game" boards
 

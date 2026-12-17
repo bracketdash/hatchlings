@@ -47,6 +47,17 @@ section("grid", () => {
   const taken = new Set([1, 2]);
   eq("skip passes over taken squares", HLGrid.arrow(0, "ArrowRight", 4, 4, { skip: (i) => taken.has(i) }), 3);
   eq("and stays put when everything that way is taken", HLGrid.arrow(0, "ArrowRight", 3, 3, { skip: (i) => taken.has(i) }), 0);
+  const three = HLGrid.lines(3, 3);
+  eq("lines: 3 × 3 has 8 lines of three", three.length, 8);
+  eq("lines: rows, columns and both diagonals", [three[0], three[1], three[2], three.find((l) => l[0] === 2 && l[1] === 4)], [[0, 1, 2], [0, 3, 6], [0, 4, 8], [2, 4, 6]]);
+  eq("lines: four in a row on 7 × 6 (69, as in Connect Four)", HLGrid.lines(4, 7, 6).length, 69);
+  eq("lines: five in a row on 6 × 6 (32, as in Pentago)", HLGrid.lines(5, 6).length, 32);
+  eq("lines: 4 × 4 has 10 lines of four", HLGrid.lines(4, 4).length, 10);
+  check("lines: every run is straight and on the board", HLGrid.lines(4, 7, 6).every((l) => {
+    const [r0, c0] = HLGrid.rowCol(l[0], 7), [r1, c1] = HLGrid.rowCol(l[1], 7);
+    return l.every((i, k) => i >= 0 && i < 42 && HLGrid.rowCol(i, 7)[0] === r0 + k * (r1 - r0) && HLGrid.rowCol(i, 7)[1] === c0 + k * (c1 - c0));
+  }));
+  check("lines: kept once worked out", HLGrid.lines(5, 6) === HLGrid.lines(5, 6, 6));
 });
 
 section("dice", () => {

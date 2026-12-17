@@ -66,7 +66,7 @@ const NAME = { 1: "win", 0: "draw", "-1": "lose" };
   /* ---------- lines ---------- */
   eq("8 lines on 3 × 3", T.LINES[3].length, 8);
   eq("10 lines on 4 × 4", T.LINES[4].length, 10);
-  eq("4 × 4 anti-diagonal", T.LINES[4][9], [3, 6, 9, 12]);
+  check("4 × 4 anti-diagonal", T.LINES[4].some((l) => l.join() === "3,6,9,12"));
   eq("moves come center first", T.getMoves(T.initialState(3))[0], 4);
   eq("all nine squares to start", T.getMoves(T.initialState(3)).length, 9);
 

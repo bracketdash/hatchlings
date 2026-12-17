@@ -56,6 +56,10 @@ const APPS = [
     await wait(1500);
     document.querySelector('.pieces > div:nth-child(1) .little').click(); document.querySelectorAll('.row')[2].children[2].click(); await wait(3000);
     document.querySelector('.pieces > div:nth-child(2) .little').click(); document.querySelectorAll('.row')[3].children[4].click(); await wait(3000);`],
+  ["connect-four", "connectfour", `
+    localStorage.clear(); await wait(300);
+    for (const c of [3, 3, 2, 4, 4, 2, 1]) { ConnectFourApp.play(ConnectFourApp.minnie, c); await wait(200); }
+    await wait(2500); localStorage.clear();`],
   ["mancala-helper", "mancala", `await wait(1500); document.querySelectorAll('.row')[1].children[2].click(); await wait(3000);`],
   ["quarto", "quarto", `
     await wait(1500); document.querySelectorAll('.pool .row')[2].children[1].click(); await wait(2500);

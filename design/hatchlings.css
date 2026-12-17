@@ -1764,6 +1764,35 @@ input.hl-cell { min-height: 0; }
 .hl-dot--pink { --hl-dot: var(--hl-piece-pink); }
 .hl-dot--light { --hl-dot: var(--hl-piece-light); box-shadow: inset 0 0 0 1px var(--hl-line-strong); }
 
+/* A piece's states, for two-player boards. The ring sits just outside the piece, with a
+   gap in the color behind it: set --hl-ring-gap when the board isn't --hl-surface. */
+.hl-dot.is-suggested { box-shadow: 0 0 0 2px var(--hl-ring-gap, var(--hl-surface)), 0 0 0 4px var(--hl-accent); }
+.hl-dot.is-won { box-shadow: 0 0 0 2px var(--hl-ring-gap, var(--hl-surface)), 0 0 0 4px var(--hl-success); }
+
+/* Where a piece would go: a faint copy of it. With .is-suggested, the move the app suggests. */
+.hl-dot--ghost {
+  background: color-mix(in srgb, var(--hl-dot, var(--hl-piece-dark)) 38%, transparent);
+  box-shadow: none;
+}
+
+/* Whose turn it is, above a two-player board: <p class="hl-turn"><span class="hl-dot hl-dot--red"></span>Red to move</p>.
+   .is-over when the game has ended: "Red wins!" or "It's a draw." */
+.hl-turn {
+  align-items: center;
+  color: var(--hl-ink);
+  display: flex;
+  font-size: var(--hl-text-xl);
+  font-weight: var(--hl-weight-medium);
+  gap: 8px;
+  justify-content: center;
+  margin: 0 0 var(--hl-space-4);
+  min-height: 28px;
+  text-align: center;
+}
+
+.hl-turn > .hl-dot { --hl-dot-size: 18px; }
+.hl-turn.is-over { color: var(--hl-success); font-weight: var(--hl-weight-bold); }
+
 /* The board area: a soft sunken tray that frames a game board. */
 .hl-board {
   background: var(--hl-surface-2);

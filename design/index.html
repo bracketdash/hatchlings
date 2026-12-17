@@ -580,7 +580,7 @@
 
             <section class="sp-section" id="grids">
               <h2>Grids &amp; pieces</h2>
-              <p class="sp-desc">Number grids on a soft tray, and round pieces in the muted piece colors.</p>
+              <p class="sp-desc">Number grids on a soft tray, round pieces in the muted piece colors, and what two-player boards add: whose turn it is, the suggested move and the winning line.</p>
               <div class="sp-cols">
                 <div class="sp-example">
                   <div class="sp-demo">
@@ -608,6 +608,16 @@
                     </div>
                   </div>
                   <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                </div>
+                <div class="sp-example">
+                  <div class="sp-demo">
+                    <p class="hl-turn"><span class="hl-dot hl-dot--red"></span>Red to move</p>
+                    <div class="hl-row" style="margin-bottom: 0; gap: 14px">
+                      <span class="hl-dot hl-dot--red" style="--hl-dot-size: 32px"></span><span class="hl-dot hl-dot--yellow is-won" style="--hl-dot-size: 32px"></span><span class="hl-dot hl-dot--ghost hl-dot--red is-suggested" style="--hl-dot-size: 32px"></span><span class="hl-dot hl-dot--blue is-suggested" style="--hl-dot-size: 32px"></span>
+                    </div>
+                  </div>
+                  <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                  <p class="sp-caption">Two-player boards: whose turn it is; a piece, a winning piece, where the suggested move goes, and the piece to move.</p>
                 </div>
               </div>
             </section>

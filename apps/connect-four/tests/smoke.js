@@ -1,0 +1,168 @@
+'use strict';
+
+/* End-to-end feature tests: drive the app in an iframe through its real controls.
+   The saved game is put back afterwards. */
+const KEY = 'connectfourhelper';
+HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/connectfour.test.js.' }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  let win, doc;
+  /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
+  async function load(history) {
+    await t.load(history);
+    ({ win, doc } = t);
+    await settle();
+  }
+  /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
+  const settle = () => until(() => win.ConnectFourApp && (win.ConnectFourApp.scores || win.ConnectFourApp.editing || $('#board').classList.contains('over')));
+
+  const spots = () => $$('#board .spot');
+  const board = () => spots().map((s) => {
+    const d = s.firstChild;
+    return d.classList.contains('hl-dot--ghost') ? '.' : d.classList.contains('hl-dot--red') ? 'r' : d.classList.contains('hl-dot--yellow') ? 'y' : '.';
+  }).join('');
+  /** The bottom rows, top first, as strings. */
+  const rows = (n = 2) => { const b = board(); return Array.from({ length: n }, (_, k) => b.slice((6 - n + k) * 7, (7 - n + k) * 7)); };
+  const ringed = () => spots().findIndex((s) => s.firstChild.classList.contains('is-suggested'));
+  const ringedColumn = () => { const i = ringed(); return i < 0 ? -1 : i % 7; };
+  const status = () => $('#status').textContent;
+  const hint = () => $('#hint').textContent;
+  const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+  /** Tap the top spot of each column in turn, waiting for the advice after each. */
+  async function drop(...cols) {
+    for (const c of cols) { await t.click(spots()[c]); await settle(); }
+  }
+  /** A saved game: one position, given by its rows from the top, settled to the bottom. */
+  const saved = (rowsFromTop, player = 1) => [{ state: { b: '.'.repeat(7 * (6 - rowsFromTop.length)) + rowsFromTop.join(''), w: '' }, player }];
+
+  /* ------------------------------------------------------------------ */
+
+  await load(null);
+
+  await section('A new game', async () => {
+    eq('an empty 7 × 6 board', [spots().length, board()], [42, '.'.repeat(42)]);
+    eq('red to move', status(), 'Red to move');
+    check('with a red piece beside it', !!$('#status .hl-dot--red'));
+    check('a spot on the bottom row is ringed', ringed() >= 35, ringed());
+    check('as a faint red piece', spots()[ringed()].firstChild.classList.contains('hl-dot--ghost') && spots()[ringed()].firstChild.classList.contains('hl-dot--red'));
+    check('and named as the best move', spots()[ringed()].getAttribute('aria-label').endsWith('best move'));
+    eq('the hint says how far it looked', hint(), 'Best move, looking 8 moves ahead: the ringed spot.');
+    eq('8 moves ahead', shadow('.value').textContent, '8');
+    eq('the turn button offers yellow', $('#switch-turn').textContent, 'Yellow\'s turn instead');
+    check('Clear only shows while editing', $('#clear').hidden);
+    t.buttons('every spot is a button', spots());
+    t.fitsPhone();
+  });
+
+  await section('Playing', async () => {
+    await drop(3);
+    eq('a tap at the top of a column drops a piece to the bottom', rows(1), ['...r...']);
+    eq('then it\'s yellow\'s turn', status(), 'Yellow to move');
+    check('with a faint yellow piece as the suggestion', spots()[ringed()].firstChild.classList.contains('hl-dot--yellow'));
+    await t.click(spots()[38]);
+    await settle();
+    eq('a tap on a piece drops onto it', rows(2), ['...y...', '...r...']);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back the last move', rows(2), ['.......', '...r...']);
+    eq('and the turn', status(), 'Yellow to move');
+    await t.click(shadow('.reset'));
+    await settle();
+    eq('New Game clears the board', [board(), status()], ['.'.repeat(42), 'Red to move']);
+    await load(saved(['r......', 'y......', 'r......', 'y......', 'r......', 'y......'], 1));
+    check('a full column offers no spot', spots().slice(0, 42).filter((s, i) => i % 7 === 0).every((s) => s.getAttribute('aria-disabled') === 'true'));
+    await t.click(spots()[0]);
+    await tick(50);
+    eq('and a tap there does nothing', [rows(1), status()], [['y......'], 'Red to move']);
+  });
+
+  await section('Winning and losing', async () => {
+    await load(saved(['rrr.yy.']));
+    eq('red can win now', [ringedColumn(), hint()], [3, 'Red wins by dropping a piece in the ringed spot.']);
+    await load(saved(['rrr.yy.'], 2));
+    eq('yellow must block', ringedColumn(), 3);
+    eq('and sees it\'s lost all the same', hint(), 'Best move, looking 8 moves ahead: the ringed spot.');
+    await load(saved(['..rr.y.']));
+    check('two ways to win next turn: red can force it', /^Best move: the ringed spot\. Red can force a win in 2 moves\.$/.test(hint()), hint());
+    await load(saved(['.rrr.y.'], 2));
+    eq('and yellow, facing that, can only hold out', hint(), 'Red can force a win from here. The ringed spot holds out longest.');
+    await load(saved(['rrr.yy.']));
+    await drop(3);
+    eq('four in a row wins', status(), 'Red wins!');
+    check('the four is marked', spots().filter((s) => s.firstChild.classList.contains('is-won')).length === 4);
+    eq('the rest fade', spots().filter((s) => s.classList.contains('dim')).length, 42 - 4);
+    check('and nothing more can be played', spots().every((s) => s.disabled));
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+  });
+
+  await section('Keyboard', async () => {
+    await load(saved(['r......', 'y......', 'r......', 'y......', 'r......', 'yr.....'], 1));
+    const focused = () => spots().indexOf(doc.activeElement);
+    check('only the landing spots take Tab', spots().filter((s) => s.tabIndex === 0).length === 6);
+    spots()[29].focus();
+    await t.key(spots()[29], 'ArrowLeft');
+    eq('left from column 2 skips the full first column, so it stays put', focused(), 29);
+    await t.key(doc.activeElement, 'ArrowRight');
+    eq('right lands on the next column\'s top piece spot', focused(), 37);
+    await t.click(doc.activeElement);
+    await settle();
+    eq('and a press drops a piece there', rows(1), ['yrr....']);
+  });
+
+  await section('Switching turns', async () => {
+    await load(saved(['rrr.yy.']));
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('the other player moves instead', [status(), ringedColumn()], ['Yellow to move', 3]);
+    eq('the button flips', $('#switch-turn').textContent, 'Red\'s turn instead');
+    eq('and it\'s saved', JSON.parse(localStorage.getItem(KEY)).slice(-1)[0].player, 2);
+  });
+
+  await section('Editing the board', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    await tick(20);
+    check('Edit board turns into Done, and Clear shows', $('#edit').textContent === 'Done' && !$('#clear').hidden);
+    check('Done is the main button while editing', $('#edit').classList.contains('hl-btn--primary'));
+    eq('the hint says how', hint(), 'Tap a column to add a piece, and tap a piece to change it: red, yellow, gone. Tap Done when the board matches yours.');
+    await t.click(spots()[0]);
+    eq('a tap high in a column adds a red piece at the bottom', rows(1), ['r......']);
+    await t.click(spots()[35]);
+    eq('a tap on it makes it yellow', rows(1), ['y......']);
+    await t.click(spots()[7]);
+    eq('another tap in the column stacks a red one on top', rows(2), ['r......', 'y......']);
+    await t.click(spots()[35]);
+    eq('taking out the bottom piece drops the one above', rows(2), ['.......', 'r......']);
+    check('nothing is suggested while editing', ringed() === -1);
+    await t.click($('#clear'));
+    eq('Clear empties it', board(), '.'.repeat(42));
+    for (const i of [0, 1, 2, 4, 5]) await t.click(spots()[i]);
+    await t.click(spots()[39]); await t.click(spots()[40]);
+    eq('set up a position', rows(1), ['rrr.yy.']);
+    await t.click($('#edit'));
+    await settle();
+    eq('Done plays from the edited board', [rows(1), status(), ringedColumn()], [['rrr.yy.'], 'Red to move', 3]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo brings back the board before the edit', board(), '.'.repeat(42));
+  });
+
+  await section('Saved games', async () => {
+    await load(null);
+    await drop(3, 3);
+    await load(undefined);
+    eq('the game is still there after a reload', rows(2), ['...y...', '...r...']);
+    await load('{not json');
+    eq('a broken save starts fresh', [board(), status()], ['.'.repeat(42), 'Red to move']);
+    await load([{ state: { b: 'zz' }, player: 9 }]);
+    eq('a nonsense save is cleaned up', [board(), status()], ['.'.repeat(42), 'Red to move']);
+  });
+
+  await section('A big screen', async () => {
+    await load(null);
+    await t.wide(1440, async () => {
+      const b = $('#board').getBoundingClientRect();
+      check('the board keeps its shape', Math.abs(b.width / b.height - 7 / 6) < 0.05, [b.width, b.height]);
+      check('and sits in the middle of its pane', b.left > 100);
+    });
+  });
+});
