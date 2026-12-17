@@ -97,6 +97,13 @@ HLSmoke.run({ note: "The dice come from logic/dice.js, which has its own checks 
     check('and the new die still works', (await press(dice('blue')[1], 'decrease'), face(dice('blue')[1]) === 5));
   });
 
+  await section('Keyboard', async () => {
+    await load();
+    t.buttons('the four + are buttons with names', $$('.add-button'));
+    await roll('yellow', 4);
+    t.buttons('and so are a die\'s up, remove and down', dice('yellow')[0].querySelectorAll('.increase, .remove, .decrease'));
+  });
+
   await section('A big screen', async () => {
     await load();
     await roll('yellow', 2);

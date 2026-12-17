@@ -83,3 +83,9 @@
 .two .row:nth-child(1) .cell.suggested:hover {
   background: var(--hl-accent-hover);
 }
+
+/* Who won, once every stone is in a store. */
+.result {
+  margin: var(--hl-space-4) auto 0;
+  width: fit-content;
+}

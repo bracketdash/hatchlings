@@ -123,6 +123,17 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     eq('a save from something else starts fresh too', [board(), pieces(0), $$('.board .suggested').length], [rows(), [8, 0], 1]);
   });
 
+  await section('Keyboard', async () => {
+    await load(null);
+    t.buttons('every square is a button with a name', $$('.board .row > *'));
+    t.buttons('and every piece in the piles', $$('.pieces > div > *'));
+    eq('squares say what\'s on them and where', cell(0, 0).getAttribute('aria-label'), 'Empty, row 1, column 1');
+    eq('pieces say what they are', [hand(0)[0].getAttribute('aria-label'), hand(1)[0].getAttribute('aria-label')], ['Lime kitten', 'Orange kitten']);
+    await place(0, 'little', 2, 2);
+    eq('a placed piece is named on its square', cell(2, 2).getAttribute('aria-label'), 'Lime kitten, row 3, column 3');
+    eq('an empty place in a pile is skipped', hand(0).filter((p) => p.disabled).length, 1);
+  });
+
   await section('A big screen', async () => {
     await t.wide(1440, async () => {
       const b = $('.board').getBoundingClientRect(), h = $('.pieces').getBoundingClientRect();

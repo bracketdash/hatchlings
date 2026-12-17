@@ -44,9 +44,9 @@ function handleClickAddButton({ target }) {
   row.querySelector(".dice").insertAdjacentHTML("beforeend", `
     <div>
       <span>${randomValue}</span>
-      <div class="increase${randomValue > 5 ? " hidden" : ""}" title="Up one">+</div>
-      <div class="remove" title="Remove">&times;</div>
-      <div class="decrease${randomValue < 2 ? " hidden" : ""}" title="Down one">&minus;</div>
+      <button type="button" class="hl-plain increase${randomValue > 5 ? " hidden" : ""}" title="Up one" aria-label="Up one">+</button>
+      <button type="button" class="hl-plain remove" title="Remove" aria-label="Remove">&times;</button>
+      <button type="button" class="hl-plain decrease${randomValue < 2 ? " hidden" : ""}" title="Down one" aria-label="Down one">&minus;</button>
     </div>
   `);
   const die = row.querySelector(".dice").lastElementChild;

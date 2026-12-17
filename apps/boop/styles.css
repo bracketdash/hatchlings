@@ -25,7 +25,7 @@
   gap: 4px;
 }
 
-.row > div {
+.row > button {
   background: var(--hl-surface);
   border: 1px solid var(--hl-line-strong);
   border-radius: var(--hl-radius-sm);
@@ -92,7 +92,7 @@
   flex-direction: row-reverse;
 }
 
-.pieces > div > div {
+.pieces > div > button {
   border-radius: var(--hl-radius);
   height: 38px;
   position: relative;
@@ -103,8 +103,8 @@
 .pieces .big::after { height: 28px; width: 28px; }
 .pieces .little::after { height: 15px; width: 15px; }
 
-.pieces > div:nth-child(1) > div::after { background: var(--hl-piece-lime); }
-.pieces > div:nth-child(2) > div::after { background: var(--hl-piece-orange); }
+.pieces > div:nth-child(1) > button::after { background: var(--hl-piece-lime); }
+.pieces > div:nth-child(2) > button::after { background: var(--hl-piece-orange); }
 
 .pieces .big,
 .pieces .little {

@@ -16,11 +16,11 @@ HLSmoke.run({ note: "The search has its own suite: node tests/finder.test.js." }
   const field = (name) => $(`input[name="${name === 'clues' ? 'template' : name}"]`);
   const results = () => $$('.results > div').map((d) => d.textContent);
   const note = () => ($('.results .note') || {}).textContent || '';
-  /** Type into a box as the keyboard does: the page reacts on key up. */
+  /** Type into a box as any keyboard, paste or autofill does. */
   function type(name, text) {
     const el = field(name);
     el.value = text;
-    el.dispatchEvent(new win.KeyboardEvent('keyup', { bubbles: true }));
+    el.dispatchEvent(new win.InputEvent('input', { bubbles: true, data: text }));
     el.dispatchEvent(new win.Event('change', { bubbles: true }));
   }
   async function pick(group, value) {

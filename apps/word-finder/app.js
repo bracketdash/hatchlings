@@ -74,16 +74,16 @@ function handleChangeTray() {
   displayWords();
 }
 
-template.addEventListener("keyup", handleChangeTemplate);
+// "input" covers typing on any keyboard, pasting and autofill alike.
+template.addEventListener("input", handleChangeTemplate);
 
-length.addEventListener("keyup", handleChangeLength);
-length.addEventListener("change", handleChangeLength);
+length.addEventListener("input", handleChangeLength);
 
 lengthType.forEach((input) => {
   input.addEventListener("change", displayWords);
 });
 
-tray.addEventListener("keyup", handleChangeTray);
+tray.addEventListener("input", handleChangeTray);
 
 trayType.forEach((input) => {
   input.addEventListener("change", displayWords);

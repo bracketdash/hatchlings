@@ -135,7 +135,7 @@ function addRowListeners() {
     input.addEventListener("input", handleInput);
   });
   row.querySelectorAll(".column").forEach((column) => {
-    column.querySelectorAll("div").forEach((color) => {
+    column.querySelectorAll("button").forEach((color) => {
       color.addEventListener("click", handleClickColor);
     });
   });
@@ -148,7 +148,7 @@ function removeRowListeners() {
     input.removeEventListener("input", handleInput);
   });
   row.querySelectorAll(".column").forEach((column) => {
-    column.querySelectorAll("div").forEach((color) => {
+    column.querySelectorAll("button").forEach((color) => {
       color.removeEventListener("click", handleClickColor);
     });
   });

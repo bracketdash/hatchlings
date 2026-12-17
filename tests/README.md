@@ -96,4 +96,5 @@ HLSmoke.run({ key: "boggle", note: "The solver has its own suite: node tests/sol
 - `t.load(saved)` reloads the app: `null` with nothing saved, an object or string to start from that save, nothing to keep what's there.
 - `t.$` and `t.$$` find things in the app; `t.click`, `t.type`, `t.key`, `t.choose` and `t.paste` use them; `t.until(test)` waits for something to happen.
 - `t.fitsPhone()` checks nothing spills past a 375px screen; `t.wide(1440, fn)` runs checks on a big screen.
+- `t.buttons(name, elements)` checks each is a real `<button>` with a name a screen reader can say, so the keyboard can reach and press it.
 - `t.win` and `t.doc` are the app's window and document, for anything else.

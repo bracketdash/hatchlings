@@ -89,7 +89,7 @@
   width: 60px;
 }
 
-.column > div {
+.column > button {
   border-radius: 4px;
   cursor: pointer;
   flex: 1;
@@ -97,19 +97,19 @@
   transition: filter var(--hl-ease);
 }
 
-.column > div:hover {
+.column > button:hover {
   filter: brightness(1.12);
 }
 
-.column > div.green {
+.column > button.green {
   background: var(--hl-success);
 }
 
-.column > div.yellow {
+.column > button.yellow {
   background: var(--hl-warning);
 }
 
-.column > div.gray {
+.column > button.gray {
   background: var(--hl-muted);
 }
 

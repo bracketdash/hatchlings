@@ -118,6 +118,18 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     eq('or one with a piece twice', board()[0], E);
   });
 
+  await section('Keyboard', async () => {
+    await load(null);
+    t.buttons('every square is a button with a name', $$('.board .row > *'));
+    t.buttons('and every piece in the pool', $$('.pool .row > *'));
+    eq('a piece says what it is', poolPiece(3, 3).getAttribute('aria-label'), 'Big orange hollow circle');
+    await give(3, 3);
+    eq('the piece in hand is pressed', poolPiece(3, 3).getAttribute('aria-pressed'), 'true');
+    await put(0, 1);
+    eq('placed, it\'s named on its square', square(0, 1).getAttribute('aria-label'), 'Big orange hollow circle, row 1, column 2');
+    check('and its empty spot in the pool is skipped', poolPiece(3, 3).disabled && !poolPiece(0, 0).disabled);
+  });
+
   await section('A big screen', async () => {
     await t.wide(1440, async () => {
       const b = $('.board').getBoundingClientRect(), p = $('.pool').getBoundingClientRect();

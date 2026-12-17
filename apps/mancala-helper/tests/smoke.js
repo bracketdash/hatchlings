@@ -21,6 +21,7 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
   const turn = () => ($('.container').classList.contains('one') ? 1 : $('.container').classList.contains('two') ? 2 : 0);
   const ringed = () => $$('.row .cell').map((c, i) => (c.classList.contains('suggested') ? i : -1)).filter((i) => i >= 0);
   const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+  const result = () => $('.result');
   const total = () => counts(0).concat(counts(1), stores()).reduce((a, b) => a + b, 0);
   async function sow(row, col) {
     await t.click(pits(row)[col]);
@@ -38,6 +39,7 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     eq('player one (bottom) moves first', turn(), 1);
     check('one pit is ringed, on player one\'s side', ringed().length === 1 && ringed()[0] >= 6, ringed().join());
     eq('looking 9 moves ahead', shadow('.value').textContent, '9');
+    check('no result while the game is on', result().hidden);
     t.fitsPhone();
   });
 
@@ -67,6 +69,15 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     await sow(1, 5);
     check('when a side runs out, the rest go to their stores', counts(0).every((n) => n === 0) && counts(1).every((n) => n === 0) && total() === 48, `${stores()}`);
     check('and nothing more can be played or ringed', ringed().length === 0);
+    const [top, bottom] = stores();
+    check('the game says who won, and by how much', !result().hidden && result().textContent === `Bottom player wins, ${bottom} to ${top}.`, result().textContent);
+    await t.click(shadow('.undo'));
+    await settle();
+    check('Undo takes the game back, and the result away', result().hidden && ringed().length === 1);
+    await load(saved([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [30, 18], 2));
+    eq('the top player can win too', result().textContent, 'Top player wins, 30 to 18.');
+    await load(saved([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [24, 24]));
+    eq('and a game can end level', result().textContent, 'It\'s a draw, 24 each.');
   });
 
   await section('Undo, New Game and thinking', async () => {
@@ -100,6 +111,14 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     eq('a broken save starts fresh', [counts(1), stores()], [[4, 4, 4, 4, 4, 4], [0, 0]]);
     await load([{ state: { bigPockets: 'x' }, player: 1 }]);
     eq('a save from something else starts fresh too', [counts(0), turn(), ringed().length], [[4, 4, 4, 4, 4, 4], 1, 1]);
+  });
+
+  await section('Keyboard', async () => {
+    await load(null);
+    t.buttons('every pit is a button with a name', $$('.row > *'));
+    eq('a pit says its side and how many stones', pits(1)[2].getAttribute('aria-label'), 'Bottom pit 3: 4 stones');
+    await sow(1, 2);
+    eq('and keeps count', [pits(1)[2].getAttribute('aria-label'), pits(1)[3].getAttribute('aria-label')], ['Bottom pit 3: 0 stones', 'Bottom pit 4: 5 stones']);
   });
 
   await section('A big screen', async () => {

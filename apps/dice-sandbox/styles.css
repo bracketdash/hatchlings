@@ -83,7 +83,7 @@
 }
 
 /* Up / remove / down: small round buttons down the die's right edge. */
-.dice > div > div {
+.dice > div > button {
   align-items: center;
   background: var(--hl-surface);
   border: 1px solid var(--hl-line-strong);
@@ -104,13 +104,13 @@
 }
 
 /* The symbols are drawn, not typed, so they sit dead center at this small size. */
-.dice > div > div {
+.dice > div > button {
   font-size: 0;
 }
 
-.dice > div > div::before,
-.dice > div > div.increase::after,
-.dice > div > div.remove::after {
+.dice > div > button::before,
+.dice > div > button.increase::after,
+.dice > div > button.remove::after {
   background: currentColor;
   border-radius: 1px;
   content: "";
@@ -122,39 +122,39 @@
   width: 8px;
 }
 
-.dice > div > div.increase::after {
+.dice > div > button.increase::after {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-.dice > div > div.remove::before {
+.dice > div > button.remove::before {
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-.dice > div > div.remove::after {
+.dice > div > button.remove::after {
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
-.dice > div > div:hover {
+.dice > div > button:hover {
   background: var(--hl-surface-2);
 }
 
-.dice > div > div:active {
+.dice > div > button:active {
   background: var(--hl-surface-3);
 }
 
-.dice > div > div.hidden {
+.dice > div > button.hidden {
   display: none;
 }
 
-.dice > div > div.increase {
+.dice > div > button.increase {
   top: -6px;
 }
 
-.dice > div > div.remove {
+.dice > div > button.remove {
   color: var(--hl-danger);
   top: 19px;
 }
 
-.dice > div > div.decrease {
+.dice > div > button.decrease {
   bottom: -6px;
 }

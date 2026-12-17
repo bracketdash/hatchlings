@@ -45,7 +45,7 @@ const APPS = [
     document.querySelector('.button').click(); await wait(5000);`],
   ["puzzle-calendar", "calendar", `await wait(800);`],
   ["skyscrapers", "skyscrapers", `
-    const i = [...document.querySelectorAll('input')]; const set = (k, v) => { i[k].value = v; i[k].dispatchEvent(new KeyboardEvent('keyup', {bubbles:true})); };
+    const i = [...document.querySelectorAll('input')]; const set = (k, v) => { i[k].value = v; i[k].dispatchEvent(new Event('input', {bubbles:true})); };
     set(0, 5); set(4, 1); await wait(3000);`],
   ["sudoku", "sudoku", `
     const data = new DataTransfer(); data.setData('text/plain', '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79');
@@ -102,7 +102,7 @@ const APPS = [
   ["hangman-helper", "hangman", `
     const ta = document.querySelector('textarea'); ta.value = "?NE FLE? ?VER THE CUCK??'S NEST"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
   ["word-finder", "wordfinder", `
-    const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new KeyboardEvent('keyup', {bubbles:true})); await wait(2500);`],
+    const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new Event('input', {bubbles:true})); await wait(2500);`],
   ["wordle", "wordle", ``],
 ];
 

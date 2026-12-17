@@ -144,6 +144,18 @@ HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }
     t.fitsPhone();
   });
 
+  await section('Keyboard', async () => {
+    await load();
+    const pickers = (r) => [...rows()[r].querySelectorAll('.controls .column > *')];
+    t.buttons('every color picker is a button with a name', pickers(0));
+    eq('named by letter and color', pickers(0)[4].getAttribute('aria-label'), 'Letter 2: yellow');
+    await typeWord(0, 'CRANE');
+    await t.click($('#btn-plus'));
+    t.buttons('a new guess gets its own', pickers(1));
+    await t.click(pickers(0)[0]);
+    eq('an earlier guess\'s colors can still be changed', colors(0)[0], 'g');
+  });
+
   await section('A big screen', async () => {
     await t.wide(1440, async () => {
       const panes = $$('.hl-pane').map((p) => p.getBoundingClientRect());

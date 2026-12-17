@@ -128,11 +128,22 @@ new MinnieMax({
         const pit = rows[rowIndex].children[cellIndex];
         pit.innerHTML = cell;
         pit.classList.toggle("empty", cell === 0); // an empty pit can't be played
+        pit.setAttribute("aria-label", `${rowIndex ? "Bottom" : "Top"} pit ${cellIndex + 1}: ${cell} ${cell === 1 ? "stone" : "stones"}`);
       });
     });
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
+    // The end: every stone is in a store, so say who won.
+    const result = document.querySelector(".result");
+    result.hidden = !minnie.isGameOver({ state });
+    if (!result.hidden) {
+      const [top, bottom] = state.bigPockets;
+      result.textContent =
+        bottom === top ? `It's a draw, ${bottom} each.`
+          : bottom > top ? `Bottom player wins, ${bottom} to ${top}.`
+            : `Top player wins, ${top} to ${bottom}.`;
+    }
     const token = ++thinking;
     minnie.getScoredMoves(state, player).then((scoredMoves) => {
       // The board may have changed while it was thinking.

@@ -23,7 +23,8 @@
   height: 46px;
 }
 
-.row > div {
+.row > div,
+.row > button {
   background: var(--hl-wood);
   border-radius: var(--hl-radius-sm);
   height: 46px;
@@ -155,6 +156,7 @@
 
 .pip {
   background: rgb(74 58 34 / 0.45);
+  display: block;
   border-radius: 50%;
   height: 5px;
   margin: 2px;

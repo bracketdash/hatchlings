@@ -85,7 +85,7 @@ New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badg
 5. **Quiet until needed.** Hints are small and gray. Extras (rules, keys, settings) live in a collapsed `details` box. Status messages sit in one line.
 6. **Touchable and keyboardable.**
    - Controls are at least 34px tall, 28px for small ones; list rows and keys are 44px.
-   - Every control is a real `<button>`, `<input>` or `<select>`, or has `role` and `tabindex`.
+   - Every control is a real `<button>`, `<input>` or `<select>`, or has `role` and `tabindex`. A game square, piece or pit the app draws itself is a `<button type="button" class="hl-plain">` with an `aria-label` saying what's on it; one with nothing to pick (an empty place in a pile) is `disabled`, so Tab skips it. Each browser suite checks these with `t.buttons(...)`.
    - Every control shows the same focus ring.
 7. **Fits a 375px phone.**
    - The column is 352px and never wider than the screen minus 24px.
@@ -257,6 +257,7 @@ Apps that use panes: Battleship, Boggle, Boop, Quarto, Quixo, Squadro, Sudoku, T
 | `.hl-btn--sm`, `.hl-btn--icon`, `.hl-btn--block` | Small, square for one symbol (◀ ▶ × − +), full width |
 | `.hl-btn--link` | A button that reads as a link inside a sentence: "or fill with a random puzzle" |
 | `.hl-btn` | The same look on a `<div>`, `<a>` or `<label>`. Better: change the `<div>` to a `<button>`. |
+| `.hl-plain` | A `<button>` with none of the button look, so it starts out like a `<div>` and the app's own CSS draws it: Boop's and Quarto's squares and pieces, Mancala's pits, Squadro's and Puzzle Calendar's squares, Dice Sandbox's controls, Wordle's color pickers. Tab reaches it, Enter and Space press it, and it gets the focus ring. Turning a tappable `<div>` into one changes nothing you can see. |
 | `.hl-btn-group` | Buttons joined into one bar: ◀ 2 of 5 ▶ |
 | `aria-pressed="true"` | Shows a toggle button as on, such as Edit board |
 

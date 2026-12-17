@@ -216,6 +216,10 @@ new MinnieMax({
         Array.from(document.querySelectorAll(".row"))[r].children
       );
       row.forEach((cell, c) => {
+        if (domCells[c].tagName === "BUTTON") {
+          const what = { v: "Orange piece going down", "^": "Orange piece coming back up", ">": "Lime piece going right", "<": "Lime piece coming back left" }[cell] || "Empty";
+          domCells[c].setAttribute("aria-label", `${what}, row ${r + 1}, column ${c + 1}`);
+        }
         const classList = domCells[c].classList;
         classList.remove(
           "orange",

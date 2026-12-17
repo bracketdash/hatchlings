@@ -1,6 +1,10 @@
 const board = document.querySelectorAll(".board .row");
 const pool = document.querySelectorAll(".pool .row");
 
+/** "Big lime hollow circle", for a piece's code. */
+const pieceName = (code) =>
+  `${code[0] === "l" ? "Little" : "Big"} ${code[1] === "l" ? "lime" : "orange"} ${code[2] === "s" ? "solid" : "hollow"} ${code[3] === "s" ? "square" : "circle"}`;
+
 const allPieces = [
   ["llhs", "llsc", "lohs", "losc"],
   ["llss", "llhc", "loss", "lohc"],
@@ -173,6 +177,7 @@ new MinnieMax({
           "solid",
           "square"
         );
+        boardCells[c].setAttribute("aria-label", `${cell === "e" ? "Empty" : pieceName(cell)}, row ${r + 1}, column ${c + 1}`);
         if (cell === "e") {
           classList.add("empty");
         } else {
@@ -202,6 +207,10 @@ new MinnieMax({
           "square"
         );
         const pieceCode = allPieces[r][c];
+        // A piece on the board leaves an empty spot that can't be picked; the keyboard skips it.
+        cell.disabled = usedPieces.includes(pieceCode);
+        cell.setAttribute("aria-label", pieceName(pieceCode));
+        cell.setAttribute("aria-pressed", String(!!state.selectedPiece && state.selectedPiece[0] === r && state.selectedPiece[1] === c));
         if (usedPieces.includes(pieceCode)) {
           classList.add("empty");
         } else {

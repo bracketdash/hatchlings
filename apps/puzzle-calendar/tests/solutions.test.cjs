@@ -67,7 +67,7 @@ check("366 dates", dates.length === 366);
 check("every date has solutions", dates.every((d) => Array.isArray(solutions[d]) && solutions[d].length > 0));
 // The solution file also covers squares no calendar date uses (like FEB30);
 // the page never goes there.
-const fakeSquare = () => ({ className: "", classList: { add() {} }, dataset: {}, addEventListener() {} });
+const fakeSquare = () => ({ className: "", classList: { add() {} }, dataset: {}, addEventListener() {}, setAttribute() {}, removeAttribute() {} });
 const page = {
   solutions,
   document: {

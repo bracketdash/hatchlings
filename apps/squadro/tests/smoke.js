@@ -93,6 +93,14 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     eq('a save from something else starts fresh too', [board(), ringed().length], [START, 1]);
   });
 
+  await section('Keyboard', async () => {
+    await load(null);
+    const squares = $$('.board .row > *').filter((el) => !el.classList.contains('empty'));
+    eq('45 squares a piece can stand on', squares.length, 45);
+    t.buttons('each is a button with a name', squares);
+    eq('pieces say which way they\'re going', [square(0, 1).getAttribute('aria-label'), square(1, 0).getAttribute('aria-label')], ['Orange piece going down, row 1, column 2', 'Lime piece going right, row 2, column 1']);
+  });
+
   await section('A big screen', async () => {
     await t.wide(1440, async () => {
       const b = $('.board').getBoundingClientRect();

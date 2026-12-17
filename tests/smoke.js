@@ -156,6 +156,16 @@
     t.fitsPhone = (name = "nothing spills past a phone screen") =>
       t.check(name, doc.documentElement.scrollWidth <= win.innerWidth, doc.documentElement.scrollWidth);
 
+    /** The design rule that keeps an app usable from a keyboard: every one of `elements`
+        is a real <button> (so Tab reaches it and Enter or Space presses it) with a name
+        a screen reader can say. Fails on an empty list, and names the first bad one. */
+    t.buttons = (name, elements) => {
+      const list = [...elements];
+      const bad = list.find((el) => el.tagName !== "BUTTON" || el.type !== "button" ||
+        !((el.getAttribute("aria-label") || el.textContent).trim() || el.title));
+      return t.check(name, list.length > 0 && !bad, bad ? bad.outerHTML.slice(0, 120) : list.length);
+    };
+
     /** Run `fn` with the frame `width` pixels wide (a laptop is 1440), then put it back. */
     t.wide = async (width, fn) => {
       frame.style.width = width + "px";

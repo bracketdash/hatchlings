@@ -11,7 +11,7 @@ HLSmoke.run({ note: 'Every stored solution has its own check: node tests/solutio
   }
 
   const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  const squares = () => $$('.row > div');
+  const squares = () => $$('.row > button');
   const square = (text) => squares().find((s) => s.textContent.trim() === text);
   /** The squares no piece covers: the date on show. */
   const open = () => squares().filter((s) => !s.classList.contains('covered')).map((s) => s.textContent.trim());
@@ -87,6 +87,12 @@ HLSmoke.run({ note: 'Every stored solution has its own check: node tests/solutio
     await tap('26');
     check('a new date starts at its first solution', /^Dec 26: solution 1 of/.test(showing()), showing());
     check('both arrows are real buttons with names', ['.prev', '.next'].every((s) => $(s).tagName === 'BUTTON' && $(s).getAttribute('aria-label')));
+  });
+
+  await section('Keyboard', async () => {
+    await load();
+    t.buttons('every square is a button with its month or day', squares());
+    eq('the two showing are marked as the date', squares().filter((s) => s.getAttribute('aria-current') === 'date').map((s) => s.textContent.trim()), open());
   });
 
   await section('A big screen', async () => {

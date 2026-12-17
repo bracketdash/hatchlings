@@ -40,7 +40,8 @@ function findTriplets(board, pieces) {
   return matches;
 }
 
-let thinking = 0; // which position the latest suggestion is for
+let thinking = 0;
+const PIECE_NAMES = { e: "Empty", o: "Lime kitten", O: "Lime cat", t: "Orange kitten", T: "Orange cat" }; // which position the latest suggestion is for
 
 /** A saved step that makes sense: a 6 × 6 board of known pieces, and four piece counts. */
 const validStep = (h) =>
@@ -230,7 +231,9 @@ new MinnieMax({
     const rows = document.querySelectorAll(".row");
     state.board.forEach((row, rowIndex) => {
       row.forEach((cell, cellIndex) => {
-        const classes = rows[rowIndex].children[cellIndex].classList;
+        const square = rows[rowIndex].children[cellIndex];
+        square.setAttribute("aria-label", `${PIECE_NAMES[cell]}, row ${rowIndex + 1}, column ${cellIndex + 1}`);
+        const classes = square.classList;
         classes.remove("empty", "little", "big", "one", "two", "suggested");
         switch (cell) {
           case "e":
@@ -263,6 +266,9 @@ new MinnieMax({
           } else if (littles + state.pieces[2 * playerIndex + 1] > pieceIndex) {
             classes.add("big");
           }
+          // An empty place in the pile: nothing to pick, so the keyboard skips it.
+          piece.disabled = !classes.contains("little") && !classes.contains("big");
+          piece.setAttribute("aria-label", piece.disabled ? "" : PIECE_NAMES[(playerIndex ? "t" : "o")[classes.contains("big") ? "toUpperCase" : "toLowerCase"]()]);
         }
       );
     });
@@ -314,7 +320,7 @@ new MinnieMax({
       });
     });
     document.querySelectorAll(".pieces > div").forEach((hand, playerIndex) => {
-      hand.querySelectorAll("div").forEach((piece) => {
+      hand.querySelectorAll("button").forEach((piece) => {
         piece.addEventListener("click", ({ target }) => {
           const classes = target.classList;
           if (!classes.contains("big") && !classes.contains("little")) {

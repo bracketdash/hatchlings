@@ -1,4 +1,4 @@
-const squares = document.querySelectorAll(".row > div");
+const squares = document.querySelectorAll(".row > button");
 const prevButton = document.querySelector(".prev");
 const nextButton = document.querySelector(".next");
 const showing = document.querySelector(".showing");
@@ -46,7 +46,10 @@ function renderSolution() {
   for (let i = 0; i < 43; i++) {
     const square = squares[i];
     const { row, col } = places[i];
-    square.className = "";
+    square.className = "hl-plain";
+    // The two squares left showing are the date.
+    if (solution[i] === "O") square.setAttribute("aria-current", "date");
+    else square.removeAttribute("aria-current");
     if (solution[i] !== "O") {
       square.classList.add("covered");
       square.dataset.piece = solution[i];
