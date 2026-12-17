@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gobblet Gobblers Helper</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Gobblet Gobblers Helper</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-turn" id="status" aria-live="polite"></p>
+          <div class="board" id="board" role="grid" aria-label="Board"></div>
+          <p class="hint hl-hint" id="hint"></p>
+        </div>
+        <div class="hl-pane hl-pane--middle">
+          <div class="hands">
+            <div class="hand" data-owner="o">
+              <span class="hl-label" id="hand-o-label">Orange's pieces</span>
+              <div class="slots" role="group" aria-labelledby="hand-o-label"></div>
+            </div>
+            <div class="hand" data-owner="b">
+              <span class="hl-label" id="hand-b-label">Blue's pieces</span>
+              <div class="slots" role="group" aria-labelledby="hand-b-label"></div>
+            </div>
+          </div>
+          <div class="tools">
+            <button type="button" id="switch-turn"></button>
+            <button type="button" id="edit">Edit board</button>
+            <button type="button" id="clear" hidden>Clear board</button>
+          </div>
+          <div class="minniemax"></div>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/minnie-max.js"></script>
+    <script src="../../logic/grid.js"></script>
+    <script src="gobblet.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,174 @@
+'use strict';
+
+/* End-to-end feature tests: drive the app in an iframe through its real controls.
+   The saved game is put back afterwards. */
+const KEY = 'gobbletgobblershelper';
+HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/gobblet.test.js.' }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  let win, doc;
+  async function load(history) {
+    await t.load(history);
+    ({ win, doc } = t);
+    await settle();
+  }
+  /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
+  const settle = () => until(() => win.GobbletApp && (win.GobbletApp.scores || win.GobbletApp.editing || $('#board').classList.contains('over')));
+
+  const squares = () => $$('#board .square');
+  /** A square as "" or its pieces bottom first, like "o1b2", read from its label. */
+  const sq = (i) => {
+    const label = squares()[i].getAttribute('aria-label').split(': ')[1].split(',')[0];
+    if (label === 'empty') return '';
+    const parts = [label].concat((squares()[i].getAttribute('aria-label').match(/over (.*?)(,|$)/) || [, ''])[1].split(' and ').filter(Boolean)).reverse();
+    return parts.map((p) => { const [size, color] = p.split(' '); return color[0] + { small: 1, medium: 2, large: 3 }[size]; }).join('');
+  };
+  const slots = (owner) => $$(`.hand[data-owner="${owner}"] .slot`);
+  const inHand = (owner) => slots(owner).filter((s) => !s.classList.contains('used')).map((s) => Number(s.dataset.size));
+  const slotOf = (owner, size) => slots(owner).find((s) => Number(s.dataset.size) === size && !s.classList.contains('used'));
+  const status = () => $('#status').textContent;
+  const hint = () => $('#hint').textContent;
+  const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+  const ghostAt = () => squares().findIndex((s) => s.querySelector('.ghost.is-suggested'));
+  const ringedSlot = (owner) => slots(owner).find((s) => s.firstChild.classList.contains('is-suggested'));
+  /** Pick up from hand (owner, size) or a square (number), then tap a square. */
+  async function move(from, to) {
+    await t.click(typeof from === 'number' ? squares()[from] : slotOf(from[0], from[1]));
+    await t.click(squares()[to]);
+    await settle();
+  }
+  /** A saved game: one position, given square by square ("o1b2", bottom first). */
+  function saved(squareList, player = 1) {
+    const b = Array(27).fill('.');
+    squareList.forEach((s, i) => { for (let k = 0; k < s.length; k += 2) b[i * 3 + Number(s[k + 1]) - 1] = s[k]; });
+    return [{ state: { b: b.join(''), w: '' }, player }];
+  }
+
+  /* ------------------------------------------------------------------ */
+
+  await load(null);
+
+  await section('A new game', async () => {
+    eq('an empty 3 × 3 board', squares().map((_, i) => sq(i)).join(''), '');
+    eq('orange to move', status(), 'Orange to move');
+    eq('both hands full: two of each size', [inHand('o'), inHand('b')], [[3, 3, 2, 2, 1, 1], [3, 3, 2, 2, 1, 1]]);
+    check('a piece in orange\'s hand is ringed', !!ringedSlot('o') && !ringedSlot('b'));
+    check('and the square it goes to', ghostAt() >= 0 && squares()[ghostAt()].getAttribute('aria-label').includes('best move'));
+    eq('the hint says how far it looked', hint(), 'Best move, looking 5 moves ahead: the ringed piece to the ringed square.');
+    eq('5 moves ahead', shadow('.value').textContent, '5');
+    check('only orange\'s pieces can be picked up', slots('o').every((s) => !s.disabled) && slots('b').every((s) => s.disabled));
+    eq('the turn button offers blue', $('#switch-turn').textContent, 'Blue\'s turn instead');
+    t.buttons('every square and piece is a button', [...squares(), ...slots('o'), ...slots('b')]);
+    t.fitsPhone();
+  });
+
+  await section('Picking up and putting down', async () => {
+    await t.click(slotOf('o', 1));
+    check('a tap picks a piece up', slotOf('o', 1).classList.contains('picked'));
+    eq('the hint says what\'s next', hint(), 'Now tap a square for it. Tap it again to put it back.');
+    eq('every empty square can take it', squares().filter((s) => s.classList.contains('target')).length, 9);
+    await t.click(slotOf('o', 1));
+    check('a second tap puts it back', !$$('.slot.picked').length && !$$('.square.target').length);
+    await move(['o', 1], 0);
+    eq('a piece from hand goes on the square', [sq(0), inHand('o')], ['o1', [3, 3, 2, 2, 1]]);
+    eq('then it\'s blue\'s turn', status(), 'Blue to move');
+    await move(['b', 2], 0);
+    eq('a bigger piece covers a smaller one', sq(0), 'o1b2');
+    check('and what it hides shows in the corner', squares()[0].querySelectorAll('.under .hl-dot').length === 1);
+    await t.click(slotOf('o', 1));
+    await t.click(squares()[0]);
+    await tick(20);
+    eq('a small piece can\'t go over a medium', sq(0), 'o1b2');
+    await t.click(squares()[0]);
+    await tick(20);
+    eq('and orange can\'t pick up blue\'s piece', $$('.square.picked').length, 0);
+    await move(['o', 3], 4);
+    await move(0, 8);
+    eq('blue moves its piece, showing the one it hid', [sq(0), sq(8)], ['o1', 'b2']);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back the move', [sq(0), sq(8)], ['o1b2', '']);
+    await t.click(shadow('.reset'));
+    await settle();
+    eq('New Game clears the board and fills the hands', [squares().map((_, i) => sq(i)).join(''), inHand('o').length, inHand('b').length], ['', 6, 6]);
+  });
+
+  await section('Winning and losing', async () => {
+    await load(saved(['o2', 'o2', '', 'b2', 'b2', '', '', '', '']));
+    eq('orange can win now', [ghostAt(), hint()], [2, 'Orange wins with the ringed move.']);
+    await load(saved(['o2', 'o2', '', 'b1', '', '', '', '', ''], 2));
+    check('blue blocks', [2, 0, 1].includes(ghostAt()), ghostAt());
+    await load(saved(['b2', 'b3', 'o1', '', 'o3', '', '', '', ''], 2));
+    eq('blue wins by covering a smaller piece', ghostAt(), 2);
+    await move(['b', 2], 2);
+    eq('three in a row wins', status(), 'Blue wins!');
+    check('the line is marked', squares().filter((s) => s.querySelector('.piece.is-won')).length === 3);
+    check('and nothing more can be played', squares().every((s) => s.disabled) && slots('o').every((s) => s.disabled));
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    // Blue's medium at 2 hides orange's third piece: lifting it off the line shows orange's line.
+    await load(saved(['o1', 'o2', 'o1b2', '', 'b3', '', '', '', ''], 2));
+    check('blue isn\'t told to lift the piece that hides orange\'s line', !squares()[2].querySelector('.piece.is-suggested'));
+    await move(2, 6);
+    eq('lifting it anyway hands orange the win', status(), 'Orange wins!');
+  });
+
+  await section('Keyboard', async () => {
+    await load(null);
+    squares()[0].focus();
+    await t.key(squares()[0], 'ArrowRight');
+    eq('arrows move across the board', squares().indexOf(doc.activeElement), 1);
+    await t.key(doc.activeElement, 'ArrowDown');
+    eq('and down', squares().indexOf(doc.activeElement), 4);
+  });
+
+  await section('Switching turns', async () => {
+    await load(saved(['o2', 'o2', '', 'b2', 'b2', '', '', '', '']));
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('the other player moves instead', [status(), ghostAt()], ['Blue to move', 5]);
+    check('and only their pieces can be picked up', slots('b').some((s) => !s.disabled) && slots('o').every((s) => s.disabled));
+    eq('and it\'s saved', JSON.parse(localStorage.getItem(KEY)).slice(-1)[0].player, 2);
+  });
+
+  await section('Editing the board', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    await tick(20);
+    check('Edit board turns into Done, and Clear shows', $('#edit').textContent === 'Done' && !$('#clear').hidden);
+    check('both hands can be used', slots('o').every((s) => !s.disabled) && slots('b').every((s) => !s.disabled));
+    await t.click(slotOf('b', 1)); await t.click(squares()[0]);
+    await t.click(slotOf('o', 3)); await t.click(squares()[0]);
+    eq('pieces go where they\'re put, covering smaller ones', sq(0), 'b1o3');
+    await t.click(squares()[0]);
+    eq('a tap with nothing picked up takes the top piece off', [sq(0), inHand('o')], ['b1', [3, 3, 2, 2, 1, 1]]);
+    check('nothing is suggested while editing', ghostAt() === -1);
+    await t.click($('#clear'));
+    eq('Clear empties it', squares().map((_, i) => sq(i)).join(''), '');
+    for (const [owner, size, to] of [['o', 2, 0], ['o', 2, 1], ['b', 2, 3], ['b', 2, 4]]) { await t.click(slotOf(owner, size)); await t.click(squares()[to]); }
+    await t.click($('#edit'));
+    await settle();
+    eq('Done plays from the edited board', [sq(0), sq(1), status(), ghostAt()], ['o2', 'o2', 'Orange to move', 2]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo brings back the board before the edit', squares().map((_, i) => sq(i)).join(''), '');
+  });
+
+  await section('Saved games', async () => {
+    await load(null);
+    await move(['o', 3], 4);
+    await load(undefined);
+    eq('the game is still there after a reload', [sq(4), status()], ['o3', 'Blue to move']);
+    await load('{not json');
+    eq('a broken save starts fresh', [squares().map((_, i) => sq(i)).join(''), status()], ['', 'Orange to move']);
+    await load([{ state: { b: 'o'.repeat(27) }, player: 9 }]);
+    eq('an impossible save is cleaned up', [squares().map((_, i) => sq(i)).join(''), status()], ['', 'Orange to move']);
+  });
+
+  await section('A big screen', async () => {
+    await load(null);
+    await t.wide(1440, async () => {
+      const b = $('#board').getBoundingClientRect();
+      check('the board is square', Math.abs(b.width - b.height) < 2);
+      check('and in the middle of its pane', b.left > 100);
+    });
+  });
+});
