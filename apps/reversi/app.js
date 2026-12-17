@@ -54,8 +54,9 @@ function render(minnie) {
   const { state, player } = shown(minnie);
   const s = R.symbolOf(player);
   const over = R.isOver(state);
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
   const best = !editing && !over && scores && scores.length ? scores[0] : null;
-  const legal = editing || over ? new Set() : new Set(R.squaresFor(state.b, s));
+  const legal = editing || over || aiTurn ? new Set() : new Set(R.squaresFor(state.b, s));
 
   squares.forEach((el, i) => {
     const disc = state.b[i];
@@ -80,7 +81,7 @@ function render(minnie) {
   tallyEl.innerHTML = `<span class="hl-dot"></span>${black}<span class="hl-dot hl-dot--light"></span>${white}`;
   tallyEl.setAttribute("aria-label", `Black ${black}, white ${white}`);
 
-  const mustPass = !editing && !over && !legal.size;
+  const mustPass = !editing && !over && !aiTurn && !legal.size;
   passEl.hidden = !mustPass;
   boardEl.classList.toggle("editing", !!editing);
   statusEl.classList.toggle("is-over", over);
@@ -88,19 +89,22 @@ function render(minnie) {
   else if (state.w) statusEl.textContent = `${R.NAMES[state.w]} wins, ${Math.max(black, white)} to ${Math.min(black, white)}!`;
   else statusEl.innerHTML = `<span class="hl-dot ${COLOR_CLASS[s]}"></span>${R.NAMES[s]} to move`;
 
-  hintEl.textContent = hintText(state, player, over, mustPass, best);
+  hintEl.textContent = hintText(state, player, over, mustPass, best, minnie.aiPlayer !== 0, aiTurn);
   turnEl.textContent = R.NAMES[R.symbolOf(R.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
   editEl.classList.toggle("hl-btn--primary", !!editing);
   clearEl.hidden = !editing;
 }
 
-function hintText(state, player, over, mustPass, best) {
+function hintText(state, player, over, mustPass, best, playing, aiTurn) {
   if (editing) return "Tap a square to change it: empty, black, white. Tap Done when the board matches yours.";
   if (over) return "Undo a move, edit the board or start a new game below.";
   const me = R.NAMES[R.symbolOf(player)];
   const them = R.NAMES[R.symbolOf(R.other(player))];
+  if (aiTurn) return R.hasMove(state.b, R.symbolOf(player)) ? `MinnieMax is choosing ${me}'s move…` : `${me} has nowhere to play, so MinnieMax passes.`;
   if (mustPass) return `${me} has nowhere to play, so passes: tap Pass and ${them} moves again.`;
+  if (playing) return "Your move: the small dots show where you can play.";
   if (!best) return "Thinking…";
   const { kind, plies } = verdict(best);
   const mine = Math.ceil(plies / 2);
@@ -118,7 +122,7 @@ function hintText(state, player, over, mustPass, best) {
 function think(minnie) {
   scores = null;
   render(minnie);
-  if (editing) return;
+  if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
   const { state, player } = current(minnie);
   if (R.isOver(state)) return;
   asked = minnie.movesAhead;
@@ -133,7 +137,7 @@ function think(minnie) {
 
 function play(minnie, move) {
   const { state, player } = current(minnie);
-  if (editing || !R.isLegal(state, player, move)) return false;
+  if (editing || minnie.isAiTurn() || !R.isLegal(state, player, move)) return false;
   const next = R.getNextState(state, player, move);
   minnie.pushState(next.state, next.player); // onChange thinks about the new board
   return true;
@@ -190,6 +194,7 @@ build();
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
+  players: { 1: "Black", 2: "White" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: MOVES_AHEAD,
   timeLimit: TIME_LIMIT,
   initialState: R.initialState(),

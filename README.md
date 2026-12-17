@@ -52,7 +52,7 @@ The categories are:
 | Category | What goes there |
 | --- | --- |
 | Logic Puzzle Solvers | Grids, codes and brain-teasers |
-| MinnieMax Trainers | Two-player games where [MinnieMax](https://github.com/bracketdash/minnie-max) suggests the best move |
+| MinnieMax Trainers | Two-player games where [MinnieMax](https://github.com/bracketdash/minnie-max) suggests the best move, or plays against you |
 | Tabletop Companions | Trackers, dice and planners to keep beside a board game |
 | Word Puzzle Solvers | Games played with letters |
 | Originalish Games | Games of my own (or nearly), each in its own repository; no chip at the top |

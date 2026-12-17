@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Each turn has two steps: one player
    gives a piece from the pool, the other places it on the board. */
 const KEY = 'quartohelper';
-HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -12,7 +12,11 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     ({ win, doc } = t);
     await settle();
   }
-  const settle = () => until(() => $$('.suggested').length > 0, { max: 15000 });
+  const settle = () => until(() => $$('.suggested').length > 0 || (playing() && !t.thinking()), { max: 15000 });
+  /** Playing against MinnieMax, which suggests nothing? */
+  const playing = () => $('.minniemax').shadowRoot.querySelector('.play-as [aria-pressed="true"]').dataset.ai !== '0';
+  const aiTurn = () => $('.container').classList.contains('ai-turn');
+  const placed = () => board().join(' ').split(' ').filter((c) => c !== 'e').length;
 
   // Pieces as the app names them: size (l/b), color (l lime / o orange), fill (s/h), shape (s/c).
   const ALL = [['llhs', 'llsc', 'lohs', 'losc'], ['llss', 'llhc', 'loss', 'lohc'], ['blhs', 'blsc', 'bohs', 'bosc'], ['blss', 'blhc', 'boss', 'bohc']];
@@ -27,7 +31,7 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
   const board = () => $$('.board .row').map((row) => [...row.children].map(code).join(' '));
   const poolLeft = () => $$('.pool .row > *').filter((el) => !el.classList.contains('empty')).length;
   const step = () => ($('.container').classList.contains('mode-placing') ? 'placing' : 'selecting');
-  const shown = () => $$('.hl-lead.step').find((p) => win.getComputedStyle(p).display !== 'none').textContent;
+  const shown = () => $$('.hl-lead.step').find((p) => win.getComputedStyle(p).display !== 'none').innerText; // as shown: without the advice when it's hidden
   const suggested = () => $$('.suggested').map((el) => (el.closest('.board') ? 'board' : 'pool'));
   const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
   const saved = (rows, selectedPiece = null) => [{ state: { board: rows.map((r) => r.split(' ')), selectedPiece }, player: 1 }];
@@ -102,6 +106,38 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     await settle();
     await tick(600);
     eq('quick moves never leave an old suggestion ringed', suggested(), ['pool']);
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Player 1', 'Player 2']);
+    await t.playAs('Player 1');
+    eq('playing it, nothing is ringed, and the help leaves out the advice', [suggested(), shown()], [[], 'Tap the piece you\'ve been given (or are giving).']);
+    await t.click(poolPiece(0, 0));
+    eq('you give MinnieMax a piece, and it says what it\'s doing', [aiTurn(), shown()], [true, 'MinnieMax is placing the piece you gave it…']);
+    await t.click(poolPiece(1, 1));
+    check('the pool is its to use on its turn', poolPiece(0, 0).classList.contains('selected') && !poolPiece(1, 1).classList.contains('selected'));
+    check('MinnieMax places it, then gives you one, both steps by itself', await until(() => placed() === 1 && step() === 'placing' && !aiTurn() && !t.thinking(), { max: 20000 }), board());
+    eq('then it\'s your turn to place, with no advice', [shown(), suggested()], ['Now tap a square to place it.', []]);
+    const given = $$('.pool .row > *').find((el) => el.classList.contains('selected'));
+    await t.click($$('.pool .row > *').find((el) => !el.classList.contains('empty') && !el.classList.contains('selected')));
+    check('and the piece it gave you can\'t be swapped for another', given.classList.contains('selected'));
+    const free = $$('.board .row > *').find((el) => el.classList.contains('empty'));
+    await t.click(free);
+    eq('you place it', [placed(), step(), aiTurn()], [2, 'selecting', false]);
+    await t.click(shadow('.undo'));
+    await tick(50);
+    eq('Undo takes back your last step only, since MinnieMax had no reply yet', [placed(), step()], [1, 'placing']);
+    await t.click(shadow('.undo'));
+    await tick(50);
+    eq('and again, back past both of MinnieMax\'s steps to your give', [placed(), step()], [0, 'selecting']);
+    await t.playAs('Player 2');
+    check('switching sides mid-game: MinnieMax gives a piece as player 1', await until(() => step() === 'placing' && !aiTurn() && !t.thinking(), { max: 20000 }));
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+    await t.playAs('Both');
+    await settle();
+    eq('Both brings the advice back', [suggested(), shown()], [['board'], 'Now tap a square to place it. The ringed square is the best spot.']);
   });
 
   await section('Saved games', async () => {

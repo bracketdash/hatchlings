@@ -47,6 +47,7 @@ function validStep({ state: s }) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "squadrohelper",
+  players: { 1: "Lime", 2: "Orange" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: 10,
   timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
@@ -248,6 +249,8 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
+    document.querySelector(".container").classList.toggle("ai-turn", minnie.isAiTurn());
+    if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
       if (!scoredMoves || !scoredMoves.length) {
@@ -268,7 +271,7 @@ new MinnieMax({
           const canMove = minnie
             .getMoves({ state, player })
             .some((move) => move.ri === ri && move.ci === ci);
-          if (!canMove || minnie.isGameOver({ state })) {
+          if (!canMove || minnie.isGameOver({ state }) || minnie.isAiTurn()) {
             return;
           }
           const { state: nextState, player: nextPlayer } = minnie.getNextState({

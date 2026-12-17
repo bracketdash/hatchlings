@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Row 0 (top) is player two's, row 1
    (bottom) is player one's; the left store is player two's, the right player one's. */
 const KEY = 'mancalahelper';
-HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -13,7 +13,9 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     await settle();
   }
   /** Wait until a pit is ringed (or the game is over). */
-  const settle = () => until(() => $$('.suggested').length > 0 || $$('.row .cell').every((c) => c.textContent === '0'), { max: 15000 });
+  const settle = () => until(() => $$('.suggested').length > 0 || $$('.row .cell').every((c) => c.textContent === '0') || (playing() && !t.thinking()), { max: 15000 });
+  /** Playing against MinnieMax, which suggests nothing? */
+  const playing = () => $('.minniemax').shadowRoot.querySelector('.play-as [aria-pressed="true"]').dataset.ai !== '0';
 
   const pits = (row) => [...$$('.row')[row].children];
   const counts = (row) => pits(row).map((p) => Number(p.textContent));
@@ -100,6 +102,32 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     await settle();
     await tick(600);
     check('quick taps never leave an old suggestion ringed', ringed().length === 1 && ringed()[0] < 6, ringed().join());
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    const choices = [...shadow('.play-as').querySelectorAll('button')];
+    eq('the control bar asks who you play', choices.map((b) => b.textContent), ['Both', 'Bottom', 'Top']);
+    await t.playAs('Bottom');
+    check('playing it, no pit is ringed', !ringed().length);
+    await t.click(pits(1)[0]);
+    eq('your move sows as usual, and it\'s the top\'s turn', [counts(1), turn()], [[0, 5, 5, 5, 5, 4], 2]);
+    check('on its turn the pits are MinnieMax\'s', $('.container').classList.contains('ai-turn'));
+    await t.click(pits(0)[0]);
+    eq('so tapping one of its pits does nothing', counts(0), [4, 4, 4, 4, 4, 4]);
+    check('MinnieMax sows for the top by itself, extra turns and all', await until(() => turn() === 1 && !t.thinking() && counts(0).join() !== '4,4,4,4,4,4', { max: 20000 }), counts(0));
+    check('then it\'s your turn, with no pit ringed', !$('.container').classList.contains('ai-turn') && !ringed().length);
+    eq('every stone is still on the board', total(), 48);
+    await t.click(shadow('.undo'));
+    await tick(50);
+    eq('Undo takes back your move and its reply', [counts(0), counts(1), turn()], [[4, 4, 4, 4, 4, 4], [4, 4, 4, 4, 4, 4], 1]);
+    await t.playAs('Top');
+    check('switching sides mid-game: MinnieMax plays the bottom now, and moves', await until(() => turn() === 2 && !t.thinking(), { max: 20000 }), counts(1));
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+    await t.playAs('Both');
+    await settle();
+    eq('Both brings the suggestion back', ringed().length, 1);
   });
 
   await section('Saved games', async () => {

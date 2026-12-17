@@ -89,6 +89,7 @@ function validStep({ state: s }) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "quartohelper",
+  players: { 1: "Player 1", 2: "Player 2" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: 4,
   timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
@@ -231,6 +232,12 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
+    containerClassList.toggle("playing", minnie.aiPlayer !== 0);
+    containerClassList.toggle("ai-turn", minnie.isAiTurn());
+    document.querySelector(".step-ai").textContent = state.selectedPiece
+      ? "MinnieMax is placing the piece you gave it…"
+      : "MinnieMax is choosing a piece to give you…";
+    if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
       if (!scoredMoves || !scoredMoves.length) {
@@ -254,7 +261,8 @@ new MinnieMax({
           if (
             !state.selectedPiece ||
             state.board[r][c] !== "e" ||
-            minnie.isGameOver({ state })
+            minnie.isGameOver({ state }) ||
+            minnie.isAiTurn() // MinnieMax is playing this step itself
           ) {
             return;
           }
@@ -272,9 +280,11 @@ new MinnieMax({
         cell.addEventListener("click", () => {
           const { state, player } = minnie.getState();
           const onBoard = state.board.some((row) => row.includes(allPieces[r][c]));
-          if (onBoard || minnie.isGameOver({ state })) {
+          if (onBoard || minnie.isGameOver({ state }) || minnie.isAiTurn()) {
             return;
           }
+          // Playing against MinnieMax, the piece it gave you is yours to place, not to swap.
+          if (state.selectedPiece && minnie.aiPlayer) return;
           if (state.selectedPiece && state.selectedPiece[0] === r && state.selectedPiece[1] === c) return; // already this one
           // A piece is already picked: this changes which one, and it's still the same player's turn.
           const { state: nextState, player: nextPlayer } = state.selectedPiece

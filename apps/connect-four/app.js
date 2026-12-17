@@ -54,10 +54,11 @@ function render(minnie) {
   const symbol = C.symbolOf(player);
   const over = C.isOver(state);
   const won = new Set(state.w ? [].concat(...C.foursOf(state.b, state.w)) : []);
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
   const live = !editing && !over && scores && scores.length;
   const bestCol = live ? scores[0].move : -1;
   const landings = new Set();
-  if (!editing && !over) for (let c = 0; c < C.COLS; c++) { const i = C.landing(state.b, c); if (i >= 0) landings.add(i); }
+  if (!editing && !over && !aiTurn) for (let c = 0; c < C.COLS; c++) { const i = C.landing(state.b, c); if (i >= 0) landings.add(i); }
 
   cells.forEach((el, i) => {
     const piece = state.b[i];
@@ -72,7 +73,7 @@ function render(minnie) {
     el.classList.toggle("best-column", col === bestCol);
     el.classList.toggle("dim", over && !!state.w && !won.has(i));
     // Taps anywhere in a column drop a piece there; the keyboard stops at the spot it lands.
-    el.disabled = over && !editing;
+    el.disabled = (over || aiTurn) && !editing;
     el.tabIndex = editing || lands ? 0 : -1;
     el.setAttribute("aria-disabled", String(!editing && !lands));
     let label = `Column ${col + 1}, row ${row + 1}: ` + (piece === "." ? "empty" : C.NAMES[piece]);
@@ -89,16 +90,19 @@ function render(minnie) {
   else if (over) statusEl.textContent = "It's a draw.";
   else statusEl.innerHTML = `<span class="hl-dot ${COLOR_CLASS[symbol]}"></span>${C.NAMES[symbol]} to move`;
 
-  hintEl.textContent = hintText(player, over);
+  hintEl.textContent = hintText(player, over, minnie.aiPlayer !== 0, aiTurn);
   turnEl.textContent = C.NAMES[C.symbolOf(C.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
   editEl.classList.toggle("hl-btn--primary", !!editing);
   clearEl.hidden = !editing;
 }
 
-function hintText(player, over) {
+function hintText(player, over, playing, aiTurn) {
   if (editing) return "Tap a column to add a piece, and tap a piece to change it: red, yellow, gone. Tap Done when the board matches yours.";
   if (over) return "Undo a move, edit the board or start a new game below.";
+  if (aiTurn) return `MinnieMax is choosing ${C.NAMES[C.symbolOf(player)]}'s move…`;
+  if (playing) return "Your move: tap a column to drop a piece in it.";
   if (!scores) return "Thinking…";
   if (!scores.length) return "";
   const me = C.NAMES[C.symbolOf(player)];
@@ -115,7 +119,7 @@ function hintText(player, over) {
 function think(minnie) {
   scores = null;
   render(minnie);
-  if (editing) return;
+  if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
   const { state, player } = current(minnie);
   if (C.isOver(state)) return;
   minnie.getScoredMoves(state, player).then((scored) => {
@@ -128,7 +132,7 @@ function think(minnie) {
 /* ---------- moves and tools ---------- */
 
 function play(minnie, col) {
-  if (editing) return;
+  if (editing || minnie.isAiTurn()) return;
   const { state, player } = current(minnie);
   if (C.isOver(state) || C.landing(state.b, col) < 0) return;
   const next = C.getNextState(state, player, col);
@@ -200,6 +204,7 @@ buildBoard();
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
+  players: { 1: "Red", 2: "Yellow" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: MOVES_AHEAD,
   timeLimit: TIME_LIMIT,
   initialState: C.initialState(),

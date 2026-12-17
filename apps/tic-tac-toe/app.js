@@ -86,13 +86,14 @@ function render(minnie) {
   const symbol = T.symbolOf(player);
   const over = T.isOver(state);
   const winCells = new Set(state.w ? [].concat(...T.linesOf(state.b, "x", state.size), ...T.linesOf(state.b, "o", state.size)) : []);
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
   const live = !editing && !over && scores;
   const byMove = new Map(live ? scores.map((s) => [s.move, s]) : []);
   const best = live && scores.length ? scores[0].move : null;
 
   cells.forEach((el, i) => {
     const cell = state.b[i];
-    const playable = !editing && !over && cell === ".";
+    const playable = !editing && !over && !aiTurn && cell === ".";
     el.className = "cell" + (cell !== "." ? " " + cell : "");
     el.classList.toggle("playable", playable);
     el.classList.toggle("editable", !!editing);
@@ -128,7 +129,7 @@ function render(minnie) {
     statusEl.innerHTML = `<span class="mark ${symbol}"></span>${NAMES[symbol]} to move`;
   }
 
-  let hint = hintText(state, player, over);
+  let hint = hintText(state, player, over, minnie.aiPlayer !== 0, aiTurn);
   if (live && showAllEl.checked && scores.some((s) => verdict(s, state).kind === "even")) {
     hint += ` Unlabeled squares have no sure result within ${searchedTo} moves.`;
   }
@@ -139,13 +140,16 @@ function render(minnie) {
   misereEl.closest("label").firstChild.textContent = `Making ${COUNT[state.size]} in a row loses `;
   turnEl.textContent = NAMES[T.symbolOf(T.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
   editEl.classList.toggle("primary", !!editing);
   clearEl.hidden = !editing;
 }
 
-function hintText(state, player, over) {
+function hintText(state, player, over, playing, aiTurn) {
   if (editing) return "Tap a square to change it: blank, X, O. Tap Done when the board matches yours.";
   if (over) return "Undo a move, edit the board or start a new game below.";
+  if (aiTurn) return `MinnieMax is choosing ${NAMES[T.symbolOf(player)]}'s move…`;
+  if (playing) return "Your move.";
   if (!scores) return "Thinking…";
   if (!scores.length) return "";
   const me = NAMES[T.symbolOf(player)];
@@ -164,11 +168,11 @@ function hintText(state, player, over) {
 function think(minnie) {
   scores = null;
   render(minnie);
-  if (editing) return;
+  if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
   const { state, player } = current(minnie);
   if (T.isOver(state)) return;
   minnie.getScoredMoves(state, player).then((scored) => {
-    if (!scored || editing) return; // the board changed while it was waiting to think
+    if (!scored || editing || minnie.aiPlayer) return; // the board changed while it was waiting to think
     scores = scored;
     // How far it really looked: less than asked when every line ends sooner, or time ran out.
     searchedTo = scored.length ? scored[0].depth : minnie.movesAhead;
@@ -179,7 +183,7 @@ function think(minnie) {
 /* ---------- moves and tools ---------- */
 
 function play(minnie, i) {
-  if (editing) return;
+  if (editing || minnie.isAiTurn()) return;
   const { state, player } = current(minnie);
   if (T.isOver(state) || state.b[i] !== ".") return;
   const next = T.getNextState(state, player, i);
@@ -235,6 +239,7 @@ function moveFocus(e) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
+  players: { 1: "X", 2: "O" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: DEPTH[3],
   timeLimit: TIME_LIMIT,
   initialState: T.initialState(3),

@@ -11,8 +11,17 @@
 }
 
 .mode-selecting .step-placing,
-.mode-placing .step-selecting {
+.mode-placing .step-selecting,
+.step-ai,
+.ai-turn .step-selecting,
+.ai-turn .step-placing,
+.playing .advice {
   display: none;
+}
+
+/* Playing against MinnieMax: on its turn, a line saying what it's doing instead. */
+.ai-turn .step-ai {
+  display: block;
 }
 
 /* ---------- board and pool ---------- */

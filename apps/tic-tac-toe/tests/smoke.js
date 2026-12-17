@@ -4,7 +4,7 @@
    The saved game and the "show every move" setting are put back afterwards. */
 const KEY = 'tictactoehelper';
 const SHOW_ALL_KEY = 'tictactoehelper-show-all';
-HLSmoke.run({ key: [KEY, SHOW_ALL_KEY], note: 'The rules have their own suite: node tests/tictactoe.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/tictactoe.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -14,7 +14,9 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY], note: 'The rules have their own suite: n
     await settle();
   }
   /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
-  const settle = () => until(() => win.TicTacToeApp && (win.TicTacToeApp.scores || win.TicTacToeApp.editing || $('#board').classList.contains('over')));
+  const settle = () => until(() => win.TicTacToeApp && (win.TicTacToeApp.scores || win.TicTacToeApp.editing || $('#board').classList.contains('over') || yourTurn()));
+  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
+  const yourTurn = () => win.TicTacToeApp.minnie.aiPlayer !== 0 && !win.TicTacToeApp.minnie.isAiTurn() && !t.thinking();
 
   const app = () => win.TicTacToeApp;
   const cells = () => $$('#board .cell');
@@ -166,6 +168,31 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY], note: 'The rules have their own suite: n
     await t.click(shadow('.reset'));
     await settle();
     eq('and New Game starts a 3 × 3 game', cells().length, 9);
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'X', 'O']);
+    await t.playAs('X');
+    eq('playing it, nothing is ringed, and the hint just says so', [ringed(), hint()], [-1, 'Your move.']);
+    await t.click(cells()[0]);
+    eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing O\'s move…');
+    check('the board and Edit board wait for it', cells().every((c) => c.disabled) && $('#edit').disabled);
+    check('MinnieMax plays O by itself', await until(() => board().replace(/\./g, '') === 'xo' && yourTurn()), board());
+    eq('then it\'s your move again, still with no advice', [status(), hint(), ringed(), $('#edit').disabled], ['X to move', 'Your move.', -1, false]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back your move and its reply', [board(), status()], ['.........', 'X to move']);
+    await t.playAs('O');
+    check('switching sides mid-game: MinnieMax plays X now, and moves', await until(() => board().replace(/\./g, '') === 'x' && yourTurn()), board());
+    eq('and it\'s your move as O', [status(), hint()], ['O to move', 'Your move.']);
+    await t.click(cells()[board().indexOf('.')]);
+    check('it answers every move, so a whole game can be played', await until(() => board().replace(/\./g, '').length === 3 && yourTurn()), board());
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+    await t.playAs('Both');
+    await settle();
+    check('Both brings the advice back', ringed() >= 0 && /ringed/.test(hint()), hint());
   });
 
   await section('Saved games', async () => {

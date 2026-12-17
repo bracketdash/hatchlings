@@ -52,6 +52,7 @@ const validStep = ({ state }) =>
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "boophelper",
+  players: { 1: "Lime", 2: "Orange" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: 4,
   timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
@@ -274,6 +275,8 @@ new MinnieMax({
         }
       );
     });
+    document.querySelector(".container").classList.toggle("ai-turn", minnie.isAiTurn());
+    if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
       if (!scoredMoves || !scoredMoves.length) {
@@ -317,8 +320,8 @@ new MinnieMax({
           if (!classes.contains("big") && !classes.contains("little")) {
             return;
           }
-          // Only the player whose turn it is can pick up a piece.
-          if (playerIndex !== minnie.getState().player - 1) {
+          // Only the player whose turn it is can pick up a piece, and not while MinnieMax plays its own.
+          if (playerIndex !== minnie.getState().player - 1 || minnie.isAiTurn()) {
             return;
           }
           if (selectedPiece) {

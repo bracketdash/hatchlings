@@ -9,6 +9,7 @@ const validStep = ({ state }) =>
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "mancalahelper",
+  players: { 1: "Bottom", 2: "Top" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: 10,
   timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
@@ -143,6 +144,8 @@ new MinnieMax({
           : bottom > top ? `Bottom player wins, ${bottom} to ${top}.`
             : `Top player wins, ${top} to ${bottom}.`;
     }
+    containerClassList.toggle("ai-turn", minnie.isAiTurn());
+    if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
       if (!scoredMoves || !scoredMoves.length) {
@@ -161,6 +164,7 @@ new MinnieMax({
           if (
             state.smolPockets[ri][ci] === 0 ||
             minnie.isGameOver({ state }) ||
+            minnie.isAiTurn() || // MinnieMax is playing this turn itself
             (isPlayerOne && ri === 0) ||
             (!isPlayerOne && ri === 1)
           ) {

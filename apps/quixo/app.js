@@ -72,11 +72,12 @@ function render(minnie) {
   const winLines = over ? Q.linesOf(state.b, state.w) : [];
   const winCells = new Set([].concat(...winLines));
   const sug = editing ? null : suggestion;
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
 
   cubes.forEach((el, i) => {
     const cell = state.b[i];
     el.className = "cube" + (cell !== "." ? " " + cell : "");
-    const takeable = !editing && !over && Q.canTake(state.b, i, player);
+    const takeable = !editing && !over && !aiTurn && Q.canTake(state.b, i, player);
     el.classList.toggle("takeable", takeable);
     el.classList.toggle("editable", !!editing);
     el.classList.toggle("selected", selected === i);
@@ -113,11 +114,14 @@ function render(minnie) {
   else if (over) hintEl.textContent = "Undo a move, edit the board or start a new game below.";
   else if (selected !== null) hintEl.textContent = "Tap an arrow to push the cube back in, or tap the cube again to put it down.";
   else if (note) hintEl.textContent = note;
+  else if (aiTurn) hintEl.textContent = `MinnieMax is choosing ${NAMES[symbol]}'s move…`;
+  else if (minnie.aiPlayer) hintEl.textContent = "Your move: take a cube from the edge, then push it back in.";
   else if (suggestion) hintEl.textContent = "Best move: take the highlighted cube and push it in at the blue arrow.";
   else hintEl.textContent = "Thinking…";
 
   turnEl.textContent = NAMES[Q.symbolOf(Q.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
   editEl.classList.toggle("primary", !!editing);
   clearEl.hidden = !editing;
 }
@@ -133,6 +137,7 @@ function think(minnie) {
     note = NAMES[Q.symbolOf(player)] + " has no edge cube it can take, so there is no move to suggest.";
     return render(minnie);
   }
+  if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
   const asked = minnie.movesAhead;
   const started = performance.now();
   minnie.getScoredMoves(state, player).then(
@@ -156,7 +161,7 @@ function think(minnie) {
 }
 
 function play(minnie, move) {
-  if (editing) return;
+  if (editing || minnie.isAiTurn()) return;
   const { state, player } = current(minnie);
   if (!Q.isLegal(state, player, move)) return;
   const next = Q.getNextState(state, player, move);
@@ -196,6 +201,7 @@ function stopEditing(minnie) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
+  players: { 1: "X", 2: "O" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: 4,
   timeLimit: TIME_LIMIT,
   getStateKey: ({ state, player }) => state.b + player,
@@ -232,7 +238,7 @@ new MinnieMax({
       if (cube) {
         const i = Number(cube.dataset.i);
         if (selected === i) selected = null;
-        else if (!state.w && Q.canTake(state.b, i, player)) selected = i;
+        else if (!state.w && !minnie.isAiTurn() && Q.canTake(state.b, i, player)) selected = i;
         else selected = null;
         render(minnie);
       } else if (slot && selected !== null) {

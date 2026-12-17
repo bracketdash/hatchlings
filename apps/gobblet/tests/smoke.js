@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'gobbletgobblershelper';
-HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/gobblet.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/gobblet.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -12,7 +12,9 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/gobble
     await settle();
   }
   /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
-  const settle = () => until(() => win.GobbletApp && (win.GobbletApp.scores || win.GobbletApp.editing || $('#board').classList.contains('over')));
+  const settle = () => until(() => win.GobbletApp && (win.GobbletApp.scores || win.GobbletApp.editing || $('#board').classList.contains('over') || yourTurn()));
+  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
+  const yourTurn = () => win.GobbletApp.minnie.aiPlayer !== 0 && !win.GobbletApp.minnie.isAiTurn() && !t.thinking();
 
   const squares = () => $$('#board .square');
   /** A square as "" or its pieces bottom first, like "o1b2", read from its label. */
@@ -150,6 +152,30 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/gobble
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo brings back the board before the edit', squares().map((_, i) => sq(i)).join(''), '');
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Orange', 'Blue']);
+    await t.playAs('Orange');
+    eq('playing it, nothing is ringed, and the hint says how to move', [ghostAt(), !!ringedSlot('o'), hint()], [-1, false, 'Your move: tap a piece in your hand or on the board, then where it goes.']);
+    await t.click(slotOf('o', 3)); await t.click(squares()[4]);
+    eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Blue\'s move…');
+    check('the board, both hands and Edit board wait for it', squares().every((s) => s.disabled) && slots('b').every((s) => s.disabled) && $('#edit').disabled);
+    check('MinnieMax plays blue by itself', await until(() => inHand('b').length === 5 && yourTurn(), { max: 15000 }), inHand('b'));
+    eq('then it\'s your move again, with no advice', [status(), ghostAt()], ['Orange to move', -1]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back your move and its reply', [inHand('o').length, inHand('b').length], [6, 6]);
+    await t.playAs('Blue');
+    check('switching sides mid-game: MinnieMax plays orange now, and moves', await until(() => inHand('o').length === 5 && yourTurn(), { max: 15000 }), inHand('o'));
+    eq('and it\'s your move as blue', status(), 'Blue to move');
+    // Orange can win by covering blue's small piece at 2.
+    await load(saved(['o2', 'o3', 'b1', '', 'b3', '', '', '', ''], 2));
+    await move(['b', 1], 8);
+    check('MinnieMax takes a win when it has one', await until(() => status() === 'Orange wins!', { max: 15000 }), status());
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
   });
 
   await section('Saved games', async () => {

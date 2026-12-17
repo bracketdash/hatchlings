@@ -70,6 +70,7 @@ function render(minnie) {
   const s = G.symbolOf(player);
   const over = G.isOver(state);
   const won = new Set(state.w ? [].concat(...G.linesOf(b, state.w)) : []);
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
   const best = !editing && !over && scores && scores.length ? scores[0].move : null;
   // The suggestion shows until a different piece is picked up.
   const showBest = best && (!picked || (picked.from === best.from && picked.size === best.size));
@@ -94,7 +95,7 @@ function render(minnie) {
     el.classList.toggle("picked", !!isPicked);
     el.classList.toggle("target", targets.has(i));
     el.classList.toggle("dim", over && !won.has(i));
-    el.disabled = over && !editing;
+    el.disabled = (over || aiTurn) && !editing;
     const r = Math.floor(i / 3) + 1, c = (i % 3) + 1;
     let label = `Row ${r}, column ${c}: ` + (top ? pieceName(top.size, top.owner) : "empty");
     if (under.length) label += ", over " + under.slice().reverse().map((p) => pieceName(p.size, p.owner)).join(" and ");
@@ -114,7 +115,7 @@ function render(minnie) {
       const has = left[size - 1] > 0;
       if (has) left[size - 1]--;
       el.classList.toggle("used", !has);
-      el.disabled = !has || !(editing || (owner === s && !over));
+      el.disabled = !has || !(editing || (owner === s && !over && !aiTurn));
       const isPicked = has && !pickedShown && !!picked && picked.from === -1 && picked.size === size && picked.owner === owner;
       const isSuggested = has && !suggestedShown && !!showBest && !picked && best.from === -1 && best.size === size && owner === s;
       if (isPicked) pickedShown = true;
@@ -131,14 +132,15 @@ function render(minnie) {
   if (state.w) statusEl.textContent = `${G.NAMES[state.w]} wins!`;
   else statusEl.innerHTML = `<span class="hl-dot ${COLOR_CLASS[s]}"></span>${G.NAMES[s]} to move`;
 
-  hintEl.textContent = hintText(state, player, over);
+  hintEl.textContent = hintText(state, player, over, minnie.aiPlayer !== 0, aiTurn);
   turnEl.textContent = G.NAMES[G.symbolOf(G.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
   editEl.classList.toggle("hl-btn--primary", !!editing);
   clearEl.hidden = !editing;
 }
 
-function hintText(state, player, over) {
+function hintText(state, player, over, playing, aiTurn) {
   if (editing) {
     return picked
       ? "Now tap a square to put it there."
@@ -146,9 +148,13 @@ function hintText(state, player, over) {
   }
   if (over) return "Undo a move, edit the board or start a new game below.";
   if (picked) return "Now tap a square for it. Tap it again to put it back.";
-  if (!scores) return "Thinking…";
   const me = G.NAMES[G.symbolOf(player)];
   const them = G.NAMES[G.symbolOf(G.other(player))];
+  if (playing) {
+    if (!G.getMoves(state, player).length) return `${me} has no move: every piece of theirs is covered, and nothing in hand fits. Hand the turn over.`;
+    return aiTurn ? `MinnieMax is choosing ${me}'s move…` : "Your move: tap a piece in your hand or on the board, then where it goes.";
+  }
+  if (!scores) return "Thinking…";
   if (!scores.length) return `${me} has no move: every piece of theirs is covered, and nothing in hand fits. Hand the turn over.`;
   const { kind, plies } = verdict(scores[0]);
   const mine = Math.ceil(plies / 2);
@@ -162,7 +168,7 @@ function hintText(state, player, over) {
 function think(minnie) {
   scores = null;
   render(minnie);
-  if (editing) return;
+  if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
   const { state, player } = current(minnie);
   if (G.isOver(state)) return;
   minnie.getScoredMoves(state, player).then((scored) => {
@@ -176,7 +182,7 @@ function think(minnie) {
 
 function play(minnie, move) {
   const { state, player } = current(minnie);
-  if (editing || !G.isLegal(state, player, move)) return false;
+  if (editing || minnie.isAiTurn() || !G.isLegal(state, player, move)) return false;
   picked = null;
   const next = G.getNextState(state, player, move);
   minnie.pushState(next.state, next.player); // onChange thinks about the new board
@@ -185,6 +191,7 @@ function play(minnie, move) {
 
 /** A tap on one of the pieces in hand: pick it up, or put it back. */
 function tapSlot(minnie, el) {
+  if (!editing && minnie.isAiTurn()) return;
   const size = Number(el.dataset.size);
   const owner = el.dataset.owner;
   picked = picked && picked.from === -1 && picked.size === size && picked.owner === owner ? null : { from: -1, size, owner };
@@ -195,7 +202,7 @@ function tapSlot(minnie, el) {
 function tapSquare(minnie, i) {
   if (editing) return editSquare(minnie, i);
   const { state, player } = current(minnie);
-  if (G.isOver(state)) return;
+  if (G.isOver(state) || minnie.isAiTurn()) return;
   const s = G.symbolOf(player);
   if (picked && picked.from === i) {
     picked = null;
@@ -266,6 +273,7 @@ build();
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
+  players: { 1: "Orange", 2: "Blue" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: MOVES_AHEAD,
   timeLimit: TIME_LIMIT,
   initialState: G.initialState(),

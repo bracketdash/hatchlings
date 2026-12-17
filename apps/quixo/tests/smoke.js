@@ -2,7 +2,7 @@
 
 /* End-to-end tests: drive the real page in an iframe. The saved game is put back afterwards. */
 const KEY = "quixohelper";
-HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../quixo.js", "../../../logic/minnie-max.js", "../../../design/hatchlings.css", "../styles.css"], note: "The rules engine has its own suite: node tests/quixo.test.js." }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + "-ai"], fresh: ["../index.html", "../app.js", "../quixo.js", "../../../logic/minnie-max.js", "../../../design/hatchlings.css", "../styles.css"], note: "The rules engine has its own suite: node tests/quixo.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   const frame = t.frame;
   let win, doc;
@@ -19,10 +19,12 @@ HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../quixo.js", "..
       await tick(20);
       if (!win.QuixoApp) continue;
       const { state } = win.QuixoApp.minnie.getState();
-      if (state.w || win.QuixoApp.suggestion || win.QuixoApp.note) return;
+      if (state.w || win.QuixoApp.suggestion || win.QuixoApp.note || yourTurn()) return;
     }
   }
 
+  /** Playing against MinnieMax (which suggests nothing), and it's done with its move? */
+  const yourTurn = () => win.QuixoApp.minnie.aiPlayer !== 0 && !win.QuixoApp.minnie.isAiTurn() && !t.thinking();
   const Q = () => win.Quixo;
   const cube = (r, c) => $(`.cube[data-i="${r * 5 + c}"]`);
   const click = (node) => node.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
@@ -309,6 +311,33 @@ HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../quixo.js", "..
     await settle();
     await tick(200);
     check("the suggestion is for the current board", Q().isLegal(state().state, state().player, win.QuixoApp.suggestion));
+  });
+
+  await section("Playing against MinnieMax", async () => {
+    await load(null);
+    eq("the control bar asks who you play", [...shadow(".play-as").querySelectorAll("button")].map((b) => b.textContent), ["Both", "X", "O"]);
+    await t.playAs("X");
+    await settle();
+    eq("playing it, nothing is suggested, and the hint says how to move", [$$(".suggested").length, $("#hint").textContent], [0, "Your move: take a cube from the edge, then push it back in."]);
+    click(cube(0, 1));
+    click(slot("up", 1));
+    await tick(20);
+    eq("after your move, MinnieMax says it's choosing", $("#hint").textContent, "MinnieMax is choosing O's move…");
+    check("its cubes can't be taken for it, and Edit board waits", !$$(".cube.takeable").length && $("#edit").disabled);
+    click(cube(0, 0));
+    check("tapping one does nothing", !$(".cube.selected"));
+    check("MinnieMax plays O by itself", await until(() => (state().state.b.match(/o/g) || []).length === 1 && yourTurn(), { max: 15000 }), state().state.b);
+    eq("then it's your move again", [status(), $$(".suggested").length], ["X to move", 0]);
+    click(shadow(".undo"));
+    await settle();
+    eq("Undo takes back your move and its reply", state().state.b, Q().EMPTY);
+    await t.playAs("O");
+    check("switching sides mid-game: MinnieMax plays X now, and moves", await until(() => (state().state.b.match(/x/g) || []).length === 1 && yourTurn(), { max: 15000 }), state().state.b);
+    await load(undefined);
+    eq("the choice is still there after a reload", [...shadow(".play-as").querySelectorAll("button")].map((b) => b.getAttribute("aria-pressed")), ["false", "false", "true"]);
+    await t.playAs("Both");
+    await settle();
+    check("Both brings the suggestion back", !!win.QuixoApp.suggestion && $$(".suggested").length > 0);
   });
 
   await section("Saved games", async () => {

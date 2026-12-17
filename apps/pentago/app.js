@@ -109,6 +109,7 @@ function render(minnie) {
   const s = P.symbolOf(player);
   const over = P.isOver(state);
   const won = new Set(state.w && state.w !== "draw" ? [].concat(...P.fivesOf(state.b, state.w)) : []);
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
   const best = !editing && !over ? suggestion(minnie) : null;
   const move = best && best.move;
 
@@ -122,7 +123,7 @@ function render(minnie) {
     el.classList.toggle("pending", i === pending);
     el.classList.toggle("dim", over && won.size > 0 && !won.has(i));
     const open = !over && state.b[i] === ".";
-    el.disabled = !editing && !(open || i === pending);
+    el.disabled = !editing && (aiTurn || !(open || i === pending));
     const r = Math.floor(i / P.N) + 1, c = (i % P.N) + 1;
     let label = `Row ${r}, column ${c}: ` + (marble === "." ? "empty" : P.NAMES[marble]);
     if (editing) label += ", tap to change";
@@ -134,7 +135,7 @@ function render(minnie) {
   blocks.forEach((el, q) => el.classList.toggle("suggested", q === twistBlock));
   twistButtons.forEach((el) => {
     const q = Number(el.dataset.q), d = Number(el.dataset.d);
-    el.disabled = !!editing || over || pending < 0;
+    el.disabled = !!editing || over || aiTurn || pending < 0;
     el.classList.toggle("is-suggested", !!move && move.q === q && move.d === d && (pending < 0 || move.i === pending));
   });
   twistsEl.classList.toggle("waiting", pending < 0);
@@ -146,16 +147,19 @@ function render(minnie) {
   else if (state.w) statusEl.textContent = `${P.NAMES[state.w]} wins!`;
   else statusEl.innerHTML = `<span class="hl-dot ${COLOR_CLASS[s]}"></span>${P.NAMES[s]} to move`;
 
-  hintEl.textContent = hintText(player, over, best);
+  hintEl.textContent = hintText(player, over, best, minnie.aiPlayer !== 0, aiTurn);
   turnEl.textContent = P.NAMES[P.symbolOf(P.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
   editEl.classList.toggle("hl-btn--primary", !!editing);
   clearEl.hidden = !editing;
 }
 
-function hintText(player, over, best) {
+function hintText(player, over, best, playing, aiTurn) {
   if (editing) return "Tap a square to change it: empty, black, white. Tap Done when the board matches yours.";
   if (over) return "Undo a move, edit the board or start a new game below.";
+  if (aiTurn) return `MinnieMax is choosing ${P.NAMES[P.symbolOf(player)]}'s move…`;
+  if (playing) return pending >= 0 ? "Now twist a block with one of the arrows. Tap the marble again to take it back." : "Your move: tap a square for your marble.";
   if (!scores) return pending >= 0 ? "Now twist a block." : "Thinking…";
   if (!best) return "";
   const me = P.NAMES[P.symbolOf(player)];
@@ -181,7 +185,7 @@ function hintText(player, over, best) {
 function think(minnie) {
   scores = null;
   render(minnie);
-  if (editing) return;
+  if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
   const { state, player } = current(minnie);
   if (P.isOver(state)) return;
   asked = minnie.movesAhead;
@@ -196,7 +200,7 @@ function think(minnie) {
 
 function play(minnie, move) {
   const { state, player } = current(minnie);
-  if (editing || !P.isLegal(state, player, move)) return false;
+  if (editing || minnie.isAiTurn() || !P.isLegal(state, player, move)) return false;
   pending = -1;
   const next = P.getNextState(state, player, move);
   minnie.pushState(next.state, next.player); // onChange thinks about the new board
@@ -209,7 +213,7 @@ function tapSquare(minnie, i) {
     return render(minnie);
   }
   const { state, player } = current(minnie);
-  if (P.isOver(state)) return;
+  if (P.isOver(state) || minnie.isAiTurn()) return;
   if (i === pending) pending = -1;
   else if (state.b[i] === ".") {
     // A marble that makes five wins at once, with no twist.
@@ -267,6 +271,7 @@ build();
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
+  players: { 1: "Black", 2: "White" }, // so the control bar offers to play one side against MinnieMax
   movesAhead: MOVES_AHEAD,
   timeLimit: TIME_LIMIT,
   initialState: P.initialState(),

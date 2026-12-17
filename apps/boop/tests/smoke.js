@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Player one plays o (kittens) and O (cats),
    player two t and T; the first hand of pieces is player one's. */
 const KEY = 'boophelper';
-HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -12,7 +12,9 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     ({ win, doc } = t);
     await settle();
   }
-  const settle = () => until(() => $$('.board .suggested').length > 0, { max: 15000 });
+  /** Wait for the suggestion, or when playing against MinnieMax (which suggests nothing), for it to finish thinking. */
+  const settle = () => until(() => $$('.board .suggested').length > 0 || (playing() && !t.thinking()), { max: 15000 });
+  const playing = () => $('.minniemax').shadowRoot.querySelector('.play-as [aria-pressed="true"]').dataset.ai !== '0';
 
   const cell = (r, c) => $$('.board .row')[r].children[c];
   /** The board as six strings: e empty, o/O player one, t/T player two. */
@@ -118,6 +120,29 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     await settle();
     await tick(600);
     check('quick moves never leave an old suggestion showing', $$('.board .suggested').length === 1 && suggestedHand().join() === '0', suggestedHand().join());
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    const choices = [...shadow('.play-as').querySelectorAll('button')];
+    eq('the control bar asks who you play', choices.map((b) => b.textContent), ['Both', 'Lime', 'Orange']);
+    eq('Both at first: MinnieMax only suggests', choices.map((b) => b.getAttribute('aria-pressed')), ['true', 'false', 'false']);
+    await t.playAs('Lime');
+    check('playing it, no suggestions show', !$$('.suggested').length);
+    await place(0, 'little', 2, 2, false);
+    await t.click(hand(1).find((e) => e.classList.contains('little')));
+    check('on its turn, its pieces can\'t be picked up', !$$('.selected').length && $('.container').classList.contains('ai-turn'));
+    check('MinnieMax moves for orange by itself', await until(() => pieces(1)[0] === 7 && !t.thinking(), { max: 15000 }), pieces(1));
+    check('then it\'s your turn again, still with no suggestions', !$('.container').classList.contains('ai-turn') && !$$('.suggested').length);
+    await t.click(shadow('.undo'));
+    await tick(50);
+    eq('Undo takes back your move and its reply', [board(), pieces(0), pieces(1)], [rows(), [8, 0], [8, 0]]);
+    await t.playAs('Orange');
+    check('switching sides mid-game: MinnieMax plays lime now, and moves', await until(() => pieces(0)[0] === 7 && !t.thinking(), { max: 15000 }), pieces(0));
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+    await t.playAs('Both');
+    check('Both brings the suggestions back', await settle());
   });
 
   await section('Saved games', async () => {

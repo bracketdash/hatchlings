@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'connectfourhelper';
-HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/connectfour.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/connectfour.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -13,7 +13,10 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/connec
     await settle();
   }
   /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
-  const settle = () => until(() => win.ConnectFourApp && (win.ConnectFourApp.scores || win.ConnectFourApp.editing || $('#board').classList.contains('over')));
+  const settle = () => until(() => win.ConnectFourApp && (win.ConnectFourApp.scores || win.ConnectFourApp.editing || $('#board').classList.contains('over') || yourTurn()));
+  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
+  const yourTurn = () => win.ConnectFourApp.minnie.aiPlayer !== 0 && !win.ConnectFourApp.minnie.isAiTurn() && !t.thinking();
+  const pieces = () => board().replace(/\./g, '').length;
 
   const spots = () => $$('#board .spot');
   const board = () => spots().map((s) => {
@@ -144,6 +147,32 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/connec
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo brings back the board before the edit', board(), '.'.repeat(42));
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Red', 'Yellow']);
+    await t.playAs('Red');
+    eq('playing it, nothing is ringed, and the hint says how to move', [ringed(), hint()], [-1, 'Your move: tap a column to drop a piece in it.']);
+    await t.click(spots()[3]);
+    eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Yellow\'s move…');
+    check('the board and Edit board wait for it', spots().every((s) => s.disabled) && $('#edit').disabled);
+    check('MinnieMax drops a yellow piece by itself', await until(() => pieces() === 2 && yourTurn(), { max: 15000 }), rows());
+    eq('then it\'s your move again, with no advice', [status(), ringed()], ['Red to move', -1]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back your move and its reply', pieces(), 0);
+    await t.playAs('Yellow');
+    check('switching sides mid-game: MinnieMax plays red now, and moves', await until(() => pieces() === 1 && yourTurn(), { max: 15000 }), rows());
+    await t.playAs('Red');
+    await load(saved(['r......', 'yyy.r.r']));
+    await t.click(spots()[6]);
+    check('MinnieMax takes a win when it has one', await until(() => status() === 'Yellow wins!', { max: 15000 }), rows());
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'true', 'false']);
+    await t.playAs('Both');
+    await load(null);
+    check('Both brings the advice back', ringed() >= 0 && /ringed/.test(hint()), hint());
   });
 
   await section('Saved games', async () => {

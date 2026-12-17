@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'reversihelper';
-HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/reversi.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/reversi.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -12,7 +12,10 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/revers
     await settle();
   }
   /** Wait until the scores for the position shown are in (or the game is over, the board is being edited, or a pass is due). */
-  const settle = () => until(() => win.ReversiApp && (win.ReversiApp.scores || win.ReversiApp.editing || $('#status').classList.contains('is-over') || !$('#pass').hidden));
+  const settle = () => until(() => win.ReversiApp && (win.ReversiApp.scores || win.ReversiApp.editing || $('#status').classList.contains('is-over') || !$('#pass').hidden || yourTurn()));
+  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
+  const yourTurn = () => win.ReversiApp.minnie.aiPlayer !== 0 && !win.ReversiApp.minnie.isAiTurn() && !t.thinking();
+  const discs = () => board().replace(/\./g, '').length;
 
   const squares = () => $$('#board .square');
   const sq = (name) => 'abcdefgh'.indexOf(name[0]) + (Number(name[1]) - 1) * 8;
@@ -141,6 +144,30 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/revers
     d3.click(); d3.click(); squares()[sq('c4')].click();
     await settle();
     eq('a burst of taps plays one move', [tally(), status()], ['41', 'White to move']);
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Black', 'White']);
+    await t.playAs('Black');
+    eq('playing it, nothing is ringed, but the dots still show where you can play', [ghostAt(), legal().length, hint()], [-1, 4, 'Your move: the small dots show where you can play.']);
+    await t.click(squares()[sq('d3')]);
+    eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing White\'s move…');
+    check('the board and Edit board wait for it, with no dots', squares().every((s) => s.disabled) && !legal().length && $('#edit').disabled);
+    check('MinnieMax plays white by itself', await until(() => discs() === 6 && yourTurn(), { max: 15000 }), board());
+    eq('then it\'s your move again', [status(), ghostAt()], ['Black to move', -1]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back your move and its reply', board(), START);
+    await t.playAs('White');
+    check('switching sides mid-game: MinnieMax plays black now, and moves', await until(() => discs() === 5 && yourTurn(), { max: 15000 }), board());
+    eq('and it\'s your move as white', status(), 'White to move');
+    // White in the corner, black beside it: black (MinnieMax) has nowhere to play, so it passes by itself.
+    await load(saved(['wb......', E, E, E, E, E, E, E], 1));
+    check('MinnieMax passes when it has nowhere to play', await until(() => status() === 'White to move' && yourTurn(), { max: 15000 }), [status(), hint()]);
+    eq('and leaves you the move', [legal(), $('#pass').hidden], [[sq('c1')], true]);
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
   });
 
   await section('Saved games', async () => {

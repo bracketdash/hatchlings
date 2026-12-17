@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Player one has the lime pieces, which
    cross the board left and right; player two the orange ones, up and down. */
 const KEY = 'squadrohelper';
-HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -12,7 +12,10 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     ({ win, doc } = t);
     await settle();
   }
-  const settle = () => until(() => $$('.board .suggested').length > 0, { max: 15000 });
+  const settle = () => until(() => $$('.board .suggested').length > 0 || (playing() && !t.thinking()), { max: 15000 });
+  /** Playing against MinnieMax, which suggests nothing? */
+  const playing = () => $('.minniemax').shadowRoot.querySelector('.play-as [aria-pressed="true"]').dataset.ai !== '0';
+  const aiTurn = () => $('.container').classList.contains('ai-turn');
 
   const square = (r, c) => $$('.board .row')[r].children[c];
   /** The board as seven strings: > < lime going out and back, v ^ orange, . anything else. */
@@ -80,6 +83,30 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/rules.
     await settle();
     await tick(800);
     check('quick moves never leave an old suggestion ringed', ringed().length === 1 && /^[1-5],/.test(ringed()[0]), ringed().join());
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Lime', 'Orange']);
+    await t.playAs('Lime');
+    check('playing it, nothing is ringed', !ringed().length);
+    await t.click(square(1, 0));
+    check('your piece moves, and it\'s MinnieMax\'s turn', board()[1] !== START[1] && aiTurn(), board());
+    const before = board().join();
+    await t.click(square(0, 1));
+    eq('so its pieces don\'t move for you', board().join(), before);
+    check('MinnieMax moves an orange piece by itself', await until(() => !aiTurn() && !t.thinking() && board()[0] !== START[0], { max: 20000 }), board());
+    check('then it\'s your turn, with nothing ringed', !ringed().length);
+    await t.click(shadow('.undo'));
+    await tick(50);
+    eq('Undo takes back your move and its reply', board(), START);
+    await t.playAs('Orange');
+    check('switching sides mid-game: MinnieMax moves a lime piece', await until(() => !aiTurn() && !t.thinking() && board().join() !== START.join(), { max: 20000 }), board());
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+    await t.playAs('Both');
+    await settle();
+    eq('Both brings the suggestion back', ringed().length, 1);
   });
 
   await section('Saved games', async () => {

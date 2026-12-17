@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'pentagohelper';
-HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/pentago.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/pentago.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -12,7 +12,10 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/pentag
     await settle();
   }
   /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
-  const settle = () => until(() => win.PentagoApp && (win.PentagoApp.scores || win.PentagoApp.editing || $('#board').classList.contains('over')));
+  const settle = () => until(() => win.PentagoApp && (win.PentagoApp.scores || win.PentagoApp.editing || $('#board').classList.contains('over') || yourTurn()));
+  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
+  const yourTurn = () => win.PentagoApp.minnie.aiPlayer !== 0 && !win.PentagoApp.minnie.isAiTurn() && !t.thinking();
+  const count = (c) => board().split(c).length - 1;
 
   /** The squares in board order, row by row. */
   const squares = () => $$('#board .square').sort((a, b) => a.dataset.i - b.dataset.i);
@@ -154,6 +157,32 @@ HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/pentag
     twist(0, 1).click(); twist(0, 1).click(); twist(2, 1).click();
     await settle();
     eq('a burst of twists plays one move', [board().replace(/\./g, ''), status()], ['b', 'White to move']);
+  });
+
+  await section('Playing against MinnieMax', async () => {
+    await load(null);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Black', 'White']);
+    await t.playAs('Black');
+    eq('playing it, nothing is ringed, and the hint says how to move', [ghostAt(), !!ringedTwist(), hint()], [-1, false, 'Your move: tap a square for your marble.']);
+    await t.click(squares()[7]);
+    eq('a marble down: the hint asks for a twist, with none ringed', [hint(), !!ringedTwist()], ['Now twist a block with one of the arrows. Tap the marble again to take it back.', false]);
+    await t.click(twist(0, 1));
+    eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing White\'s move…');
+    check('the board, the twists and Edit board wait for it', squares().every((s) => s.disabled) && twists().every((el) => el.disabled) && $('#edit').disabled);
+    check('MinnieMax places a white marble and twists, by itself', await until(() => count('w') === 1 && yourTurn(), { max: 15000 }), board());
+    eq('then it\'s your move again, with no advice', [status(), ghostAt()], ['Black to move', -1]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back your move and its reply', board(), '.'.repeat(36));
+    await t.playAs('White');
+    check('switching sides mid-game: MinnieMax plays black now, and moves', await until(() => count('b') === 1 && yourTurn(), { max: 15000 }), board());
+    eq('and it\'s your move as white', status(), 'White to move');
+    // Black (MinnieMax) has four in a row and wins with one marble, whatever white does here.
+    await load(saved(['bbbb..', 'www...', EMPTY, EMPTY, EMPTY, 'w.....'], 2));
+    await move(35, 3, 1);
+    check('MinnieMax takes a win when it has one', await until(() => status() === 'Black wins!', { max: 15000 }), [status(), board()]);
+    await load(undefined);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
   });
 
   await section('Saved games', async () => {

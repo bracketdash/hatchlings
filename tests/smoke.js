@@ -142,6 +142,20 @@
       el.dispatchEvent(new win.Event("change", { bubbles: true }));
       await t.tick(wait);
     };
+    /**
+     * MinnieMax games: choose who you play in the control bar's "You play" row, by the
+     * button's name ("Both", or a player such as "Red"), as a person would. Returns the button.
+     */
+    t.playAs = async (name, wait = 20) => {
+      const bar = doc.querySelector(".minniemax").shadowRoot;
+      const button = [...bar.querySelectorAll(".play-as button")].find((b) => b.textContent === name);
+      if (!button) throw new Error(`No "${name}" in the control bar's "You play" row`);
+      button.click();
+      await t.tick(wait);
+      return button;
+    };
+    /** MinnieMax games: is MinnieMax thinking (its orb busy)? */
+    t.thinking = () => doc.querySelector(".minniemax").getAttribute("aria-busy") === "true";
     /** Paste text into `el` (default: the page). */
     t.paste = async (el, text, wait = 20) => {
       const target = el || doc;
