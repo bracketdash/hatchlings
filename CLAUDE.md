@@ -1,0 +1,65 @@
+# Hatchlings: notes for Claude
+
+Michael Hatch's collection of little puzzle and game helper apps. Live at https://bracketdash.github.io/hatchlings/ (GitHub Pages, served straight from `main` of bracketdash/hatchlings), so a push to `main` publishes.
+
+The standards are written down in this repo. This file is the short version; the full rules are in:
+
+- `README.md`: layout, tests, how to add an app, the categories
+- `design/README.md`: the design system (tokens, components, large screens, thumbnails, the checklist in section 8). The specimen page is `design/index.html`.
+- `logic/README.md` and `words/README.md`: shared code and word lists, and which apps use what
+- each `apps/<name>/README.md`: what the app does and how it works
+
+## Ground rules
+
+- Plain HTML, CSS and JS. No build step, no npm packages, no frameworks. Every page must work opened straight from disk (`file://`), so all links are relative (`../../design/hatchlings.css`, `../../index.html`).
+- Don't copy shared code into an app. Use `design/`, `words/` and `logic/`; if a second app needs something one app has, move it into one of those (with a test and a row in that folder's README table).
+- Scripts in `logic/`, and app rule files that tests load, work both as a plain `<script>` (a global such as `HLCodes`) and in Node (`require`).
+
+## Every app
+
+- `apps/<name>/` with `index.html`, `app.js`, `styles.css`, `README.md`, and usually a rules or solver file plus `tests/`.
+- In `<head>`, in this order: `../../design/hatchlings.css`, the app's `styles.css`, the one-line theme script (`dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"`), `../../design/hatchlings.js` with `defer`, and `<meta name="theme-color" content="#28343f">`. Copy the exact block from an existing app such as `apps/boggle/index.html`.
+- Frame: `main.app-container` > `.header` (with `<a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>` and the `<h1>`) > `.container`. The light / dark switch adds itself to the header.
+- Optional `<p class="hl-lead">` (one centred line saying what the app does) right under the header; help about the board goes under it as `.hl-hint`.
+- Board plus panel: `.container.hl-panes` with two `.hl-pane`s (`--middle`, `--sticky` as needed). Below 960px the panes vanish (`display: contents`).
+- State is saved in `localStorage` under one key per app (for example `boggle`, `codemaker`).
+
+## Design in brief
+
+- Phone first: a 352px column, never wider than the screen minus 24px, nothing spilling at 375px. From 720px the column scales with `--hl-zoom`; nothing for big screens applies below 720px.
+- Neutral slate frame, colourful game. One accent (`--hl-accent`), used only for the main action, the suggestion, the selection and focus.
+- Colour meanings: green (`--hl-success`) right or done, amber (`--hl-warning`) close, red (`--hl-danger`) wrong or remove, accent "the app suggests this". Pieces use the `--hl-piece-*` tokens. Never hard-code a colour the tokens cover.
+- Every control is a real `<button>`, `<input>` or `<select>`. At most one `.hl-btn--primary` per screen. Controls 34px tall (small 28px), rows and keys 44px. Symbols in small buttons (− + ×) are drawn as SVG, not typed. Nothing 1.5px or more off centre.
+- Use the `hl-` components (`.hl-segmented`, `.hl-switch`, `.hl-options`, `.hl-stepper`, `.hl-panel--advice` + `.hl-answer`, `.hl-status`, `.hl-results`, `.hl-tile`, `.hl-cell`, `.hl-keys`, `.hl-details` and so on) before writing new CSS. The app's own classes must not start with `hl-`.
+- Dark mode: every app supports it. Check the board's own colours in dark too.
+- Respect "reduce motion".
+
+## Adding an app (the full list is in README.md)
+
+1. Build the folder as above; write its `README.md` in the same style as the others (numbered "how to use", then "How it works", then a tests line).
+2. Tests: Node tests in `tests/*.test.js` (run from the app's folder, no packages), plus a `tests/run.html` + `tests/smoke.js` browser suite that drives the page in a 375px iframe when the app has real UI to exercise.
+3. Thumbnails: add an entry to `APPS` in `tools/thumbnails.mjs` (folder, image name, setup script that puts the app in a typical, interesting state), then `node tools/thumbnails.mjs images <imagename>`. That makes both `images/<imagename>.png` (light) and `images/<imagename>-dark.png` (dark). Both are required. Look at both before committing. Needs Node 22+ and Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`.
+4. `index.html`: copy an `<a class="hl-app">` block into the right category, in alphabetical order, with both thumbnails (`thumb-light`, `thumb-dark`), the name, and search words in `data-keywords` (other names for the game, what it works with). Counts and the "Search N apps" placeholder update themselves.
+5. Update the docs that list apps: the tables in `design/README.md` (section 6, the panes list, the tests paragraph), and `logic/README.md` or `words/README.md` if it uses them.
+6. Run `npm test` and the browser suite; check light and dark at 375px, 1440×820 and 1920×970.
+
+Renaming or rebuilding an app (as Mastermind+ became Code Maker): remove the old folder and thumbnails, and update every place above.
+
+## Commands
+
+```
+npm test                      every Node test (words, logic, every app)
+npm test -- boggle sudoku     only paths containing these words
+node tools/thumbnails.mjs images <imagename>
+node words/tools/build.js <list>   after editing words/lists/<list>.txt
+python -m http.server         from the repo root, for tests/run.html pages
+```
+
+This is Windows; the Bash tool is Git Bash (repo at `/m/Code/hatchlings`).
+
+## Writing style
+
+- Plain, friendly, British-leaning English (colour, centre, grey). Short sentences. Docs say why, not only what.
+- In the UI: few words, no jargon. Hidden depth: the app shows one suggestion or answer, not its workings.
+- Commits: a sentence-case summary in the imperative ("Add Boggle Solver, and the ENABLE word list", "Code Breaker: keep the bulls and cows picked from the dropdowns"), then a wrapped paragraph or two on what changed for the person using it, then the Co-Authored-By line.
+- Ask before committing or pushing; a push to `main` goes live.
