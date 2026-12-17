@@ -1,0 +1,178 @@
+'use strict';
+
+/* End-to-end feature tests: drive the app in an iframe through its real controls.
+   The saved game is put back afterwards. */
+const KEY = 'pentagohelper';
+HLSmoke.run({ key: KEY, note: 'The rules have their own suite: node tests/pentago.test.js.' }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  let win, doc;
+  async function load(history) {
+    await t.load(history);
+    ({ win, doc } = t);
+    await settle();
+  }
+  /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
+  const settle = () => until(() => win.PentagoApp && (win.PentagoApp.scores || win.PentagoApp.editing || $('#board').classList.contains('over')));
+
+  /** The squares in board order, row by row. */
+  const squares = () => $$('#board .square').sort((a, b) => a.dataset.i - b.dataset.i);
+  const marble = (i) => {
+    const dot = squares()[i].firstChild;
+    return dot.classList.contains('empty') || dot.classList.contains('hl-dot--ghost') ? '.' : dot.classList.contains('hl-dot--light') ? 'w' : 'b';
+  };
+  const board = () => squares().map((_, i) => marble(i)).join('');
+  const twist = (q, d) => $(`.twist[data-q="${q}"][data-d="${d}"]`);
+  const twists = () => $$('.twist');
+  const ghostAt = () => squares().findIndex((s) => s.querySelector('.hl-dot--ghost.is-suggested'));
+  const ringedTwist = () => twists().find((el) => el.classList.contains('is-suggested'));
+  const status = () => $('#status').textContent;
+  const hint = () => $('#hint').textContent;
+  const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+  async function move(i, q, d) {
+    await t.click(squares()[i]);
+    if (q >= 0) await t.click(twist(q, d));
+    await settle();
+  }
+  /** A saved game: one position from six rows. */
+  const saved = (rows, player = 1) => [{ state: { b: rows.join(''), w: '' }, player }];
+  const EMPTY = '......';
+
+  /* ------------------------------------------------------------------ */
+
+  await load(null);
+
+  await section('A new game', async () => {
+    eq('an empty 6 × 6 board in four blocks', [board(), $$('#board .block').length], ['.'.repeat(36), 4]);
+    eq('black to move', status(), 'Black to move');
+    check('a square is suggested', ghostAt() >= 0 && squares()[ghostAt()].getAttribute('aria-label').endsWith('best move'));
+    check('and a twist', !!ringedTwist() && $$('.block.suggested').length === 1);
+    check('the hint says how far it looked, and which twist', /^Best move, looking 2 moves ahead: the ringed square, then twist the (top|bottom) (left|right) block (counter)?clockwise\.$/.test(hint()), hint());
+    eq('2 moves ahead', shadow('.value').textContent, '2');
+    check('the twists wait for a marble', twists().every((el) => el.disabled));
+    eq('the turn button offers white', $('#switch-turn').textContent, 'White\'s turn instead');
+    t.buttons('every square and twist is a button', [...squares(), ...twists()]);
+    t.fitsPhone();
+  });
+
+  await section('A move: a marble, then a twist', async () => {
+    await t.click(squares()[0]);
+    eq('a tap puts a marble down', [marble(0), win.PentagoApp.pending], ['b', 0]);
+    check('the twists wake up', twists().every((el) => !el.disabled));
+    check('and the hint asks for one', hint().startsWith('Now twist a block.') || hint().startsWith('Now twist the'), hint());
+    check('the best twist for that marble is ringed', !!ringedTwist());
+    await t.click(squares()[0]);
+    await t.click(squares()[7]);
+    check('and for a marble in the middle of a block, where every twist makes the same board', !!ringedTwist() && /\(ringed\)/.test(hint()), hint());
+    await t.click(squares()[7]);
+    await t.click(squares()[0]);
+    await t.click(squares()[0]);
+    eq('tapping it again takes it back', [marble(0), win.PentagoApp.pending], ['.', -1]);
+    await move(0, 0, 1);
+    eq('the twist turns the block, marble and all', [marble(0), marble(2)], ['.', 'b']);
+    eq('then it\'s white\'s turn', status(), 'White to move');
+    await move(35, 3, -1);
+    eq('white\'s marble turns counterclockwise', [marble(35), marble(23)], ['.', 'w']);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes back the whole move', [board().replace(/\./g, ''), status()], ['b', 'White to move']);
+    await t.click(squares()[10]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('and a marble waiting for its twist comes back off', [win.PentagoApp.pending, board().replace(/\./g, '')], [-1, '']);
+    await t.click(shadow('.reset'));
+    await settle();
+    eq('New Game clears the board', board(), '.'.repeat(36));
+  });
+
+  await section('Winning, losing and draws', async () => {
+    await load(saved(['bbbb..', 'www...', EMPTY, EMPTY, EMPTY, 'ww....']));
+    eq('a marble that makes five wins at once', [ghostAt(), hint()], [4, 'Black wins by putting a marble on the ringed square.']);
+    check('with no twist to make', !ringedTwist());
+    await move(4, -1);
+    eq('five in a row wins', status(), 'Black wins!');
+    check('the five are marked, the rest fade', squares().filter((s) => s.querySelector('.is-won')).length === 5 && squares().filter((s) => s.classList.contains('dim')).length === 31);
+    check('and nothing more can be played', squares().every((s) => s.disabled) && twists().every((el) => el.disabled));
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    // White has three across the top; turning the top right block counterclockwise brings two more alongside.
+    await load(saved(['www..w', '.....w', 'b.....', 'b.....', 'b.....', EMPTY]));
+    check('black is not told to make that twist', !(ringedTwist() === twist(1, -1)));
+    await t.click(squares()[30]);
+    await t.click(twist(1, -1));
+    await settle();
+    eq('a twist that makes five for the other player hands them the win', status(), 'White wins!');
+    await load(saved(['bbwwb.', 'wwbbww', 'bbwwbb', 'wwbbww', 'bbwwbb', 'wwbbww'], 2));
+    await move(5, 0, 1);
+    eq('a full board with no five is a draw', status(), 'It\'s a draw.');
+  });
+
+  await section('Keyboard', async () => {
+    await load(null);
+    squares()[0].focus();
+    await t.key(squares()[0], 'ArrowRight');
+    eq('arrows move across the board, from block to block', squares().indexOf(doc.activeElement), 1);
+    for (let k = 0; k < 2; k++) await t.key(doc.activeElement, 'ArrowRight');
+    eq('into the next block', squares().indexOf(doc.activeElement), 3);
+    await t.key(doc.activeElement, 'ArrowDown');
+    eq('and down', squares().indexOf(doc.activeElement), 9);
+  });
+
+  await section('Switching turns', async () => {
+    await load(saved(['bbbb..', 'www...', EMPTY, EMPTY, EMPTY, 'ww....']));
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('the other player moves instead', status(), 'White to move');
+    check('and is told to block', ghostAt() === 4 || /block/.test(hint()), [ghostAt(), hint()]);
+    eq('and it\'s saved', JSON.parse(localStorage.getItem(KEY)).slice(-1)[0].player, 2);
+  });
+
+  await section('Editing the board', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    await tick(20);
+    check('Edit board turns into Done, and Clear shows', $('#edit').textContent === 'Done' && !$('#clear').hidden);
+    check('the twists rest', twists().every((el) => el.disabled));
+    for (const i of [0, 1, 2, 3]) await t.click(squares()[i]);
+    await t.click(squares()[6]); await t.click(squares()[6]);
+    eq('a tap goes empty, black, white', [marble(0), marble(6)], ['b', 'w']);
+    check('nothing is suggested while editing', ghostAt() === -1 && !ringedTwist());
+    await t.click($('#clear'));
+    eq('Clear empties it', board(), '.'.repeat(36));
+    for (const i of [0, 1, 2, 3]) await t.click(squares()[i]);
+    await t.click($('#edit'));
+    await settle();
+    eq('Done plays from the edited board', [board().slice(0, 6), status(), ghostAt()], ['bbbb..', 'Black to move', 4]);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo brings back the board before the edit', board(), '.'.repeat(36));
+  });
+
+  await section('Quick taps', async () => {
+    await load(null);
+    for (const i of [7, 7, 7, 8]) squares()[i].click();
+    await tick(20);
+    eq('taps on squares only move the waiting marble', [board().replace(/\./g, ''), win.PentagoApp.pending], ['b', 8]);
+    twist(0, 1).click(); twist(0, 1).click(); twist(2, 1).click();
+    await settle();
+    eq('a burst of twists plays one move', [board().replace(/\./g, ''), status()], ['b', 'White to move']);
+  });
+
+  await section('Saved games', async () => {
+    await load(null);
+    await move(7, 0, 1);
+    await load(undefined);
+    eq('the game is still there after a reload', [marble(7), status()], ['b', 'White to move']);
+    await load('{not json');
+    eq('a broken save starts fresh', [board(), status()], ['.'.repeat(36), 'Black to move']);
+    await load([{ state: { b: 'x'.repeat(36) }, player: 9 }]);
+    eq('an impossible save is cleaned up', [board(), status()], ['.'.repeat(36), 'Black to move']);
+  });
+
+  await section('A big screen', async () => {
+    await load(null);
+    await t.wide(1440, async () => {
+      const b = $('#board').getBoundingClientRect();
+      check('the board is square', Math.abs(b.width - b.height) < 2);
+      check('and in the middle of its pane', b.left > 100);
+    });
+  });
+});

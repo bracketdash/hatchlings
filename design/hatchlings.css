@@ -798,6 +798,16 @@ button.hl-btn--block {
   width: 100%;
 }
 
+/* A button the app suggests pressing, such as the twist in Pentago: the accent, like
+   any other suggestion. */
+.hl-btn.is-suggested,
+button.is-suggested:not(.hl-plain) {
+  background: var(--hl-accent-soft);
+  border-color: var(--hl-accent);
+  box-shadow: 0 0 0 1px var(--hl-accent);
+  color: var(--hl-accent);
+}
+
 /* A button that reads as a link, inside a line of text:
    "... or fill with a <button class="hl-btn--link">random puzzle</button>." */
 .hl-btn--link,

@@ -356,7 +356,7 @@
 
             <section class="sp-section" id="buttons">
               <h2>Buttons</h2>
-              <p class="sp-desc">Plain <code>&lt;button&gt;</code>s get the default look with no class. One primary button per screen at most. <code>.hl-btn--link</code> makes a button read as a link inside a sentence, for small extras like filling in a random puzzle.</p>
+              <p class="sp-desc">Plain <code>&lt;button&gt;</code>s get the default look with no class. One primary button per screen at most. <code>.hl-btn--link</code> makes a button read as a link inside a sentence, for small extras like filling in a random puzzle. <code>.is-suggested</code> marks a button the app suggests pressing, like the ringed twist in Pentago.</p>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
                   <div class="hl-row">
@@ -368,6 +368,7 @@
                   <div class="hl-row">
                     <div class="hl-btn-group"><button class="hl-btn--icon" aria-label="Previous answer">◀</button><button disabled>2 of 5</button><button class="hl-btn--icon" aria-label="Next answer">▶</button></div>
                     <button aria-pressed="true">Edit board</button>
+                    <button class="hl-btn--icon is-suggested" aria-label="Suggested: twist clockwise"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" /><path d="M19 4v4.5h-4.5" /></svg></button>
                   </div>
                   <div class="hl-row">
                     <button class="hl-btn--sm">Small</button>
