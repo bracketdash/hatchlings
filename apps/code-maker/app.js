@@ -31,17 +31,16 @@
   /* ---------- saving ---------- */
 
   function load() {
+    const saved = HLStore.read(STORAGE_KEY);
+    if (!saved) return;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved) {
-        game = CM.normalizeGame(saved);
-        tab = saved.tab === "play" && !CB.configProblem(game.config) ? "play" : "setup";
-      }
+      game = CM.normalizeGame(saved);
+      tab = saved.tab === "play" && !CB.configProblem(game.config) ? "play" : "setup";
     } catch (e) { /* a broken save starts fresh */ }
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...game, tab })); } catch (e) { /* carry on */ }
+    HLStore.write(STORAGE_KEY, { ...game, tab });
   }
 
   const clues = () => [...game.kept, ...game.rows].map((r) => CM.toClue(r, game.config));

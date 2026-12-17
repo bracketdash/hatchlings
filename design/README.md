@@ -420,7 +420,7 @@ Every app has been moved over. The steps and the table below record what changed
 
 ### Tests
 
-Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Tic-Tac-Toe, Wordle and Yhatzee. Battleship, Boggle, Code Breaker, Code Maker, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by.
+Every app with game or puzzle logic checks it against the game's rules with plain Node tests in its `tests/` folder (no npm needed): Boop, BoxOff, Criss-Cross, Mancala, Pathfinder, Puzzle Calendar, Quarto, Skyscrapers, Squadro, Tic-Tac-Toe, Wordle and Yhatzee. Battleship, Boggle, Code Breaker, Code Maker, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku have larger suites, plus browser tests at `tests/run.html`. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Quixo and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
 
 ### Minnie Max apps (Boop, Mancala, Quarto, Quixo, Squadro, Tic-Tac-Toe)
 

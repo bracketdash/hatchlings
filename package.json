@@ -3,7 +3,7 @@
   "private": true,
   "description": "Little apps by Michael Hatch, with their shared design, word lists and logic.",
   "scripts": {
-    "test": "node tools/test.js",
+    "test": "node tests/run.js",
     "words": "node words/tools/build.js",
     "thumbnails": "node tools/thumbnails.mjs images"
   }

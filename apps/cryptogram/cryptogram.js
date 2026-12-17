@@ -14,6 +14,8 @@
   "use strict";
   // Shuffling is shared: logic/random.js.
   const { shuffle } = root.HLRandom || require("../../logic/random.js");
+  // Word costs and letter frequencies are shared: words/words.js.
+  const HLWords = root.HLWords || require("../../words/words.js");
 
   const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const BLANK_KEY = ".".repeat(26);
@@ -30,8 +32,7 @@
   };
   // How often each letter turns up in English, in percent. Rarer letters cost a little more,
   // which settles ties like SALES or SAVES.
-  const LETTER_FREQ = [8.2, 1.5, 2.8, 4.3, 12.7, 2.2, 2.0, 6.1, 7.0, 0.15, 0.8, 4.0, 2.4,
-    6.7, 7.5, 1.9, 0.1, 6.0, 6.3, 9.1, 2.8, 1.0, 2.4, 0.15, 2.0, 0.07];
+  const LETTER_FREQ = HLWords.LETTER_FREQ;
   const LETTER_WEIGHT = 0.1;
   const RARE_MIN_LENGTH = 6;
   const WIDTHS = [2, 4, 8, 32, Infinity];
@@ -50,17 +51,10 @@
    * the solver may use. Each word gets a cost: the less used, the more it costs.
    */
   function buildDictionary({ all = [], ranked = [], contractions = [], pairs = [] } = {}) {
-    const cost = new Map();
-    const put = (w, c) => {
-      if (!/^[a-z]+(?:'[a-z]+)?$/.test(w)) return;
-      const old = cost.get(w);
-      if (old === undefined || c < old) cost.set(w, c);
-    };
     // Short rare words (AA, ABS, ...) only add noise: every short word in
     // everyday use is in the ranked list.
-    all.forEach((w) => { if (w.length >= RARE_MIN_LENGTH) put(w, COSTS.rare); });
-    contractions.forEach((w) => put(w, COSTS.contraction));
-    ranked.forEach((w, i) => put(w, Math.round(COSTS.rank * Math.log2(i + 1) * 100) / 100));
+    const cost = HLWords.wordCosts({ all, ranked, contractions, rank: COSTS.rank, contraction: COSTS.contraction,
+      rare: COSTS.rare, rareMinLength: RARE_MIN_LENGTH, decimals: 2 });
     const byLength = new Map();
     for (const [w, c] of cost) {
       if (!byLength.has(w.length)) byLength.set(w.length, []);

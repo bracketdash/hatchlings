@@ -21,6 +21,7 @@
 
   // Repeatable random numbers are shared: logic/random.js (loaded before this file in the page).
   const HLRandom = root.HLRandom || require("../../logic/random.js");
+  const HLGrid = root.HLGrid || require("../../logic/grid.js");
 
   const SIZE = 10;
   const CELLS = SIZE * SIZE;
@@ -75,16 +76,8 @@
           if (seen.has(key)) continue; // a one-square ship lies the same both ways
           seen.add(key);
           const halo = new Set();
-          for (const cell of cells) {
-            const cr = Math.floor(cell / SIZE), cc = cell % SIZE;
-            for (let ar = cr - 1; ar <= cr + 1; ar++) {
-              for (let ac = cc - 1; ac <= cc + 1; ac++) {
-                if (ar < 0 || ac < 0 || ar >= SIZE || ac >= SIZE) continue;
-                const a = ar * SIZE + ac;
-                if (!cells.includes(a)) halo.add(a);
-              }
-            }
-          }
+          const { around } = HLGrid.neighbors(SIZE);
+          for (const cell of cells) for (const a of around[cell]) if (!cells.includes(a)) halo.add(a);
           list.push({ cells, halo: [...halo] });
         }
       }

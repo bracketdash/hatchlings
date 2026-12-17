@@ -3,9 +3,9 @@
 /*
  * Bananagrams solver engine (no DOM access).
  *
- * The dictionary is unpacked straight from the compressed string into a
- * handful of typed arrays (a "first child / next sibling" trie), so no
- * intermediate JSON and no per-node JS objects are created.
+ * The dictionary is the shared word list read into typed arrays (a "first
+ * child / next sibling" trie) by HLWords.compileTrie(packed, { parents: true }),
+ * so no intermediate JSON and no per-node JS objects are created.
  *
  * The search is the same depth-first, backtracking tree search as before:
  *   - the root tries every word that can be made from the tiles, laid out
@@ -21,93 +21,6 @@
  * it goes.
  */
 
-function createDictionary(src) {
-  let nodeCount = 1;
-  for (let i = 0; i < src.length; i++) {
-    const c = src.charCodeAt(i) | 32;
-    if (c >= 97 && c <= 122) nodeCount++;
-  }
-
-  const firstChild = new Int32Array(nodeCount).fill(-1);
-  const nextSibling = new Int32Array(nodeCount).fill(-1);
-  const parent = new Int32Array(nodeCount).fill(-1);
-  const letter = new Uint8Array(nodeCount);
-  const depth = new Uint8Array(nodeCount);
-  const terminal = new Uint8Array(nodeCount);
-  const lastChild = new Int32Array(nodeCount).fill(-1);
-  const stack = new Int32Array(64);
-  let sp = 0;
-  let count = 1;
-  let maxDepth = 0;
-
-  // Format: lowercase letter = descend into a child, uppercase letter = descend
-  // into a child that ends a word, a number = climb back up that many levels.
-  for (let i = 0; i < src.length; i++) {
-    const c = src.charCodeAt(i);
-    if (c >= 48 && c <= 57) {
-      let num = c - 48;
-      while (i + 1 < src.length) {
-        const d = src.charCodeAt(i + 1);
-        if (d < 48 || d > 57) break;
-        num = num * 10 + d - 48;
-        i++;
-      }
-      sp -= num;
-      if (sp < 0) sp = 0;
-      continue;
-    }
-    const lower = c | 32;
-    if (lower < 97 || lower > 122) continue;
-    const p = stack[sp];
-    const node = count++;
-    letter[node] = lower - 97;
-    terminal[node] = c < 97 ? 1 : 0;
-    parent[node] = p;
-    depth[node] = depth[p] + 1;
-    if (depth[node] > maxDepth) maxDepth = depth[node];
-    if (lastChild[p] < 0) firstChild[p] = node;
-    else nextSibling[lastChild[p]] = node;
-    lastChild[p] = node;
-    stack[++sp] = node;
-  }
-
-  // Bitmask of the letters in each node's word.
-  const mask = new Uint32Array(nodeCount);
-  for (let n = 1; n < nodeCount; n++) {
-    mask[n] = mask[parent[n]] | (1 << letter[n]);
-  }
-
-  function child(node, L) {
-    for (let ch = firstChild[node]; ch >= 0; ch = nextSibling[ch]) {
-      if (letter[ch] === L) return ch;
-    }
-    return -1;
-  }
-
-  function find(word) {
-    let node = 0;
-    for (let i = 0; i < word.length && node >= 0; i++) {
-      const L = word.charCodeAt(i) - 97;
-      node = L >= 0 && L < 26 ? child(node, L) : -1;
-    }
-    return node > 0 && terminal[node] ? node : -1;
-  }
-
-  return {
-    size: nodeCount,
-    firstChild,
-    nextSibling,
-    parent,
-    letter,
-    depth,
-    terminal,
-    mask,
-    maxDepth,
-    child,
-    find,
-  };
-}
-
 const STEP_CONTINUE = 0;
 const STEP_SOLVED = 1;
 const STEP_NO_SOLUTION = 2;
@@ -115,10 +28,11 @@ const STEP_NO_SOLUTION = 2;
 function createSolver(dict, letters, blacklist, options) {
   const memoBits = (options && options.memoBits) || 18;
   const useMemo = !(options && options.memo === false);
-  const { firstChild, nextSibling, parent, letter, depth, mask, child } = dict;
+  // The shared trie names its arrays child / next / end; this search calls them firstChild / nextSibling.
+  const { child: firstChild, next: nextSibling, parent, letter, depth, mask, step: child } = dict;
 
   // Word flags for this solve: dictionary words minus the blacklist.
-  const ok = dict.terminal.slice();
+  const ok = dict.end.slice();
   for (const word of blacklist) {
     const node = dict.find(word);
     if (node > 0) ok[node] = 0;
@@ -641,7 +555,6 @@ function createSolver(dict, letters, blacklist, options) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    createDictionary,
     createSolver,
     STEP_CONTINUE,
     STEP_SOLVED,

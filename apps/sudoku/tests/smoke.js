@@ -1,46 +1,19 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls. */
-(async () => {
-  const frame = document.getElementById('app');
-  const out = document.getElementById('results');
-  const summary = document.getElementById('summary');
-  const KEY = 'sudokusolver';
-  let win, doc, passed = 0, failed = 0;
-  const failures = [];
-
-  function check(name, cond, detail = '') {
-    const li = document.createElement('li');
-    li.className = cond ? 'pass' : 'fail';
-    li.textContent = (cond ? '✓ ' : '✗ ') + name + (cond || !detail ? '' : ` (${detail})`);
-    out.appendChild(li);
-    if (cond) passed++;
-    else { failed++; failures.push(name + (detail ? ` (${detail})` : '')); }
-  }
-  async function section(name, fn) {
-    const h = document.createElement('li');
-    h.style.listStyle = 'none';
-    h.style.marginTop = '8px';
-    h.innerHTML = `<b>${name}</b>`;
-    out.appendChild(h);
-    try { await fn(); } catch (err) { check(`${name}: no errors`, false, err.message); console.error(err); }
-  }
-  const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
-
+const KEY = 'sudokusolver';
+HLSmoke.run({ key: KEY, note: "The solver has its own suite: node tests/engine.test.js." }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  const frame = t.frame;
+  let win, doc;
   async function load(saved) {
-    if (saved === null) localStorage.removeItem(KEY);
-    else if (typeof saved === 'string') localStorage.setItem(KEY, saved);
-    else if (saved) localStorage.setItem(KEY, JSON.stringify(saved));
-    await new Promise(res => { frame.onload = res; frame.src = '../index.html?t=' + Date.now(); });
-    win = frame.contentWindow;
-    doc = win.document;
+    await t.load(saved);
+    ({ win, doc } = t);
   }
 
   const EASY = '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79';
   const HARD = '8..........36......7..9.2...5...7.......457.....1...3...1....68..85...1..9....4..';
 
-  const $ = s => doc.querySelector(s);
-  const $$ = s => [...doc.querySelectorAll(s)];
   const app = () => win.SudokuApp;
   const S = () => win.Sudoku;
   const mode = () => app().analysis.mode;
@@ -244,7 +217,4 @@
     frame.style.width = '';
   });
 
-  summary.textContent = failed ? `${failed} failed, ${passed} passed` : `All ${passed} checks passed`;
-  summary.className = failed ? 'fail' : 'pass';
-  window.testResults = { passed, failed, failures };
-})();
+});

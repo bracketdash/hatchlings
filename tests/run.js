@@ -1,5 +1,5 @@
 /* Run every test in the directory: each app's tests/*.test.js (or .test.cjs),
-   plus words/tests and logic/tests. Each file runs on its own and sets a
+   plus the shared code's tests in tests/words and tests/logic. Each file runs on its own and sets a
    failing exit code if any check fails.
 
      npm test                 everything
@@ -11,8 +11,7 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const only = process.argv.slice(2);
 
-function testsIn(dir) {
-  const tests = path.join(dir, "tests");
+function testsIn(tests) {
   if (!fs.existsSync(tests)) return [];
   return fs.readdirSync(tests)
     .filter((f) => /\.test\.c?js$/.test(f))
@@ -20,9 +19,9 @@ function testsIn(dir) {
 }
 
 const dirs = [
-  path.join(ROOT, "words"),
-  path.join(ROOT, "logic"),
-  ...fs.readdirSync(path.join(ROOT, "apps")).sort().map((d) => path.join(ROOT, "apps", d)),
+  path.join(__dirname, "words"),
+  path.join(__dirname, "logic"),
+  ...fs.readdirSync(path.join(ROOT, "apps")).sort().map((d) => path.join(ROOT, "apps", d, "tests")),
 ];
 const files = dirs.flatMap(testsIn).filter((f) => !only.length || only.some((w) => f.includes(w)));
 

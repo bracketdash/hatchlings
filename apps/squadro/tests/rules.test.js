@@ -15,15 +15,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
 
-let passed = 0;
-let failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name, detail === undefined ? "" : "\n" + detail);
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 const show = (s) => s.map((r) => r.join("")).join("\n");
 const play = (s, player, ri, ci) => game.getNextState({ state: s, player, move: { ri, ci } });
 const clone = (s) => s.map((r) => r.slice());
@@ -118,5 +110,4 @@ const findInCol = (s, c, p) => s.findIndex((row) => row[c] === p);
   check("random games finish", finished === 30, finished);
 }
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

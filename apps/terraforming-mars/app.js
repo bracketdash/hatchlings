@@ -6,22 +6,21 @@
   var MAX_HISTORY = 200;
 
   var state = M.newGame();
-  var history = [];
+  var history = HLStore.history(MAX_HISTORY);
   var message = { lines: [], tone: '' };
   var lastKey = null, lastTime = 0;
 
   /* ---------- saving ---------- */
   function load() {
+    var saved = HLStore.read(KEY);
+    if (!saved || !saved.state) return;
     try {
-      var saved = JSON.parse(localStorage.getItem(KEY));
-      if (saved && saved.state) {
-        state = M.normalize(saved.state);
-        history = Array.isArray(saved.history) ? saved.history.slice(-MAX_HISTORY).map(M.normalize) : [];
-      }
+      state = M.normalize(saved.state);
+      history = HLStore.history(MAX_HISTORY, saved.history, M.normalize);
     } catch (e) { /* start fresh */ }
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ state: state, history: history })); } catch (e) { /* private mode */ }
+    HLStore.write(KEY, { state: state, history: history.list }); // private mode: carry on
   }
 
   // Every change goes through here so Undo can take it back. Quick repeats of
@@ -32,7 +31,6 @@
     var same = coalesceKey && coalesceKey === lastKey && now - lastTime < 1500;
     if (!same) {
       history.push(state);
-      if (history.length > MAX_HISTORY) history.shift();
     }
     lastKey = coalesceKey || null; lastTime = now;
     state = next;
@@ -201,8 +199,8 @@
       case 'card': r = M.buyCard(state); break;
       case 'production': r = M.production(state); break;
       case 'undo':
-        if (!history.length) return;
-        state = history.pop(); lastKey = null;
+        if (!history.canUndo()) return;
+        state = history.undo(); lastKey = null;
         message = { lines: ['Undone.'], tone: '' };
         save(); render();
         return;

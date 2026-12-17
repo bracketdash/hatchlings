@@ -2,15 +2,7 @@
 // Run with: node tests/scoring.test.js
 const { pointCombos, getCombos, getSuggestion, isJoker } = require("../companion.js");
 
-let passed = 0;
-let failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name, detail === undefined ? "" : JSON.stringify(detail));
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 const index = (name) => pointCombos.findIndex((c) => c.name === name);
 const score = (dice, name, used = []) => {
   const joker = isJoker(dice, used);
@@ -82,5 +74,4 @@ check("joker large straight", score([4, 4, 4, 4, 4], "Large Straight", yahtzeeAn
   check("combos sorted high to low", combos.every((c, i) => i === 0 || combos[i - 1].points >= c.points));
 }
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

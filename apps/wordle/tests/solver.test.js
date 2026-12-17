@@ -16,16 +16,7 @@ vm.runInContext(
 );
 const { feedback, fitsHistory, nextBestGuess, words } = sandbox.module.exports;
 
-let passed = 0;
-let failed = 0;
-function check(name, ok) {
-  if (ok) {
-    passed++;
-  } else {
-    failed++;
-    console.log("FAIL", name);
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 const colors = (s) => s.split("").map((c) => ({ g: "green", y: "yellow", x: "gray" })[c]);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -71,5 +62,4 @@ for (const answer of sample) {
 // Nothing fits impossible colors.
 check("no word fits contradictory colors", nextBestGuess([["crane", colors("ggggg")], ["crane", colors("xxxxx")]]) === false);
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

@@ -19,33 +19,29 @@
   const candsEl = $("show-candidates");
 
   let state = S.normalize(null);
-  let history = [];      // earlier states, for Undo
+  let history = HLStore.history(HISTORY_LIMIT); // earlier states, for Undo
   let analysis = null;   // S.analyze(state)
   let selected = 0;      // the square the number pad types into
 
   /* ---------- saving ---------- */
 
   function load() {
+    const saved = HLStore.read(STORAGE_KEY);
+    if (!saved) return;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved) {
-        state = S.normalize(saved.state);
-        history = Array.isArray(saved.history) ? saved.history.slice(-HISTORY_LIMIT).map(S.normalize) : [];
-        candsEl.checked = !!saved.showCandidates;
-      }
+      state = S.normalize(saved.state);
+      history = HLStore.history(HISTORY_LIMIT, saved.history, S.normalize);
+      candsEl.checked = !!saved.showCandidates;
     } catch (e) { /* a broken save starts fresh */ }
   }
 
   function save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, history, showCandidates: candsEl.checked }));
-    } catch (e) { /* private mode or full: carry on without saving */ }
+    HLStore.write(STORAGE_KEY, { state, history: history.list, showCandidates: candsEl.checked }); // private mode or full: carry on
   }
 
   /** Replace the state, keeping the old one for Undo. */
   function change(next) {
     history.push(state);
-    if (history.length > HISTORY_LIMIT) history.shift();
     state = S.normalize(next);
     if (selected >= state.grid.length) selected = 0;
     update();
@@ -279,8 +275,8 @@
   candsEl.addEventListener("change", () => { renderBoard(); save(); });
 
   $("undo").addEventListener("click", () => {
-    if (!history.length) return;
-    state = history.pop();
+    if (!history.canUndo()) return;
+    state = history.undo();
     if (selected >= state.grid.length) selected = 0;
     update();
   });
@@ -301,19 +297,15 @@
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("input, select, textarea")) return;
-    const n = state.size;
-    const r = Math.floor(selected / n), c = selected % n;
-    const moves = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
-    if (moves[e.key]) {
-      const [dr, dc] = moves[e.key];
-      const nr = Math.min(n - 1, Math.max(0, r + dr)), nc = Math.min(n - 1, Math.max(0, c + dc));
-      selected = nr * n + nc;
+    const to = HLGrid.arrow(selected, e.key, state.size); // stops at the edge
+    if (to >= 0) {
+      selected = to;
       renderBoard();
       if (boardEl.contains(document.activeElement)) cells[selected].focus();
       e.preventDefault();
       return;
     }
-    if (/^[1-9]$/.test(e.key) && Number(e.key) <= n) { put(selected, Number(e.key)); e.preventDefault(); return; }
+    if (/^[1-9]$/.test(e.key) && Number(e.key) <= state.size) { put(selected, Number(e.key)); e.preventDefault(); return; }
     if (["0", ".", " ", "Backspace", "Delete"].includes(e.key)) {
       if (e.key === " " && e.target.closest && e.target.closest("button:not(.cell)")) return;
       put(selected, 0);

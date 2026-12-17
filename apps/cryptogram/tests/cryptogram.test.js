@@ -4,12 +4,7 @@ const C = require("../cryptogram.js");
 const W = require("../words.js");
 const { dictionary } = require("./load.js");
 
-let passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else { failed++; console.log("FAIL " + name + (detail !== undefined ? ": " + JSON.stringify(detail) : "")); }
-}
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
+const { check, eq, done } = require("../../../tests/check.js").suite();
 
 /** A seeded random number generator, so runs repeat. */
 function seeded(seed) {
@@ -225,5 +220,4 @@ if (process.env.ALL) {
   eq("no example has an answer with gaps", gaps, 0);
 }
 
-console.log(passed + " passed, " + failed + " failed");
-process.exitCode = failed ? 1 : 0;
+done();

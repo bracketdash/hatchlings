@@ -21,11 +21,10 @@
   /* ---------- saving ---------- */
 
   function load() {
-    try { state = B.normalize(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")); }
-    catch (e) { state = B.normalize(null); }
+    state = B.normalize(HLStore.read(STORAGE_KEY)); // a broken save starts fresh
   }
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* private mode: carry on */ }
+    HLStore.write(STORAGE_KEY, state); // private mode: carry on
   }
 
   /* ---------- the board ---------- */
@@ -176,11 +175,9 @@
     const input = e.target;
     if (!input.matches(".cell")) return;
     const i = Number(input.dataset.index);
-    const n = state.size;
-    const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n };
-    if (e.key in moves) {
-      const to = i + moves[e.key];
-      if (to >= 0 && to < inputs.length) { e.preventDefault(); focusCell(to); }
+    const to = HLGrid.arrow(i, e.key, state.size, state.size, { flow: true }); // left and right run on across rows
+    if (to >= 0) {
+      if (to !== i) { e.preventDefault(); focusCell(to); }
     } else if (e.key === "Backspace" && !state.cells[i] && i > 0) {
       e.preventDefault();
       const cells = state.cells.slice();
@@ -275,7 +272,7 @@
       paintPath();
       return;
     }
-    if (!trie) trie = B.compileTrie(HLWords.packed("enable"));
+    if (!trie) trie = HLWords.compileTrie(HLWords.packed("enable"));
     results = B.solve(state.cells, state.size, trie, { min: state.min }).sort(B.SORTS[state.sort]);
     el.waiting.hidden = true;
     el.found.hidden = false;

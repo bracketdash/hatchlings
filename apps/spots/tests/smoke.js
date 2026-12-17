@@ -1,45 +1,16 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls. */
-(async () => {
-  const frame = document.getElementById('app');
-  const out = document.getElementById('results');
-  const summary = document.getElementById('summary');
-  const KEY = 'spots-helper/v2', OLD_KEY = 'spots-helper/v1';
-  let win, doc, passed = 0, failed = 0;
-  const failures = [];
-
-  function check(name, cond, detail = '') {
-    const li = document.createElement('li');
-    li.className = cond ? 'pass' : 'fail';
-    li.textContent = (cond ? '✓ ' : '✗ ') + name + (cond || !detail ? '' : ` (${detail})`);
-    out.appendChild(li);
-    if (cond) passed++;
-    else { failed++; failures.push(name + (detail ? ` (${detail})` : '')); }
-  }
-  async function section(name, fn) {
-    const h = document.createElement('li');
-    h.style.listStyle = 'none';
-    h.style.marginTop = '8px';
-    h.innerHTML = `<b>${name}</b>`;
-    out.appendChild(h);
-    try { await fn(); } catch (err) { check(`${name}: no errors`, false, err.message); console.error(err); }
-  }
-  const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
-
+const KEY = 'spots-helper/v2', OLD_KEY = 'spots-helper/v1';
+HLSmoke.run({ key: [KEY, OLD_KEY], note: "The odds engine has its own suite: node tests/engine.test.js." }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  const frame = t.frame;
+  let win, doc;
   async function load(clear) {
-    if (clear) { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); }
-    await new Promise(res => {
-      frame.onload = res;
-      frame.src = '../index.html?t=' + Date.now();
-    });
-    win = frame.contentWindow;
-    doc = win.document;
-    await tick(20);
+    await t.load(clear ? null : undefined);
+    ({ win, doc } = t);
   }
 
-  const $ = s => doc.querySelector(s);
-  const $$ = s => [...doc.querySelectorAll(s)];
   const st = () => win.SpotsApp.state;
   const msg = () => $('#message').textContent;
   const red = () => $('#message').classList.contains('invalid');
@@ -272,7 +243,4 @@
     await load(true);
   });
 
-  summary.textContent = failed ? `${failed} failed, ${passed} passed` : `All ${passed} checks passed`;
-  summary.className = failed ? 'fail' : 'pass';
-  window.testResult = { passed, failed, failures };
-})();
+});

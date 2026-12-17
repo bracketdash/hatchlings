@@ -4,12 +4,7 @@ const CB = require("../solver.js");
 const HLCodes = require("../../../logic/codes.js");
 const HLRandom = require("../../../logic/random.js");
 
-let passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else { failed++; console.log("FAIL " + name + (detail !== undefined ? ": " + JSON.stringify(detail) : "")); }
-}
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
+const { check, eq, done } = require("../../../tests/check.js").suite();
 const digits = (s) => s.split("").map(Number);
 const clue = (code, bulls, cows) => ({ code: digits(code), bulls, cows });
 
@@ -194,5 +189,4 @@ for (const [name, raw, maxAvg, maxWorst] of [
   eq("an unfinished row gives none", [CB.rowClue({ code: "112", bulls: 1, cows: 0 }, MM), CB.rowClue({ code: "1122", bulls: null, cows: 0 }, MM)], [null, null]);
 }
 
-console.log(`${passed} passed, ${failed} failed (average guesses: ${summary.slice(0, -2)})`);
-process.exit(failed ? 1 : 0);
+done(`average guesses: ${summary.slice(0, -2)}`);

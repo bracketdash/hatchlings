@@ -9,7 +9,6 @@ The word lists the word apps share, and the code that packs and unpacks them.
 | `data/*.js` | The packed lists the apps load. Made by the tools below; don't edit by hand. |
 | `tools/build.js` | Rebuilds `data/<name>.js` from `lists/<name>.txt`. |
 | `tools/build-ranked.js` | Rebuilds `data/ranked.js` from a word-frequency list. |
-| `tests/words.test.js` | Checks packing, unpacking and that the data matches the lists. |
 
 ## The lists
 
@@ -33,10 +32,21 @@ In a page, load each list the app needs, then `words.js`:
 ```js
 HLWords.list("all");      // an array of words, unpacked once and kept
 HLWords.packed("all");    // the packed text, for apps that read the trie directly
-HLWords.parseTrie(HLWords.packed("all")); // nested objects: { a: { $: 1, n: { ... } } }
+HLWords.compileTrie(HLWords.packed("all")); // flat typed arrays, for walking the trie (below)
+HLWords.parseTrie(HLWords.packed("all"));   // nested objects: { a: { $: 1, n: { ... } } }; slower, but easy to read
 ```
 
-In Node, `require("../../../words/words.js")`; `list()` loads the data file it needs.
+### For solvers
+
+Each of these took the place of an app's own copy, and was checked to give exactly the same results.
+
+| Helper | What it does | Used by |
+| --- | --- | --- |
+| `compileTrie(packed, { parents })` | Reads a packed trie straight into typed arrays (`letter`, `end`, `child`, `next`), with `step(node, l)`, `find(word)` and `has(word)`. With `parents: true`, each node also gets its `parent`, `depth` and a bitmask of its letters. | Bananagrams (with `parents`), Boggle, Word Finder |
+| `wordCosts({ ranked, contractions, all, rank, contraction, rare, rareMinLength, decimals })` | A cost for every word, about how surprising it is in bits: the most used words cost least. Returns a Map. | The `buildDictionary` in Cryptogram (rank 1, rare 17, words of 6 letters or more, 2 decimals) and Hangman Helper (rank 0.6, rare 13) |
+| `LETTER_FREQ` | How often each letter turns up in English, in percent, a to z | Cryptogram (rarer letters cost a little more), Hangman Helper (the guess for unknown words) |
+
+In Node, `require("../../words/words.js")` from an app's folder; `list()` loads the data file it needs. The tests for all of this are in `tests/words/` at the top of the repo; they check packing, unpacking, the solver helpers, and that the data matches the lists.
 
 ## Changing a list
 

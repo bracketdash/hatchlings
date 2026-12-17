@@ -4,15 +4,7 @@
 const HLRandom = require("../../../logic/random.js");
 const { getMoves, newBoard } = require("../app.js");
 
-let passed = 0;
-let failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name, detail === undefined ? "" : JSON.stringify(detail));
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 const board = (...rows) => rows.map((r) => r.replace(/\./g, "e").split(""));
 const key = (m) => m.map((p) => p.join(",")).join(" ");
 const keys = (b) => getMoves(b).map(key).sort();
@@ -35,5 +27,4 @@ check("the other diagonal works too", keys(board("..b", "...", "b..")).join("|")
   check("shuffled, not in stripes", b[0].some((c) => c !== b[0][0]));
 }
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

@@ -3,12 +3,7 @@
 const S = require("../engine.js");
 const HLRandom = require("../../../logic/random.js");
 
-let passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else { failed++; console.log("FAIL " + name + (detail !== undefined ? ": " + JSON.stringify(detail) : "")); }
-}
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
+const { check, eq, done } = require("../../../tests/check.js").suite();
 const bit = (d) => 1 << d;
 const at = (L, r, c) => (r - 1) * L.size + (c - 1);
 
@@ -304,5 +299,4 @@ check("and stops where the techniques run out", !S.logicSolve(L9, HARD).solved &
   eq("an unknown size", S.normalize({ size: 5 }).size, 9);
 }
 
-console.log(passed + " passed, " + failed + " failed");
-process.exit(failed ? 1 : 0);
+done();

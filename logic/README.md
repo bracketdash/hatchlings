@@ -7,8 +7,12 @@ Code shared by the puzzle and strategy apps. Each file works in a page (as a pla
 | `minnie-max.js` | `MinnieMax` | The look-ahead engine and control bar for two-player games: suggests moves, keeps the history, undo and new game. Version 3; see below | Boop, Mancala Helper, Quarto, Quixo, Squadro, Tic-Tac-Toe |
 | `codes.js` | `HLCodes` | Code-breaking arithmetic: score a guess, list every code, check a code against clues, list the possible scores | Code Breaker (its feedback choices, and its tests check its own fast scorer against this one), and Code Maker through Code Breaker's rules |
 | `random.js` | `HLRandom` | `shuffle(list, rng)` and `seeded(seed)`, a repeatable stand-in for `Math.random` | Battleship Helper, BoxOff Automator, Code Breaker, Cryptogram, Sudoku Solver, Tiwanaku, and the tests that play random games |
-| `tests/logic.test.js` | | Checks for `codes.js` and `random.js` | |
-| `tests/minnie-max.test.js` | | Checks both MinnieMax modes on small game trees and on Nim | |
+| `grid.js` | `HLGrid` | Squares on a board numbered row by row: the squares touching each one (across and down, or all 8 ways), row and column, distance, and where an arrow key goes (stopping at the edge, wrapping, running on like reading, or skipping taken squares) | Battleship Helper (the water around a ship, arrow keys), Boggle (which letters touch, arrow keys), Sudoku Solver (arrow keys), Tic-Tac-Toe (arrow keys that jump over taken squares), Tiwanaku (which squares touch) |
+| `dice.js` | `HLDice` | Every way some dice can land, each with its chance (five dice: 252 ways, not 7776 rolls); counts and faces; rolling | Dice Sandbox (rolling), Spots (every roll the look-ahead weighs), Yhatzee Companion (the odds of each reroll) |
+| `combos.js` | `HLCombos` | Choosing k things from a list, every choice of a few, and every ordering | Sudoku Solver (naked and hidden sets), Yhatzee Companion (which dice to reroll) |
+| `store.js` | `HLStore` | Saving in the browser: read a save or start fresh if it's missing or broken, write one or carry on in private browsing, shrink it when storage is full; and an undo history with a limit | Saving in Battleship Helper, Boggle, Code Breaker, Code Maker, Cryptogram, Quixo, Spots, Sudoku Solver, Terraforming Mars, Tic-Tac-Toe and Tiwanaku (which shrinks its undo history when storage is full); the undo history in Battleship Helper, Sudoku Solver and Terraforming Mars. Boop, Mancala Helper, Quarto and Squadro save through MinnieMax |
+
+The tests for these are in [`tests/logic/`](../tests/README.md) at the top of the repo: `logic.test.js` (codes and random), `minnie-max.test.js` (both MinnieMax modes, on small game trees and on Nim) and `helpers.test.js` (grid, dice, combos, store, and the test kit's `check.js`).
 
 ## MinnieMax
 
@@ -48,4 +52,4 @@ const Codes = typeof HLCodes !== "undefined" ? HLCodes : require("../../logic/co
 
 ## Adding a helper
 
-Put something here when at least two apps need it. Keep each file free of page code (except `minnie-max.js`, which draws its own control bar), give it a test in `tests/`, and list it in the table above.
+Put something here when at least two apps need it. Keep each file free of page code (except `minnie-max.js`, which draws its own control bar, and `store.js`, which falls back quietly without a browser), give it a test in `tests/logic/`, and list it in the table above.

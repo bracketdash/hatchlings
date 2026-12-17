@@ -36,9 +36,9 @@ let message = "";       // a one-off note in the status line
 const stopSolving = () => { if (solving) solving.stop = true; };
 
 function load() {
+  const saved = HLStore.read(STORAGE_KEY);
+  if (!saved || typeof saved !== "object") return;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!saved || typeof saved !== "object") return;
     const letters = (map) => {
       const out = {};
       if (map && typeof map === "object") {
@@ -57,7 +57,7 @@ function load() {
 }
 
 function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  HLStore.write(STORAGE_KEY, state); // private mode: carry on
 }
 
 const letterOf = (c) => state.guesses[c] || state.solved[c] || "";

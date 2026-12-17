@@ -7,12 +7,13 @@ The standards are written down in this repo. This file is the short version; the
 - `README.md`: layout, tests, how to add an app, the categories
 - `design/README.md`: the design system (tokens, components, large screens, thumbnails, the checklist in section 8). The specimen page is `design/index.html`.
 - `logic/README.md` and `words/README.md`: shared code and word lists, and which apps use what
+- `tests/README.md`: the test runner and the two test kits, with examples
 - each `apps/<name>/README.md`: what the app does and how it works
 
 ## Ground rules
 
 - Plain HTML, CSS and JS. No build step, no npm packages, no frameworks. Every page must work opened straight from disk (`file://`), so all links are relative (`../../design/hatchlings.css`, `../../index.html`).
-- Don't copy shared code into an app. Use `design/`, `words/` and `logic/`; if a second app needs something one app has, move it into one of those (with a test and a row in that folder's README table).
+- Don't copy shared code into an app. Use `design/`, `words/` and `logic/`; if a second app needs something one app has, move it into one of those (with a test in `tests/logic/` or `tests/words/`, and a row in that folder's README table). Already shared: board neighbors and arrow keys (`HLGrid`), dice odds (`HLDice`), combinations (`HLCombos`), saving and undo (`HLStore`), word tries and word costs (`HLWords`).
 - Scripts in `logic/`, and app rule files that tests load, work both as a plain `<script>` (a global such as `HLCodes`) and in Node (`require`).
 
 ## Every app
@@ -22,7 +23,7 @@ The standards are written down in this repo. This file is the short version; the
 - Frame: `main.app-container` > `.header` (with `<a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>` and the `<h1>`) > `.container`. The light / dark switch adds itself to the header.
 - Optional `<p class="hl-lead">` (one centered line saying what the app does) right under the header; help about the board goes under it as `.hl-hint`.
 - Board plus panel: `.container.hl-panes` with two `.hl-pane`s (`--middle`, `--sticky` as needed). Below 960px the panes vanish (`display: contents`).
-- State is saved in `localStorage` under one key per app (for example `boggle`, `codemaker`).
+- State is saved in `localStorage` under one key per app (for example `boggle`, `codemaker`), through `HLStore.read` / `HLStore.write` (`logic/store.js`), or MinnieMax's `localStorageKey` for the MinnieMax games.
 
 ## Design in brief
 
@@ -37,7 +38,7 @@ The standards are written down in this repo. This file is the short version; the
 ## Adding an app (the full list is in README.md)
 
 1. Build the folder as above; write its `README.md` in the same style as the others (numbered "how to use", then "How it works", then a tests line).
-2. Tests: Node tests in `tests/*.test.js` (run from the app's folder, no packages), plus a `tests/run.html` + `tests/smoke.js` browser suite that drives the page in a 375px iframe when the app has real UI to exercise.
+2. Tests: Node tests in `tests/*.test.js` (run from the app's folder, no packages) using `require("../../../tests/check.js").suite()`, plus a `tests/run.html` + `tests/smoke.js` browser suite on `HLSmoke.run` (`tests/smoke.js` at the top) that drives the page in a 375px iframe when the app has real UI to exercise. Copy an existing app's, such as Boggle's.
 3. Thumbnails: add an entry to `APPS` in `tools/thumbnails.mjs` (folder, image name, setup script that puts the app in a typical, interesting state), then `node tools/thumbnails.mjs images <imagename>`. That makes both `images/<imagename>.png` (light) and `images/<imagename>-dark.png` (dark). Both are required. Look at both before committing. Needs Node 22+ and Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`.
 4. `index.html`: copy an `<a class="hl-app">` block into the right category, in alphabetical order, with both thumbnails (`thumb-light`, `thumb-dark`), the name, and search words in `data-keywords` (other names for the game, what it works with). Counts and the "Search N apps" placeholder update themselves.
 5. Update the docs that list apps: the tables in `design/README.md` (section 6, the panes list, the tests paragraph), and `logic/README.md` or `words/README.md` if it uses them.
@@ -52,7 +53,7 @@ npm test                      every Node test (words, logic, every app)
 npm test -- boggle sudoku     only paths containing these words
 node tools/thumbnails.mjs images <imagename>
 node words/tools/build.js <list>   after editing words/lists/<list>.txt
-python -m http.server         from the repo root, for tests/run.html pages
+python -m http.server         from the repo root, for apps/<name>/tests/run.html pages
 ```
 
 This is Windows; the Bash tool is Git Bash (repo at `/m/Code/hatchlings`).

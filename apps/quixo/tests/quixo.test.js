@@ -4,12 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const Q = require("../quixo.js");
 
-let passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else { failed++; console.log("FAIL " + name + (detail !== undefined ? ": " + JSON.stringify(detail) : "")); }
-}
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
+const { check, eq, done } = require("../../../tests/check.js").suite();
 
 /** Board from 5 rows like "x.o..". */
 const B = (...rows) => rows.join("");
@@ -216,6 +211,5 @@ function search(state, player, movesAhead, mode = "minimax") {
   eq("empty when the game is over", Q.quickScoredMoves(Q.stateFor(xRow, 2), 2), []);
   check("random games finish", ended > games / 2, { ended, games });
 
-  console.log(passed + " passed, " + failed + " failed");
-  process.exitCode = failed ? 1 : 0;
+  done();
 })();

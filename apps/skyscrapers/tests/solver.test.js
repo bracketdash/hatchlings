@@ -14,15 +14,7 @@ vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
 const { solve, countVisible, validateSolution } = sandbox;
 
-let passed = 0;
-let failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name, detail === undefined ? "" : JSON.stringify(detail));
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 
 check("1 2 3 4 5 shows five", countVisible([1, 2, 3, 4, 5]) === 5);
 check("5 first hides the rest", countVisible([5, 1, 2, 3, 4]) === 1);
@@ -117,5 +109,4 @@ READY.forEach((clues, n) => {
 check("plenty of random puzzles", READY.length >= 10, READY.length);
 check("random puzzles are distinct", new Set(READY.map(String)).size === READY.length);
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

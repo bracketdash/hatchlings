@@ -2,49 +2,16 @@
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
  * The saved game in this browser is put back when the run ends. */
-(async () => {
-  const frame = document.getElementById('app');
-  const out = document.getElementById('results');
-  const summary = document.getElementById('summary');
-  const KEY = 'tm-tracker/v1';
-  const backup = localStorage.getItem(KEY);
-  // Test the files as they are on disk, not an older copy the browser cached.
-  await Promise.all(['../index.html', '../app.js', '../tracker.js', '../../../design/hatchlings.css', '../style.css'].map(u => fetch(u, { cache: 'reload' })));
-  let win, doc, passed = 0, failed = 0;
-  const failures = [];
-
-  function check(name, cond, detail = '') {
-    const li = document.createElement('li');
-    li.className = cond ? 'pass' : 'fail';
-    li.textContent = (cond ? '✓ ' : '✗ ') + name + (cond || !detail ? '' : ` (${detail})`);
-    out.appendChild(li);
-    if (cond) passed++;
-    else { failed++; failures.push(name + (detail ? ` (${detail})` : '')); }
-  }
-  const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
-  async function section(name, fn) {
-    const h = document.createElement('li');
-    h.style.listStyle = 'none';
-    h.style.marginTop = '8px';
-    h.innerHTML = `<b>${name}</b>`;
-    out.appendChild(h);
-    try { await fn(); } catch (err) { check(`${name}: no errors`, false, err.message); console.error(err); }
-  }
-  const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
-
+const KEY = 'tm-tracker/v1';
+HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../tracker.js", "../../../design/hatchlings.css", "../style.css"], note: "The rules engine has its own suite: node tests/tracker.test.js." }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  const frame = t.frame;
+  let win, doc;
   async function load(clear) {
-    if (clear) localStorage.removeItem(KEY);
-    await new Promise(res => {
-      frame.onload = res;
-      frame.src = '../index.html?t=' + Date.now();
-    });
-    win = frame.contentWindow;
-    doc = win.document;
-    await tick(20);
+    await t.load(clear ? null : undefined);
+    ({ win, doc } = t);
   }
 
-  const $ = s => doc.querySelector(s);
-  const $$ = s => [...doc.querySelectorAll(s)];
   const st = () => win.MarsApp.state;
   const msg = () => $('#message').textContent;
   const click = node => node.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
@@ -259,8 +226,4 @@
     frame.style.width = '';
   });
 
-  if (backup === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, backup);
-  summary.textContent = `${passed} passed, ${failed} failed`;
-  summary.className = failed ? 'fail' : 'pass';
-  window.testResults = { passed, failed, failures };
-})();
+});

@@ -14,9 +14,10 @@ Everything is plain HTML, CSS and JavaScript with no build step. Open `index.htm
 | `apps/<name>/` | One folder per app, each with its own `index.html`, scripts and `README.md`, and `tests/` for any with game or puzzle logic |
 | [`design/`](design/README.md) | The shared look: `hatchlings.css`, the light / dark switch in `hatchlings.js`, and the specimen page |
 | [`words/`](words/README.md) | The shared word lists, and the code that packs and unpacks them |
-| [`logic/`](logic/README.md) | Code shared by the puzzle and strategy apps: the MinnieMax engine, code-breaking scores, shuffling |
+| [`logic/`](logic/README.md) | Code shared by the puzzle and strategy apps: the MinnieMax engine, code-breaking scores, shuffling, boards, dice, saving and undo |
 | `images/` | Tile thumbnails, light and dark |
-| `tools/` | `test.js` runs every test; `thumbnails.mjs` makes the thumbnails |
+| [`tests/`](tests/README.md) | The test runner, the test kits every app's tests use, and the tests for `words/` and `logic/` |
+| `tools/` | `thumbnails.mjs` makes the thumbnails |
 
 Apps reach the shared folders with relative paths, such as `../../design/hatchlings.css` and `../../words/data/all.js`. Each folder's README lists who uses what.
 
@@ -27,7 +28,7 @@ npm test                  every test file
 npm test -- wordle quixo  just some
 ```
 
-No packages to install. Each app's tests also run on their own from its folder, such as `node tests/solver.test.js`. A few apps also have `tests/run.html`, a check that runs in the browser; serve the folder over http for that one.
+No packages to install. Each app's tests also run on their own from its folder, such as `node tests/solver.test.js`. Eleven apps also have `tests/run.html`, a check that drives the real page in the browser; serve the repo over http for those. The [tests README](tests/README.md) covers both kinds, and how to write one.
 
 ## Adding an app
 

@@ -22,7 +22,7 @@
   const adviceEl = $("advice");
 
   let game = B.newGame();
-  let history = [];          // earlier games, for Undo
+  let history = HLStore.history(HISTORY_LIMIT); // earlier games, for Undo
   let analysis = null;       // the odds for `game`, once worked out
   let selected = null;       // the square the result buttons apply to; null means the suggestion
   let choosing = false;      // showing "Which ship sank?"
@@ -31,26 +31,22 @@
   /* ---------- saving ---------- */
 
   function load() {
+    const saved = HLStore.read(STORAGE_KEY);
+    if (!saved) return;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved) {
-        game = B.normalize(saved.game);
-        history = Array.isArray(saved.history) ? saved.history.slice(-HISTORY_LIMIT).map(B.normalize) : [];
-        oddsEl.checked = !!saved.showOdds;
-      }
+      game = B.normalize(saved.game);
+      history = HLStore.history(HISTORY_LIMIT, saved.history, B.normalize);
+      oddsEl.checked = !!saved.showOdds;
     } catch (e) { /* a broken save starts fresh */ }
   }
 
   function save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ game, history, showOdds: oddsEl.checked }));
-    } catch (e) { /* private mode or full: carry on without saving */ }
+    HLStore.write(STORAGE_KEY, { game, history: history.list, showOdds: oddsEl.checked }); // private mode or full: carry on
   }
 
   /** Replace the game, keeping the old one for Undo. */
   function change(next) {
     history.push(game);
-    if (history.length > HISTORY_LIMIT) history.shift();
     game = next;
     selected = null;
     choosing = false;
@@ -257,12 +253,9 @@
     const el = e.target.closest(".cell");
     if (!el) return;
     const cell = Number(el.dataset.cell);
-    const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -B.SIZE, ArrowDown: B.SIZE };
-    if (moves[e.key] !== undefined) {
-      const r = Math.floor(cell / B.SIZE), c = cell % B.SIZE;
-      const next = cell + moves[e.key];
-      const ok = e.key === "ArrowLeft" ? c > 0 : e.key === "ArrowRight" ? c < B.SIZE - 1 : e.key === "ArrowUp" ? r > 0 : r < B.SIZE - 1;
-      if (ok) cells[next].focus();
+    const next = HLGrid.arrow(cell, e.key, B.SIZE); // stops at the edge
+    if (next >= 0) {
+      if (next !== cell) cells[next].focus();
       e.preventDefault();
       return;
     }
@@ -295,8 +288,8 @@
   oddsEl.addEventListener("change", () => { save(); render(); });
 
   undoEl.addEventListener("click", () => {
-    if (!history.length) return;
-    game = history.pop();
+    if (!history.canUndo()) return;
+    game = history.undo();
     selected = null;
     choosing = false;
     think();

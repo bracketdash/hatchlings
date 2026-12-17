@@ -11,16 +11,7 @@ vm.runInContext(fs.readFileSync(path.join(root, "ui", "solutions.js"), "utf8") +
 const { solutions } = sandbox;
 const transformations = require(path.join(root, "generated", "pieceTransformations.json"));
 
-let passed = 0;
-let failed = 0;
-const failures = [];
-function check(name, ok) {
-  if (ok) passed++;
-  else {
-    failed++;
-    if (failures.length < 10) failures.push(name);
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 
 // The board, as the UI lays it out: 43 squares in rows of 6, 6, 7, 7, 7, 7, 3.
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -117,6 +108,4 @@ for (const date of dates) {
   }
 }
 
-console.log(failures.map((f) => "FAIL " + f).join("\n"));
-console.log(`${passed} passed, ${failed} failed (${total} solutions checked)`);
-process.exit(failed ? 1 : 0);
+done(`${total} solutions checked`);

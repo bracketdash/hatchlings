@@ -13,21 +13,14 @@ const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(
   fs.readFileSync(path.join(__dirname, '..', '..', '..', 'logic', 'random.js'), 'utf8') + '\n' +
+  fs.readFileSync(path.join(__dirname, '..', '..', '..', 'logic', 'grid.js'), 'utf8') + '\n' +
   fs.readFileSync(path.join(__dirname, '..', 'puzzle.js'), 'utf8') +
   '\nthis.P = Puzzle; this.TERRAINS = TERRAINS; this.CROPS = CROPS; this.MAX_CROP = MAX_CROP;',
   ctx,
 );
 const { P, TERRAINS, CROPS, MAX_CROP } = ctx;
 
-let passed = 0, failed = 0;
-function check(name, cond, detail = '') {
-  if (cond) passed++;
-  else { failed++; console.log(`  ✗ ${name}${detail ? ` (${detail})` : ''}`); }
-}
-function section(name, fn) {
-  console.log(name);
-  try { fn(); } catch (err) { check(`${name}: no errors`, false, err.stack); }
-}
+const { check, section, done } = require("../../../tests/check.js").suite();
 
 /** A seeded random generator, so failures can be reproduced. */
 function rng(seed) {
@@ -261,5 +254,4 @@ section('Soundness: a real game, part uncovered, is never misjudged', () => {
   check('and wrong terrains do get ruled out', terrainRuled > 100, `${terrainRuled} ruled out`);
 });
 
-console.log(failed ? `\n${failed} failed, ${passed} passed` : `\nAll ${passed} engine checks passed`);
-process.exitCode = failed ? 1 : 0;
+done();

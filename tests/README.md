@@ -1,0 +1,83 @@
+# Tests
+
+Everything for testing that more than one app shares: the runner, the two test kits, and the tests for the shared `words/` and `logic/` code. Each app's own tests stay in its folder (`apps/<name>/tests/`), next to the code they check.
+
+| Path | What it is |
+| --- | --- |
+| `run.js` | Runs every Node test file: `tests/words`, `tests/logic`, then each `apps/*/tests`. `npm test` calls it. |
+| `check.js` | `HLCheck`, the test helpers every Node test file uses: `check`, `eq`, `same`, `section`, and `done` for the "N passed, M failed" line. |
+| `smoke.js` | `HLSmoke`, the browser test kit: draws the test page, loads the app in a 375px frame like a phone, and drives it through its real controls. Needs `check.js` loaded first. |
+| `words/` | Tests for `words/words.js` and the packed lists |
+| `logic/` | Tests for `logic/`: codes and random, MinnieMax, and grid, dice, combos, store (plus `check.js` itself) |
+
+## Running them
+
+```
+npm test                  every Node test file
+npm test -- wordle quixo  only paths containing these words
+```
+
+No packages to install. Each file also runs on its own from its folder, such as `node tests/solver.test.js` in an app's folder. `run.js` runs each file from the folder above its `tests/`, prints the file's last line, and fails if any file fails.
+
+The browser suites are `apps/<name>/tests/run.html` (Battleship, Boggle, Code Breaker, Code Maker, Cryptogram, Hangman, Quixo, Spots, Sudoku, Terraforming Mars and Tiwanaku). Serve the repo over http, since browsers block the frame on `file://` pages:
+
+```
+python -m http.server
+```
+
+then open, say, http://localhost:8000/apps/boggle/tests/run.html. The page shows every check and a summary ("All 47 checks passed"), and puts it in `window.testResults` too, for a script to read.
+
+## A Node test file
+
+```js
+const { check, eq, section, done } = require("../../../tests/check.js").suite();
+const B = require("../solver.js");
+
+eq("a corner has 3 neighbors", B.neighbors(4)[0].length, 3);
+check("throws on nonsense", () => assert.throws(() => B.parse("?")));
+section("Solving", () => {
+  check("finds CAT", B.solve(board).some((w) => w.word === "cat"));
+});
+done(); // "12 passed, 0 failed", and the run fails if anything did
+```
+
+`check(name, ok)` passes when `ok` is true, or when `ok` is a function that runs without throwing and doesn't return `false`. `eq` and `same` compare values deeply. A failure inside `section("Solving", ...)` prints as "Solving: finds CAT". `done(extra)` adds a note to the summary line, such as how many puzzles were checked.
+
+## A browser suite
+
+`tests/run.html` is a title and three scripts:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Boggle Solver feature tests</title>
+</head>
+<body>
+  <script src="../../../tests/check.js"></script>
+  <script src="../../../tests/smoke.js"></script>
+  <script src="smoke.js"></script>
+</body>
+</html>
+```
+
+and `tests/smoke.js` is one call:
+
+```js
+HLSmoke.run({ key: "boggle", note: "The solver has its own suite: node tests/solver.test.js." }, async (t) => {
+  const { check, section, $ } = t;
+  await t.load(null); // a fresh start, with nothing saved
+  await section("Typing a board", async () => {
+    await t.type($("#board .cell"), "c");
+    check("the letter is in", $("#board .cell").value === "c");
+    t.fitsPhone();
+  });
+});
+```
+
+- `key` is the app's save (or a list of them). Each is put back afterwards, so running the tests doesn't lose your game.
+- `t.load(saved)` reloads the app: `null` with nothing saved, an object or string to start from that save, nothing to keep what's there.
+- `t.$` and `t.$$` find things in the app; `t.click`, `t.type`, `t.key`, `t.choose` and `t.paste` use them; `t.until(test)` waits for something to happen.
+- `t.fitsPhone()` checks nothing spills past a 375px screen; `t.wide(1440, fn)` runs checks on a big screen.
+- `t.win` and `t.doc` are the app's window and document, for anything else.

@@ -162,40 +162,12 @@ function getCombos(diceArr, unusedCombos, joker = false) {
     .sort((a, b) => b.points - a.points);
 }
 
-const rerollOptions = [
-  [0],
-  [1],
-  [2],
-  [3],
-  [4],
-  [0, 1],
-  [0, 2],
-  [0, 3],
-  [0, 4],
-  [1, 2],
-  [1, 3],
-  [1, 4],
-  [2, 3],
-  [2, 4],
-  [3, 4],
-  [0, 1, 2],
-  [0, 1, 3],
-  [0, 1, 4],
-  [0, 2, 3],
-  [0, 2, 4],
-  [0, 3, 4],
-  [1, 2, 3],
-  [1, 2, 4],
-  [1, 3, 4],
-  [2, 3, 4],
-  [0, 1, 2, 3],
-  [0, 1, 2, 4],
-  [0, 1, 3, 4],
-  [0, 2, 3, 4],
-  [1, 2, 3, 4],
-];
+// Shared helpers (logic/combos.js, logic/dice.js), from the page or in Node.
+const Combos = typeof HLCombos !== "undefined" ? HLCombos : require("../../logic/combos.js");
+const Dice = typeof HLDice !== "undefined" ? HLDice : require("../../logic/dice.js");
 
-const dieValues = [1, 2, 3, 4, 5, 6];
+// Which dice to pick up and roll again: every choice of one to four of the five.
+const rerollOptions = Combos.subsets([0, 1, 2, 3, 4], { max: 4 });
 
 function getSuggestion(diceArr, usedCombos) {
   const unusedCombos = pointCombos.filter(
@@ -212,46 +184,18 @@ function getSuggestion(diceArr, usedCombos) {
   const currenHighScore = combos.length ? combos[0].points : 0;
   const optionChanceMap = [];
   rerollOptions.forEach((rerollOption) => {
-    const rerollOptionLength = rerollOption.length;
-    const rerollOptionOutcomes = [];
-    dieValues.forEach((otherValueA) => {
-      if (rerollOptionLength > 1) {
-        dieValues.forEach((otherValueB) => {
-          if (rerollOptionLength > 2) {
-            dieValues.forEach((otherValueC) => {
-              if (rerollOptionLength > 3) {
-                dieValues.forEach((otherValueD) => {
-                  const newDiceArr = [...diceArr];
-                  newDiceArr.splice(rerollOption[0], 1, otherValueA);
-                  newDiceArr.splice(rerollOption[1], 1, otherValueB);
-                  newDiceArr.splice(rerollOption[2], 1, otherValueC);
-                  newDiceArr.splice(rerollOption[3], 1, otherValueD);
-                  rerollOptionOutcomes.push(best(newDiceArr) > currenHighScore);
-                });
-              } else {
-                const newDiceArr = [...diceArr];
-                newDiceArr.splice(rerollOption[0], 1, otherValueA);
-                newDiceArr.splice(rerollOption[1], 1, otherValueB);
-                newDiceArr.splice(rerollOption[2], 1, otherValueC);
-                rerollOptionOutcomes.push(best(newDiceArr) > currenHighScore);
-              }
-            });
-          } else {
-            const newDiceArr = [...diceArr];
-            newDiceArr.splice(rerollOption[0], 1, otherValueA);
-            newDiceArr.splice(rerollOption[1], 1, otherValueB);
-            rerollOptionOutcomes.push(best(newDiceArr) > currenHighScore);
-          }
-        });
-      } else {
-        const newDiceArr = [...diceArr];
-        newDiceArr.splice(rerollOption[0], 1, otherValueA);
-        rerollOptionOutcomes.push(best(newDiceArr) > currenHighScore);
-      }
-    });
-    const chances =
-      rerollOptionOutcomes.filter((outcome) => outcome).length /
-      rerollOptionOutcomes.length;
+    // Each way the picked-up dice can land, with its chance. Scores don't care
+    // which die shows which face, so the faces go back in any order.
+    const k = rerollOption.length;
+    let better = 0;
+    for (const { counts, p } of Dice.outcomes(k)) {
+      const newDiceArr = [...diceArr];
+      Dice.diceOf(counts).forEach((value, i) => { newDiceArr[rerollOption[i]] = value; });
+      if (best(newDiceArr) > currenHighScore) better += p;
+    }
+    // As an exact share of the 6^k rolls, so near ties sort the same way every time.
+    const rolls = 6 ** k;
+    const chances = Math.round(better * rolls) / rolls;
     optionChanceMap.push([chances, rerollOption]);
   });
   optionChanceMap.sort((a, b) => b[0] - a[0]);

@@ -1,44 +1,16 @@
 "use strict";
 
 /* End-to-end tests: drive the real page in an iframe. The saved puzzle is put back afterwards. */
-(async () => {
-  const frame = document.getElementById("app");
-  const out = document.getElementById("results");
-  const summary = document.getElementById("summary");
-  const KEY = "cryptogramhelper";
-  const backup = localStorage.getItem(KEY);
-  await Promise.all(["../index.html", "../app.js", "../cryptogram.js", "../words.js", "../styles.css"]
-    .map((u) => fetch(u, { cache: "reload" })));
-  let win, doc, passed = 0, failed = 0;
-  const failures = [];
-
-  function check(name, cond, detail = "") {
-    const li = document.createElement("li");
-    li.className = cond ? "pass" : "fail";
-    li.textContent = (cond ? "✓ " : "✗ ") + name + (cond || !detail ? "" : ` (${detail})`);
-    out.appendChild(li);
-    if (cond) passed++;
-    else { failed++; failures.push(name + (detail ? ` (${detail})` : "")); }
-  }
-  const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
-  async function section(name, fn) {
-    const h = document.createElement("li");
-    h.style.listStyle = "none";
-    h.style.marginTop = "8px";
-    h.innerHTML = `<b>${name}</b>`;
-    out.appendChild(h);
-    try { await fn(); } catch (err) { check(`${name}: no errors`, false, err.message); console.error(err); }
-  }
-  const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const KEY = "cryptogramhelper";
+HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../cryptogram.js", "../words.js", "../styles.css"], note: "The rules engine has its own suite: node tests/cryptogram.test.js." }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  const frame = t.frame;
+  let win, doc;
 
   /** Load the page with a saved puzzle (an object, raw text, or null for none) and wait for the words. */
   async function load(saved) {
-    if (saved === null) localStorage.removeItem(KEY);
-    else if (typeof saved === "string") localStorage.setItem(KEY, saved);
-    else if (saved) localStorage.setItem(KEY, JSON.stringify(saved));
-    await new Promise((res) => { frame.onload = res; frame.src = "../index.html?t=" + Date.now(); });
-    win = frame.contentWindow;
-    doc = win.document;
+    await t.load(saved);
+    ({ win, doc } = t);
     for (let i = 0; i < 500 && !(win.CryptogramApp && win.CryptogramApp.dict); i++) await tick(20);
   }
   /** Wait for a search to finish. */
@@ -47,8 +19,6 @@
     for (let i = 0; i < 1500 && win.CryptogramApp.solving; i++) await tick(20);
   }
 
-  const $ = (s) => doc.querySelector(s);
-  const $$ = (s) => [...doc.querySelectorAll(s)];
   const app = () => win.CryptogramApp;
   const C = () => win.Cryptogram;
   const click = (node) => node.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
@@ -285,8 +255,4 @@
     click($("#clear-puzzle"));
   });
 
-  if (backup === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, backup);
-  summary.textContent = `${passed} passed, ${failed} failed`;
-  summary.className = failed ? "fail" : "pass";
-  window.testResults = { passed, failed, failures };
-})();
+});

@@ -27,17 +27,16 @@
   /* ---------- saving ---------- */
 
   function load() {
+    const saved = HLStore.read(STORAGE_KEY);
+    if (!saved) return;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved) {
-        ({ config, rows } = CB.normalizeGame(saved));
-        tab = saved.tab === "solver" && !CB.configProblem(config) ? "solver" : "setup";
-      }
+      ({ config, rows } = CB.normalizeGame(saved));
+      tab = saved.tab === "solver" && !CB.configProblem(config) ? "solver" : "setup";
     } catch (e) { /* a broken save starts fresh */ }
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ config, rows, tab })); } catch (e) { /* carry on */ }
+    HLStore.write(STORAGE_KEY, { config, rows, tab });
   }
 
   /* ---------- the solver, row by row ---------- */

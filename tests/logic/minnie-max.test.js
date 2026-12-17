@@ -1,10 +1,10 @@
-// Checks for the MinnieMax engine. Run with: node logic/tests/minnie-max.test.js
+// Checks for the MinnieMax engine. Run with: node tests/logic/minnie-max.test.js
 // (The same file is test.js in the standalone minnie-max repository.)
 "use strict";
 const fs = require("fs");
 const path = require("path");
 
-const here = [path.join(__dirname, "minnie-max.js"), path.join(__dirname, "..", "minnie-max.js")].find((p) => fs.existsSync(p));
+const here = [path.join(__dirname, "minnie-max.js"), path.join(__dirname, "..", "minnie-max.js"), path.join(__dirname, "..", "..", "logic", "minnie-max.js")].find((p) => fs.existsSync(p));
 const MinnieMax = require(here);
 
 let passed = 0, failed = 0;

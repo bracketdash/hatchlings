@@ -1,11 +1,7 @@
 // Run with: node tests/tracker.test.js
 'use strict';
 var M = require('../tracker.js');
-var passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++; else { failed++; console.log('FAIL ' + name + (detail !== undefined ? ': ' + JSON.stringify(detail) : '')); }
-}
-function eq(name, got, want) { check(name, JSON.stringify(got) === JSON.stringify(want), { got: got, want: want }); }
+const { check, eq, done } = require("../../../tests/check.js").suite();
 function game(over) { return M.normalize(Object.assign(M.newGame(), over || {})); }
 function withRes(over, res, prod) {
   var s = game(over);
@@ -147,15 +143,15 @@ eq('13 -> 14', [r.state.gen, r.state.ended], [14, false]);
 r = M.production(game({ gen: 14 }));
 eq('production after 14 ends the game', [r.state.gen, r.state.ended], [14, true]);
 eq('no production after the end', M.production(r.state), null);
-var done = game({ gen: 9, temp: 8, oxygen: 14, oceans: 9 });
-r = M.production(done);
+var finished = game({ gen: 9, temp: 8, oxygen: 14, oceans: 9 });
+r = M.production(finished);
 eq('terraforming early ends the game', [r.state.gen, r.state.ended], [9, true]);
 eq('stock capped by production', M.production(withRes({}, { heat: 999 }, { heat: 5 })).state.res.heat, 999);
 eq('lowest income stays positive', M.income(withRes({}, {}, { mc: -5 })), 9);
 
 // ---- outcome
 eq('no outcome mid-game', M.outcome(g), null);
-check('win', M.outcome(Object.assign({}, done, { ended: true })).won);
+check('win', M.outcome(Object.assign({}, finished, { ended: true })).won);
 var lost = M.outcome(game({ gen: 14, ended: true, temp: 8, oxygen: 13, oceans: 9 }));
 check('loss by one step', !lost.won && /1 more step,/.test(lost.text), lost);
 check('loss by several steps', /42 more steps,/.test(M.outcome(game({ ended: true })).text));
@@ -182,5 +178,4 @@ for (var gen = 0; gen < 30 && !st.ended; gen++) {
 check('a long game ends', st.ended && st.gen <= 14, st.gen);
 check('state stays normal', JSON.stringify(M.normalize(st)) === JSON.stringify(st));
 
-console.log(passed + ' passed, ' + failed + ' failed');
-process.exitCode = failed ? 1 : 0;
+done();

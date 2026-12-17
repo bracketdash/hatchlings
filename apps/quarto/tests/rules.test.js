@@ -15,15 +15,7 @@ vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
 const { hasQuarto } = sandbox;
 
-let passed = 0;
-let failed = 0;
-function check(name, ok) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name);
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 const empty = () => [0, 1, 2, 3].map(() => ["e", "e", "e", "e"]);
 const pool = game.getMoves({ state: game.initialState });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -144,5 +136,4 @@ const best = (state, player, movesAhead = 4) =>
   check("knows that giving a tall piece loses", g.filter((m) => codeOf(m.move)[0] === "b").every((m) => m.score < 0));
 }
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

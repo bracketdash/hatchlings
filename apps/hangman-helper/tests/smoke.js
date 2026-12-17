@@ -1,43 +1,16 @@
 "use strict";
 
 /* End-to-end tests: drive the real page in an iframe. */
-(async () => {
-  const frame = document.getElementById("app");
-  const out = document.getElementById("results");
-  const summary = document.getElementById("summary");
-  await Promise.all(["../index.html", "../app.js", "../solver.js", "../puzzles.js", "../styles.css"]
-    .map((u) => fetch(u, { cache: "reload" })));
-  let win, doc, passed = 0, failed = 0;
-  const failures = [];
-
-  function check(name, cond, detail = "") {
-    const li = document.createElement("li");
-    li.className = cond ? "pass" : "fail";
-    li.textContent = (cond ? "✓ " : "✗ ") + name + (cond || !detail ? "" : ` (${detail})`);
-    out.appendChild(li);
-    if (cond) passed++;
-    else { failed++; failures.push(name + (detail ? ` (${detail})` : "")); }
-  }
-  const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
-  async function section(name, fn) {
-    const h = document.createElement("li");
-    h.style.listStyle = "none";
-    h.style.marginTop = "8px";
-    h.innerHTML = `<b>${name}</b>`;
-    out.appendChild(h);
-    try { await fn(); } catch (err) { check(`${name}: no errors`, false, err.message); console.error(err); }
-  }
-  const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-
+HLSmoke.run({ fresh: ["../index.html", "../app.js", "../solver.js", "../puzzles.js", "../styles.css"], note: "The solver has its own suite: node tests/solver.test.js." }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  const frame = t.frame;
+  let win, doc;
   async function load() {
-    await new Promise((res) => { frame.onload = res; frame.src = "../index.html?t=" + Date.now(); });
-    win = frame.contentWindow;
-    doc = win.document;
+    await t.load(undefined);
+    ({ win, doc } = t);
     for (let i = 0; i < 500 && !(win.HangmanApp && win.HangmanApp.dict); i++) await tick(20);
   }
 
-  const $ = (s) => doc.querySelector(s);
-  const $$ = (s) => [...doc.querySelectorAll(s)];
   const box = (l) => $$(".letterbox")["abcdefghijklmnopqrstuvwxyz".indexOf(l)];
   const odds = (l) => box(l).querySelector(".probability").textContent;
   const suggested = () => $$(".letterbox.suggested").map((b) => b.querySelector(".letter").textContent);
@@ -141,7 +114,4 @@
     frame.style.width = "";
   });
 
-  summary.textContent = `${passed} passed, ${failed} failed`;
-  summary.className = failed ? "fail" : "pass";
-  window.testResults = { passed, failed, failures };
-})();
+});

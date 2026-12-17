@@ -15,16 +15,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
 
-let passed = 0;
-let failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name, detail === undefined ? "" : JSON.stringify(detail));
-  }
-}
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const { check, same, done } = require("../../../tests/check.js").suite();
 // Row 0 is player two's (top), row 1 is player one's (bottom). Stores: [left = player two, right = player one].
 const state = (top, bottom, stores = [0, 0]) => ({ bigPockets: stores, smolPockets: [top, bottom] });
 const play = (s, player, move) => game.getNextState({ state: s, player, move });
@@ -108,5 +99,4 @@ const total = (s) => s.bigPockets[0] + s.bigPockets[1] + s.smolPockets.flat().re
   check("random games keep 48 stones and always end", ok && game.isGameOver({ state: s }));
 }
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

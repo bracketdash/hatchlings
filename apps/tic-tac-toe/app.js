@@ -22,7 +22,7 @@ let thinkingToken = 0;
 let editing = null;    // { b, player, top, length } while the board is being edited
 let cells = [];
 
-try { showAllEl.checked = localStorage.getItem(SHOW_ALL_KEY) === "1"; } catch (e) { /* private mode */ }
+showAllEl.checked = HLStore.read(SHOW_ALL_KEY) === 1;
 
 /* ---------- the position ---------- */
 
@@ -39,7 +39,7 @@ const shown = (minnie) => {
 };
 
 function save(minnie) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(minnie.history)); } catch (e) { /* private mode */ }
+  HLStore.write(STORAGE_KEY, minnie.history); // private mode: carry on
 }
 
 /** Set how far MinnieMax looks, and show it in its control bar. */
@@ -233,14 +233,13 @@ function stopEditing(minnie) {
 /** Arrow keys move between squares, skipping taken ones (they can't take focus). */
 function moveFocus(e) {
   const i = cells.indexOf(e.target);
-  const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
-  if (i < 0 || !step) return;
-  e.preventDefault();
+  if (i < 0) return;
   const n = Math.sqrt(cells.length);
-  let r = Math.floor(i / n) + step[0], c = (i % n) + step[1];
-  for (; r >= 0 && r < n && c >= 0 && c < n; r += step[0], c += step[1]) {
-    if (!cells[r * n + c].disabled) return cells[r * n + c].focus();
-  }
+  // Jumps over taken squares to the next open one that way (logic/grid.js).
+  const to = HLGrid.arrow(i, e.key, n, n, { skip: (j) => cells[j].disabled });
+  if (to < 0) return;
+  e.preventDefault();
+  if (to !== i) cells[to].focus();
 }
 
 new MinnieMax({
@@ -286,7 +285,7 @@ new MinnieMax({
     });
     misereEl.addEventListener("change", () => setVariant(minnie, current(minnie).state.size, misereEl.checked));
     showAllEl.addEventListener("change", () => {
-      try { localStorage.setItem(SHOW_ALL_KEY, showAllEl.checked ? "1" : "0"); } catch (e) { /* private mode */ }
+      HLStore.write(SHOW_ALL_KEY, showAllEl.checked ? 1 : 0);
       render(minnie);
     });
     turnEl.addEventListener("click", () => switchTurn(minnie));

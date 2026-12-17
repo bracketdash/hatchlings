@@ -34,9 +34,9 @@
     const num = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d);
     const space = v => (/^[of][1-6]$/.test(v) ? v : '');
     try {
-      let s = JSON.parse(localStorage.getItem(STORE));
+      let s = HLStore.read(STORE);
       if (!s) { // the first draft kept each dog as a list of spaces: those become custom dogs
-        const old = JSON.parse(localStorage.getItem(OLD_STORE));
+        const old = HLStore.read(OLD_STORE);
         if (old && Array.isArray(old.dogs)) s = { ...old, dogs: old.dogs.map(d => ({ id: 'custom', spaces: d, paws: 0 })) };
       }
       if (!s || !Array.isArray(s.dogs) || !Array.isArray(s.tricks)) return fresh();
@@ -62,7 +62,7 @@
       };
     } catch (e) { return fresh(); }
   }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode */ } }
+  function save() { HLStore.write(STORE, state); } // private mode: carry on
 
   const pawsOf = d => (card(d.id) ? card(d.id).paws : d.id === 'custom' ? d.paws : 0);
   const pawWords = n => `${n} paw${n === 1 ? '' : 's'}`;

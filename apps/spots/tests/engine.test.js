@@ -2,11 +2,7 @@
 'use strict';
 const S = require('../engine.js');
 
-let pass = 0, fail = 0;
-function check(name, ok, detail) {
-  if (ok) pass++;
-  else { fail++; console.log('FAIL', name, detail === undefined ? '' : detail); }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 const dog = (open, filled = []) => [...open.map(v => ({ v })), ...filled.map(v => ({ v, filled: true }))];
 const move = (res, id) => res.moves.find(m => m.id === id);
@@ -305,5 +301,4 @@ check('No tricks and no complete dogs: nothing to suggest', run({ dogs: [dog([2]
   console.log(`  (slowest random position: ${worst} ms)`);
 }
 
-console.log(`${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+done();

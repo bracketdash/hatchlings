@@ -12,7 +12,7 @@ const trayType = Array.from(
 
 const results = document.querySelector(".results");
 
-let trie = [];
+let trie = null; // the word list as a flat trie (HLWords.compileTrie), once it has loaded
 
 const MAX_WORDS = 100;
 
@@ -52,11 +52,12 @@ function displayWords() {
   const letters = tray.value.split("");
   const lettersType = trayType.find(({ checked }) => checked).value;
   const words = [];
-  const stack = [[trie, ""]];
+  // Depth first, A to Z: each entry is a trie node and the letters that lead to it.
+  const stack = trie ? [[0, ""]] : [];
   while (stack.length > 0) {
     const [currentNode, prefix] = stack.pop();
     if (
-      currentNode.$ &&
+      trie.end[currentNode] &&
       pattern.test(prefix) &&
       (!len ||
         (lenType === "exact" && prefix.length === len) ||
@@ -123,10 +124,10 @@ function displayWords() {
       words.length < MAX_WORDS &&
       (!len || lenType === "min" || prefix.length <= len)
     ) {
-      const chars = Object.keys(currentNode).filter((key) => key !== "$");
-      for (let i = chars.length - 1; i >= 0; i--) {
-        const char = chars[i];
-        stack.push([currentNode[char], prefix + char]);
+      const children = [];
+      for (let c = trie.child[currentNode]; c >= 0; c = trie.next[c]) children.push(c);
+      for (let i = children.length - 1; i >= 0; i--) {
+        stack.push([children[i], prefix + String.fromCharCode(97 + trie.letter[children[i]])]);
       }
     }
   }
@@ -192,5 +193,5 @@ trayType.forEach((input) => {
 });
 
 setTimeout(() => {
-  trie = HLWords.parseTrie(HLWords.packed("all"));
+  trie = HLWords.compileTrie(HLWords.packed("all"));
 });

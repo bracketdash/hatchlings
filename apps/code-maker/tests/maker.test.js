@@ -5,15 +5,7 @@ const CB = require("../../code-breaker/solver.js");
 const CM = require("../maker.js");
 const HLRandom = require("../../../logic/random.js");
 
-let passed = 0;
-let failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name, detail === undefined ? "" : JSON.stringify(detail));
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 
 const cfg = (c) => CB.normalizeConfig(c);
 const code = (s) => s.split("").map(Number);
@@ -196,5 +188,4 @@ for (const setup of SETUPS) {
   check("garbage loads", CM.normalizeGame("nope").rows.length === 0 && CM.normalizeGame({ rows: "x", over: 5 }).over === null);
 }
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

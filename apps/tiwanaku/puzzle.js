@@ -38,35 +38,8 @@ const cropName = v => `${CROPS[v - 1].name} (${v})`;
 const Puzzle = (() => {
   /* ---------- grid helpers ---------- */
 
-  const neighborCache = new Map();
-
-  /** Orthogonal and 8-way neighbor lists for every cell of a rows x cols grid. */
-  function neighbors(rows, cols) {
-    const key = rows + 'x' + cols;
-    let nb = neighborCache.get(key);
-    if (nb) return nb;
-    const orth = [], around = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const o = [], a = [];
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (!dr && !dc) continue;
-            const rr = r + dr, cc = c + dc;
-            if (rr < 0 || cc < 0 || rr >= rows || cc >= cols) continue;
-            const j = rr * cols + cc;
-            a.push(j);
-            if (!dr || !dc) o.push(j);
-          }
-        }
-        orth.push(o);
-        around.push(a);
-      }
-    }
-    nb = { orth, around };
-    neighborCache.set(key, nb);
-    return nb;
-  }
+  /** Orthogonal and 8-way neighbor lists for every cell of a rows x cols grid (shared: logic/grid.js). */
+  const neighbors = (rows, cols) => HLGrid.neighbors(rows, cols);
 
   /** A board: terrain[i] is a TERRAINS index or null (unrevealed); crop[i] is 1..MAX_CROP or null. */
   function makeBoard(rows, cols) {

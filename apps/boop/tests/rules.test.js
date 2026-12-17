@@ -14,15 +14,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
 
-let passed = 0;
-let failed = 0;
-function check(name, ok) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name);
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 // Boards are written as six strings of six; "." is empty.
 const board = (...rows) => rows.map((r) => r.replace(/\./g, "e").split(""));
 const show = (b) => b.map((r) => r.join("").replace(/e/g, ".")).join("/");
@@ -127,5 +119,4 @@ const play = (state, player, move) => game.getNextState({ state, player, move })
   check("player two only has kittens", game.getMoves({ state, player: 2 }).length === 36);
 }
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

@@ -24,17 +24,17 @@
     rare: 13,        // in the big word list, but not among the most used
     unknown: 22,     // room for a word that isn't in any list (a name, say)
   };
+  // Shared with the other word apps: words/words.js.
+  const HLWords = root.HLWords || require("../../words/words.js");
   // How often each letter turns up in English, in percent: the guess for unknown words.
-  const LETTER_FREQ = [8.2, 1.5, 2.8, 4.3, 12.7, 2.2, 2.0, 6.1, 7.0, 0.15, 0.8, 4.0, 2.4,
-    6.7, 7.5, 1.9, 0.1, 6.0, 6.3, 9.1, 2.8, 1.0, 2.4, 0.15, 2.0, 0.07];
+  const LETTER_FREQ = HLWords.LETTER_FREQ;
   const SURE = 0.999; // a letter this likely is as good as certain
   const TUNING = {
     nearTie: 0.01,   // letters this close in hit chance are told apart by what they would tell you
     exactMax: 12,     // search every line of play once this few words fit
     endgameMax: 300,  // look ahead (likeliest letter after the first guess) once this few fit
   };
-  // Shared with the other word apps: words/words.js.
-  const CONTRACTIONS = (root.HLWords || require("../../words/words.js")).CONTRACTIONS;
+  const CONTRACTIONS = HLWords.CONTRACTIONS;
 
   /* ---------- word lists ---------- */
 
@@ -44,15 +44,7 @@
    * `all` every other word allowed; `contractions` words like don't.
    */
   function buildDictionary({ all = [], ranked = [], contractions = [] } = {}) {
-    const cost = new Map();
-    const put = (w, c) => {
-      if (!/^[a-z]+(?:'[a-z]+)?$/.test(w)) return;
-      const old = cost.get(w);
-      if (old === undefined || c < old) cost.set(w, c);
-    };
-    all.forEach((w) => put(w, COSTS.rare));
-    contractions.forEach((w) => put(w, COSTS.contraction));
-    ranked.forEach((w, i) => put(w, COSTS.rank * Math.log2(i + 1)));
+    const cost = HLWords.wordCosts({ all, ranked, contractions, rank: COSTS.rank, contraction: COSTS.contraction, rare: COSTS.rare });
     const byLength = new Map();
     for (const [w, c] of cost) {
       if (!byLength.has(w.length)) byLength.set(w.length, { words: [], weights: [] });

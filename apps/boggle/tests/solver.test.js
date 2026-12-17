@@ -4,30 +4,25 @@ const B = require("../solver.js");
 const W = require("../../../words/words.js");
 const HLRandom = require("../../../logic/random.js");
 
-let passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else { failed++; console.log("FAIL " + name + (detail !== undefined ? ": " + JSON.stringify(detail) : "")); }
-}
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
+const { check, eq, done } = require("../../../tests/check.js").suite();
 
 const WORDS = W.list("enable");
-const TRIE = B.compileTrie(W.packed("enable"));
+const TRIE = W.compileTrie(W.packed("enable"));
 
 /* ---------- the dictionary ---------- */
 {
-  const tiny = B.compileTrie(W.encodeTrie(["a", "an", "ant", "be", "bee", "zoo", "zoos", "quit"]));
-  eq("a small list reads back", ["a", "an", "ant", "be", "bee", "zoo", "zoos", "quit"].map((w) => B.has(tiny, w)), [true, true, true, true, true, true, true, true]);
-  eq("and nothing else", ["b", "ants", "bees", "zo", "", "q", "qui"].map((w) => B.has(tiny, w)), [false, false, false, false, false, false, false]);
-  check("every ENABLE word is found", WORDS.every((w) => B.has(TRIE, w)));
+  const tiny = W.compileTrie(W.encodeTrie(["a", "an", "ant", "be", "bee", "zoo", "zoos", "quit"]));
+  eq("a small list reads back", ["a", "an", "ant", "be", "bee", "zoo", "zoos", "quit"].map((w) => tiny.has(w)), [true, true, true, true, true, true, true, true]);
+  eq("and nothing else", ["b", "ants", "bees", "zo", "", "q", "qui"].map((w) => tiny.has(w)), [false, false, false, false, false, false, false]);
+  check("every ENABLE word is found", WORDS.every((w) => TRIE.has(w)));
   let extra = 0;
   const set = new Set(WORDS);
   for (const w of WORDS) {
     const swapped = w.slice(0, -1) + (w.endsWith("z") ? "q" : "z");
-    if (B.has(TRIE, swapped) !== set.has(swapped)) extra++;
+    if (TRIE.has(swapped) !== set.has(swapped)) extra++;
   }
   check("and only ENABLE words", extra === 0, extra);
-  eq("no names", ["michael", "jennifer", "london"].map((w) => B.has(TRIE, w)), [false, false, false]);
+  eq("no names", ["michael", "jennifer", "london"].map((w) => TRIE.has(w)), [false, false, false]);
 }
 
 /* ---------- cells ---------- */
@@ -155,5 +150,4 @@ eq("a 5 × 5 game", B.normalize({ size: 5, cells: ["Q", "a", "7"], min: 5, sort:
 eq("a 5 × 5 game starts at 4 letters", B.normalize({ size: 5 }).min, 4);
 eq("nonsense is cleaned up", B.normalize({ size: 9, cells: "abc", min: 12, sort: "x" }), { size: 4, cells: Array(16).fill(""), min: 3, sort: "points" });
 
-console.log(passed + " passed, " + failed + " failed");
-process.exit(failed ? 1 : 0);
+done();

@@ -1,19 +1,9 @@
-// Checks for the shared logic helpers. Run with: node logic/tests/logic.test.js
+// Checks for the shared logic helpers. Run with: node tests/logic/logic.test.js
 const assert = require("assert");
-const HLCodes = require("../codes.js");
-const HLRandom = require("../random.js");
+const HLCodes = require("../../logic/codes.js");
+const HLRandom = require("../../logic/random.js");
 
-let passed = 0;
-let failed = 0;
-function check(name, fn) {
-  try {
-    fn();
-    passed++;
-  } catch (e) {
-    failed++;
-    console.log("FAIL", name, "-", e.message);
-  }
-}
+const { check, done } = require("../check.js").suite();
 
 /* ---------- codes ---------- */
 check("all right", () => assert.deepStrictEqual(HLCodes.score("abcd", "abcd"), [4, 0]));
@@ -70,5 +60,4 @@ check("shuffle reaches every order", () => {
   assert.strictEqual(seen.size, 6);
 });
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+done();

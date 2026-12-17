@@ -71,7 +71,7 @@ const shown = (minnie) =>
   editing ? { state: Q.stateFor(editing.b, editing.player), player: editing.player } : current(minnie);
 
 function save(minnie) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(minnie.history)); } catch (e) { /* private mode */ }
+  HLStore.write(STORAGE_KEY, minnie.history); // private mode: carry on
 }
 
 function render(minnie) {

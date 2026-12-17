@@ -15,6 +15,7 @@
   "use strict";
 
   const HLRandom = root.HLRandom || require("../../logic/random.js");
+  const HLCombos = root.HLCombos || require("../../logic/combos.js");
 
   const SIZES = { 4: { boxW: 2, boxH: 2 }, 6: { boxW: 3, boxH: 2 }, 9: { boxW: 3, boxH: 3 } };
   const KIND_ORDER = { box: 0, row: 1, column: 2, diagonal: 3, window: 4 };
@@ -199,19 +200,13 @@
     return null;
   }
 
-  function combos(list, k, start = 0, pick = [], out = []) {
-    if (pick.length === k) { out.push(pick.slice()); return out; }
-    for (let i = start; i < list.length; i++) { pick.push(list[i]); combos(list, k, i + 1, pick, out); pick.pop(); }
-    return out;
-  }
-
   /** k squares in a unit that can only hold k numbers between them: no other square there can hold those. */
   function nakedSubset(L, g, cand, k) {
     for (const u of L.order) {
       const U = L.units[u];
       const open = U.cells.filter((c) => !g[c] && popcount(cand[c]) >= 2 && popcount(cand[c]) <= k);
       if (open.length < k) continue;
-      for (const set of combos(open, k)) {
+      for (const set of HLCombos.combinations(open, k)) {
         const union = set.reduce((m, c) => m | cand[c], 0);
         if (popcount(union) !== k) continue;
         const removed = U.cells.filter((c) => !g[c] && !set.includes(c) && cand[c] & union);
@@ -236,7 +231,7 @@
         if (P.length >= 2 && P.length <= k) { where[d] = P; ds.push(d); }
       }
       if (ds.length < k) continue;
-      for (const set of combos(ds, k)) {
+      for (const set of HLCombos.combinations(ds, k)) {
         const squares = [...new Set(set.flatMap((d) => where[d]))];
         if (squares.length !== k) continue;
         const mask = set.reduce((m, d) => m | bit(d), 0);

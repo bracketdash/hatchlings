@@ -5,12 +5,7 @@ const path = require("path");
 const T = require("../tictactoe.js");
 const { seeded } = require("../../../logic/random.js");
 
-let passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else { failed++; console.log("FAIL " + name + (detail !== undefined ? ": " + JSON.stringify(detail) : "")); }
-}
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
+const { check, eq, done } = require("../../../tests/check.js").suite();
 
 /** Board from rows like "x.o". */
 const B = (...rows) => rows.join("");
@@ -189,6 +184,5 @@ const NAME = { 1: "win", 0: "draw", "-1": "lose" };
     eq((misere ? "misère" : "classic") + ": MinnieMax against itself draws", state.w, "");
   }
 
-  console.log(passed + " passed, " + failed + " failed");
-  process.exitCode = failed ? 1 : 0;
+  done();
 })();

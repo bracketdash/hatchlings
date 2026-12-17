@@ -1,38 +1,17 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real UI. */
-(async () => {
-  const frame = document.getElementById('app');
-  const out = document.getElementById('results');
-  const summary = document.getElementById('summary');
-  const KEY = 'tiwanaku-solver/v2', OLD_KEY = 'tiwanaku-solver/v1';
-  let win, doc, passed = 0, failed = 0;
-  const failures = [];
-
-  function check(name, cond, detail = '') {
-    const li = document.createElement('li');
-    li.className = cond ? 'pass' : 'fail';
-    li.textContent = (cond ? '✓ ' : '✗ ') + name + (cond || !detail ? '' : ` (${detail})`);
-    out.appendChild(li);
-    if (cond) passed++;
-    else { failed++; failures.push(name + (detail ? ` (${detail})` : '')); }
-  }
-
-  const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
-
+const KEY = 'tiwanaku-solver/v2', OLD_KEY = 'tiwanaku-solver/v1';
+HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: node tests/engine.test.js." }, async (t) => {
+  const { check, eq, section, tick, until, $, $$ } = t;
+  const frame = t.frame;
+  let win, doc;
   async function load(clear) {
-    if (clear) { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); }
-    await new Promise(res => {
-      frame.onload = res;
-      frame.src = '../index.html?t=' + Date.now();
-    });
-    win = frame.contentWindow;
-    doc = win.document;
+    await t.load(clear ? null : undefined);
+    ({ win, doc } = t);
     await tick(30);
   }
 
-  const $ = s => doc.querySelector(s);
-  const $$ = s => [...doc.querySelectorAll(s)];
   const st = () => win.TiwanakuApp.state();
   const P = () => win.eval('Puzzle');
   const cell = i => $(`.cell[data-i="${i}"]`);
@@ -60,15 +39,6 @@
   const brush = (kind, value) => $(`.brush[data-kind="${kind}"][data-value="${value ?? ''}"]`);
   const pick = (kind, value) => click(brush(kind, value));
   const size = k => $(`.sizes [data-size="${k}"]`);
-
-  async function section(name, fn) {
-    const h = document.createElement('li');
-    h.style.listStyle = 'none';
-    h.style.marginTop = '8px';
-    h.innerHTML = `<b>${name}</b>`;
-    out.appendChild(h);
-    try { await fn(); } catch (err) { check(`${name}: no errors`, false, err.message); console.error(err); }
-  }
 
   /* ------------------------------------------------------------------ */
 
@@ -475,7 +445,4 @@
     check('a fresh start is blank again', $$('.cell.hidden').length === 45);
   });
 
-  summary.textContent = failed ? `${failed} failed, ${passed} passed` : `All ${passed} checks passed`;
-  summary.className = failed ? 'fail' : 'pass';
-  window.testResult = { passed, failed, failures };
-})();
+});

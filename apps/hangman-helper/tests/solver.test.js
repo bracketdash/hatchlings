@@ -3,12 +3,7 @@ const HLRandom = require("../../../logic/random.js");
 "use strict";
 const { H, allWords, rankedWords, dictionary, oldSuggest, play } = require("./load.js");
 
-let passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else { failed++; console.log("FAIL " + name + (detail !== undefined ? ": " + JSON.stringify(detail) : "")); }
-}
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
+const { check, eq, done } = require("../../../tests/check.js").suite();
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 
 /* ---------- reading the board ---------- */
@@ -153,5 +148,4 @@ for (const p of PUZZLES) {
   check("following the advice solves it: " + name, !shown.includes("?"), shown);
 }
 
-console.log(passed + " passed, " + failed + " failed");
-process.exitCode = failed ? 1 : 0;
+done();

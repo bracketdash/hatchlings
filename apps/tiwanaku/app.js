@@ -68,7 +68,7 @@
 
   function loadState() {
     try {
-      const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const s = HLStore.read(STORAGE_KEY);
       if (s && validBoard(s.board)) {
         const snaps = list => (Array.isArray(list) ? list.filter(x => x && validBoard(x.board)) : []);
         return {
@@ -79,23 +79,17 @@
         };
       }
       // Carry over the board from the earlier version of the app.
-      const old = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY));
+      const old = HLStore.read(OLD_STORAGE_KEY);
       if (old && validBoard(old.board)) return freshState(old.board);
     } catch { /* unreadable: start fresh */ }
     return null;
   }
 
   function save() {
-    for (let tries = 0; tries < 6; tries++) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        return;
-      } catch {
-        // Storage full: drop the oldest half of the undo history and retry.
-        if (state.history.length < 2) return;
-        state.history.splice(0, Math.ceil(state.history.length / 2));
-      }
-    }
+    // Storage full: drop the oldest half of the undo history and try again.
+    HLStore.write(STORAGE_KEY, state, {
+      shrink: (s) => { if (s.history.length < 2) return false; s.history.splice(0, Math.ceil(s.history.length / 2)); },
+    });
   }
 
   const snapshot = () => ({ board: Puzzle.cloneBoard(state.board) });

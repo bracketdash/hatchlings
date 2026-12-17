@@ -24,58 +24,11 @@
   const SIZES = { 4: { min: 3 }, 5: { min: 4 }, 6: { min: 4 } };
 
   /* ---------- the dictionary ----------
-     The shared lists are packed as a trie (see words/words.js): a lowercase
-     letter steps into a child, an uppercase letter steps into a child that ends
-     a word, and a number climbs back up that many levels. Rather than unpack
-     that into objects, read it straight into flat arrays: each node has a
-     letter, whether a word ends there, its first child and its next sibling. */
-  function compileTrie(packed) {
-    const cap = packed.length + 1;
-    const letter = new Uint8Array(cap);
-    const end = new Uint8Array(cap);
-    const child = new Int32Array(cap).fill(-1);
-    const next = new Int32Array(cap).fill(-1);
-    const last = new Int32Array(cap).fill(-1); // the newest child of each node, to link the next one on
-    let count = 1; // node 0 is the root
-    const stack = [0];
-    for (let i = 0; i < packed.length; i++) {
-      const c = packed.charCodeAt(i);
-      if (c >= 48 && c <= 57) {
-        let n = c - 48;
-        while (i + 1 < packed.length && packed.charCodeAt(i + 1) >= 48 && packed.charCodeAt(i + 1) <= 57) n = n * 10 + packed.charCodeAt(++i) - 48;
-        stack.length = Math.max(1, stack.length - n);
-      } else if ((c >= 97 && c <= 122) || (c >= 65 && c <= 90)) {
-        const parent = stack[stack.length - 1];
-        const node = count++;
-        letter[node] = c >= 97 ? c - 97 : c - 65;
-        end[node] = c < 97 ? 1 : 0;
-        if (last[parent] < 0) child[parent] = node;
-        else next[last[parent]] = node;
-        last[parent] = node;
-        stack.push(node);
-      }
-    }
-    return { letter, end, child, next, size: count };
-  }
-
-  /** The child of `node` for the letter code `l` (0 to 25), or -1. */
-  function step(trie, node, l) {
-    for (let c = trie.child[node]; c >= 0; c = trie.next[c]) {
-      if (trie.letter[c] === l) return c;
-      if (trie.letter[c] > l) return -1; // children are in alphabetical order
-    }
-    return -1;
-  }
-
-  /** Is `word` in the dictionary? */
-  function has(trie, word) {
-    let node = 0;
-    for (const ch of word) {
-      node = step(trie, node, ch.charCodeAt(0) - 97);
-      if (node < 0) return false;
-    }
-    return node > 0 && trie.end[node] === 1;
-  }
+     The word list is read into flat arrays by HLWords.compileTrie (words/words.js);
+     the search steps through it with trie.step(node, letter). The touching
+     cells come from HLGrid.neighbors (logic/grid.js). */
+  const HLWords = root.HLWords || require("../../words/words.js");
+  const HLGrid = root.HLGrid || require("../../logic/grid.js");
 
   /* ---------- boards ---------- */
 
@@ -99,24 +52,7 @@
   }
 
   /** The cells that touch each cell, on a size × size board. */
-  const neighborCache = {};
-  function neighbors(size) {
-    if (neighborCache[size]) return neighborCache[size];
-    const out = [];
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const list = [];
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            const rr = r + dr, cc = c + dc;
-            if ((dr || dc) && rr >= 0 && rr < size && cc >= 0 && cc < size) list.push(rr * size + cc);
-          }
-        }
-        out.push(list);
-      }
-    }
-    return (neighborCache[size] = out);
-  }
+  const neighbors = (size) => HLGrid.neighbors(size).around;
 
   /** A shaken board: the real cubes for 4 × 4 and 5 × 5, letter frequencies for 6 × 6. */
   function roll(size, rng = Math.random) {
@@ -162,7 +98,7 @@
 
     function visit(cell, node, word) {
       for (const l of codes[cell]) {
-        node = step(trie, node, l);
+        node = trie.step(node, l);
         if (node < 0) return;
       }
       word += cells[cell];
@@ -211,7 +147,7 @@
   }
 
   const api = {
-    LETTERS, DICE, SIZES, SORTS, compileTrie, step, has, cellValue, splitCells, neighbors,
+    LETTERS, DICE, SIZES, SORTS, cellValue, splitCells, neighbors,
     roll, points, solve, validPath, normalize,
   };
   root.Boggle = api;

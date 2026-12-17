@@ -11,15 +11,7 @@ vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
 const { solve, fitsAllClues, handleKeyupOperator } = sandbox;
 
-let passed = 0;
-let failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else {
-    failed++;
-    console.log("FAIL", name, detail === undefined ? "" : JSON.stringify(detail));
-  }
-}
+const { check, done } = require("../../../tests/check.js").suite();
 
 const ops = { "+": (a, b) => a + b, "-": (a, b) => a - b, X: (a, b) => a * b, "/": (a, b) => a / b };
 // Work out the six totals for a grid and operators, left to right / top to bottom.
@@ -100,5 +92,4 @@ PUZZLES.forEach((p, n) => {
   check(name + ": exactly one answer", answers === 1, answers);
 });
 
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+done();

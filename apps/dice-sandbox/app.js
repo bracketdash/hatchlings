@@ -41,7 +41,7 @@ function registerControl(row, control) {
 
 function handleClickAddButton({ target }) {
   const row = target.closest(".row");
-  const randomValue = Math.floor(Math.random() * 6) + 1;
+  const randomValue = HLDice.roll(); // 1 to 6, logic/dice.js
   row.querySelector(".dice").innerHTML += `
     <div>
       <span>${randomValue}</span>

@@ -3,12 +3,7 @@
 const B = require("../engine.js");
 const HLRandom = require("../../../logic/random.js");
 
-let passed = 0, failed = 0;
-function check(name, ok, detail) {
-  if (ok) passed++;
-  else { failed++; console.log("FAIL " + name + (detail !== undefined ? ": " + JSON.stringify(detail) : "")); }
-}
-const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
+const { check, eq, done } = require("../../../tests/check.js").suite();
 
 /** "E5" → 44. */
 const at = (name) => B.COLS.indexOf(name[0]) + (Number(name.slice(1)) - 1) * B.SIZE;
@@ -209,5 +204,4 @@ function play(fleet, rng, samples) {
   check("advice takes well under a second", ms < 1000, Math.round(ms));
 }
 
-console.log(passed + " passed, " + failed + " failed");
-process.exit(failed ? 1 : 0);
+done();

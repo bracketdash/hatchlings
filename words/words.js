@@ -68,6 +68,88 @@
     return words;
   }
 
+  /* ---------- flat tries ----------
+     For solvers that walk a trie millions of times (Boggle, Bananagrams).
+     Rather than unpack into objects, the packed text is read straight into
+     typed arrays: each node has a letter, whether a word ends there, its
+     first child and its next sibling. Node 0 is the root. Children come in
+     alphabetical order, because the lists are packed sorted. */
+
+  /**
+   * Read a packed trie into flat arrays. With { parents: true } each node also
+   * gets its parent, its depth and a bitmask of the letters on its path
+   * (bit 0 for a, bit 25 for z), and the trie its deepest depth.
+   */
+  function compileTrie(packed, { parents = false } = {}) {
+    let size = 1;
+    for (let i = 0; i < packed.length; i++) {
+      const c = packed.charCodeAt(i) | 32;
+      if (c >= 97 && c <= 122) size++;
+    }
+    const letter = new Uint8Array(size);
+    const end = new Uint8Array(size);
+    const child = new Int32Array(size).fill(-1);
+    const next = new Int32Array(size).fill(-1);
+    const last = new Int32Array(size).fill(-1); // each node's newest child, to link the next one on
+    const parent = parents ? new Int32Array(size).fill(-1) : null;
+    const depth = parents ? new Uint8Array(size) : null;
+    let maxDepth = 0;
+    let count = 1;
+    const stack = [0];
+    for (let i = 0; i < packed.length; i++) {
+      const c = packed.charCodeAt(i);
+      if (c >= 48 && c <= 57) {
+        let n = c - 48;
+        while (i + 1 < packed.length && packed.charCodeAt(i + 1) >= 48 && packed.charCodeAt(i + 1) <= 57) {
+          n = n * 10 + packed.charCodeAt(++i) - 48;
+        }
+        stack.length = Math.max(1, stack.length - n);
+        continue;
+      }
+      const lower = c | 32;
+      if (lower < 97 || lower > 122) continue;
+      const p = stack[stack.length - 1];
+      const node = count++;
+      letter[node] = lower - 97;
+      end[node] = c < 97 ? 1 : 0;
+      if (last[p] < 0) child[p] = node;
+      else next[last[p]] = node;
+      last[p] = node;
+      if (parents) {
+        parent[node] = p;
+        depth[node] = depth[p] + 1;
+        if (depth[node] > maxDepth) maxDepth = depth[node];
+      }
+      stack.push(node);
+    }
+    let mask = null;
+    if (parents) {
+      mask = new Uint32Array(size);
+      for (let n = 1; n < size; n++) mask[n] = mask[parent[n]] | (1 << letter[n]);
+    }
+
+    /** The child of `node` for the letter code `l` (0 for a to 25 for z), or -1. */
+    function step(node, l) {
+      for (let c = child[node]; c >= 0; c = next[c]) {
+        if (letter[c] === l) return c;
+        if (letter[c] > l) return -1;
+      }
+      return -1;
+    }
+    /** The node where lowercase `word` ends, or -1 if it isn't a word. */
+    function find(word) {
+      let node = 0;
+      for (let i = 0; i < word.length && node >= 0; i++) {
+        const l = word.charCodeAt(i) - 97;
+        node = l >= 0 && l < 26 ? step(node, l) : -1;
+      }
+      return node > 0 && end[node] ? node : -1;
+    }
+    const has = (word) => find(word) > 0;
+
+    return { size, letter, end, child, next, parent, depth, mask, maxDepth, step, find, has };
+  }
+
   /* ---------- columns ----------
      For lists where every word is the same length. Each word is reversed and
      the list sorted; then each column of letters is written as runs, such as
@@ -134,7 +216,43 @@ hadn't i'm i've i'll i'd you're you've you'll you'd he's he'll he'd she's she'll
 we've we'll we'd they're they've they'll they'd that's there's what's who's let's here's where's ain't
 o'clock mustn't needn't`.trim().split(/\s+/);
 
-  const api = { FORMATS, CONTRACTIONS, encodeTrie, parseTrie, trieWords, encodeColumns, decodeColumns, packed, list };
+  /* ---------- how likely a word is ---------- */
+
+  /** How often each letter turns up in English text, in percent, a to z. */
+  const LETTER_FREQ = [8.2, 1.5, 2.8, 4.3, 12.7, 2.2, 2.0, 6.1, 7.0, 0.15, 0.8, 4.0, 2.4,
+    6.7, 7.5, 1.9, 0.1, 6.0, 6.3, 9.1, 2.8, 1.0, 2.4, 0.15, 2.0, 0.07];
+
+  /**
+   * A cost for every word, about how surprising it is in bits: the most used
+   * words cost the least. By Zipf's law surprise grows by one each time a
+   * word's rank doubles, so a ranked word costs `rank` × log2(its rank).
+   *   ranked        the most used words, most used first (HLWords.list("ranked"))
+   *   contractions  words like don't (HLWords.CONTRACTIONS)
+   *   all           every other word allowed (HLWords.list("all"))
+   *   rank, contraction, rare   the costs; rare is for words only in `all`
+   *   rareMinLength skip words in `all` shorter than this (short rare words are mostly noise)
+   *   decimals      round ranked costs to this many places (leave out to keep them exact)
+   * A word in more than one list keeps its lowest cost. Returns a Map of word to cost.
+   */
+  function wordCosts({ ranked = [], contractions = [], all = [], rank = 1, contraction = 4, rare = 16,
+    rareMinLength = 0, decimals } = {}) {
+    const cost = new Map();
+    const put = (w, c) => {
+      if (!/^[a-z]+(?:'[a-z]+)?$/.test(w)) return;
+      const old = cost.get(w);
+      if (old === undefined || c < old) cost.set(w, c);
+    };
+    const round = decimals === undefined ? (x) => x : (x) => Math.round(x * 10 ** decimals) / 10 ** decimals;
+    all.forEach((w) => { if (w.length >= rareMinLength) put(w, rare); });
+    contractions.forEach((w) => put(w, contraction));
+    ranked.forEach((w, i) => put(w, round(rank * Math.log2(i + 1))));
+    return cost;
+  }
+
+  const api = {
+    FORMATS, CONTRACTIONS, LETTER_FREQ, encodeTrie, parseTrie, trieWords, compileTrie,
+    encodeColumns, decodeColumns, packed, list, wordCosts,
+  };
   root.HLWords = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

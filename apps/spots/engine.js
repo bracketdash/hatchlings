@@ -92,28 +92,11 @@
   function yardCost(y) { return 0.1 * y + 0.06 * Math.max(0, y - 3) ** 2; }
 
   // ---------- dice outcomes ----------
-  const FACT = [1];
-  for (let i = 1; i <= 16; i++) FACT[i] = FACT[i - 1] * i;
-  const outcomeCache = new Map();
-  /** Every way k dice can land, as counts per face [_, n1..n6] with its chance. */
-  function outcomes(k) {
-    if (outcomeCache.has(k)) return outcomeCache.get(k);
-    const list = [], c = [0, 0, 0, 0, 0, 0, 0];
-    const total = 6 ** k;
-    (function rec(face, left) {
-      if (face === 6) {
-        c[6] = left;
-        let ways = FACT[k];
-        for (let f = 1; f <= 6; f++) ways /= FACT[c[f]];
-        list.push({ counts: c.slice(), p: ways / total });
-        return;
-      }
-      for (let n = 0; n <= left; n++) { c[face] = n; rec(face + 1, left - n); }
-    })(1, k);
-    outcomeCache.set(k, list);
-    return list;
-  }
-  const diceOf = counts => { const d = []; for (let f = 1; f <= 6; f++) for (let i = 0; i < counts[f]; i++) d.push(f); return d; };
+  // Every way k dice can land, as counts per face [_, n1..n6] with its chance,
+  // and the dice those counts stand for: shared, logic/dice.js.
+  const HLDice = root.HLDice || require("../../logic/dice.js");
+  const outcomes = (k) => HLDice.outcomes(k);
+  const diceOf = (counts) => HLDice.diceOf(counts);
 
   // ---------- positions ----------
   // A position during your turn:
