@@ -86,7 +86,7 @@ function render(minnie) {
   else if (state.w) statusEl.textContent = `${R.NAMES[state.w]} wins, ${Math.max(black, white)} to ${Math.min(black, white)}!`;
   else statusEl.innerHTML = `<span class="hl-dot ${COLOR_CLASS[s]}"></span>${R.NAMES[s]} to move`;
 
-  hintEl.textContent = hintText(state, player, over, mustPass, best, minnie.aiPlayer !== 0, aiTurn);
+  hintEl.textContent = hintText(state, player, over, mustPass, best, !minnie.shouldShowBestMove(), aiTurn);
   turnEl.textContent = R.NAMES[R.symbolOf(R.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
@@ -118,7 +118,7 @@ function hintText(state, player, over, mustPass, best, playing, aiTurn) {
 function think(minnie) {
   scores = null;
   render(minnie);
-  if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
+  if (editing || !minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
   const { state, player } = current(minnie);
   if (R.isOver(state)) return;
   minnie.getScoredMoves(state, player).then((scored) => {

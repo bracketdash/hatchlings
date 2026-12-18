@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Each turn has two steps: one player
    gives a piece from the pool, the other places it on the board. */
 const KEY = 'quartohelper';
-HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -13,8 +13,8 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     await settle();
   }
   const settle = () => until(() => $$('.suggested').length > 0 || (playing() && !t.thinking()), { max: 15000 });
-  /** Playing against MinnieMax, which suggests nothing? */
-  const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null;
+  /** No suggestion to wait for: playing against MinnieMax, or Highlight best move unticked? */
+  const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null || !$('.minniemax').shadowRoot.querySelector('.highlight input').checked;
   const aiTurn = () => $('.container').classList.contains('ai-turn');
   const placed = () => board().join(' ').split(' ').filter((c) => c !== 'e').length;
 
@@ -112,6 +112,9 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
     await t.players('Manual', 'Mid');
+    eq('Highlight best move is ticked, and not grayed out: it\'s for you, playing against MinnieMax', await t.highlight(), { on: true, grayed: false });
+    check('so on your turn you still get the best move', await t.until(() => t.$$('.suggested').length > 0));
+    await t.highlight(false);
     eq('playing it, nothing is ringed, and the help leaves out the advice', [suggested(), shown()], [[], 'Tap the piece you\'ve been given (or are giving).']);
     await t.click(poolPiece(0, 0));
     eq('you give MinnieMax a piece, and it says what it\'s doing', [aiTurn(), shown()], [true, 'MinnieMax is placing the piece you gave it…']);
@@ -135,19 +138,22 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     check('switching sides mid-game: MinnieMax gives a piece as player 1', await until(() => step() === 'placing' && !aiTurn() && !t.thinking(), { max: 20000 }));
     await load(undefined);
     eq('the choices are still there after a reload', await t.players(), ['Mid', 'Manual']);
+    await t.highlight(true);
     await t.players('Manual', 'Manual');
     await settle();
-    eq('Manual for both brings the advice back', [suggested(), shown()], [['board'], 'Now tap a square to place it. The ringed square is the best spot.']);
+    eq('Ticked again, with Manual for both: that brings the advice back', [suggested(), shown()], [['board'], 'Now tap a square to place it. The ringed square is the best spot.']);
   });
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
+    await t.highlight(true);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
     await t.players('Low', 'Low');
+    eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is (choosing a piece to give|placing the piece it was given)…$/.test($('.step-ai').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;

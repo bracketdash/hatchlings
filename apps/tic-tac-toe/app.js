@@ -1,6 +1,5 @@
 const T = window.TicTacToe;
 const STORAGE_KEY = "tictactoehelper";
-const SHOW_ALL_KEY = "tictactoehelper-show-all";
 const NAMES = { x: "X", o: "O" };
 const NEXT_CELL = { ".": "x", x: "o", o: "." };
 const COUNT = { 3: "three", 4: "four" };
@@ -10,7 +9,6 @@ const statusEl = document.getElementById("status");
 const hintEl = document.getElementById("hint");
 const sizesEl = document.getElementById("sizes");
 const misereEl = document.getElementById("misere");
-const showAllEl = document.getElementById("show-all");
 const turnEl = document.getElementById("switch-turn");
 const editEl = document.getElementById("edit");
 const clearEl = document.getElementById("clear");
@@ -19,8 +17,6 @@ let scores = null;     // every move with its score, best first, for the positio
 let searchedTo = 0;    // how many moves ahead those scores looked
 let editing = null;    // { b, player, top, length } while the board is being edited
 let cells = [];
-
-showAllEl.checked = HLStore.read(SHOW_ALL_KEY) === 1;
 
 /* ---------- the position ---------- */
 
@@ -99,7 +95,7 @@ function render(minnie) {
     el.disabled = !playable && !editing;
     const entry = byMove.get(i);
     const v = entry ? verdict(entry, state) : null;
-    const showOutcome = showAllEl.checked && v && v.kind !== "even";
+    const showOutcome = v && v.kind !== "even"; // scores come only while "Highlight best move" is ticked
     el.dataset.outcome = showOutcome ? v.kind : "";
     el.firstChild.textContent = showOutcome ? OUTCOME_LABEL[v.kind] : "";
     const r = Math.floor(i / state.size) + 1, c = (i % state.size) + 1;
@@ -126,8 +122,8 @@ function render(minnie) {
     statusEl.innerHTML = `<span class="mark ${symbol}"></span>${NAMES[symbol]} to move`;
   }
 
-  let hint = hintText(state, player, over, minnie.aiPlayer !== 0, aiTurn);
-  if (live && showAllEl.checked && scores.some((s) => verdict(s, state).kind === "even")) {
+  let hint = hintText(state, player, over, !minnie.shouldShowBestMove(), aiTurn);
+  if (live && scores.some((s) => verdict(s, state).kind === "even")) {
     hint += ` Unlabeled squares have no sure result within ${searchedTo} moves.`;
   }
   hintEl.textContent = hint;
@@ -165,11 +161,11 @@ function hintText(state, player, over, playing, aiTurn) {
 function think(minnie) {
   scores = null;
   render(minnie);
-  if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
+  if (editing || !minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
   const { state, player } = current(minnie);
   if (T.isOver(state)) return;
   minnie.getScoredMoves(state, player).then((scored) => {
-    if (!scored || editing || minnie.aiPlayer) return; // the board changed while it was waiting to think
+    if (!scored || editing || !minnie.shouldShowBestMove()) return; // the board changed while it was waiting to think
     scores = scored;
     // How far it looked: as far as the effort's time allowed, or to the end of every line.
     searchedTo = scored.length ? scored[0].depth : 0;
@@ -268,10 +264,6 @@ new MinnieMax({
       if (b) setVariant(minnie, Number(b.dataset.size), current(minnie).state.misere);
     });
     misereEl.addEventListener("change", () => setVariant(minnie, current(minnie).state.size, misereEl.checked));
-    showAllEl.addEventListener("change", () => {
-      HLStore.write(SHOW_ALL_KEY, showAllEl.checked ? 1 : 0);
-      render(minnie);
-    });
     turnEl.addEventListener("click", () => switchTurn(minnie));
     editEl.addEventListener("click", () => (editing ? stopEditing(minnie) : startEditing(minnie)));
     clearEl.addEventListener("click", () => {

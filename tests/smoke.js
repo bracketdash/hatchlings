@@ -165,6 +165,20 @@
       }
       return t.players();
     };
+    /**
+     * MinnieMax games: tick (true) or untick (false) the control bar's "Highlight best move"
+     * checkbox, as a person would. Either way, or with nothing given, says how it is now:
+     * { on, grayed }, grayed while MinnieMax plays both sides.
+     */
+    t.highlight = async (on, wait = 20) => {
+      const box = doc.querySelector(".minniemax").shadowRoot.querySelector(".highlight input");
+      if (on !== undefined && box.checked !== on) {
+        if (box.disabled) throw new Error("Highlight best move is grayed out");
+        box.click();
+        await t.tick(wait);
+      }
+      return { on: box.checked, grayed: box.disabled };
+    };
     /** MinnieMax games: is MinnieMax thinking for `player` (1 or 2), or for either with no player? */
     t.thinking = (player) => player
       ? doc.querySelector(".minniemax").shadowRoot.querySelector(`.player[data-player="${player}"] .thinking-orb`).classList.contains("active")

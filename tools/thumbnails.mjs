@@ -86,7 +86,7 @@ const APPS = [
   ["tic-tac-toe", "tictactoe", `
     localStorage.clear(); await wait(300);
     for (const i of [4, 0, 2]) { TicTacToeApp.play(TicTacToeApp.minnie, i); await wait(400); }
-    document.getElementById('show-all').click(); await wait(800);`],
+    await wait(800);`],
   ["battleship", "battleship", `
     await wait(300); document.getElementById('new-game').click(); await wait(300);
     const fire = async (cell, result) => { document.querySelector('#sea [data-cell="' + cell + '"]').click(); await wait(50);

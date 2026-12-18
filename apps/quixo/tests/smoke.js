@@ -2,7 +2,7 @@
 
 /* End-to-end tests: drive the real page in an iframe. The saved game is put back afterwards. */
 const KEY = "quixohelper";
-HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], fresh: ["../index.html", "../app.js", "../quixo.js", "../../../logic/minnie-max.js", "../../../design/hatchlings.css", "../styles.css"], note: "The rules engine has its own suite: node tests/quixo.test.js." }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-ai', KEY + '-effort'], fresh: ["../index.html", "../app.js", "../quixo.js", "../../../logic/minnie-max.js", "../../../design/hatchlings.css", "../styles.css"], note: "The rules engine has its own suite: node tests/quixo.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   const frame = t.frame;
   let win, doc;
@@ -24,7 +24,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
   }
 
   /** Playing against MinnieMax (which suggests nothing), and it's done with its move? */
-  const yourTurn = () => win.QuixoApp.minnie.aiPlayer !== 0 && !win.QuixoApp.minnie.isAiTurn() && !t.thinking();
+  const yourTurn = () => !win.QuixoApp.minnie.shouldShowBestMove() && !win.QuixoApp.minnie.isAiTurn() && !t.thinking();
   const Q = () => win.Quixo;
   const cube = (r, c) => $(`.cube[data-i="${r * 5 + c}"]`);
   const click = (node) => node.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
@@ -308,6 +308,9 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
     await t.players('Manual', 'Mid');
+    eq('Highlight best move is ticked, and not grayed out: it\'s for you, playing against MinnieMax', await t.highlight(), { on: true, grayed: false });
+    check('so on your turn you still get the best move', await t.until(() => /ringed|highlighted|best move/i.test(t.$('#hint').textContent)));
+    await t.highlight(false);
     await settle();
     eq("playing it, nothing is suggested, and the hint says how to move", [$$(".suggested").length, $("#hint").textContent], [0, "Your move: take a cube from the edge, then push it back in."]);
     click(cube(0, 1));
@@ -327,19 +330,22 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     check("switching sides mid-game: MinnieMax plays X now, and moves", await until(() => (state().state.b.match(/x/g) || []).length === 1 && yourTurn(), { max: 15000 }), state().state.b);
     await load(undefined);
     eq('the choices are still there after a reload', await t.players(), ['Mid', 'Manual']);
+    await t.highlight(true);
     await t.players('Manual', 'Manual');
     await settle();
-    check("Manual for both brings the suggestion back", !!win.QuixoApp.suggestion && $$(".suggested").length > 0);
+    check("Ticked again, with Manual for both: that brings the suggestion back", !!win.QuixoApp.suggestion && $$(".suggested").length > 0);
   });
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
+    await t.highlight(true);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
     await t.players('Low', 'Low');
+    eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('#edit').disabled && !$$('.cube.takeable').length, { max: 5000 }));
     const moved = () => steps().length - 1;

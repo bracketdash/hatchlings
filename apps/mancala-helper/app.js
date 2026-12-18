@@ -57,7 +57,7 @@ function drawText(minnie) {
 function hintText(minnie, state, player, over) {
   if (over) return "Undo a move or start a new game below.";
   if (minnie.isAiTurn()) return `MinnieMax is choosing the ${NAMES[player].toLowerCase()} player's move…`;
-  if (minnie.aiPlayer) return "Your move: tap one of your pits to sow its stones.";
+  if (!minnie.shouldShowBestMove()) return "Your move: tap one of your pits to sow its stones.";
   if (!scores) return "Thinking…";
   if (!scores.length) return "";
   const { move, depth } = scores[0];
@@ -176,7 +176,7 @@ new MinnieMax({
     containerClassList.toggle("ai-turn", minnie.isAiTurn());
     scores = null;
     drawText(minnie);
-    if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
+    if (!minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
       if (!scoredMoves) {

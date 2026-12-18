@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'connectfourhelper';
-HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/connectfour.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/connectfour.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -14,8 +14,8 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
   }
   /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
   const settle = () => until(() => win.ConnectFourApp && (win.ConnectFourApp.scores || win.ConnectFourApp.editing || $('#board').classList.contains('over') || yourTurn()));
-  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
-  const yourTurn = () => win.ConnectFourApp.minnie.aiPlayer !== 0 && !win.ConnectFourApp.minnie.isAiTurn() && !t.thinking();
+  /** No best move to show (Highlight best move is off), and MinnieMax is done with its move? */
+  const yourTurn = () => !win.ConnectFourApp.minnie.shouldShowBestMove() && !win.ConnectFourApp.minnie.isAiTurn() && !t.thinking();
   const pieces = () => board().replace(/\./g, '').length;
 
   const spots = () => $$('#board .spot');
@@ -153,6 +153,9 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
     await t.players('Manual', 'Mid');
+    eq('Highlight best move is ticked, and not grayed out: it\'s for you, playing against MinnieMax', await t.highlight(), { on: true, grayed: false });
+    check('so on your turn you still get the best move', await t.until(() => /ringed|highlighted|best move/i.test(t.$('#hint').textContent)));
+    await t.highlight(false);
     eq('playing it, nothing is ringed, and the hint says how to move', [ringed(), hint()], [-1, 'Your move: tap a column to drop a piece in it.']);
     await t.click(spots()[3]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Yellow\'s move…');
@@ -171,19 +174,22 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     check('MinnieMax takes a win when it has one', await until(() => status() === 'Yellow wins!', { max: 15000 }), rows());
     await load(undefined);
     eq('the choices are still there after a reload', await t.players(), ['Manual', 'Mid']);
+    await t.highlight(true);
     await t.players('Manual', 'Manual');
     await load(null);
-    check('Manual for both brings the advice back', ringed() >= 0 && /ringed/.test(hint()), hint());
+    check('Ticked again, with Manual for both: that brings the advice back', ringed() >= 0 && /ringed/.test(hint()), hint());
   });
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
+    await t.highlight(true);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
     await t.players('Low', 'Low');
+    eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $$('#board .spot').every((s) => s.disabled) && $('#edit').disabled, { max: 5000 }));
     const moved = () => steps().length - 1;

@@ -229,14 +229,14 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
-    containerClassList.toggle("playing", minnie.aiPlayer !== 0);
+    containerClassList.toggle("no-advice", !minnie.shouldShowBestMove()); // "Highlight best move" is off, or MinnieMax is to move
     containerClassList.toggle("ai-turn", minnie.isAiTurn());
     // Playing both sides, MinnieMax gives and places pieces for itself.
     const watching = minnie.aiPlayer === 3;
     document.querySelector(".step-ai").textContent = state.selectedPiece
       ? (watching ? "MinnieMax is placing the piece it was given…" : "MinnieMax is placing the piece you gave it…")
       : (watching ? "MinnieMax is choosing a piece to give…" : "MinnieMax is choosing a piece to give you…");
-    if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
+    if (!minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
       if (!scoredMoves || !scoredMoves.length) {

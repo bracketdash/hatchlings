@@ -95,7 +95,7 @@ HLSmoke.run({ key: "boggle", note: "The solver has its own suite: node tests/sol
 - `key` is the app's save (or a list of them). Each is put back afterwards, so running the tests doesn't lose your game.
 - `t.load(saved)` reloads the app: `null` with nothing saved, an object or string to start from that save, nothing to keep what's there.
 - `t.$` and `t.$$` find things in the app; `t.click`, `t.type`, `t.key`, `t.choose` and `t.paste` use them; `t.until(test)` waits for something to happen.
-- `t.players("Manual", "Mid")` chooses who plays each side in a MinnieMax game's P1 and P2 rows ("Manual" for a person, or "Low", "Mid" or "High" for MinnieMax; leave one out to keep it, or give neither to read both), and `t.thinking(1)` says whether MinnieMax is thinking for player 1 (`t.thinking()` for either side).
+- `t.players("Manual", "Mid")` chooses who plays each side in a MinnieMax game's P1 and P2 rows ("Manual" for a person, or "Low", "Mid" or "High" for MinnieMax; leave one out to keep it, or give neither to read both), and `t.thinking(1)` says whether MinnieMax is thinking for player 1 (`t.thinking()` for either side). `t.highlight(false)` unticks the bar's *Highlight best move* checkbox (`true` ticks it); with nothing given it says `{ on, grayed }`.
 - `t.fitsPhone()` checks nothing spills past a 375px screen; `t.wide(1440, fn)` runs checks on a big screen.
 - `t.buttons(name, elements)` checks each is a real `<button>` with a name a screen reader can say, so the keyboard can reach and press it.
 - `t.win` and `t.doc` are the app's window and document, for anything else.

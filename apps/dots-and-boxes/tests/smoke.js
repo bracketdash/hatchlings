@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Lines are numbered as in dotsboxes.js: the 12
    across first (4 rows of 3, from the top), then the 12 down (3 rows of 4). */
 const KEY = 'dotsandboxeshelper';
-HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/dotsboxes.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/dotsboxes.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -15,8 +15,8 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
   }
   /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
   const settle = () => until(() => win.DotsBoxesApp && (win.DotsBoxesApp.scores || win.DotsBoxesApp.editing || $('#board').classList.contains('over') || yourTurn()));
-  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
-  const yourTurn = () => win.DotsBoxesApp.minnie.aiPlayer !== 0 && !win.DotsBoxesApp.minnie.isAiTurn() && !t.thinking();
+  /** No best move to show (Highlight best move is off), and MinnieMax is done with its move? */
+  const yourTurn = () => !win.DotsBoxesApp.minnie.shouldShowBestMove() && !win.DotsBoxesApp.minnie.isAiTurn() && !t.thinking();
 
   const line = (n) => $(`.line[data-n="${n}"]`);
   const box = (n) => $(`.box[data-n="${n}"]`);
@@ -128,6 +128,9 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
     await t.players('Manual', 'Mid');
+    eq('Highlight best move is ticked, and not grayed out: it\'s for you, playing against MinnieMax', await t.highlight(), { on: true, grayed: false });
+    check('so on your turn you still get the best move', await t.until(() => /ringed|highlighted|best move/i.test(t.$('#hint').textContent)));
+    await t.highlight(false);
     eq('playing it, nothing is highlighted, and the hint says how to move', [suggested(), hint()], [-1, 'Your move: tap the gap between two dots to draw a line. Finish a box to take it and go again.']);
     await t.click(line(0));
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Blue\'s move…');
@@ -148,15 +151,18 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
+    await t.highlight(true);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     await t.players('Low', 'Low');
+    eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits, and so do the lines', bar('.undo').disabled && await until(() => lines().every((el) => el.disabled), { max: 5000 }));
     check('MinnieMax plays both sides by itself', await until(() => new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
+    await t.highlight(true);
     await t.players('Manual', 'Manual');
     await load(null);
-    check('Manual for both brings the advice back', suggested() >= 0 && /highlighted line/.test(hint()), hint());
+    check('Ticked again, with Manual for both: that brings the advice back', suggested() >= 0 && /highlighted line/.test(hint()), hint());
   });
 
   await section('Saved games', async () => {

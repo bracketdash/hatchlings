@@ -117,7 +117,7 @@ function render(minnie) {
   else if (selected !== null) hintEl.textContent = "Tap an arrow to push the cube back in, or tap the cube again to put it down.";
   else if (note) hintEl.textContent = note;
   else if (aiTurn) hintEl.textContent = `MinnieMax is choosing ${NAMES[symbol]}'s move…`;
-  else if (minnie.aiPlayer) hintEl.textContent = "Your move: take a cube from the edge, then push it back in.";
+  else if (!minnie.shouldShowBestMove()) hintEl.textContent = "Your move: take a cube from the edge, then push it back in.";
   else if (suggestion) hintEl.textContent = "Best move: take the highlighted cube and push it in at the blue arrow.";
   else hintEl.textContent = "Thinking…";
 
@@ -139,7 +139,7 @@ function think(minnie) {
     note = NAMES[Q.symbolOf(player)] + " has no edge cube it can take, so there is no move to suggest.";
     return render(minnie);
   }
-  if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
+  if (!minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
   minnie.getScoredMoves(state, player).then(
     (scored) => {
       if (!scored || editing) return; // the board changed while it was waiting to think

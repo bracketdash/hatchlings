@@ -132,7 +132,7 @@ function render(minnie) {
   else if (drawn) statusEl.textContent = "A draw: the same position came up three times.";
   else statusEl.innerHTML = `<span class="hl-dot ${COLOR_CLASS[s]}"></span>${G.NAMES[s]} to move`;
 
-  hintEl.textContent = hintText(state, player, over, minnie.aiPlayer !== 0, aiTurn);
+  hintEl.textContent = hintText(state, player, over, !minnie.shouldShowBestMove(), aiTurn);
   turnEl.textContent = G.NAMES[G.symbolOf(G.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
@@ -168,7 +168,7 @@ function hintText(state, player, over, playing, aiTurn) {
 function think(minnie) {
   scores = null;
   render(minnie);
-  if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
+  if (editing || !minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
   const { state, player } = current(minnie);
   if (G.isOver(state) || minnie.isDrawByRepetition()) return;
   minnie.getScoredMoves(state, player).then((scored) => {

@@ -15,7 +15,7 @@
 .step-ai,
 .ai-turn .step-selecting,
 .ai-turn .step-placing,
-.playing .advice {
+.no-advice .advice {
   display: none;
 }
 

@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'gobbletgobblershelper';
-HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/gobblet.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/gobblet.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -13,8 +13,8 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
   }
   /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
   const settle = () => until(() => win.GobbletApp && (win.GobbletApp.scores || win.GobbletApp.editing || $('#board').classList.contains('over') || yourTurn()));
-  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
-  const yourTurn = () => win.GobbletApp.minnie.aiPlayer !== 0 && !win.GobbletApp.minnie.isAiTurn() && !t.thinking();
+  /** No best move to show (Highlight best move is off), and MinnieMax is done with its move? */
+  const yourTurn = () => !win.GobbletApp.minnie.shouldShowBestMove() && !win.GobbletApp.minnie.isAiTurn() && !t.thinking();
 
   const squares = () => $$('#board .square');
   /** A square as "" or its pieces bottom first, like "o1b2", read from its label. */
@@ -158,6 +158,9 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
     await t.players('Manual', 'Mid');
+    eq('Highlight best move is ticked, and not grayed out: it\'s for you, playing against MinnieMax', await t.highlight(), { on: true, grayed: false });
+    check('so on your turn you still get the best move', await t.until(() => /ringed|highlighted|best move/i.test(t.$('#hint').textContent)));
+    await t.highlight(false);
     eq('playing it, nothing is ringed, and the hint says how to move', [ghostAt(), !!ringedSlot('o'), hint()], [-1, false, 'Your move: tap a piece in your hand or on the board, then where it goes.']);
     await t.click(slotOf('o', 3)); await t.click(squares()[4]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Blue\'s move…');
@@ -181,12 +184,14 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
+    await t.highlight(true);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
     await t.players('Low', 'Low');
+    eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $$('#board button').every((s) => s.disabled) && $('#edit').disabled, { max: 5000 }));
     const moved = () => steps().length - 1;

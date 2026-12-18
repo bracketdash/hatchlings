@@ -432,7 +432,7 @@ Every app has been moved over. The steps record what changed, and are the patter
 | Squadro Helper | `squadro` | MinnieMax; player colors → piece tokens |
 | Sudoku Solver | `sudoku` | Board → `.hl-cell`s on a grid with spacer tracks between boxes (`.is-given`, `.is-solved`, `.is-selected`, `.is-suggested`, `.is-error`); number pad → `.hl-keys` with counts in `<small>`; advice → `.hl-panel--advice`; sizes → `.hl-segmented`; rules → `.hl-switch`. Diagonals take a `--hl-piece-purple` tint, shaded boxes `--hl-warning`. |
 | Terraforming Mars | `terraforming-mars` | Two panes of `<h2>` sections; parameters and card effects → `<select>`s; resources → its own steppers sized with `--hl-control-h`; resource colors → piece tokens |
-| Tic-Tac-Toe Helper | `tic-tac-toe` | Built on the system from the start: board tray, accent suggestion ring, `.hl-segmented` sizes, `.hl-options` switches, MinnieMax in the second pane |
+| Tic-Tac-Toe Helper | `tic-tac-toe` | Built on the system from the start: board tray, accent suggestion ring, `.hl-segmented` sizes, `.hl-options` switch, MinnieMax in the second pane |
 | Tiwanaku Solver | `tiwanaku` | `.sizes` → `.hl-segmented`; the board keeps its own earthy palette (it's a picture of the game) |
 | Word Finder | `word-finder` | Two panes (the clues `--sticky`, the results wider with `--hl-pane-2`) with `<h2>`s; results in its own columns |
 | Word Ladder Solver | `word-ladder` | Built on the system from the start: the two words → `.hl-field` + `.hl-input-puzzle` with an `.hl-btn--icon` swap; the ladder → rows of `.hl-tile`s (the ends `.is-filled`, each changed letter `.is-suggested`); other ladders → `.hl-btn-group` (◀ 1 of 6 ▶); messages → `.hl-status` |
@@ -446,7 +446,7 @@ Every app with game or puzzle logic checks it against the game's rules, or again
 
 ### MinnieMax apps (Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe)
 
-`minnie-max.js` draws a row for each player, P1 and P2, each with Manual (you play that side) apart from Low, Mid and High under an "AI" label (MinnieMax plays it, thinking that hard) and its own thinking orb at the end, and the New Game and Undo buttons, inside a **shadow root**. Manual is drawn as an outlined button on its own, so it reads as a different kind of choice without looking like the lesser one. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
+`minnie-max.js` draws a row for each player, P1 and P2, each with Manual (you play that side) apart from Low, Mid and High under an "AI" label (MinnieMax plays it, thinking that hard) and its own thinking orb at the end; under the rows a *Highlight best move* checkbox (in the accent, grayed out while MinnieMax plays both sides); and the New Game and Undo buttons, all inside a **shadow root**. Manual is drawn as an outlined button on its own, so it reads as a different kind of choice without looking like the lesser one. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
 
 ```css
 background: var(--hl-surface, #fff);

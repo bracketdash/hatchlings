@@ -68,7 +68,10 @@
       .sp-mm-label { align-items: center; bottom: calc(100% + 3px); color: var(--hl-muted); display: flex; font-size: 11px; font-weight: 600; gap: 6px; left: 4px; letter-spacing: 0.06em; line-height: 14px; position: absolute; right: 4px; }
       .sp-mm-label::before, .sp-mm-label::after { border-top: 1px solid var(--hl-line-strong); content: ""; flex: 1; }
       .sp-mm .hl-orb { height: 28px; margin-left: 4px; width: 28px; }
-      .sp-mm > .hl-row { margin: 12px 0 0; }
+      .sp-mm-highlight { align-items: center; cursor: pointer; display: flex; font-size: 14px; gap: 8px; margin-top: 12px; }
+      .sp-mm-highlight input { accent-color: var(--hl-accent); cursor: inherit; height: 18px; margin: 0; width: 18px; }
+      .sp-mm-highlight:has(input:disabled) { cursor: default; opacity: 0.45; }
+      .sp-mm > .hl-row { margin: 8px 0 0; }
 
       .sp-principles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 24px; }
       .sp-principle { background: var(--hl-surface-2); border-radius: 12px; padding: 16px; }
@@ -642,7 +645,7 @@
 
             <section class="sp-section" id="thinking">
               <h2>Thinking</h2>
-              <p class="sp-desc">The MinnieMax control bar (version 6): a row for each player, P1 (who moves first) and P2. Each is Manual, where a person plays that side, or Low, Mid or High under a small "AI" label, where MinnieMax plays it, thinking that long. Each row's orb pulses while MinnieMax thinks for that side. Then New Game and Undo Move. Pick an effort in a row to see its orb think.</p>
+              <p class="sp-desc">The MinnieMax control bar (version 6): a row for each player, P1 (who moves first) and P2. Each is Manual, where a person plays that side, or Low, Mid or High under a small "AI" label, where MinnieMax plays it, thinking that long. Each row's orb pulses while MinnieMax thinks for that side. Under the rows, Highlight best move: while it's ticked, the app shows the best move (and anything else it knows about each move) to whoever is on Manual. It's grayed out while MinnieMax plays both sides. Then New Game and Undo Move. Pick an effort in a row to see its orb think.</p>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
                   <div class="sp-mm" data-demo="minniemax">
@@ -663,6 +666,7 @@
                       </div>
                       <div class="hl-orb"></div>
                     </div>
+                    <label class="sp-mm-highlight"><input type="checkbox" checked /> Highlight best move</label>
                     <div class="hl-row"><button>New Game</button><button>Undo Move</button></div>
                   </div>
                 </div>
@@ -769,6 +773,9 @@
           const ms = { Low: 1000, Mid: 2000, High: 4000 }[b.textContent] || 0;
           orb.classList.toggle("is-active", ms > 0);
           if (ms) timer = setTimeout(() => orb.classList.remove("is-active"), ms);
+          // Highlight best move is grayed out with no one on Manual to show it to.
+          const bar = row.closest(".sp-mm");
+          bar.querySelector(".sp-mm-highlight input").disabled = [...bar.querySelectorAll(".sp-mm-manual button")].every((m) => m.getAttribute("aria-checked") !== "true");
         });
       });
       document.querySelectorAll(".hl-keys").forEach((keys) => keys.addEventListener("click", (e) => {

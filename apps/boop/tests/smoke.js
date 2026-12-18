@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Player one plays o (kittens) and O (cats),
    player two t and T; the first hand of pieces is player one's. */
 const KEY = 'boophelper';
-HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -14,7 +14,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
   }
   /** Wait for the suggestion, or when playing against MinnieMax (which suggests nothing), for it to finish thinking. */
   const settle = () => until(() => $$('.board .suggested').length > 0 || (playing() && !t.thinking()), { max: 15000 });
-  const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null;
+  const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null || !$('.minniemax').shadowRoot.querySelector('.highlight input').checked;
 
   const cell = (r, c) => $$('.board .row')[r].children[c];
   /** The board as six strings: e empty, o/O player one, t/T player two. */
@@ -135,6 +135,9 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
     eq('Manual for both at first: MinnieMax only suggests', await t.players(), ['Manual', 'Manual']);
     await t.players('Manual', 'Mid');
+    eq('Highlight best move is ticked, and not grayed out: it\'s for you, playing against MinnieMax', await t.highlight(), { on: true, grayed: false });
+    check('so on your turn you still get the best move', await t.until(() => /ringed|highlighted|best move/i.test(t.$('#hint').textContent)));
+    await t.highlight(false);
     check('playing it, no suggestions show', !$$('.suggested').length);
     eq('the hint says how to move instead', hint(), 'Your move: tap a kitten or cat from your pile, then a square.');
     await place(0, 'little', 2, 2, false);
@@ -151,18 +154,21 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     check('switching sides mid-game: MinnieMax plays lime now, and moves', await until(() => pieces(0)[0] === 7 && !t.thinking(), { max: 15000 }), pieces(0));
     await load(undefined);
     eq('the choices are still there after a reload', await t.players(), ['Mid', 'Manual']);
+    await t.highlight(true);
     await t.players('Manual', 'Manual');
-    check('Manual for both brings the suggestions back', await settle());
+    check('Ticked again, with Manual for both: that brings the suggestions back', await settle());
   });
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
+    await t.highlight(true);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
     await t.players('Low', 'Low');
+    eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is choosing (Lime|Orange)'s move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;

@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Row 0 (top) is player two's, row 1
    (bottom) is player one's; the left store is player two's, the right player one's. */
 const KEY = 'mancalahelper';
-HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -14,8 +14,8 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
   }
   /** Wait until a pit is ringed (or the game is over). */
   const settle = () => until(() => $$('.suggested').length > 0 || $$('.row .cell').every((c) => c.textContent === '0') || (playing() && !t.thinking()), { max: 15000 });
-  /** Playing against MinnieMax, which suggests nothing? */
-  const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null;
+  /** No suggestion to wait for: playing against MinnieMax, or Highlight best move unticked? */
+  const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null || !$('.minniemax').shadowRoot.querySelector('.highlight input').checked;
 
   const pits = (row) => [...$$('.row')[row].children];
   const counts = (row) => pits(row).map((p) => Number(p.textContent));
@@ -116,6 +116,9 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
     await t.players('Manual', 'Mid');
+    eq('Highlight best move is ticked, and not grayed out: it\'s for you, playing against MinnieMax', await t.highlight(), { on: true, grayed: false });
+    check('so on your turn you still get the best move', await t.until(() => /ringed|highlighted|best move/i.test(t.$('#hint').textContent)));
+    await t.highlight(false);
     check('playing it, no pit is ringed', !ringed().length);
     eq('the hint says how to move instead', hint(), 'Your move: tap one of your pits to sow its stones.');
     await t.click(pits(1)[0]);
@@ -134,19 +137,22 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort']
     check('switching sides mid-game: MinnieMax plays the bottom now, and moves', await until(() => turn() === 2 && !t.thinking(), { max: 20000 }), counts(1));
     await load(undefined);
     eq('the choices are still there after a reload', await t.players(), ['Mid', 'Manual']);
+    await t.highlight(true);
     await t.players('Manual', 'Manual');
     await settle();
-    eq('Manual for both brings the suggestion back', ringed().length, 1);
+    eq('Ticked again, with Manual for both: that brings the suggestion back', ringed().length, 1);
   });
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
+    await t.highlight(true);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
     await t.players('Low', 'Low');
+    eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is choosing the (bottom|top) player's move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;

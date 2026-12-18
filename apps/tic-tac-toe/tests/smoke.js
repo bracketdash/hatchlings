@@ -1,10 +1,9 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
-   The saved game and the "show every move" setting are put back afterwards. */
+   The saved game and the control bar's choices are put back afterwards. */
 const KEY = 'tictactoehelper';
-const SHOW_ALL_KEY = 'tictactoehelper-show-all';
-HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/tictactoe.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/tictactoe.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -15,8 +14,8 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KE
   }
   /** Wait until the scores for the position shown are in (or the game is over, or the board is being edited). */
   const settle = () => until(() => win.TicTacToeApp && (win.TicTacToeApp.scores || win.TicTacToeApp.editing || $('#board').classList.contains('over') || yourTurn()));
-  /** Playing against MinnieMax (which gives no advice), and it's done with its move? */
-  const yourTurn = () => win.TicTacToeApp.minnie.aiPlayer !== 0 && !win.TicTacToeApp.minnie.isAiTurn() && !t.thinking();
+  /** No best move to show (Highlight best move is off), and MinnieMax is done with its move? */
+  const yourTurn = () => !win.TicTacToeApp.minnie.shouldShowBestMove() && !win.TicTacToeApp.minnie.isAiTurn() && !t.thinking();
 
   const app = () => win.TicTacToeApp;
   const cells = () => $$('#board .cell');
@@ -39,7 +38,7 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KE
   await section('A new game', async () => {
     eq('an empty 3 × 3 board', [cells().length, board()], [9, '.........']);
     eq('X to move', status(), 'X to move');
-    check('a square is ringed', ringed() >= 0 && cells()[ringed()].getAttribute('aria-label').endsWith('best move'));
+    check('a square is ringed', ringed() >= 0 && cells()[ringed()].getAttribute('aria-label').includes(', best move'));
     eq('perfect play from the start is a draw', hint(), 'Best move: the ringed square. With best play from here, it\'s a draw.');
     eq('both rows on Manual to start', await t.players(), ['Manual', 'Manual']);
     check('3 × 3 is picked, "making three in a row loses" is off', $('[data-size="3"]').getAttribute('aria-checked') === 'true' && !$('#misere').checked);
@@ -86,15 +85,17 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KE
 
   await section('Seeing every move', async () => {
     await load(saved('xx.oo....'));
-    await t.click($('#show-all'));
-    await tick(20);
     // Taking 2 wins; blocking at 5 holds a draw; anywhere else O wins.
     eq('each square says how it ends', labels(), ['', '', 'Win', '', '', 'Draw', 'Lose', 'Lose', 'Lose']);
-    eq('the setting is saved', localStorage.getItem(SHOW_ALL_KEY), '1');
+    check('the app has no switch of its own for them', !$('#show-all'));
+    await t.highlight(false);
+    eq('unticking Highlight best move hides the labels and the ring, and the hint just says so', [labels().join(''), ringed(), hint()], ['', -1, 'Your move.']);
+    eq('the choice is saved', localStorage.getItem(KEY + '-highlight'), 'false');
     await load(undefined);
-    check('and kept after a reload', $('#show-all').checked && labels()[2] === 'Win');
-    await t.click($('#show-all'));
-    eq('off again: no labels', labels().join(''), '');
+    eq('and kept after a reload', [(await t.highlight()).on, labels().join(''), ringed()], [false, '', -1]);
+    await t.highlight(true);
+    await settle();
+    eq('ticked again: the ring and the labels are back', [ringed(), labels()[2]], [2, 'Win']);
   });
 
   await section('Keyboard', async () => {
@@ -172,6 +173,9 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KE
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
     await t.players('Manual', 'Mid');
+    eq('Highlight best move is ticked, and not grayed out: it\'s for you, playing against MinnieMax', await t.highlight(), { on: true, grayed: false });
+    check('so on your turn you still get the best move', await t.until(() => /ringed|highlighted|best move/i.test(t.$('#hint').textContent)));
+    await t.highlight(false);
     eq('playing it, nothing is ringed, and the hint just says so', [ringed(), hint()], [-1, 'Your move.']);
     await t.click(cells()[0]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing O\'s move…');
@@ -188,19 +192,22 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KE
     check('it answers every move, so a whole game can be played', await until(() => board().replace(/\./g, '').length === 3 && yourTurn()), board());
     await load(undefined);
     eq('the choices are still there after a reload', await t.players(), ['Mid', 'Manual']);
+    await t.highlight(true);
     await t.players('Manual', 'Manual');
     await settle();
-    check('Manual for both brings the advice back', ringed() >= 0 && /ringed/.test(hint()), hint());
+    check('Ticked again, with Manual for both: that brings the advice back', ringed() >= 0 && /ringed/.test(hint()), hint());
   });
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
+    await t.highlight(true);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
     await t.players('Low', 'Low');
+    eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('#edit').disabled && /^MinnieMax is choosing (X|O)'s move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;
