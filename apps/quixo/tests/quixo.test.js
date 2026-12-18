@@ -14,7 +14,8 @@ const at = (r, c) => Q.idx(r, c);
 const MinnieMax = require("../../../logic/minnie-max.js");
 function search(state, player, movesAhead) {
   return new MinnieMax({
-    movesAhead,
+    maxMovesAhead: movesAhead, // exactly this many moves ahead, with no time limit
+    efforts: { medium: Infinity },
     getStateKey: ({ state, player }) => state.b + player,
     getMoves: ({ state, player }) => Q.getMoves(state, player),
     getNextState: ({ state, player, move }) => Q.getNextState(state, player, move),

@@ -1,7 +1,5 @@
 const P = window.Pentago;
 const STORAGE_KEY = "pentagohelper";
-const MOVES_AHEAD = 2; // every move and every reply; 3 can take far longer mid-game
-const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 const NEXT_MARBLE = { ".": "b", b: "w", w: "." };
 const COLOR_CLASS = { b: "", w: "hl-dot--light" };
 const WAY = { 1: "clockwise", "-1": "counterclockwise" };
@@ -19,7 +17,6 @@ const clearEl = document.getElementById("clear");
 let scores = null;    // every move with its score, best first, for the position shown
 let editing = null;   // { b, player, top, length } while the board is being edited
 let pending = -1;     // the square a marble has just gone on, waiting for its twist
-let asked = 0;        // how far ahead the search was asked to look
 let squares = [];
 let blocks = [];
 let twistButtons = [];
@@ -176,8 +173,7 @@ function hintText(player, over, best, playing, aiTurn) {
   if (m.q === -1) return `${me} wins by putting a marble on the ringed square.`;
   if (kind === "win") return mine === 1 ? `${me} wins: the ringed square, then ${twistText(m)}.` : `Best move: the ringed square, then ${twistText(m)}. ${me} can force a win in ${mine} moves.`;
   if (kind === "lose") return `${them} can force a win from here. The ringed move holds out longest: the ringed square, then ${twistText(m)}.`;
-  const short = best.depth < asked ? ` (there wasn't time to look ${asked})` : "";
-  return `Best move, looking ${best.depth} moves ahead${short}: the ringed square, then ${twistText(m)}.`;
+  return `Best move, looking ${best.depth} moves ahead: the ringed square, then ${twistText(m)}.`;
 }
 
 /* ---------- thinking ---------- */
@@ -188,7 +184,6 @@ function think(minnie) {
   if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
   const { state, player } = current(minnie);
   if (P.isOver(state)) return;
-  asked = minnie.movesAhead;
   minnie.getScoredMoves(state, player).then((scored) => {
     if (!scored || editing) return; // the board changed while it was waiting to think
     scores = scored;
@@ -272,8 +267,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
   players: { 1: "Black", 2: "White" }, // so the control bar offers to play one side against MinnieMax
-  movesAhead: MOVES_AHEAD,
-  timeLimit: TIME_LIMIT,
   initialState: P.initialState(),
   getMoves: ({ state, player }) => P.getMoves(state, player),
   getNextState: ({ state, player, move }) => P.getNextState(state, player, move),

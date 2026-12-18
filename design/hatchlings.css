@@ -1099,7 +1099,7 @@ button.hl-btn--primary:disabled {
    ====================================================================== */
 
 /* − 3 +   <div class="hl-stepper"><button>−</button><output>3</output><button>+</button></div>
-   Add .hl-stepper--vertical for the ▲ 3 ▼ look of "Think N moves ahead". */
+   Add .hl-stepper--vertical for a stacked ▲ 3 ▼. */
 .hl-stepper {
   align-items: stretch;
   background: var(--hl-surface);

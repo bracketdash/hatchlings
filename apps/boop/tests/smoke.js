@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Player one plays o (kittens) and O (cats),
    player two t and T; the first hand of pieces is player one's. */
 const KEY = 'boophelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -44,9 +44,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     eq('an empty 6 × 6 bed', board(), rows());
     eq('each player has 8 kittens and no cats', [pieces(0), pieces(1)], [[8, 0], [8, 0]]);
     check('a square and a piece are suggested for player one', $$('.board .suggested').length === 1 && suggestedHand().join() === '0');
-    eq('looking 4 moves ahead', shadow('.value').textContent, '4');
+    eq('Medium effort to start', await t.effort(), 'Medium');
     eq('it says whose turn it is, with their color', [status(), !!$('#status .hl-dot--lime')], ['Lime to move', true]);
-    eq('and the hint says what the rings mean', hint(), 'Best move, looking 4 moves ahead: the ringed piece on the ringed square.');
+    check('and the hint says what the rings mean', /^Best move, looking \d+ moves ahead: the ringed piece on the ringed square\.$/.test(hint()), hint());
     t.fitsPhone();
   });
 
@@ -115,15 +115,15 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     await t.click(shadow('.reset'));
     await settle();
     eq('New Game clears the bed', [board(), pieces(0)], [rows(), [8, 0]]);
-    await t.click(shadow('.up'));
-    eq('+ thinks further ahead', shadow('.value').textContent, '5');
-    await t.click(shadow('.down'));
+    await t.effort('High');
+    eq('High thinks harder', await t.effort(), 'High');
+    await t.effort('Medium');
     await settle();
     // A piece picked up, then the board redrawn: the piece goes back, so tapping a square does nothing.
     await t.click(hand(0).find((e) => e.classList.contains('little')));
-    await t.click(shadow('.up'));
+    await t.effort('High');
     await t.click(cell(3, 3));
-    await t.click(shadow('.down'));
+    await t.effort('Medium');
     await settle();
     eq('a picked-up piece is put back when the board is redrawn', [board(), pieces(0)], [rows(), [8, 0]]);
     await t.click(hand(0)[0]); await t.click(cell(0, 0));
@@ -163,22 +163,22 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    check('the Speed row waits until MinnieMax plays', bar('.speed').hidden);
+    eq('the Effort row is there all along, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
     await t.playAs('Neither');
-    eq('Neither: MinnieMax plays both sides, and the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
-    await t.speed('Fast');
+    eq('Neither: MinnieMax plays both sides, still at Medium', await t.effort(), 'Medium');
+    const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
+    await t.effort('Low');
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is choosing (Lime|Orange)'s move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;
     check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
-    const first = performance.now();
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
-    check('taking at least about half a second over a move at Fast', performance.now() - first >= 400, Math.round(performance.now() - first));
+    check('taking at least about half a second over each move at Low', performance.now() - chosen >= 800, Math.round(performance.now() - chosen));
     await load(undefined);
-    eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
+    eq('Neither and Low are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.effort()], ['Neither', 'Low']);
     await t.playAs('Both');
-    check('Both: MinnieMax stops playing, and the Speed row goes', bar('.speed').hidden && !bar('.undo').disabled === steps().length > 1);
-    await t.speed('Normal').catch(() => {}); // hidden, but still there: put the speed back
+    check('Both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
+    await t.effort('Medium'); // put the effort back
   });
 
   await section('Saved games', async () => {

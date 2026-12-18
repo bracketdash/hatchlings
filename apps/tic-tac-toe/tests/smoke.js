@@ -4,7 +4,7 @@
    The saved game and the "show every move" setting are put back afterwards. */
 const KEY = 'tictactoehelper';
 const SHOW_ALL_KEY = 'tictactoehelper-show-all';
-HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have their own suite: node tests/tictactoe.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/tictactoe.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -41,7 +41,7 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-ai', KEY + '-speed'], note: 'The 
     eq('X to move', status(), 'X to move');
     check('a square is ringed', ringed() >= 0 && cells()[ringed()].getAttribute('aria-label').endsWith('best move'));
     eq('perfect play from the start is a draw', hint(), 'Best move: the ringed square. With best play from here, it\'s a draw.');
-    eq('it looks to the end of the game', shadow('.value').textContent, '9');
+    eq('Medium effort to start', await t.effort(), 'Medium');
     check('3 × 3 is picked, "making three in a row loses" is off', $('[data-size="3"]').getAttribute('aria-checked') === 'true' && !$('#misere').checked);
     eq('the turn button offers O', $('#switch-turn').textContent, 'O\'s turn instead');
     check('Clear only shows while editing', $('#clear').hidden);
@@ -158,13 +158,11 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-ai', KEY + '-speed'], note: 'The 
     await settle();
     eq('4 × 4', [cells().length, board()], [16, '................']);
     check('with its own label', $('#misere').closest('label').textContent.startsWith('Making four in a row loses'));
-    eq('looking 6 moves ahead, as far as stays quick', shadow('.value').textContent, '6');
     check('and still a suggestion', ringed() >= 0);
     t.fitsPhone('a 4 × 4 board fits a phone');
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo goes back to 3 × 3', cells().length, 9);
-    eq('looking to the end of the game again', shadow('.value').textContent, '9');
     await t.click(shadow('.reset'));
     await settle();
     eq('and New Game starts a 3 × 3 game', cells().length, 9);
@@ -200,22 +198,22 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-ai', KEY + '-speed'], note: 'The 
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    check('the Speed row waits until MinnieMax plays', bar('.speed').hidden);
+    eq('the Effort row is there all along, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
     await t.playAs('Neither');
-    eq('Neither: MinnieMax plays both sides, and the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
-    await t.speed('Fast');
+    eq('Neither: MinnieMax plays both sides, still at Medium', await t.effort(), 'Medium');
+    const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
+    await t.effort('Low');
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('#edit').disabled && /^MinnieMax is choosing (X|O)'s move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;
     check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
-    const first = performance.now();
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
-    check('taking at least about half a second over a move at Fast', performance.now() - first >= 400, Math.round(performance.now() - first));
+    check('taking at least about half a second over each move at Low', performance.now() - chosen >= 800, Math.round(performance.now() - chosen));
     await load(undefined);
-    eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
+    eq('Neither and Low are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.effort()], ['Neither', 'Low']);
     await t.playAs('Both');
-    check('Both: MinnieMax stops playing, and the Speed row goes', bar('.speed').hidden && !bar('.undo').disabled === steps().length > 1);
-    await t.speed('Normal').catch(() => {}); // hidden, but still there: put the speed back
+    check('Both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
+    await t.effort('Medium'); // put the effort back
   });
 
   await section('Saved games', async () => {

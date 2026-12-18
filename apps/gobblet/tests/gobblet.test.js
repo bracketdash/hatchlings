@@ -34,7 +34,8 @@ const rules = {
   getStateKey: ({ state, player }) => state.b + player,
 };
 function search(state, player, movesAhead, extra = {}) {
-  return new MinnieMax({ ...rules, movesAhead, ...extra }).getScoredMoves(state, player);
+  // Exactly movesAhead moves ahead, with no time limit, unless extra gives the effort a time.
+  return new MinnieMax({ ...rules, maxMovesAhead: movesAhead, efforts: { medium: Infinity }, ...extra }).getScoredMoves(state, player);
 }
 
 /** Plain minimax with no pruning or memory, scoring as MinnieMax does: the slow, obviously right answer. */
@@ -157,7 +158,7 @@ function plain(state, toMove, asker, depth) {
 
   /* ---------- the app's settings ---------- */
   const started = Date.now();
-  const opening = await search(start, 1, 5, { timeLimit: 3000 });
+  const opening = await search(start, 1, 5, { efforts: { medium: 3000 } });
   check("5 moves ahead from the start is quick", opening.length === 27 && opening[0].depth === 5 && Date.now() - started < 3000, Date.now() - started);
   eq("and starts with a large piece in the middle", opening[0].move, hand(3, 4));
 

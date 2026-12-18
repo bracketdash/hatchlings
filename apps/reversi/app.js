@@ -1,7 +1,5 @@
 const R = window.Reversi;
 const STORAGE_KEY = "reversihelper";
-const MOVES_AHEAD = 6;
-const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 const NEXT_DISC = { ".": "b", b: "w", w: "." };
 const COLOR_CLASS = { b: "", w: "hl-dot--light" };
 
@@ -16,7 +14,6 @@ const clearEl = document.getElementById("clear");
 
 let scores = null;    // every move with its score, best first, for the position shown
 let editing = null;   // { b, player, top, length } while the board is being edited
-let asked = 0;        // how far ahead the search was asked to look
 let squares = [];
 
 /* ---------- the position ---------- */
@@ -113,8 +110,7 @@ function hintText(state, player, over, mustPass, best, playing, aiTurn) {
     return `Best move: the ringed square. ${me} can force a win in ${mine} moves.`;
   }
   if (kind === "lose") return `${them} can force a win from here. The ringed square holds out longest.`;
-  const short = best.depth < asked ? ` (there wasn't time to look ${asked})` : "";
-  return `Best move, looking ${best.depth} moves ahead${short}: the ringed square. The small dots show where else ${me.toLowerCase()} can play.`;
+  return `Best move, looking ${best.depth} moves ahead: the ringed square. The small dots show where else ${me.toLowerCase()} can play.`;
 }
 
 /* ---------- thinking ---------- */
@@ -125,7 +121,6 @@ function think(minnie) {
   if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
   const { state, player } = current(minnie);
   if (R.isOver(state)) return;
-  asked = minnie.movesAhead;
   minnie.getScoredMoves(state, player).then((scored) => {
     if (!scored || editing) return; // the board changed while it was waiting to think
     scores = scored;
@@ -195,8 +190,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
   players: { 1: "Black", 2: "White" }, // so the control bar offers to play one side against MinnieMax
-  movesAhead: MOVES_AHEAD,
-  timeLimit: TIME_LIMIT,
   initialState: R.initialState(),
   getMoves: ({ state, player }) => R.getMoves(state, player),
   getNextState: ({ state, player, move }) => R.getNextState(state, player, move),

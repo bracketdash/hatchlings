@@ -96,7 +96,8 @@ const rules = {
   isGameOver: ({ state }) => D.isOver(state),
   getStateKey: ({ state, player }) => state.l + state.o + player,
 };
-const search = (state, player, movesAhead) => new MinnieMax({ ...rules, movesAhead }).getScoredMoves(state, player);
+// Exactly movesAhead moves ahead, with no time limit.
+const search = (state, player, movesAhead) => new MinnieMax({ ...rules, maxMovesAhead: movesAhead, efforts: { medium: Infinity } }).getScoredMoves(state, player);
 
 /** A plain search to the end of the game: can `player` (to move) win from here? */
 function canWin(state, player) {

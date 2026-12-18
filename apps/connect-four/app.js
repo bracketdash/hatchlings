@@ -1,7 +1,5 @@
 const C = window.ConnectFour;
 const STORAGE_KEY = "connectfourhelper";
-const MOVES_AHEAD = 8; // a fair look-ahead that stays quick on a phone
-const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 const NEXT_PIECE = { ".": "r", r: "y", y: "." };
 const COLOR_CLASS = { r: "hl-dot--red", y: "hl-dot--yellow" };
 
@@ -205,8 +203,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
   players: { 1: "Red", 2: "Yellow" }, // so the control bar offers to play one side against MinnieMax
-  movesAhead: MOVES_AHEAD,
-  timeLimit: TIME_LIMIT,
   initialState: C.initialState(),
   getMoves: ({ state }) => C.getMoves(state),
   getNextState: ({ state, player, move }) => C.getNextState(state, player, move),

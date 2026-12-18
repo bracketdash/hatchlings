@@ -155,15 +155,15 @@
       return button;
     };
     /**
-     * MinnieMax games: choose how fast MinnieMax moves in the control bar's Speed row
-     * ("Slow", "Normal" or "Fast"), as a person would. With no name, says which is chosen.
+     * MinnieMax games: choose how hard MinnieMax thinks in the control bar's Effort row
+     * ("Low", "Medium" or "High"), as a person would. With no name, says which is chosen.
      */
-    t.speed = async (name, wait = 20) => {
+    t.effort = async (name, wait = 20) => {
       const bar = doc.querySelector(".minniemax").shadowRoot;
-      const buttons = [...bar.querySelectorAll(".speed button")];
+      const buttons = [...bar.querySelectorAll(".effort button")];
       if (name === undefined) return (buttons.find((b) => b.getAttribute("aria-pressed") === "true") || {}).textContent;
       const button = buttons.find((b) => b.textContent === name);
-      if (!button) throw new Error(`No "${name}" in the control bar's Speed row`);
+      if (!button) throw new Error(`No "${name}" in the control bar's Effort row`);
       button.click();
       await t.tick(wait);
       return button;

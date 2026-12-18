@@ -319,14 +319,14 @@
                     <div class="sp-desk-bar"></div>
                     <div class="sp-desk-panes">
                       <div class="sp-desk-pane is-board">Board</div>
-                      <div class="sp-desk-pane">Pieces, Think N moves ahead, New Game</div>
+                      <div class="sp-desk-pane">Pieces, Effort, New Game</div>
                     </div>
                   </div>
                 </div>
                 <p class="sp-caption">On a computer: the board in the first pane, the rest beside it, <code>--hl-gutter</code> apart and centered as a pair.</p>
                 <details class="sp-code sp-code--static"><summary>Markup</summary><pre>&lt;div class="container hl-panes"&gt;
   &lt;div class="hl-pane"&gt; … the board … &lt;/div&gt;
-  &lt;div class="hl-pane hl-pane--middle"&gt; … pieces, Think, buttons … &lt;/div&gt;
+  &lt;div class="hl-pane hl-pane--middle"&gt; … pieces, the control bar, buttons … &lt;/div&gt;
 &lt;/div&gt;</pre></details>
               </div>
               <div class="sp-cols">
@@ -430,7 +430,7 @@
 
             <section class="sp-section" id="numbers">
               <h2>Numbers</h2>
-              <p class="sp-desc">Steppers for small counts, the vertical stepper for "think N moves ahead", and a small green-plus red-minus pair for adding and removing rows. Their − and + are drawn in CSS rather than typed, so they sit exactly in the middle of the button; keep a text symbol in the markup for screen readers.</p>
+              <p class="sp-desc">Steppers for small counts, the vertical stepper (▲ 3 ▼) for a number that's changed one at a time, and a small green-plus red-minus pair for adding and removing rows. Their − and + are drawn in CSS rather than typed, so they sit exactly in the middle of the button; keep a text symbol in the markup for screen readers.</p>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
                   <div class="hl-row hl-row--start" style="gap: 12px">
@@ -625,13 +625,14 @@
 
             <section class="sp-section" id="thinking">
               <h2>Thinking</h2>
-              <p class="sp-desc">The MinnieMax control: how far ahead to look, the orb that pulses while the AI thinks, and the game buttons.</p>
+              <p class="sp-desc">The MinnieMax control: how hard to think (each effort is a time limit; MinnieMax looks as far ahead as it can in that time), the orb that pulses while the AI thinks, and the game buttons.</p>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
                   <div class="hl-row" style="gap: 14px">
-                    <span>Think</span>
-                    <div class="hl-stepper hl-stepper--vertical" data-demo="stepper"><button aria-label="More">▲</button><output>4</output><button aria-label="Fewer">▼</button></div>
-                    <span>moves ahead</span>
+                    <span>Effort</span>
+                    <div class="hl-segmented" role="radiogroup" aria-label="Effort" data-demo="segmented">
+                      <button role="radio" aria-checked="false">Low</button><button role="radio" aria-checked="true">Medium</button><button role="radio" aria-checked="false">High</button>
+                    </div>
                     <div class="hl-orb" id="orb"></div>
                   </div>
                   <div class="hl-row"><button data-demo="orb">Think</button><button>New game</button><button>Undo move</button></div>

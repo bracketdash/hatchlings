@@ -115,10 +115,11 @@ const pick = (pred) => codes.filter(pred);
 const MinnieMax = require("../../../logic/minnie-max.js");
 // The game's own rules and settings, without the control bar or the saved game.
 const { el, localStorageKey, onChange, onReady, ...rules } = game;
-const best = (state, player, movesAhead = 4) => new MinnieMax({ ...rules, movesAhead }).getScoredMoves(state, player);
+// Exactly movesAhead moves ahead, with no time limit.
+const best = (state, player, movesAhead = 4) => new MinnieMax({ ...rules, maxMovesAhead: movesAhead, efforts: { medium: Infinity } }).getScoredMoves(state, player);
 (async () => {
   check("positions are named, so each is worked out once", typeof game.getStateKey === "function");
-  check("a suggestion never takes more than a few seconds", game.timeLimit > 0 && game.timeLimit <= 5000);
+  check("how long a suggestion takes is left to the effort the player picks", !("timeLimit" in game) && !("movesAhead" in game), Object.keys(game));
   // Three tall pieces in row 0; a fourth tall piece in hand wins at (0, 3).
   const talls = pick((p) => p[0] === "b");
   const shorts = pick((p) => p[0] === "l");

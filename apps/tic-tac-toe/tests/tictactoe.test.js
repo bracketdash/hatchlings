@@ -24,7 +24,8 @@ const rules = {
   getStateKey: ({ state, player }) => state.b + player,
 };
 function search(state, player, movesAhead, extra = {}) {
-  return new MinnieMax({ ...rules, movesAhead, ...extra }).getScoredMoves(state, player);
+  // Exactly movesAhead moves ahead, with no time limit, unless extra gives the effort a time.
+  return new MinnieMax({ ...rules, maxMovesAhead: movesAhead, efforts: { medium: Infinity }, ...extra }).getScoredMoves(state, player);
 }
 /** Every move scored, looking to the end of the game. */
 const solve = (b, misere = false) => search(S(b, misere), T.playerToMove(b), T.empties(b));
@@ -57,11 +58,11 @@ const NAME = { 1: "win", 0: "draw", "-1": "lose" };
     const kind = T.outcome(m.score, true);
     return [m.move, kind, kind === "draw" ? 0 : m.depth - (Math.abs(m.score) - T.WIN)];
   });
-  const timed = await search(T.initialState(3), 1, 9, { timeLimit: 3000 });
-  eq("with the app's time limit, the same advice", meaning(timed), meaning(await search(T.initialState(3), 1, 9)));
+  const timed = await search(T.initialState(3), 1, 9, { efforts: { medium: MinnieMax.efforts.low } });
+  eq("at Low effort, the same advice", meaning(timed), meaning(await search(T.initialState(3), 1, 9)));
   check("and every opening is a draw, looking to the end", timed.length === 9 && timed.every((m) => m.score === 0 && m.depth === 9), timed);
   const midgame = S(B("x.o", ".x.", "..."));
-  eq("and the same wins, losses and how soon, mid-game", meaning(await search(midgame, 2, 9, { timeLimit: 3000 })), meaning(await search(midgame, 2, 9)));
+  eq("and the same wins, losses and how soon, mid-game", meaning(await search(midgame, 2, 9, { efforts: { medium: MinnieMax.efforts.low } })), meaning(await search(midgame, 2, 9)));
 
   /* ---------- lines ---------- */
   eq("8 lines on 3 × 3", T.LINES[3].length, 8);

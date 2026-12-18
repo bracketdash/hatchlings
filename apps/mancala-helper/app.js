@@ -68,8 +68,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "mancalahelper",
   players: { 1: "Bottom", 2: "Top" }, // so the control bar offers to play one side against MinnieMax
-  movesAhead: 10,
-  timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   getStateKey: ({ state, player }) => state.bigPockets.join() + "|" + state.smolPockets.join("|") + "|" + player,
   initialState: {

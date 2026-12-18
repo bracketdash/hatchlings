@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'pentagohelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have their own suite: node tests/pentago.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/pentago.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -49,8 +49,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     eq('black to move', status(), 'Black to move');
     check('a square is suggested', ghostAt() >= 0 && squares()[ghostAt()].getAttribute('aria-label').endsWith('best move'));
     check('and a twist', !!ringedTwist() && $$('.block.suggested').length === 1);
-    check('the hint says how far it looked, and which twist', /^Best move, looking 2 moves ahead: the ringed square, then twist the (top|bottom) (left|right) block (counter)?clockwise\.$/.test(hint()), hint());
-    eq('2 moves ahead', shadow('.value').textContent, '2');
+    check('the hint says how far it looked, and which twist', /^Best move, looking \d+ moves ahead: the ringed square, then twist the (top|bottom) (left|right) block (counter)?clockwise\.$/.test(hint()), hint());
+    eq('Medium effort to start', await t.effort(), 'Medium');
     check('the twists wait for a marble', twists().every((el) => el.disabled));
     eq('the turn button offers white', $('#switch-turn').textContent, 'White\'s turn instead');
     t.buttons('every square and twist is a button', [...squares(), ...twists()]);
@@ -190,22 +190,22 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    check('the Speed row waits until MinnieMax plays', bar('.speed').hidden);
+    eq('the Effort row is there all along, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
     await t.playAs('Neither');
-    eq('Neither: MinnieMax plays both sides, and the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
-    await t.speed('Fast');
+    eq('Neither: MinnieMax plays both sides, still at Medium', await t.effort(), 'Medium');
+    const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
+    await t.effort('Low');
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('#edit').disabled && /^MinnieMax is choosing (Black|White)'s move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;
     check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
-    const first = performance.now();
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
-    check('taking at least about half a second over a move at Fast', performance.now() - first >= 400, Math.round(performance.now() - first));
+    check('taking at least about half a second over each move at Low', performance.now() - chosen >= 800, Math.round(performance.now() - chosen));
     await load(undefined);
-    eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
+    eq('Neither and Low are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.effort()], ['Neither', 'Low']);
     await t.playAs('Both');
-    check('Both: MinnieMax stops playing, and the Speed row goes', bar('.speed').hidden && !bar('.undo').disabled === steps().length > 1);
-    await t.speed('Normal').catch(() => {}); // hidden, but still there: put the speed back
+    check('Both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
+    await t.effort('Medium'); // put the effort back
   });
 
   await section('Saved games', async () => {

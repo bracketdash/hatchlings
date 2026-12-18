@@ -3,7 +3,6 @@ const STORAGE_KEY = "quixohelper";
 const ARROWS = { down: "▼", up: "▲", right: "▶", left: "◀" };
 const NAMES = { x: "X", o: "O" };
 const NEXT_CELL = { ".": "x", x: "o", o: "." };
-const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 
 const boardEl = document.getElementById("board");
 const statusEl = document.getElementById("status");
@@ -138,17 +137,10 @@ function think(minnie) {
     return render(minnie);
   }
   if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
-  const asked = minnie.movesAhead;
-  const started = performance.now();
   minnie.getScoredMoves(state, player).then(
     (scored) => {
       if (!scored || editing) return; // the board changed while it was waiting to think
       suggestion = scored[0].move;
-      const { depth } = scored[0];
-      // Shallower than asked, and it used all its time: the time limit cut it short.
-      if (depth < asked && performance.now() - started >= minnie.timeLimit) {
-        note = `There wasn't time to look ${asked} moves ahead here, so this suggestion looks ${depth}. Try thinking fewer moves ahead.`;
-      }
       render(minnie);
     },
     () => {
@@ -202,8 +194,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
   players: { 1: "X", 2: "O" }, // so the control bar offers to play one side against MinnieMax
-  movesAhead: 4,
-  timeLimit: TIME_LIMIT,
   getStateKey: ({ state, player }) => state.b + player,
   initialState: Q.initialState(),
   getMoves: ({ state, player }) => Q.getMoves(state, player),

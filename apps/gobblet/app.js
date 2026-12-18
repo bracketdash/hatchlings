@@ -1,7 +1,5 @@
 const G = window.Gobblet;
 const STORAGE_KEY = "gobbletgobblershelper";
-const MOVES_AHEAD = 5; // a fair look-ahead that stays quick on a phone
-const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 const COLOR_CLASS = { o: "hl-dot--orange", b: "hl-dot--blue" };
 
 const boardEl = document.getElementById("board");
@@ -274,8 +272,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
   players: { 1: "Orange", 2: "Blue" }, // so the control bar offers to play one side against MinnieMax
-  movesAhead: MOVES_AHEAD,
-  timeLimit: TIME_LIMIT,
   initialState: G.initialState(),
   getMoves: ({ state, player }) => G.getMoves(state, player),
   getNextState: ({ state, player, move }) => G.getNextState(state, player, move),

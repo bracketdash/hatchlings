@@ -22,7 +22,8 @@ const rules = {
   getStateKey: ({ state, player }) => state.b + player,
 };
 function search(state, player, movesAhead, extra = {}) {
-  return new MinnieMax({ ...rules, movesAhead, ...extra }).getScoredMoves(state, player);
+  // Exactly movesAhead moves ahead, with no time limit, unless extra gives the effort a time.
+  return new MinnieMax({ ...rules, maxMovesAhead: movesAhead, efforts: { medium: Infinity }, ...extra }).getScoredMoves(state, player);
 }
 /** Plain minimax with no pruning or memory, scoring as MinnieMax does. */
 function plain(state, toMove, asker, depth) {
@@ -159,12 +160,12 @@ function randomPositions(count, seed, minPlies, maxPlies) {
   let slowest = 0;
   for (const { state, player } of [{ state: P.initialState(), player: 1 }, ...randomPositions(4, 55, 6, 16)]) {
     const started = Date.now();
-    await search(state, player, 2, { timeLimit: 3000 });
+    await search(state, player, 2, { efforts: { medium: 3000 } });
     slowest = Math.max(slowest, Date.now() - started);
   }
   check("2 moves ahead is quick, from the start and mid-game", slowest < 3000, slowest);
   const started = Date.now();
-  const deep = await search(randomPositions(1, 66, 8, 8)[0].state, 1, 4, { timeLimit: 300 });
+  const deep = await search(randomPositions(1, 66, 8, 8)[0].state, 1, 4, { efforts: { medium: 300 } });
   check("asked to look further than there's time for, it answers in time with what it finished", Date.now() - started < 1500 && deep[0].depth >= 1 && deep[0].depth < 4, [Date.now() - started, deep[0].depth]);
 
   /* ---------- games ---------- */

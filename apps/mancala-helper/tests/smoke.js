@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Row 0 (top) is player two's, row 1
    (bottom) is player one's; the left store is player two's, the right player one's. */
 const KEY = 'mancalahelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -42,9 +42,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     eq('empty stores', stores(), [0, 0]);
     eq('player one (bottom) moves first', turn(), 1);
     check('one pit is ringed, on player one\'s side', ringed().length === 1 && ringed()[0] >= 6, ringed().join());
-    eq('looking 10 moves ahead', shadow('.value').textContent, '10');
+    eq('Medium effort to start', await t.effort(), 'Medium');
     eq('it says whose turn it is', [result().textContent, over()], ['Bottom player to move', false]);
-    check('and what the highlighted pit is', hint().startsWith('Best move, looking 10 moves ahead: the highlighted pit.'), hint());
+    check('and what the highlighted pit is', /^Best move, looking \d+ moves ahead: the highlighted pit\./.test(hint()), hint());
     t.fitsPhone();
   });
 
@@ -104,10 +104,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     await t.click(shadow('.reset'));
     await settle();
     eq('New Game sets the board up again', [counts(0), counts(1), stores()], [[4, 4, 4, 4, 4, 4], [4, 4, 4, 4, 4, 4], [0, 0]]);
-    await t.click(shadow('.down'));
-    eq('− thinks fewer moves ahead', shadow('.value').textContent, '9');
-    await t.click(shadow('.up'));
-    eq('+ more', shadow('.value').textContent, '10');
+    await t.effort('Low');
+    eq('Low thinks less hard', await t.effort(), 'Low');
+    await t.effort('Medium');
     // Two quick moves: only the newest board's suggestion may show.
     await t.click(pits(1)[2]);
     await t.click(pits(1)[5]);
@@ -149,22 +148,22 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    check('the Speed row waits until MinnieMax plays', bar('.speed').hidden);
+    eq('the Effort row is there all along, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
     await t.playAs('Neither');
-    eq('Neither: MinnieMax plays both sides, and the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
-    await t.speed('Fast');
+    eq('Neither: MinnieMax plays both sides, still at Medium', await t.effort(), 'Medium');
+    const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
+    await t.effort('Low');
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is choosing the (bottom|top) player's move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;
     check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
-    const first = performance.now();
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
-    check('taking at least about half a second over a move at Fast', performance.now() - first >= 400, Math.round(performance.now() - first));
+    check('taking at least about half a second over each move at Low', performance.now() - chosen >= 800, Math.round(performance.now() - chosen));
     await load(undefined);
-    eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
+    eq('Neither and Low are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.effort()], ['Neither', 'Low']);
     await t.playAs('Both');
-    check('Both: MinnieMax stops playing, and the Speed row goes', bar('.speed').hidden && !bar('.undo').disabled === steps().length > 1);
-    await t.speed('Normal').catch(() => {}); // hidden, but still there: put the speed back
+    check('Both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
+    await t.effort('Medium'); // put the effort back
   });
 
   await section('Saved games', async () => {

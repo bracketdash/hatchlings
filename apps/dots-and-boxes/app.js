@@ -1,7 +1,5 @@
 const D = window.DotsBoxes;
 const STORAGE_KEY = "dotsandboxeshelper";
-const MOVES_AHEAD = 6; // a fair look-ahead that stays quick on a phone
-const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 const SIZE = 2 * D.W + 1; // the board's grid: 7 × 7 dots, lines and boxes
 const COLOR_CLASS = { r: "hl-dot--red", b: "hl-dot--blue" };
 
@@ -218,8 +216,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
   players: { 1: "Red", 2: "Blue" }, // so the control bar offers to play against MinnieMax, or watch it play itself
-  movesAhead: MOVES_AHEAD,
-  timeLimit: TIME_LIMIT,
   initialState: D.initialState(),
   getMoves: ({ state }) => D.getMoves(state),
   getNextState: ({ state, player, move }) => D.getNextState(state, player, move),

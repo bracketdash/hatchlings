@@ -3,8 +3,6 @@ const STORAGE_KEY = "tictactoehelper";
 const SHOW_ALL_KEY = "tictactoehelper-show-all";
 const NAMES = { x: "X", o: "O" };
 const NEXT_CELL = { ".": "x", x: "o", o: "." };
-const DEPTH = { 3: 9, 4: 6 }; // 3 × 3 to the end of the game; 4 × 4 as far as stays quick
-const TIME_LIMIT = 3000; // however far ahead it's asked to look, a suggestion within 3 seconds
 const COUNT = { 3: "three", 4: "four" };
 
 const boardEl = document.getElementById("board");
@@ -39,14 +37,13 @@ const shown = (minnie) => {
 };
 
 /**
- * New Game starts the size and rule being played, and each size has its own depth.
+ * New Game starts the size and rule being played.
  * Kept in step with the board shown, so undoing back into another size works too.
  */
 function matchVariant(minnie) {
   const { state } = current(minnie);
   const start = minnie.initialState;
   if (start.size === state.size && start.misere === state.misere) return;
-  if (start.size !== state.size) minnie.movesAhead = DEPTH[state.size];
   minnie.initialState = T.initialState(state.size, state.misere);
 }
 
@@ -174,8 +171,8 @@ function think(minnie) {
   minnie.getScoredMoves(state, player).then((scored) => {
     if (!scored || editing || minnie.aiPlayer) return; // the board changed while it was waiting to think
     scores = scored;
-    // How far it really looked: less than asked when every line ends sooner, or time ran out.
-    searchedTo = scored.length ? scored[0].depth : minnie.movesAhead;
+    // How far it looked: as far as the effort's time allowed, or to the end of every line.
+    searchedTo = scored.length ? scored[0].depth : 0;
     render(minnie);
   });
 }
@@ -240,8 +237,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
   players: { 1: "X", 2: "O" }, // so the control bar offers to play one side against MinnieMax
-  movesAhead: DEPTH[3],
-  timeLimit: TIME_LIMIT,
   initialState: T.initialState(3),
   getMoves: ({ state }) => T.getMoves(T.normalize(state)),
   getNextState: ({ state, player, move }) => T.getNextState(state, player, move),

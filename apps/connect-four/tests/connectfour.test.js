@@ -27,7 +27,8 @@ const rules = {
   getStateKey: ({ state, player }) => state.b + player,
 };
 function search(state, player, movesAhead, extra = {}) {
-  return new MinnieMax({ ...rules, movesAhead, ...extra }).getScoredMoves(state, player);
+  // Exactly movesAhead moves ahead, with no time limit, unless extra gives the effort a time.
+  return new MinnieMax({ ...rules, maxMovesAhead: movesAhead, efforts: { medium: Infinity }, ...extra }).getScoredMoves(state, player);
 }
 const empties = (b) => b.split(".").length - 1;
 
@@ -140,7 +141,7 @@ const exact = (score) => (score >= C.WIN ? "win" : score <= -C.WIN ? "lose" : "d
 
   /* ---------- the app's settings ---------- */
   const started = Date.now();
-  const opening = await search(C.initialState(), 1, 8, { timeLimit: 3000 });
+  const opening = await search(C.initialState(), 1, 8, { efforts: { medium: 3000 } });
   check("8 moves ahead from the start is quick", opening.length === 7 && opening[0].depth === 8 && Date.now() - started < 3000, Date.now() - started);
   check("and opens near the middle, not on an edge", [2, 3, 4].includes(opening[0].move), opening[0].move);
 

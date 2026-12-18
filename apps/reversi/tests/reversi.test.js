@@ -23,7 +23,8 @@ const rules = {
   getStateKey: ({ state, player }) => state.b + player,
 };
 function search(state, player, movesAhead, extra = {}) {
-  return new MinnieMax({ ...rules, movesAhead, ...extra }).getScoredMoves(state, player);
+  // Exactly movesAhead moves ahead, with no time limit, unless extra gives the effort a time.
+  return new MinnieMax({ ...rules, maxMovesAhead: movesAhead, efforts: { medium: Infinity }, ...extra }).getScoredMoves(state, player);
 }
 
 /* ---------- the rules again, written the slow, plain way, to check the real ones against ---------- */
@@ -184,7 +185,7 @@ function randomPositions(count, seed, minPlies, maxPlies) {
   let slowest = 0;
   for (const { state, player } of [{ state: start, player: 1 }, ...randomPositions(5, 55, 14, 40)]) {
     const started = Date.now();
-    const scored = await search(state, player, 6, { timeLimit: 3000 });
+    const scored = await search(state, player, 6, { efforts: { medium: 3000 } });
     if (scored[0].depth === 6) slowest = Math.max(slowest, Date.now() - started);
     else slowest = Infinity;
   }

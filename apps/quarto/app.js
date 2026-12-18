@@ -90,8 +90,6 @@ new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "quartohelper",
   players: { 1: "Player 1", 2: "Player 2" }, // so the control bar offers to play one side against MinnieMax
-  movesAhead: 4,
-  timeLimit: 3000, // however far ahead it's asked to look, a suggestion within 3 seconds
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   initialState: {
     board: [

@@ -2,7 +2,7 @@
 
 /* End-to-end tests: drive the real page in an iframe. The saved game is put back afterwards. */
 const KEY = "quixohelper";
-HLSmoke.run({ key: [KEY, KEY + "-ai", KEY + "-speed"], fresh: ["../index.html", "../app.js", "../quixo.js", "../../../logic/minnie-max.js", "../../../design/hatchlings.css", "../styles.css"], note: "The rules engine has its own suite: node tests/quixo.test.js." }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + "-ai", KEY + "-effort"], fresh: ["../index.html", "../app.js", "../quixo.js", "../../../logic/minnie-max.js", "../../../design/hatchlings.css", "../styles.css"], note: "The rules engine has its own suite: node tests/quixo.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   const frame = t.frame;
   let win, doc;
@@ -157,10 +157,9 @@ HLSmoke.run({ key: [KEY, KEY + "-ai", KEY + "-speed"], fresh: ["../index.html", 
     eq("O becomes blank", cube(2, 2).classList.contains("x") || cube(2, 2).classList.contains("o"), false);
     click(cube(1, 1)); click(cube(3, 3)); click(cube(3, 3));
     eq("the game isn't changed until Done", state().state.b, Q().EMPTY);
-    click(shadow(".up"));
-    await tick(50);
-    check("changing think-ahead keeps the edit", win.QuixoApp.editing && cube(1, 1).classList.contains("x"));
-    click(shadow(".down"));
+    await t.effort("High");
+    check("changing the effort keeps the edit", win.QuixoApp.editing && cube(1, 1).classList.contains("x"));
+    await t.effort("Medium");
     click($("#switch-turn"));
     eq("turn can be switched while editing", status(), "O to move");
     click($("#edit"));
@@ -226,20 +225,16 @@ HLSmoke.run({ key: [KEY, KEY + "-ai", KEY + "-speed"], fresh: ["../index.html", 
     eq("a saved winner that doesn't match the board is corrected", status(), "X wins with five in a row!");
   });
 
-  await section("A search that takes too long", async () => {
+  await section("Effort", async () => {
     await load([{ state: S(B("x.o..", ".x...", "..o..", "o..x.", ".....")), player: 1 }]);
-    const { minnie } = win.QuixoApp;
-    eq("a time limit is set", minnie.timeLimit, 3000);
-    minnie.timeLimit = 30;
-    click(shadow(".up")); click(shadow(".up")); click(shadow(".up")); // 7 moves ahead: far more than 30 ms
+    eq("Medium to start", await t.effort(), "Medium");
+    await t.effort("Low");
     await settle();
-    check("says how far it looked instead", /wasn't time to look 7 moves ahead/.test($("#hint").textContent), $("#hint").textContent);
-    check("which is legal", Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
-    check("thinking orb stops", !shadow(".thinking-orb").classList.contains("active"));
-    minnie.timeLimit = 3000;
-    click(shadow(".down")); click(shadow(".down")); click(shadow(".down"));
+    check("Low: a suggestion, and a legal one", !!win.QuixoApp.suggestion && Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
+    check("the thinking orb stops", !shadow(".thinking-orb").classList.contains("active"));
+    eq("with no note", win.QuixoApp.note, "");
+    await t.effort("Medium");
     await settle();
-    check("back to normal at 4 moves", !win.QuixoApp.note && !!win.QuixoApp.suggestion);
   });
 
   await section("A search that fails", async () => {
@@ -286,21 +281,13 @@ HLSmoke.run({ key: [KEY, KEY + "-ai", KEY + "-speed"], fresh: ["../index.html", 
     check("the helper never suggests that", Q().getNextState(state().state, 1, sug).state.w !== "o");
   });
 
-  await section("Thinking ahead", async () => {
+  await section("Thinking harder", async () => {
     await load(null);
-    const val = () => shadow(".value").textContent;
-    eq("starts at 4", val(), "4");
-    click(shadow(".up"));
+    await t.effort("High");
     await settle();
-    eq("up", val(), "5");
-    check("still suggests a legal move", Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
-    click(shadow(".down"));
-    click(shadow(".down"));
-    click(shadow(".down"));
-    click(shadow(".down"));
-    await settle();
-    eq("never below 1", val(), "1");
-    click(shadow(".up")); click(shadow(".up"));
+    eq("High is chosen", await t.effort(), "High");
+    check("and it still suggests a legal move", Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
+    await t.effort("Medium");
     await settle();
   });
 
@@ -345,22 +332,22 @@ HLSmoke.run({ key: [KEY, KEY + "-ai", KEY + "-speed"], fresh: ["../index.html", 
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    check('the Speed row waits until MinnieMax plays', bar('.speed').hidden);
+    eq('the Effort row is there all along, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
     await t.playAs('Neither');
-    eq('Neither: MinnieMax plays both sides, and the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
-    await t.speed('Fast');
+    eq('Neither: MinnieMax plays both sides, still at Medium', await t.effort(), 'Medium');
+    const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
+    await t.effort('Low');
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('#edit').disabled && !$$('.cube.takeable').length, { max: 5000 }));
     const moved = () => steps().length - 1;
     check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
-    const first = performance.now();
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
-    check('taking at least about half a second over a move at Fast', performance.now() - first >= 400, Math.round(performance.now() - first));
+    check('taking at least about half a second over each move at Low', performance.now() - chosen >= 800, Math.round(performance.now() - chosen));
     await load(undefined);
-    eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
+    eq('Neither and Low are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.effort()], ['Neither', 'Low']);
     await t.playAs('Both');
-    check('Both: MinnieMax stops playing, and the Speed row goes', bar('.speed').hidden && !bar('.undo').disabled === steps().length > 1);
-    await t.speed('Normal').catch(() => {}); // hidden, but still there: put the speed back
+    check('Both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
+    await t.effort('Medium'); // put the effort back
   });
 
   await section("Saved games", async () => {

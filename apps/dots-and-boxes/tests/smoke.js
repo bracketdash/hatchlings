@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Lines are numbered as in dotsboxes.js: the 12
    across first (4 rows of 3, from the top), then the 12 down (3 rows of 4). */
 const KEY = 'dotsandboxeshelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have their own suite: node tests/dotsboxes.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/dotsboxes.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -47,8 +47,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     eq('no boxes yet', tally(), 'Red 0 · Blue 0');
     check('a line is highlighted', suggested() >= 0);
     check('and named as the best move', line(suggested()).getAttribute('aria-label').endsWith('best move'));
-    eq('the hint says how far it looked', hint(), 'Best move, looking 6 moves ahead: the highlighted line.');
-    eq('6 moves ahead', shadow('.value').textContent, '6');
+    check('the hint says how far it looked', /^Best move, looking \d+ moves ahead: the highlighted line\.$/.test(hint()), hint());
+    eq('Medium effort to start', await t.effort(), 'Medium');
     eq('the turn button offers blue', $('#switch-turn').textContent, 'Blue\'s turn instead');
     check('Clear only shows while editing', $('#clear').hidden);
     t.buttons('every line is a button with a name', lines());
@@ -62,7 +62,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     eq('a drawn line can\'t be drawn again', [drawn().split('1').length - 1, status()], [1, 'Blue to move']);
     await draw(12, 3);
     eq('three sides of the top-left box: blue to move, and the fourth side suggested', [status(), suggested()], ['Blue to move', 13]);
-    eq('the hint says it earns another turn', hint(), 'Best move, looking 6 moves ahead: the highlighted line. It finishes a box, so Blue goes again.');
+    check('the hint says it earns another turn', /^Best move, looking \d+ moves ahead: the highlighted line\. It finishes a box, so Blue goes again\.$/.test(hint()), hint());
     await draw(13);
     eq('blue takes the box', [owners()[0], tally(), !!box(0).querySelector('.hl-dot--blue')], ['b', 'Red 0 · Blue 1', true]);
     eq('and goes again', status(), 'Blue to move');
@@ -151,14 +151,13 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
     await t.playAs('Both');
-    check('the Speed row is hidden while MinnieMax only advises', bar('.speed').hidden);
     await t.playAs('Neither');
-    eq('Neither: the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
-    await t.speed('Fast');
+    eq('Neither: the Effort row is still there, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
+    await t.effort('Low');
     check('Undo Move waits, and so do the lines', bar('.undo').disabled && await until(() => lines().every((el) => el.disabled), { max: 5000 }));
     check('MinnieMax plays both sides by itself', await until(() => new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
     await t.playAs('Both');
-    await t.speed('Normal');
+    await t.effort('Medium');
     await load(null);
     check('Both brings the advice back', suggested() >= 0 && /highlighted line/.test(hint()), hint());
   });
