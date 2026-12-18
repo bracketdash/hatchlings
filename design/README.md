@@ -453,7 +453,7 @@ background: var(--hl-surface-3, #eceff3); /* the "You play" choice, drawn like .
 
 Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All of them load the one copy in `logic/minnie-max.js` ([MinnieMax 4.1](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
 
-Playing against MinnieMax, the app shows no suggestion; on MinnieMax's turn the board is disabled and the hint (`.hl-hint`) says it's choosing. Apps without a hint line (Boop, Mancala, Squadro) add an `ai-turn` class to their container instead, and the orb shows it's thinking.
+Playing against MinnieMax, the app shows no suggestion; on MinnieMax's turn the board is disabled and the hint (`.hl-hint`) says it's choosing. Each also says whose turn it is above the board (`.hl-turn`, with the player's `.hl-dot`), and who won once it's over (`.is-over`).
 
 ### Tiwanaku and other "picture of the game" boards
 

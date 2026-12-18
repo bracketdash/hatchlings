@@ -44,6 +44,41 @@ function validStep({ state: s }) {
   return flat.replace(/[^v^]/g, "").length === 5 && flat.replace(/[^<>]/g, "").length === 5;
 }
 
+const NAMES = { 1: "Lime", 2: "Orange" };
+const DOTS = { 1: "hl-dot--lime", 2: "hl-dot--orange" };
+// getStateScore adds 1000 for a win, and nothing else comes near 500, so a score past it is a win MinnieMax can force.
+const WIN = 500;
+let scores = null; // MinnieMax's scored moves for the board shown, once they're in
+
+/** Who won: the first to bring four pieces home. */
+function winnerOf(state) {
+  const home = (piece, at) => state.flat().filter((cell, i) => cell === piece && at(Math.floor(i / 7), i % 7)).length;
+  return home("<", (r, c) => c === 0) >= 4 ? 1 : 2;
+}
+
+/** Whose turn it is (or who won), and the hint under the board. */
+function drawText(minnie) {
+  const { state, player } = minnie.getState();
+  const over = minnie.isGameOver({ state });
+  const status = document.querySelector("#status");
+  status.classList.toggle("is-over", over);
+  if (over) status.textContent = `${NAMES[winnerOf(state)]} wins!`;
+  else status.innerHTML = `<span class="hl-dot ${DOTS[player]}"></span>${NAMES[player]} to move`;
+  document.querySelector("#hint").textContent = hintText(minnie, player, over);
+}
+
+function hintText(minnie, player, over) {
+  if (over) return "Undo a move or start a new game below.";
+  if (minnie.isAiTurn()) return `MinnieMax is choosing ${NAMES[player]}'s move…`;
+  if (minnie.aiPlayer) return "Your move: tap one of your pieces to move it.";
+  if (!scores) return "Thinking…";
+  if (!scores.length) return "";
+  const { score, depth } = scores[0];
+  if (score >= WIN) return `${NAMES[player]} can force a win: move the highlighted piece.`;
+  if (score <= -WIN) return `${NAMES[3 - player]} can force a win from here. The highlighted piece holds out longest.`;
+  return `Best move, looking ${depth} moves ahead: the highlighted piece.`;
+}
+
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "squadrohelper",
@@ -250,10 +285,17 @@ new MinnieMax({
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
     document.querySelector(".container").classList.toggle("ai-turn", minnie.isAiTurn());
+    scores = null;
+    drawText(minnie);
     if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
-      if (!scoredMoves || !scoredMoves.length) {
+      if (!scoredMoves) {
+        return;
+      }
+      scores = scoredMoves;
+      drawText(minnie);
+      if (!scoredMoves.length) {
         return;
       }
       const { ri, ci } = scoredMoves[0].move;

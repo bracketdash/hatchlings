@@ -2,7 +2,7 @@
 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/mancala-helper/
 2. Play the game as normal.
-3. See the best next move highlighted. When a side runs out, the rest of the stones go to their stores and it says who won.
+3. See the best next move highlighted, and whether it gives you another turn or captures stones. The line above the board says whose turn it is. When a side runs out, the rest of the stones go to their stores and it says who won.
 4. Optionally adjust how long the AI thinks and undo moves.
 5. Or play against MinnieMax: under "You play", choose Bottom or Top, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply.
 

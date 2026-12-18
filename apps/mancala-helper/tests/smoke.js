@@ -23,7 +23,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
   const turn = () => ($('.container').classList.contains('one') ? 1 : $('.container').classList.contains('two') ? 2 : 0);
   const ringed = () => $$('.row .cell').map((c, i) => (c.classList.contains('suggested') ? i : -1)).filter((i) => i >= 0);
   const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
-  const result = () => $('.result');
+  const result = () => $('#status');
+  const over = () => result().classList.contains('is-over');
+  const hint = () => $('#hint').textContent;
   const total = () => counts(0).concat(counts(1), stores()).reduce((a, b) => a + b, 0);
   async function sow(row, col) {
     await t.click(pits(row)[col]);
@@ -41,7 +43,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     eq('player one (bottom) moves first', turn(), 1);
     check('one pit is ringed, on player one\'s side', ringed().length === 1 && ringed()[0] >= 6, ringed().join());
     eq('looking 10 moves ahead', shadow('.value').textContent, '10');
-    check('no result while the game is on', result().hidden);
+    eq('it says whose turn it is', [result().textContent, over()], ['Bottom player to move', false]);
+    check('and what the highlighted pit is', hint().startsWith('Best move, looking 10 moves ahead: the highlighted pit.'), hint());
     t.fitsPhone();
   });
 
@@ -54,12 +57,20 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     eq('so player one goes again', turn(), 1);
     await sow(1, 5);
     eq('stones carry on round to the other side', [counts(0), counts(1), stores()], [[4, 4, 5, 5, 5, 5], [4, 4, 0, 5, 5, 0], [0, 2]]);
-    eq('then it\'s player two\'s turn', turn(), 2);
+    eq('then it\'s player two\'s turn', [turn(), result().textContent], [2, 'Top player to move']);
     check('with a pit ringed on their side', ringed().length === 1 && ringed()[0] < 6, ringed().join());
     eq('no stones are lost', total(), 48);
     await sow(1, 0);
     eq('player one\'s pits wait their turn', counts(1)[0], 4);
     check('an empty pit is marked and does nothing', pits(1)[2].classList.contains('empty') && (await t.click(pits(1)[2]), counts(1)[2] === 0));
+  });
+
+  await section('What the best move does', async () => {
+    await load(saved([1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 2, 0], [20, 20]));
+    // So near the end, MinnieMax sees every game through in fewer moves than asked.
+    check('a move that ends in the store: the hint says you go again', /^Best move, looking \d+ moves ahead: the highlighted pit\. It ends in your store, so you go again\.$/.test(hint()), hint());
+    await load(saved([1, 6, 1, 6, 1, 1], [1, 0, 1, 0, 0, 0], [10, 20])); // either move captures six
+    check('a capture: the hint says so', [6, 8].includes(ringed()[0]) && /^Best move, looking \d+ moves ahead: the highlighted pit\. It lands in an empty pit of yours and takes the stones across\.$/.test(hint()), hint());
   });
 
   await section('Capturing and the end', async () => {
@@ -72,10 +83,11 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     check('when a side runs out, the rest go to their stores', counts(0).every((n) => n === 0) && counts(1).every((n) => n === 0) && total() === 48, `${stores()}`);
     check('and nothing more can be played or ringed', ringed().length === 0);
     const [top, bottom] = stores();
-    check('the game says who won, and by how much', !result().hidden && result().textContent === `Bottom player wins, ${bottom} to ${top}.`, result().textContent);
+    check('the game says who won, and by how much', over() && result().textContent === `Bottom player wins, ${bottom} to ${top}.`, result().textContent);
+    eq('and the hint what to do next', hint(), 'Undo a move or start a new game below.');
     await t.click(shadow('.undo'));
     await settle();
-    check('Undo takes the game back, and the result away', result().hidden && ringed().length === 1);
+    check('Undo takes the game back, and the result away', !over() && result().textContent === 'Bottom player to move' && ringed().length === 1);
     await load(saved([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [30, 18], 2));
     eq('the top player can win too', result().textContent, 'Top player wins, 30 to 18.');
     await load(saved([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [24, 24]));
@@ -110,9 +122,11 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     eq('the control bar asks who you play', choices.map((b) => b.textContent), ['Both', 'Bottom', 'Top']);
     await t.playAs('Bottom');
     check('playing it, no pit is ringed', !ringed().length);
+    eq('the hint says how to move instead', hint(), 'Your move: tap one of your pits to sow its stones.');
     await t.click(pits(1)[0]);
     eq('your move sows as usual, and it\'s the top\'s turn', [counts(1), turn()], [[0, 5, 5, 5, 5, 4], 2]);
     check('on its turn the pits are MinnieMax\'s', $('.container').classList.contains('ai-turn'));
+    eq('and the hint says it\'s choosing', hint(), 'MinnieMax is choosing the top player\'s move…');
     await t.click(pits(0)[0]);
     eq('so tapping one of its pits does nothing', counts(0), [4, 4, 4, 4, 4, 4]);
     check('MinnieMax sows for the top by itself, extra turns and all', await until(() => turn() === 1 && !t.thinking() && counts(0).join() !== '4,4,4,4,4,4', { max: 20000 }), counts(0));

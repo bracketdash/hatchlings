@@ -25,6 +25,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
   const pieces = (p) => [hand(p).filter((e) => e.classList.contains('little')).length, hand(p).filter((e) => e.classList.contains('big')).length];
   const suggestedHand = () => [0, 1].filter((p) => hand(p).some((e) => e.classList.contains('suggested')));
   const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+  const status = () => $('#status').textContent;
+  const hint = () => $('#hint').textContent;
   const E = '......'.replace(/\./g, 'e');
   const rows = (...set) => { const b = Array(6).fill(E); for (const [r, s] of set) b[r] = s; return b; };
   async function place(p, kind, r, c, wait = true) {
@@ -43,6 +45,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     eq('each player has 8 kittens and no cats', [pieces(0), pieces(1)], [[8, 0], [8, 0]]);
     check('a square and a piece are suggested for player one', $$('.board .suggested').length === 1 && suggestedHand().join() === '0');
     eq('looking 4 moves ahead', shadow('.value').textContent, '4');
+    eq('it says whose turn it is, with their color', [status(), !!$('#status .hl-dot--lime')], ['Lime to move', true]);
+    eq('and the hint says what the rings mean', hint(), 'Best move, looking 4 moves ahead: the ringed piece on the ringed square.');
     t.fitsPhone();
   });
 
@@ -53,11 +57,13 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     check('player two\'s pieces can\'t be picked on player one\'s turn', !hand(1)[0].classList.contains('selected') && !$('.container').classList.contains('piece-selected'));
     await t.click(hand(0)[0]);
     check('picking a kitten marks it', hand(0)[0].classList.contains('selected') && $('.container').classList.contains('piece-selected'));
+    eq('and the hint says where it goes', hint(), 'Now tap an empty square to put it there.');
     await t.click(cell(2, 2));
     await settle();
     eq('then a tap on the bed puts it there', board(), rows([2, 'eeoeee']));
     eq('one fewer in the hand', pieces(0), [7, 0]);
     check('now player two\'s move is suggested', suggestedHand().join() === '1');
+    eq('and it\'s orange\'s turn', [status(), !!$('#status .hl-dot--orange')], ['Orange to move', true]);
     await t.click(hand(0)[0]);
     check('and player one\'s pieces wait', !$('.container').classList.contains('piece-selected'));
     await place(1, 'little', 2, 3);
@@ -85,10 +91,15 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
 
   await section('Winning', async () => {
     await load(saved(rows([3, 'OOeeee']), [0, 1, 8, 0]));
+    eq('a win in one: the hint says so', hint(), 'Lime can force a win: the ringed piece on the ringed square.');
+    await load(saved(rows([1, 'OOeeee'], [4, 'OOeeee']), [0, 1, 8, 0], 2)); // two lines to finish: orange can only block one
+    eq('and when the other player has one, which move holds out longest', hint(), 'Lime can force a win from here. The ringed move holds out longest.');
+    await load(saved(rows([3, 'OOeeee']), [0, 1, 8, 0]));
     await place(0, 'big', 3, 2, false); // a won game has no suggestion to wait for
     await tick(300);
     eq('three cats in a row', board(), rows([3, 'OOOeee']));
     check('ends the game: nothing is suggested', $$('.board .suggested').length === 0);
+    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move or start a new game below.']);
     await t.click(hand(1)[0]);
     await t.click(cell(0, 0));
     eq('and nothing more can be played', board()[0], E);
@@ -129,9 +140,11 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     eq('Both at first: MinnieMax only suggests', choices.map((b) => b.getAttribute('aria-pressed')), ['true', 'false', 'false']);
     await t.playAs('Lime');
     check('playing it, no suggestions show', !$$('.suggested').length);
+    eq('the hint says how to move instead', hint(), 'Your move: tap a kitten or cat from your pile, then a square.');
     await place(0, 'little', 2, 2, false);
     await t.click(hand(1).find((e) => e.classList.contains('little')));
     check('on its turn, its pieces can\'t be picked up', !$$('.selected').length && $('.container').classList.contains('ai-turn'));
+    eq('and the hint says it\'s choosing', hint(), 'MinnieMax is choosing Orange\'s move…');
     check('MinnieMax moves for orange by itself', await until(() => pieces(1)[0] === 7 && !t.thinking(), { max: 15000 }), pieces(1));
     check('then it\'s your turn again, still with no suggestions', !$('.container').classList.contains('ai-turn') && !$$('.suggested').length);
     await t.click(shadow('.undo'));

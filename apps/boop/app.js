@@ -41,7 +41,43 @@ function findTriplets(board, pieces) {
 }
 
 const PIECE_NAMES = { e: "Empty", o: "Lime kitten", O: "Lime cat", t: "Orange kitten", T: "Orange cat" };
+const NAMES = { 1: "Lime", 2: "Orange" };
+const DOTS = { 1: "hl-dot--lime", 2: "hl-dot--orange" };
+const WIN = 10000; // getStateScore adds this for a win, so a score past it is a win MinnieMax can force
 let selectedPiece = false; // the piece picked up from the pile, waiting for a square
+let scores = null; // MinnieMax's scored moves for the board shown, once they're in
+
+/** Who won: three cats in a row, or all eight cats on the bed. A boop that makes both wins for the mover. */
+function winnerOf(board, player) {
+  const has = (cat) => board.flat().filter((c) => c === cat).length === 8 || findTriplets(board, [cat]).length > 0;
+  const lime = has("O");
+  const orange = has("T");
+  return lime && orange ? 3 - player : lime ? 1 : 2;
+}
+
+/** Whose turn it is (or who won), and the hint under the bed. */
+function drawText(minnie) {
+  const { state, player } = minnie.getState();
+  const over = minnie.isGameOver({ state });
+  const status = document.querySelector("#status");
+  status.classList.toggle("is-over", over);
+  if (over) status.textContent = `${NAMES[winnerOf(state.board, player)]} wins!`;
+  else status.innerHTML = `<span class="hl-dot ${DOTS[player]}"></span>${NAMES[player]} to move`;
+  document.querySelector("#hint").textContent = hintText(minnie, player, over);
+}
+
+function hintText(minnie, player, over) {
+  if (over) return "Undo a move or start a new game below.";
+  if (minnie.isAiTurn()) return `MinnieMax is choosing ${NAMES[player]}'s move…`;
+  if (selectedPiece) return "Now tap an empty square to put it there.";
+  if (minnie.aiPlayer) return "Your move: tap a kitten or cat from your pile, then a square.";
+  if (!scores) return "Thinking…";
+  if (!scores.length) return "";
+  const { score, depth } = scores[0];
+  if (score >= WIN) return `${NAMES[player]} can force a win: the ringed piece on the ringed square.`;
+  if (score <= -WIN) return `${NAMES[3 - player]} can force a win from here. The ringed move holds out longest.`;
+  return `Best move, looking ${depth} moves ahead: the ringed piece on the ringed square.`;
+}
 
 /** A saved step that makes sense: a 6 × 6 board of known pieces, and four piece counts. */
 const validStep = ({ state }) =>
@@ -276,10 +312,17 @@ new MinnieMax({
       );
     });
     document.querySelector(".container").classList.toggle("ai-turn", minnie.isAiTurn());
+    scores = null;
+    drawText(minnie);
     if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
-      if (!scoredMoves || !scoredMoves.length) {
+      if (!scoredMoves) {
+        return;
+      }
+      scores = scoredMoves;
+      drawText(minnie);
+      if (!scoredMoves.length) {
         return;
       }
       const [ri, ci, piece] = scoredMoves[0].move;
@@ -337,6 +380,7 @@ new MinnieMax({
             selectedPiece = playerIndex ? "T" : "O";
           }
           target.classList.add("selected");
+          drawText(minnie);
         });
       });
     });

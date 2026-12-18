@@ -5,6 +5,13 @@
   user-select: none;
 }
 
+/* What to do next, or the best move: two lines kept free so the page doesn't jump. */
+.hint {
+  margin: var(--hl-space-3) 6px 0;
+  min-height: 2.8em;
+  text-align: center;
+}
+
 /* The board: a wooden tray. Squares are 46px with 3px between. */
 .board {
   background: var(--hl-wood-edge);

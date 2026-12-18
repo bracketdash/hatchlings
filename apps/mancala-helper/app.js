@@ -6,6 +6,64 @@ const validStep = ({ state }) =>
   Array.isArray(state.smolPockets) && state.smolPockets.length === 2 &&
   state.smolPockets.every((row) => Array.isArray(row) && row.length === 6 && row.every(count));
 
+const NAMES = { 1: "Bottom", 2: "Top" };
+let scores = null; // MinnieMax's scored moves for the board shown, once they're in
+
+/* The way the stones go round: the top pits right to left, the top player's store,
+   the bottom pits left to right, the bottom player's store. Each player skips the other's store. */
+const RING = [
+  [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [0, 0], ["big", 0],
+  [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], ["big", 1],
+];
+
+/** Where the last stone from this pit lands, for the player whose row is myRow. */
+function landing(state, [row, col], myRow) {
+  const start = RING.findIndex(([r, c]) => r === row && c === col);
+  const path = [...RING.slice(start + 1), ...RING.slice(0, start + 1)].filter(([r, c]) => r !== "big" || c === myRow);
+  return path[(state.smolPockets[row][col] - 1) % path.length];
+}
+
+/** What else the best move does: another turn, or a capture. */
+function moveNote(minnie, state, player, move) {
+  const next = minnie.getNextState({ state, player, move });
+  if (minnie.isGameOver({ state: next.state })) return "";
+  if (next.player === player) return " It ends in your store, so you go again.";
+  const myRow = player === 1 ? 1 : 0;
+  const [r, c] = landing(state, move, myRow);
+  // A stone landing on your side always stays there, unless it captured the pit across.
+  if (r === myRow && next.state.smolPockets[r][c] === 0) return " It lands in an empty pit of yours and takes the stones across.";
+  return "";
+}
+
+/** Whose turn it is (or who won), and the hint under the board. */
+function drawText(minnie) {
+  const { state, player } = minnie.getState();
+  const over = minnie.isGameOver({ state });
+  const status = document.querySelector("#status");
+  status.classList.toggle("is-over", over);
+  if (over) {
+    // The end: every stone is in a store, so say who won.
+    const [top, bottom] = state.bigPockets;
+    status.textContent =
+      bottom === top ? `It's a draw, ${bottom} each.`
+        : bottom > top ? `Bottom player wins, ${bottom} to ${top}.`
+          : `Top player wins, ${top} to ${bottom}.`;
+  } else {
+    status.textContent = `${NAMES[player]} player to move`;
+  }
+  document.querySelector("#hint").textContent = hintText(minnie, state, player, over);
+}
+
+function hintText(minnie, state, player, over) {
+  if (over) return "Undo a move or start a new game below.";
+  if (minnie.isAiTurn()) return `MinnieMax is choosing the ${NAMES[player].toLowerCase()} player's move…`;
+  if (minnie.aiPlayer) return "Your move: tap one of your pits to sow its stones.";
+  if (!scores) return "Thinking…";
+  if (!scores.length) return "";
+  const { move, depth } = scores[0];
+  return `Best move, looking ${depth} moves ahead: the highlighted pit.` + moveNote(minnie, state, player, move);
+}
+
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "mancalahelper",
@@ -43,26 +101,10 @@ new MinnieMax({
       return state;
     }
     smolPockets[row][col] = 0;
-    const ring = [
-      [0, 5],
-      [0, 4],
-      [0, 3],
-      [0, 2],
-      [0, 1],
-      [0, 0],
-      ["big", 0],
-      [1, 0],
-      [1, 1],
-      [1, 2],
-      [1, 3],
-      [1, 4],
-      [1, 5],
-      ["big", 1],
-    ];
-    const startIdx = ring.findIndex(([r, c]) => r === row && c === col);
+    const startIdx = RING.findIndex(([r, c]) => r === row && c === col);
     const rotatedRing = [
-      ...ring.slice(startIdx + 1),
-      ...ring.slice(0, startIdx + 1),
+      ...RING.slice(startIdx + 1),
+      ...RING.slice(0, startIdx + 1),
     ];
     let i = 0;
     while (stones > 0) {
@@ -134,21 +176,18 @@ new MinnieMax({
     document
       .querySelectorAll(".suggested")
       .forEach((el) => el.classList.remove("suggested"));
-    // The end: every stone is in a store, so say who won.
-    const result = document.querySelector(".result");
-    result.hidden = !minnie.isGameOver({ state });
-    if (!result.hidden) {
-      const [top, bottom] = state.bigPockets;
-      result.textContent =
-        bottom === top ? `It's a draw, ${bottom} each.`
-          : bottom > top ? `Bottom player wins, ${bottom} to ${top}.`
-            : `Top player wins, ${top} to ${bottom}.`;
-    }
     containerClassList.toggle("ai-turn", minnie.isAiTurn());
+    scores = null;
+    drawText(minnie);
     if (minnie.aiPlayer) return; // playing against MinnieMax: no suggestions, it plays its own moves
     minnie.getScoredMoves().then((scoredMoves) => {
       // null: the board changed while it was waiting to think. []: the game is over.
-      if (!scoredMoves || !scoredMoves.length) {
+      if (!scoredMoves) {
+        return;
+      }
+      scores = scoredMoves;
+      drawText(minnie);
+      if (!scoredMoves.length) {
         return;
       }
       const [ri, ci] = scoredMoves[0].move;

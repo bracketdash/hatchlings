@@ -25,6 +25,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
   }).join(''));
   const ringed = () => $$('.board .row').flatMap((row, r) => [...row.children].map((el, c) => (el.classList.contains('suggested') ? `${r},${c}` : null))).filter(Boolean);
   const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+  const status = () => $('#status').textContent;
+  const hint = () => $('#hint').textContent;
   async function move(r, c) { await t.click(square(r, c)); await settle(); }
   const START = ['.vvvvv.', '>......', '>......', '>......', '>......', '>......', '.......'];
   const saved = (rows, player = 1) => [{ state: rows.map((r) => [...r]), player }];
@@ -36,6 +38,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
   await section('A new game', async () => {
     eq('five lime pieces on the left, five orange along the top', board(), START);
     check('one of player one\'s pieces is ringed', ringed().length === 1 && /^[1-5],0$/.test(ringed()[0]), ringed().join());
+    eq('it says whose turn it is, with their color', [status(), !!$('#status .hl-dot--lime')], ['Lime to move', true]);
+    check('and the hint says what the highlight means', /^Best move, looking \d+ moves ahead: the highlighted piece\.$/.test(hint()), hint());
     t.fitsPhone();
   });
 
@@ -45,6 +49,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     await move(2, 0);
     eq('a piece moves as far as its dots say', board()[2], '.>.....');
     check('then an orange piece is ringed', ringed().length === 1 && /^0,[1-5]$/.test(ringed()[0]), ringed().join());
+    eq('and it\'s orange\'s turn', [status(), !!$('#status .hl-dot--orange')], ['Orange to move', true]);
     await move(0, 1);
     eq('orange moves down', board().slice(0, 2), ['..vvvv.', '>v.....']);
     await move(1, 0);
@@ -56,10 +61,12 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
   await section('Winning', async () => {
     await load(saved([' vvvvv ', '<+++++-', '<+++++-', '<+++++-', '-<++++-', '>+++++-', ' ||||| ']));
     eq('three pieces home, the fourth one step away: it\'s ringed', ringed(), ['4,1']);
+    eq('and the hint says it wins', hint(), 'Lime can force a win: move the highlighted piece.');
     await t.click(square(4, 1));
     await tick(300);
     eq('four pieces home', board().slice(1, 5), ['<......', '<......', '<......', '<......']);
     check('wins: nothing is ringed', ringed().length === 0);
+    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move or start a new game below.']);
     await t.click(square(0, 1));
     eq('and nothing more can be played', board()[0], '.vvvvv.');
   });
@@ -90,8 +97,10 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Lime', 'Orange']);
     await t.playAs('Lime');
     check('playing it, nothing is ringed', !ringed().length);
+    eq('the hint says how to move instead', hint(), 'Your move: tap one of your pieces to move it.');
     await t.click(square(1, 0));
     check('your piece moves, and it\'s MinnieMax\'s turn', board()[1] !== START[1] && aiTurn(), board());
+    eq('and the hint says it\'s choosing', hint(), 'MinnieMax is choosing Orange\'s move…');
     const before = board().join();
     await t.click(square(0, 1));
     eq('so its pieces don\'t move for you', board().join(), before);

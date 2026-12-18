@@ -2,7 +2,7 @@
 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/squadro/
 2. Play the game as normal.
-3. See the best next move highlighted.
+3. See the best next move: the piece to move is highlighted, and the hint under the board says when a player can force a win. The line above the board says whose turn it is, and who won.
 4. Optionally adjust how long the AI thinks and undo moves.
 5. Or play against MinnieMax: under "You play", choose Lime or Orange, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply.
 
