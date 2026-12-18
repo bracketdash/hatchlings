@@ -154,6 +154,20 @@
       await t.tick(wait);
       return button;
     };
+    /**
+     * MinnieMax games: choose how fast MinnieMax moves in the control bar's Speed row
+     * ("Slow", "Normal" or "Fast"), as a person would. With no name, says which is chosen.
+     */
+    t.speed = async (name, wait = 20) => {
+      const bar = doc.querySelector(".minniemax").shadowRoot;
+      const buttons = [...bar.querySelectorAll(".speed button")];
+      if (name === undefined) return (buttons.find((b) => b.getAttribute("aria-pressed") === "true") || {}).textContent;
+      const button = buttons.find((b) => b.textContent === name);
+      if (!button) throw new Error(`No "${name}" in the control bar's Speed row`);
+      button.click();
+      await t.tick(wait);
+      return button;
+    };
     /** MinnieMax games: is MinnieMax thinking (its orb busy)? */
     t.thinking = () => doc.querySelector(".minniemax").getAttribute("aria-busy") === "true";
     /** Paste text into `el` (default: the page). */

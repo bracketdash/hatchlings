@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'connectfourhelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/connectfour.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have their own suite: node tests/connectfour.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -151,7 +151,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Red', 'Yellow']);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Red', 'Yellow', 'Neither']);
     await t.playAs('Red');
     eq('playing it, nothing is ringed, and the hint says how to move', [ringed(), hint()], [-1, 'Your move: tap a column to drop a piece in it.']);
     await t.click(spots()[3]);
@@ -169,10 +169,33 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     await t.click(spots()[6]);
     check('MinnieMax takes a win when it has one', await until(() => status() === 'Yellow wins!', { max: 15000 }), rows());
     await load(undefined);
-    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'true', 'false']);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'true', 'false', 'false']);
     await t.playAs('Both');
     await load(null);
     check('Both brings the advice back', ringed() >= 0 && /ringed/.test(hint()), hint());
+  });
+
+  await section('Watching MinnieMax play itself', async () => {
+    await load(null);
+    const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+    /** The saved game: every step so far. */
+    const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
+    check('the Speed row waits until MinnieMax plays', bar('.speed').hidden);
+    await t.playAs('Neither');
+    eq('Neither: MinnieMax plays both sides, and the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
+    await t.speed('Fast');
+    check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
+    check('and the board waits for it', await until(() => $$('#board .spot').every((s) => s.disabled) && $('#edit').disabled, { max: 5000 }));
+    const moved = () => steps().length - 1;
+    check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
+    const first = performance.now();
+    check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
+    check('taking at least about a second over a move at Fast', performance.now() - first >= 800, Math.round(performance.now() - first));
+    await load(undefined);
+    eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
+    await t.playAs('Both');
+    check('Both: MinnieMax stops playing, and the Speed row goes', bar('.speed').hidden && !bar('.undo').disabled === steps().length > 1);
+    await t.speed('Normal').catch(() => {}); // hidden, but still there: put the speed back
   });
 
   await section('Saved games', async () => {

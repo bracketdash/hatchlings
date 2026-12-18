@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Player one plays o (kittens) and O (cats),
    player two t and T; the first hand of pieces is player one's. */
 const KEY = 'boophelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -136,8 +136,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
   await section('Playing against MinnieMax', async () => {
     await load(null);
     const choices = [...shadow('.play-as').querySelectorAll('button')];
-    eq('the control bar asks who you play', choices.map((b) => b.textContent), ['Both', 'Lime', 'Orange']);
-    eq('Both at first: MinnieMax only suggests', choices.map((b) => b.getAttribute('aria-pressed')), ['true', 'false', 'false']);
+    eq('the control bar asks who you play', choices.map((b) => b.textContent), ['Both', 'Lime', 'Orange', 'Neither']);
+    eq('Both at first: MinnieMax only suggests', choices.map((b) => b.getAttribute('aria-pressed')), ['true', 'false', 'false', 'false']);
     await t.playAs('Lime');
     check('playing it, no suggestions show', !$$('.suggested').length);
     eq('the hint says how to move instead', hint(), 'Your move: tap a kitten or cat from your pile, then a square.');
@@ -153,9 +153,32 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     await t.playAs('Orange');
     check('switching sides mid-game: MinnieMax plays lime now, and moves', await until(() => pieces(0)[0] === 7 && !t.thinking(), { max: 15000 }), pieces(0));
     await load(undefined);
-    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true', 'false']);
     await t.playAs('Both');
     check('Both brings the suggestions back', await settle());
+  });
+
+  await section('Watching MinnieMax play itself', async () => {
+    await load(null);
+    const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+    /** The saved game: every step so far. */
+    const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
+    check('the Speed row waits until MinnieMax plays', bar('.speed').hidden);
+    await t.playAs('Neither');
+    eq('Neither: MinnieMax plays both sides, and the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
+    await t.speed('Fast');
+    check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
+    check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is choosing (Lime|Orange)'s move…$/.test($('#hint').textContent), { max: 5000 }));
+    const moved = () => steps().length - 1;
+    check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
+    const first = performance.now();
+    check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
+    check('taking at least about a second over a move at Fast', performance.now() - first >= 800, Math.round(performance.now() - first));
+    await load(undefined);
+    eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
+    await t.playAs('Both');
+    check('Both: MinnieMax stops playing, and the Speed row goes', bar('.speed').hidden && !bar('.undo').disabled === steps().length > 1);
+    await t.speed('Normal').catch(() => {}); // hidden, but still there: put the speed back
   });
 
   await section('Saved games', async () => {

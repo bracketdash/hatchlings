@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Each turn has two steps: one player
    gives a piece from the pool, the other places it on the board. */
 const KEY = 'quartohelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -110,7 +110,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Player 1', 'Player 2']);
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Player 1', 'Player 2', 'Neither']);
     await t.playAs('Player 1');
     eq('playing it, nothing is ringed, and the help leaves out the advice', [suggested(), shown()], [[], 'Tap the piece you\'ve been given (or are giving).']);
     await t.click(poolPiece(0, 0));
@@ -134,10 +134,33 @@ HLSmoke.run({ key: [KEY, KEY + '-ai'], note: 'The rules have their own suite: no
     await t.playAs('Player 2');
     check('switching sides mid-game: MinnieMax gives a piece as player 1', await until(() => step() === 'placing' && !aiTurn() && !t.thinking(), { max: 20000 }));
     await load(undefined);
-    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true', 'false']);
     await t.playAs('Both');
     await settle();
     eq('Both brings the advice back', [suggested(), shown()], [['board'], 'Now tap a square to place it. The ringed square is the best spot.']);
+  });
+
+  await section('Watching MinnieMax play itself', async () => {
+    await load(null);
+    const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
+    /** The saved game: every step so far. */
+    const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
+    check('the Speed row waits until MinnieMax plays', bar('.speed').hidden);
+    await t.playAs('Neither');
+    eq('Neither: MinnieMax plays both sides, and the Speed row shows, at Normal', [bar('.speed').hidden, await t.speed()], [false, 'Normal']);
+    await t.speed('Fast');
+    check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
+    check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is (choosing a piece to give|placing the piece it was given)…$/.test($('.step-ai').textContent), { max: 5000 }));
+    const moved = () => steps().length - 1;
+    check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
+    const first = performance.now();
+    check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
+    check('taking at least about a second over a move at Fast', performance.now() - first >= 800, Math.round(performance.now() - first));
+    await load(undefined);
+    eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
+    await t.playAs('Both');
+    check('Both: MinnieMax stops playing, and the Speed row goes', bar('.speed').hidden && !bar('.undo').disabled === steps().length > 1);
+    await t.speed('Normal').catch(() => {}); // hidden, but still there: put the speed back
   });
 
   await section('Saved games', async () => {
