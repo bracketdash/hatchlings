@@ -15,6 +15,8 @@ HLSmoke.run({ note: "The move rules have their own suite: node tests/rules.test.
   const board = () => $$('.board .row').map((row) => [...row.children].map((c) => c.className.replace('cell ', '')).join(''));
   const pegs = (b = board()) => b.join('').replace(/e/g, '').length;
   const score = () => $('.best-score').textContent.replace(/\s+/g, ' ').trim();
+  /** The best score shown, in holes cleared: a board cleared to the end shows "WINNING!", which is all 64. */
+  const bestShown = () => ($('.so-far').textContent === 'WINNING!' ? 64 : Number($('.so-far').textContent));
   /** What's wrong with going from board a to board b, or "": two pegs of one color gone, nothing in the box between. */
   function badMove(a, b) {
     const gone = [];
@@ -71,8 +73,25 @@ HLSmoke.run({ note: "The move rules have their own suite: node tests/rules.test.
     }
     eq('every move takes two pegs of one color with an empty box between', bad, []);
     const best = 64 - Math.min(...seen.map(pegs));
-    const shown = Number($('.so-far').textContent);
+    // A lucky board can be cleared within the watch: then it says WINNING! instead of a number.
+    const shown = bestShown();
     check('the best score is the most holes it has cleared', shown >= best && shown % 2 === 0, `${shown} vs ${best}`);
+  });
+
+  await section('Clearing the board', async () => {
+    await load();
+    // Stop the random game: its next step finds loop gone. Then play a board with one move left.
+    const real = win.loop;
+    win.loop = () => {};
+    await t.choose($('.speed select'), '0');
+    await tick(700);
+    win.loop = real;
+    const last = Array.from({ length: 8 }, () => Array(8).fill('e'));
+    last[3][3] = last[3][4] = 'g';
+    win.loop(last, { board: last, score: 0 }, []);
+    check('it takes the last two pegs', await until(() => pegs() === 0, { max: 3000 }), board());
+    check('and says it won, in the done color', await until(() => $('.so-far').textContent === 'WINNING!' && $('.best-score').classList.contains('is-done'), { max: 3000 }), score());
+    eq('which counts as all 64 holes cleared', bestShown(), 64);
   });
 
   await section('Changing speed', async () => {
