@@ -92,46 +92,38 @@
   color: var(--hl-text);
   cursor: pointer;
   display: flex;
-  font-size: 13px;
-  font-weight: 600;
   height: 18px;
   justify-content: center;
-  line-height: 1;
   position: absolute;
   right: -8px;
   transition: background-color var(--hl-ease);
   width: 18px;
 }
 
-/* The symbols are drawn, not typed, so they sit dead center at this small size. */
-.dice > div > button {
-  font-size: 0;
+/* The symbols are small SVGs with a 2px stroke, so they sit dead center. */
+.add-button svg,
+.dice > div > button svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
 }
 
-.dice > div > button::before,
-.dice > div > button.increase::after,
-.dice > div > button.remove::after {
-  background: currentColor;
-  border-radius: 1px;
-  content: "";
-  height: 1.5px;
-  left: 50%;
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 8px;
+.add-button svg {
+  height: 24px;
+  width: 24px;
 }
 
-.dice > div > button.increase::after {
-  transform: translate(-50%, -50%) rotate(90deg);
+.dice > div > button svg {
+  height: 10px;
+  width: 10px;
 }
 
-.dice > div > button.remove::before {
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.dice > div > button.remove::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
+/* A tap on the symbol counts as a tap on its button. */
+.add-button svg,
+.dice > div > button svg {
+  pointer-events: none;
 }
 
 .dice > div > button:hover {

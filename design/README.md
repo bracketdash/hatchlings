@@ -300,6 +300,7 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 | Class | Use |
 | --- | --- |
 | `.hl-status` | One line saying what's going on. States: `.is-busy` (spinner), `.is-done` (green), `.is-error` (red), `.is-quiet` (no box). Bananagrams, BoxOff, Spelling Bee and Word Ladder use it. |
+| `.hl-status-bar` | A solver's thin 6px bar under the board, for when a line of text would be too much: gray while waiting, the accent pulsing while it works (`.is-busy`), green when solved (`.is-done`), red when it can't be solved (`.is-error`). The pulse stops for "reduce motion". Pathfinder, Skyscrapers and Criss-Cross use it. |
 | `.hl-progress` | A thin bar that fills; it turns green with `.is-done`. No app uses it at the moment. |
 | `.hl-meter` | A name, a value and a progress bar together. No app uses it at the moment (Terraforming Mars sets its parameters with `<select>`s). |
 | `.hl-answer` | The big line inside the advice panel: "Guess E" |
@@ -308,7 +309,6 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 | `.hl-notice` | A short note with a colored left edge: `--success`, `--warning` or `--danger` |
 | `.hl-details` | Collapsible extras, such as Spelling Bee's rarer words, rules or advanced settings |
 
-**The solvers' status bar.** Pathfinder, Skyscrapers and Criss-Cross show where the solver is as a 6px bar under the board rather than a line of text: `--hl-surface-3` while waiting, the accent pulsing (`hl-bar-pulse`) while it thinks, `--hl-success` when solved and `--hl-danger` when the puzzle can't be solved. Each app keeps the same few rules in its own `styles.css` (`.status-bar` with `.thinking`, `.complete` and `.invalid`); a fourth app that wants one should copy them from Pathfinder.
 
 ### Lists
 
@@ -414,19 +414,19 @@ Every app has been moved over. The steps record what changed, and are the patter
 | Code Maker | `code-maker` | Rebuilt from Mastermind+ with Code Breaker's setup: digit tiles `.d0`–`.d9` → piece tokens; red/white key pins → `--hl-piece-red` and `--hl-piece-light`; color columns → a keypad of `<button>`s |
 | Connect Four Helper | `connect-four` | Built on the system from the start: `.hl-turn` above a tray of round holes (`.hl-dot`s), the suggestion an `.hl-dot--ghost.is-suggested` in an accent-soft column, the winning four `.is-won`; Done is `.hl-btn--primary` while editing |
 | Dots and Boxes Helper | `dots-and-boxes` | Built on the system from the start: `.hl-turn` and a score line above a tray of dots; lines and boxes are `.hl-plain` buttons in one 7 × 7 grid, the suggestion an accent `.is-suggested` line, a taken box tinted with `--hl-piece-red` or `--hl-piece-blue` and an `.hl-dot`; Done is `.hl-btn--primary` while editing |
-| Criss-Cross Solver | `criss-cross` | Its own grid of cells (blanks, operators, gray squares) drawn with the tokens; the solvers' status bar; the random puzzle → `.hl-btn--link` |
+| Criss-Cross Solver | `criss-cross` | Its own grid of cells (blanks, operators, gray squares) drawn with the tokens; `.hl-status-bar`; the random puzzle → `.hl-btn--link` |
 | Cryptogram Solver | `cryptogram` | Two panes: the puzzle → `.hl-input-puzzle`, the board its own letter tiles; allow-self → `.hl-switch`; Solve → `.hl-btn--primary`, the other answers → `.hl-btn--icon.hl-btn--sm` arrows, copy → `.hl-btn--quiet`; clashes in `--hl-danger` / `-soft` |
-| Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the add buttons and each die's up, down and remove controls → `.hl-plain`, drawn by the app |
+| Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the roll buttons and each die's up, down and remove controls → `.hl-plain`, drawn by the app, with their + − × as SVG |
 | Gobblet Gobblers Helper | `gobblet` | Built on the system from the start: `.hl-turn`; three sizes of `.hl-dot` on a board of squares like Tic-Tac-Toe's; each hand a row of `<button>`s with an outline where a piece has gone; the piece to play `.is-suggested` and where it goes `.hl-dot--ghost.is-suggested`; hidden pieces as small dots in a corner badge |
 | Hangman Helper | `hangman-helper` | The board → `.hl-field` + `.hl-input-puzzle`; its own `.letterbox`es with `.hl-label` over them (on the board, crossed off, and the suggestion in the accent); the random puzzle → `.hl-btn--link` |
 | Mancala Helper | `mancala-helper` | MinnieMax; `.hl-turn`; pits → `.hl-plain` buttons on a `--hl-wood` board, the suggested pit in the accent |
-| Pathfinder | `pathfinder` | Its own grid drawn with the tokens; the solvers' status bar; Solve → `.hl-btn--primary.hl-btn--block`; the random puzzle → `.hl-btn--link` |
+| Pathfinder | `pathfinder` | Its own grid drawn with the tokens; `.hl-status-bar`; Solve → `.hl-btn--primary.hl-btn--block`; the random puzzle → `.hl-btn--link` |
 | Pentago Helper | `pentago` | Built on the system from the start: `.hl-turn`; four blocks of `.hl-dot` marbles on `--hl-wood`; the suggested square an `.hl-dot--ghost.is-suggested` and its twist an `.hl-btn--icon.is-suggested` under the board, with the block to twist ringed in the accent; the winning five `.is-won` |
 | Reversi Helper | `reversi` | Built on the system from the start: `.hl-turn`; `.hl-dot` discs on a felt of `--hl-piece-green`; the suggestion an `.hl-dot--ghost.is-suggested`, the other moves small ghosts; Pass is a `<button class="is-suggested">`, shown only when it's the move |
 | Puzzle Calendar | `puzzle-calendar` | Styles in `ui/styles.css`; the board's squares → `.hl-plain` on `--hl-wood`; piece colors → piece tokens; the other solutions → `.hl-btn--icon` arrows |
 | Quarto Helper | `quarto` | MinnieMax; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
 | Quixo Helper | `quixo` | MinnieMax; cubes on `--hl-wood` (a picture of the game); its own `.status` turn line; `.suggested` → accent soft |
-| Skyscrapers Solver | `skyscrapers` | Its own board of clue inputs around the city, drawn with the tokens; the solvers' status bar; the random puzzle → `.hl-btn--link` |
+| Skyscrapers Solver | `skyscrapers` | Its own board of clue inputs around the city, drawn with the tokens; `.hl-status-bar`; the random puzzle → `.hl-btn--link` |
 | Spelling Bee Solver | `spelling-bee` | Built on the system from the start: the hive is seven `input`s cut to hexagons (the center one `--hl-piece-yellow`, focus as an accent fill since the shape cuts off outlines); Answers and Hints → `.hl-segmented`; answers → `.hl-results` with pangrams `.is-best` and an `.hl-badge--accent`; rarer words → `.hl-details` + `.hl-results--columns`; hints grid → `.hl-table` with `tr.is-done` |
 | Spots Helper | `spots` | Two panes with `<h2>`s; `<select>`s; dog colors → piece tokens; completed dogs → `--hl-success`; the best move's announcement → `.hl-sr-only` |
 | Squadro Helper | `squadro` | MinnieMax; player colors → piece tokens |

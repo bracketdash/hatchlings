@@ -13,8 +13,11 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
 
   const clues = () => $$('.board input');
   const city = () => $$('.city div').map((b) => b.textContent);
-  const bar = () => $('.status-bar').className.replace('status-bar', '').trim() || 'waiting';
-  const settled = () => until(() => bar() !== 'thinking', { max: 5000 });
+  const bar = () => $('.hl-status-bar').className.replace('hl-status-bar', '').trim() || 'waiting';
+  // How the shared bar is drawn: its height and color, and a token's color to compare it with.
+  const drawn = async () => { await new Promise((r) => setTimeout(r, 300)); const s = getComputedStyle($('.hl-status-bar')); return [s.height, s.backgroundColor]; }; // after its 140ms color fade
+  const shade = (token) => { const d = $('.hl-status-bar').ownerDocument, i = d.createElement('i'); i.style.background = `var(${token})`; d.body.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; };
+  const settled = () => until(() => bar() !== 'is-busy', { max: 5000 });
   async function type(i, text) {
     const el = clues()[i];
     el.focus();
@@ -60,7 +63,8 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
     await type(0, '');
     eq('clearing every clue sets the bar back', bar(), 'waiting');
     await enter(PUZZLE);
-    eq('as soon as the clues are in, it solves', bar(), 'complete');
+    eq('as soon as the clues are in, it solves', bar(), 'is-done');
+    eq('the shared status bar draws it: a 6px green bar', await drawn(), ['6px', shade('--hl-success')]);
     check('the city fits every clue', fits(), city().join(''));
     check('each building shows its height', $$('.city div').every((b) => b.dataset.height === b.textContent));
   });
@@ -69,12 +73,12 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
     await type(0, '1');
     await type(15, '1');
     await settled();
-    eq('a column seen as 1 from both ends: the bar turns red', bar(), 'invalid');
+    eq('a column seen as 1 from both ends: the bar turns red', bar(), 'is-error');
     check('and the city empties', city().every((b) => b === ''));
     await type(15, '');
     await type(0, '4');
     await settled();
-    eq('putting the clues back solves it again', bar(), 'complete');
+    eq('putting the clues back solves it again', bar(), 'is-done');
     check('and it still fits', fits());
   });
 
@@ -85,7 +89,7 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
       await t.click($('#random'));
       check(`puzzle ${i + 1}: clues fill in, the old city goes at once`, clues().some((c) => c.value) && city().every((b) => b === ''));
       await settled();
-      check(`puzzle ${i + 1}: solved, and it fits`, bar() === 'complete' && fits(), city().join(''));
+      check(`puzzle ${i + 1}: solved, and it fits`, bar() === 'is-done' && fits(), city().join(''));
       puzzles.add(clues().map((c) => c.value).join());
     }
     check('never the same one twice in a row', puzzles.size >= 3, puzzles.size);

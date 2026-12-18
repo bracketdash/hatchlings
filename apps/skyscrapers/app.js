@@ -1,6 +1,6 @@
 const inputs = [...document.querySelectorAll("input")];
 const buildings = document.querySelectorAll(".city div");
-const statusBar = document.querySelector(".status-bar");
+const statusBar = document.querySelector(".hl-status-bar");
 
 function isMissingClue(clue) {
   return clue === 0 || clue === false || clue === null || clue === undefined;
@@ -163,21 +163,21 @@ function update(delay = 50) {
     return isNaN(parsed) ? false : parsed;
   });
   if (clues.every((clue) => !clue)) {
-    statusBar.className = "status-bar";
+    statusBar.className = "hl-status-bar";
     return;
   }
-  statusBar.className = "status-bar thinking";
+  statusBar.className = "hl-status-bar is-busy";
   setTimeout(() => {
     if (mine !== pending) return;
     const solution = solve(clues);
     if (solution) {
-      statusBar.className = "status-bar complete";
+      statusBar.className = "hl-status-bar is-done";
       buildings.forEach((building, index) => {
         building.innerHTML = solution[index];
         building.dataset.height = solution[index];
       });
     } else {
-      statusBar.className = "status-bar invalid";
+      statusBar.className = "hl-status-bar is-error";
       clearCity();
     }
   }, delay);

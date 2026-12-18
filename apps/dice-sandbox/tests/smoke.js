@@ -34,7 +34,7 @@ HLSmoke.run({ note: "The dice come from logic/dice.js, which has its own checks 
   await section('First visit', async () => {
     eq('four colors of dice', rows().map((r) => r.className.replace('row ', '')), ['yellow', 'blue', 'pink', 'black']);
     check('no dice yet', $$('.dice > div').length === 0);
-    check('each row has a + to roll', rows().every((r) => r.querySelector('.add-button').textContent === '+'));
+    check('each row has a + to roll, drawn, not typed', rows().every((r) => r.querySelector('.add-button svg path') && r.querySelector('.add-button').textContent.trim() === ''));
     t.fitsPhone();
   });
 
@@ -79,6 +79,12 @@ HLSmoke.run({ note: "The dice come from logic/dice.js, which has its own checks 
     await roll('pink', 3);
     await press(dice('pink')[1], 'increase');
     eq('each die changes on its own', dice('pink').map(face), [2, 4]);
+    const symbols = dice('pink')[0].querySelectorAll('button svg');
+    check('the die\'s +, × and − are drawn, not typed', symbols.length === 3 && [...dice('pink')[0].querySelectorAll('button')].every((b) => b.textContent.trim() === ''));
+    await t.click(dice('pink')[0].querySelector('.increase svg'));
+    eq('a tap that lands on the drawn + still counts', face(dice('pink')[0]), 3);
+    await t.click(row('pink').querySelector('.add-button svg'));
+    eq('so does one on the roll button\'s +', dice('pink').length, 3);
   });
 
   await section('Removing a die', async () => {

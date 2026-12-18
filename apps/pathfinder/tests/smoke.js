@@ -13,10 +13,13 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
   const squares = () => $$('.grid input');
   const values = () => squares().map((i) => i.value);
   const solvedOnes = () => squares().filter((i) => i.classList.contains('solved')).length;
-  const bar = () => $('.status-bar').className.replace('status-bar', '').trim() || 'waiting';
+  const bar = () => $('.hl-status-bar').className.replace('hl-status-bar', '').trim() || 'waiting';
+  // How the shared bar is drawn: its height and color, and a token's color to compare it with.
+  const drawn = async () => { await new Promise((r) => setTimeout(r, 300)); const s = getComputedStyle($('.hl-status-bar')); return [s.height, s.backgroundColor]; }; // after its 140ms color fade
+  const shade = (token) => { const d = $('.hl-status-bar').ownerDocument, i = d.createElement('i'); i.style.background = `var(${token})`; d.body.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; };
   async function complete() {
     await t.click($('.button'));
-    await until(() => bar() !== 'thinking', { max: 10000 });
+    await until(() => bar() !== 'is-busy', { max: 10000 });
   }
   async function type(i, text) {
     const el = squares()[i];
@@ -57,7 +60,8 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
   await section('Completing a grid', async () => {
     await enter(CLUES);
     await complete();
-    eq('the bar turns green', bar(), 'complete');
+    eq('the bar turns green', bar(), 'is-done');
+    eq('the shared status bar draws it: a 6px green bar', await drawn(), ['6px', shade('--hl-success')]);
     check('the grid fills with a path from 1 to 36', isPath());
     check('keeping every clue', keeps(CLUES));
     eq('the numbers it found are marked, the clues aren\'t', solvedOnes(), 30);
@@ -74,7 +78,7 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
     for (let i = 0; i < 36; i++) if (reversed[i]) await type(i, String(reversed[i]));
     await complete();
     check('it keeps the new clues', keeps(reversed));
-    check('the numbers it found last time don\'t count as clues', bar() === 'complete' && isPath(), values().join());
+    check('the numbers it found last time don\'t count as clues', bar() === 'is-done' && isPath(), values().join());
   });
 
   await section('Clues that can\'t work', async () => {
@@ -88,7 +92,7 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
       await load();
       for (const [i, v] of Object.entries(clues)) await type(Number(i), String(v));
       await complete();
-      check(`${label}: the bar turns red`, bar() === 'invalid' && solvedOnes() === 0, bar());
+      check(`${label}: the bar turns red`, bar() === 'is-error' && solvedOnes() === 0, bar());
     }
   });
 
@@ -101,7 +105,7 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
       check(`puzzle ${i + 1}: some clues, the rest blank, the bar reset`, clues.filter(Boolean).length >= 5 && clues.includes(0) && bar() === 'waiting');
       seen.push(clues.join());
       await complete();
-      check(`puzzle ${i + 1}: completes to a path keeping its clues`, bar() === 'complete' && isPath() && keeps(clues));
+      check(`puzzle ${i + 1}: completes to a path keeping its clues`, bar() === 'is-done' && isPath() && keeps(clues));
     }
     check('never the same one twice in a row', seen.every((s, i) => !i || s !== seen[i - 1]));
     t.fitsPhone();

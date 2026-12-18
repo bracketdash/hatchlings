@@ -1,7 +1,7 @@
 const blankCells = document.querySelectorAll(".blank");
 const operatorInputs = document.querySelectorAll(".operator > input");
 const solutionInputs = document.querySelectorAll(".solution > input");
-const statusBar = document.querySelector(".status-bar");
+const statusBar = document.querySelector(".hl-status-bar");
 
 const ops = {
   "+": (a, b) => a + b,
@@ -77,10 +77,10 @@ function checkBoard() {
   const allFilledIn = [...operatorInputs, ...solutionInputs].every(
     ({ value }) => value.length
   );
-  statusBar.className = "status-bar thinking";
+  statusBar.className = "hl-status-bar is-busy";
   if (!allFilledIn) {
     resetBlanks();
-    statusBar.className = "status-bar";
+    statusBar.className = "hl-status-bar";
     return;
   }
   const operators = [...operatorInputs].map(({ value }) => value);
@@ -90,13 +90,13 @@ function checkBoard() {
     const winningPermutation = solve(operators, solutions);
     if (!winningPermutation) {
       resetBlanks();
-      statusBar.className = "status-bar invalid";
+      statusBar.className = "hl-status-bar is-error";
       return;
     }
     blankCells.forEach((cell, index) => {
       cell.innerHTML = winningPermutation[index];
     });
-    statusBar.className = "status-bar complete";
+    statusBar.className = "hl-status-bar is-done";
   }, 500);
 }
 

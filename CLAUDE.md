@@ -34,7 +34,7 @@ The standards are written down in this repo. This file is the short version; the
 - Neutral slate frame, colorful game. One accent (`--hl-accent`), used only for the main action, the suggestion, the selection and focus.
 - Color meanings: green (`--hl-success`) right or done, amber (`--hl-warning`) close, red (`--hl-danger`) wrong or remove, accent "the app suggests this". Pieces use the `--hl-piece-*` tokens. Never hard-code a color the tokens cover.
 - Every control is a real `<button>`, `<input>` or `<select>`; a square, piece or pit the app draws itself is `<button type="button" class="hl-plain">` with an `aria-label` (it looks just like a `<div>` until the app's CSS styles it). At most one `.hl-btn--primary` per screen. Controls 34px tall (small 28px), rows and keys 44px. Symbols in small buttons (− + ×) are drawn as SVG, not typed. Nothing 1.5px or more off center.
-- Use the `hl-` components (`.hl-segmented`, `.hl-switch`, `.hl-options`, `.hl-stepper`, `.hl-panel--advice` + `.hl-answer`, `.hl-status`, `.hl-results`, `.hl-tile`, `.hl-cell`, `.hl-keys`, `.hl-details` and so on) before writing new CSS. The app's own classes must not start with `hl-`.
+- Use the `hl-` components (`.hl-segmented`, `.hl-switch`, `.hl-options`, `.hl-stepper`, `.hl-panel--advice` + `.hl-answer`, `.hl-status`, `.hl-status-bar`, `.hl-results`, `.hl-tile`, `.hl-cell`, `.hl-keys`, `.hl-details` and so on) before writing new CSS. The app's own classes must not start with `hl-`.
 - Dark mode: every app supports it. Check the board's own colors in dark too.
 - Respect "reduce motion".
 

@@ -13,8 +13,11 @@ HLSmoke.run({ note: "The solver and the puzzle list have their own suite: node t
   const ops = () => $$('.operator > input');
   const totals = () => $$('.solution > input');
   const blanks = () => $$('.blank').map((b) => b.textContent);
-  const bar = () => $('.status-bar').className.replace('status-bar', '').trim() || 'waiting';
-  const settled = () => until(() => bar() !== 'thinking', { max: 5000 });
+  const bar = () => $('.hl-status-bar').className.replace('hl-status-bar', '').trim() || 'waiting';
+  // How the shared bar is drawn: its height and color, and a token's color to compare it with.
+  const drawn = async () => { await new Promise((r) => setTimeout(r, 300)); const s = getComputedStyle($('.hl-status-bar')); return [s.height, s.backgroundColor]; }; // after its 140ms color fade
+  const shade = (token) => { const d = $('.hl-status-bar').ownerDocument, i = d.createElement('i'); i.style.background = `var(${token})`; d.body.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; };
+  const settled = () => until(() => bar() !== 'is-busy', { max: 5000 });
   /** Type into a box, the way any keyboard does. */
   async function type(el, text) {
     el.focus();
@@ -51,9 +54,10 @@ HLSmoke.run({ note: "The solver and the puzzle list have their own suite: node t
     await fill('+-XX-+/+++++', [7, 5, 18, 14, 32]);
     check('the numbers wait for every clue', blanks().every((b) => b === '') && bar() === 'waiting');
     await type(totals()[5], '9');
-    eq('then it works', bar(), 'thinking');
+    eq('then it works', bar(), 'is-busy');
     await settled();
-    eq('and fills in the answer', bar(), 'complete');
+    eq('and fills in the answer', bar(), 'is-done');
+    eq('the shared status bar draws it: a 6px green bar', await drawn(), ['6px', shade('--hl-success')]);
     check('using 1 to 9 once each, fitting every line', fits(), blanks().join(''));
   });
 
@@ -72,7 +76,7 @@ HLSmoke.run({ note: "The solver and the puzzle list have their own suite: node t
     eq('no total can be more than 9 × 8 × 7', totals()[0].value, '504');
     await fill('++++++++++++', [1, 1, 1, 1, 1, 1]);
     await settled();
-    eq('clues no numbers fit: the bar turns red', bar(), 'invalid');
+    eq('clues no numbers fit: the bar turns red', bar(), 'is-error');
     check('and no numbers show', blanks().every((b) => b === ''));
   });
 
@@ -83,7 +87,7 @@ HLSmoke.run({ note: "The solver and the puzzle list have their own suite: node t
       check(`puzzle ${i + 1}: the clues fill in`, ops().every((o) => o.value) && totals().every((s) => s.value));
       check(`puzzle ${i + 1}: the old answer goes at once`, blanks().every((b) => b === ''));
       await settled();
-      check(`puzzle ${i + 1}: solved, and the answer fits`, bar() === 'complete' && fits(), blanks().join(''));
+      check(`puzzle ${i + 1}: solved, and the answer fits`, bar() === 'is-done' && fits(), blanks().join(''));
       seen.add(ops().map((o) => o.value).join('') + totals().map((s) => s.value).join());
     }
     check('never the same one twice in a row', seen.size >= 3, seen.size);

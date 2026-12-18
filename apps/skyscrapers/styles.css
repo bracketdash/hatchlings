@@ -96,31 +96,9 @@
 .city div[data-height="4"] { --h: 4; color: var(--hl-accent-text); }
 .city div[data-height="5"] { --h: 5; color: var(--hl-accent-text); }
 
-/* A thin bar: working, solved or impossible. */
-.status-bar {
-  background: var(--hl-surface-3);
-  border-radius: var(--hl-radius-round);
-  height: 6px;
-  margin: var(--hl-space-4) 0 0;
-  transition: background-color var(--hl-ease);
-}
-
-.status-bar.thinking {
-  animation: hl-bar-pulse 1s ease-in-out infinite alternate;
-  background: var(--hl-accent);
-}
-
-.status-bar.complete {
-  background: var(--hl-success);
-}
-
-.status-bar.invalid {
-  background: var(--hl-danger);
-}
-
-@keyframes hl-bar-pulse {
-  from { opacity: 0.45; }
-  to { opacity: 1; }
+/* The status bar (.hl-status-bar) is shared; here it sits a little lower. */
+.hl-status-bar {
+  margin-top: var(--hl-space-4);
 }
 
 .legend {

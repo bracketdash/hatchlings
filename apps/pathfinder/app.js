@@ -1,6 +1,6 @@
 const container = document.querySelector(".grid");
 const button = document.querySelector(".button");
-const statusBar = document.querySelector(".status-bar");
+const statusBar = document.querySelector(".hl-status-bar");
 
 function areAdjacent(index1, index2) {
   const row1 = Math.floor(index1 / 6);
@@ -206,14 +206,14 @@ function handleClick() {
   // Numbers the solver filled in last time aren't clues: the person may have changed one.
   const clues = inputs.map((input) => (input.classList.contains("solved") ? NaN : parseInt(input.value, 10)));
   if (clues.every((clue) => isNaN(clue))) {
-    statusBar.className = "status-bar";
+    statusBar.className = "hl-status-bar";
     return;
   }
-  statusBar.className = "status-bar thinking";
+  statusBar.className = "hl-status-bar is-busy";
   setTimeout(() => {
     const solution = solve(clues);
     if (!solution) {
-      statusBar.className = "status-bar invalid";
+      statusBar.className = "hl-status-bar is-error";
       return;
     }
     inputs.forEach((input, index) => {
@@ -221,7 +221,7 @@ function handleClick() {
       input.classList.toggle("solved", isNaN(clues[index]));
       input.value = solution[index];
     });
-    statusBar.className = "status-bar complete";
+    statusBar.className = "hl-status-bar is-done";
   }, 50);
 }
 
@@ -241,7 +241,7 @@ function fillRandom() {
     input.value = puzzle[i] || "";
     input.classList.remove("solved");
   });
-  statusBar.className = "status-bar";
+  statusBar.className = "hl-status-bar";
 }
 
 document.querySelector("#random").addEventListener("click", fillRandom);

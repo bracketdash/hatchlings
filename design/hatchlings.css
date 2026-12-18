@@ -1331,6 +1331,30 @@ select.is-invalid:focus {
 
 @keyframes hl-spin { to { transform: rotate(360deg); } }
 
+/* A solver's thin status bar under the board: gray while waiting, the accent
+   pulsing while it works (is-busy), green when solved (is-done), red when it
+   can't be solved (is-error). Give it role="status" and a label if it's the only sign. */
+.hl-status-bar {
+  background: var(--hl-surface-3);
+  border-radius: var(--hl-radius-round);
+  height: 6px;
+  margin: var(--hl-space-3) 0 0;
+  transition: background-color var(--hl-ease);
+}
+
+.hl-status-bar.is-busy {
+  animation: hl-bar-pulse 1s ease-in-out infinite alternate;
+  background: var(--hl-accent);
+}
+
+.hl-status-bar.is-done { background: var(--hl-success); }
+.hl-status-bar.is-error { background: var(--hl-danger); }
+
+@keyframes hl-bar-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
 /* A bar that fills: <div class="hl-progress"><span style="width: 40%"></span></div> */
 .hl-progress {
   background: var(--hl-surface-3);
@@ -1857,7 +1881,8 @@ input.hl-cell { min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
   .hl-orb.is-active,
   .hl-orb::before,
-  .hl-status.is-busy::before { animation: none; }
+  .hl-status.is-busy::before,
+  .hl-status-bar.is-busy { animation: none; }
   :where(*) { transition-duration: 0s !important; }
 }
 
