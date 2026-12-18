@@ -149,7 +149,7 @@ The home button in each header (`.hl-home`) links to `../../index.html`, so the 
 | `--hl-accent-hover` / `-press` | `#2e5878` / `#274b67` | |
 | `--hl-accent-soft` / `-line` / `-ink` | `#e8f0f6` / `#a9c2d6` / `#284d6a` | Suggested or selected fill, its outline, its text |
 | `--hl-ring` | 3px accent halo | Focus on text fields |
-| `--hl-header-bg` | `#28343f` | Header bar (slate, replaces `#369`) |
+| `--hl-header-bg` | `#28343f` | Header bar (slate, replaces `#369`); `--hl-header-text` and `--hl-header-muted` for the text on it |
 | `--hl-success` / `-soft` | `#2b7a50` / `#e3f1e8` | Right, solved, done |
 | `--hl-warning` / `-soft` | `#a8780f` / `#fbf1d9` | Present elsewhere, caution |
 | `--hl-danger` / `-soft` | `#b73b34` / `#fbe8e6` | Wrong, clash, remove |
@@ -161,7 +161,7 @@ Piece colors, for players, dice, pegs and markers: `--hl-piece-red`, `-orange`, 
 
 - **Font:** `--hl-font`, the system UI font (San Francisco, Segoe UI or Roboto), falling back to Helvetica and Arial. It is crisper on every device than forcing Helvetica, and looks much the same.
 - **Mono:** `--hl-font-mono`, for typed puzzle text and cipher letters.
-- **Sizes:** 12 / 13 / 14 / 16 / 18 / 22 / 28px (`--hl-text-xs` … `--hl-text-3xl`).
+- **Sizes:** 12 / 13 / 14 / 16 / 18 / 22 / 28px (`--hl-text-xs`, `-sm`, `-md`, `-lg`, `-xl`, `-2xl`, `-3xl`). Line height is `--hl-leading`, 1.45.
   - Body and controls are 14px.
   - Anything you type into is 16px, which stops phones zooming in.
   - The app title is 22px; 28px is for big numbers such as the stepper value.
@@ -172,11 +172,12 @@ Piece colors, for players, dice, pegs and markers: `--hl-piece-red`, `-orange`, 
 | Group | Values |
 | --- | --- |
 | Space | 4 / 8 / 12 / 16 / 24 / 32 / 48px (`--hl-space-1` … `-7`) |
-| Corners | 5px tiles and cells; 8px controls and app thumbnails; 12px panels; round pills |
+| Corners | 5px tiles and cells (`--hl-radius-sm`); 8px controls and app thumbnails (`--hl-radius`); 12px panels and trays (`--hl-radius-lg`); round pills, dots and switches (`--hl-radius-round`) |
 | Depth | `--hl-shadow-sm` on buttons and keys, `--hl-shadow` on raised things, `--hl-shadow-raised` on the rare thing that floats above the page. Hairlines only, never glossy. |
 | Column | `--hl-width: 352px`, never wider than the screen minus 24px |
 | Larger screens | `--hl-zoom` scales the column: 1.15 from 720×600, 1.25 from 1024×720, 1.4 from 1280×800, 1.5 from 1600×940, 1.75 from 2400×1300. `--hl-gutter: 48px` between panes. |
-| Controls | 34px tall, 28px for small ones; list rows and keys 44px |
+| Controls | 34px tall (`--hl-control-h`), 28px for small ones (`--hl-control-h-sm`); list rows and keys 44px |
+| Motion | `--hl-ease`, 140ms, for hover, press and color changes |
 | Tiles | `--hl-tile: 40px` for letter tiles, `--hl-cell: 36px` for grid cells. Apps can resize these to fit their board. |
 
 ## 5. Components
@@ -198,7 +199,7 @@ Each one is shown on the specimen page (`index.html`).
 - The **home link** is a quiet way back to the directory, in the header's left corner. Every app has one. Leave it empty; the chevron is drawn in CSS.
 - The **directory's tagline** uses `<p class="hl-subtitle">` with `class="header hl-header--stacked"`.
 - **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one.
-- **`.hl-lead`** is one centered gray line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Wordle, BoxOff, Pathfinder, Code Breaker, Code Maker, Dice Sandbox, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
+- **`.hl-lead`** is one centered gray line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Battleship, Boggle, BoxOff, Code Breaker, Code Maker, Dice Sandbox, Spelling Bee, Sudoku, Word Ladder, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
 - **`.hl-footer`** is a small gray line for credits, as at the foot of the directory. For more than one line, put each in its own `<p>`.
 
 ### Larger screens
@@ -224,7 +225,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Battleship, Boggle, Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Pentago, Quarto, Quixo, Reversi, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Battleship, Boggle, Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Pentago, Quarto, Quixo, Reversi, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Cryptogram, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -240,11 +241,11 @@ Apps that use panes: Battleship, Boggle, Boop, Connect Four, Dots and Boxes, Gob
 
 | Class | Use | Replaces |
 | --- | --- | --- |
-| `.hl-label` | A small heading over a group: "Your dogs", "Mars", "Suggestion". Gray, 13px, semibold. | The italic gray and bold blue labels |
+| `.hl-label` | A small heading over a group: "Their fleet", "Best next guess", "Pieces left". Gray, 13px, semibold. | The italic gray and bold blue labels |
 | `.hl-hint` | One line of help under a control | The various `small`, `.note` and `.hint` styles |
 | `.hl-kbd` | A key in a shortcut hint | |
 | `.hl-sr-only` | Text for screen readers only. When a panel already shows the answer, the status line that announces it moves here, so nothing is said twice on screen (Spots' best move). | |
-| `<h2>` | Section headings in longer apps (Terraforming Mars, Word Finder) | |
+| `<h2>` | Section headings in longer apps (Terraforming Mars, Word Finder, Spots, Yhatzee) | |
 
 ### Buttons
 
@@ -253,7 +254,7 @@ Apps that use panes: Battleship, Boggle, Boop, Connect Four, Dots and Boxes, Gob
 | `<button>` | The default gray button. It needs no class. |
 | `.hl-btn--primary` | The one main action on a screen: Solve, Suggest. At most one per screen. |
 | `.hl-btn--quiet` | Low-key actions that don't need a box: Clear, Reset, Copy |
-| `.hl-btn--danger` | Remove a die or a row, clear everything |
+| `.hl-btn--danger` | Remove something, clear everything. No app uses it at the moment. |
 | `.hl-btn--sm`, `.hl-btn--icon`, `.hl-btn--block` | Small, square for one symbol (◀ ▶ × − +), full width |
 | `.is-suggested` | A button the app suggests pressing, in the accent, as Pentago rings the twist to make |
 | `.hl-btn--link` | A button that reads as a link inside a sentence: "or fill with a random puzzle" |
@@ -271,8 +272,8 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 | Class | Use |
 | --- | --- |
 | `.hl-segmented` | Pick one of a few: Tiwanaku Short/Long, board sizes, difficulty. Buttons inside take `role="radio"` and `aria-checked`. Labels wrapping radio buttons also work. |
-| `.hl-chip` in `.hl-chips` | Pick any number: Yhatzee's used combos, filters. Wrap a checkbox, or use `aria-pressed`. `.hl-chip--done` crosses a chip out once it's checked. |
-| `.hl-switch` | On/off settings, such as "allow self-mapping" |
+| `.hl-chip` in `.hl-chips` | Pick any number, such as filters. Wrap a checkbox, or use `aria-pressed`. `.hl-chip--done` crosses a chip out once it's checked. No app uses it at the moment. |
+| `.hl-switch` | On/off settings, such as the Cryptogram's "allow self-mapping" or Sudoku's rules |
 | `.hl-check` | A plain checkbox or radio button with its text |
 | `.hl-options` | A short list of settings, one per 44px row, each with a switch or checkbox at the right |
 | `<select>` | Already styled; use it for long lists such as dog breeds or word lengths |
@@ -281,7 +282,7 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 
 | Class | Use |
 | --- | --- |
-| `.hl-stepper` | − value +, for counts. |
+| `.hl-stepper` | − value +, for counts, such as Code Breaker's and Code Maker's code length. (Terraforming Mars draws its own, with production and negative values.) |
 | `.hl-stepper--vertical` | ▲ value ▼, stacked (MinnieMax's old "Think N moves ahead" control was drawn this way) |
 | `.hl-plusminus` | The small green + and red − beside rows. No app uses it at the moment. |
 | `<input type="number">` | Already styled |
@@ -298,27 +299,29 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 
 | Class | Use |
 | --- | --- |
-| `.hl-status` | One line saying what's going on. States: `.is-busy` (spinner), `.is-done` (green), `.is-error` (red), `.is-quiet` (no box). Pathfinder's status bar, Quixo's turn line and the Spots and Wordle "Solved!" all become this. |
-| `.hl-progress` | A thin bar that fills; it turns green with `.is-done`. Replaces the `#0b0` bars. |
-| `.hl-meter` | A name, a value and a progress bar together, for Terraforming Mars' parameters |
+| `.hl-status` | One line saying what's going on. States: `.is-busy` (spinner), `.is-done` (green), `.is-error` (red), `.is-quiet` (no box). Bananagrams, BoxOff, Spelling Bee and Word Ladder use it. |
+| `.hl-progress` | A thin bar that fills; it turns green with `.is-done`. No app uses it at the moment. |
+| `.hl-meter` | A name, a value and a progress bar together. No app uses it at the moment (Terraforming Mars sets its parameters with `<select>`s). |
 | `.hl-answer` | The big line inside the advice panel: "Guess E" |
 | `.hl-badge` | A small count or tag; `--accent`, `--success`, `--warning`, `--danger` |
 | `.hl-panel` | A grouped box. `.hl-panel--advice` is the soft accent box for the app's suggestion; `.hl-panel--sunken` is gray. |
 | `.hl-notice` | A short note with a colored left edge: `--success`, `--warning` or `--danger` |
-| `.hl-details` | Collapsible extras, such as rules, the cipher key or advanced settings |
+| `.hl-details` | Collapsible extras, such as Spelling Bee's rarer words, rules or advanced settings |
+
+**The solvers' status bar.** Pathfinder, Skyscrapers and Criss-Cross show where the solver is as a 6px bar under the board rather than a line of text: `--hl-surface-3` while waiting, the accent pulsing (`hl-bar-pulse`) while it thinks, `--hl-success` when solved and `--hl-danger` when the puzzle can't be solved. Each app keeps the same few rules in its own `styles.css` (`.status-bar` with `.thinking`, `.complete` and `.invalid`); a fourth app that wants one should copy them from Pathfinder.
 
 ### Lists
 
 | Class | Use |
 | --- | --- |
 | `.hl-results` | Ranked answers, one per row, with `.hl-results__meta` for scores. `.is-best` highlights the top row. `.hl-results--columns` lays short words out in 3 columns. |
-| `.hl-table` | Tables such as Yhatzee's combos. `.hl-num` right-aligns numbers; `tr.is-best` highlights a row and `tr.is-done` crosses one out. |
+| `.hl-table` | Tables such as Spelling Bee's hints grid. `.hl-num` right-aligns numbers; `tr.is-best` highlights a row and `tr.is-done` crosses one out. |
 
 ### Game pieces
 
 The look that ties the puzzle apps together.
 
-**`.hl-tile`** is a letter in a box. It works on `div`, `span` or `input`; `.hl-tiles` lines them up. States:
+**`.hl-tile`** is a letter in a box, as on Boggle's board and Word Ladder's ladder. It works on `div`, `span` or `input`; `.hl-tiles` lines them up. States:
 
 | State | Look |
 | --- | --- |
@@ -330,9 +333,9 @@ The look that ties the puzzle apps together.
 | `.is-suggested` | Accent |
 | `.is-error` | Red |
 
-`.hl-tile--wood` gives physical letter tiles (Bananagrams) a warm wooden look.
+`.hl-tile--wood` gives physical letter tiles a warm wooden look. No app uses it at the moment: Bananagrams draws its board with `--hl-wood` and `--hl-wood-edge` directly.
 
-**`.hl-blank`** is a letter on a line, for fill-in puzzles such as the Cryptogram board. `.is-hint` marks letters the solver filled in, in place of `#69b`. `.is-error` marks clashes.
+**`.hl-blank`** is a letter on a line, for fill-in puzzles. `.is-hint` marks letters the solver filled in; `.is-error` marks clashes. No app uses it at the moment (the Cryptogram draws its own tiles).
 
 **`.hl-keys` and `.hl-key`** are a tappable alphabet, with odds in a `<small>`. States:
 
@@ -342,9 +345,9 @@ The look that ties the puzzle apps together.
 | `.is-crossed` | Tried and missed |
 | `.is-suggested` | The app's pick |
 
-Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters and the Cryptogram key.
+Set the number of columns with `--hl-keys-cols`. Sudoku's number pad uses it; Hangman draws its own letter boxes, with the same three states.
 
-**`.hl-grid` and `.hl-cell`** are puzzle grids. Set `--hl-cols` and optionally `--hl-cell`. States:
+**`.hl-grid` and `.hl-cell`** are puzzle grids. Set `--hl-cols` and optionally `--hl-cell`. Sudoku's board is `.hl-cell`s (on a grid of its own, for the gaps between boxes); the other grid puzzles (Skyscrapers, Pathfinder, Criss-Cross, Puzzle Calendar) draw their own cells with the tokens. States:
 
 | State | Use |
 | --- | --- |
@@ -354,7 +357,7 @@ Set the number of columns with `--hl-keys-cols`. This covers Hangman's letters a
 | `.is-suggested` | The app's pick |
 | `.is-blocked` | Blocked square |
 | `.is-error` | Wrong |
-| `.is-clue` | Edge clues, as in Skyscrapers |
+| `.is-clue` | Edge clues |
 
 **`.hl-dot`** is a round piece or marker. Color it with `.hl-dot--red` and so on, or set `--hl-dot`. `.hl-dot--hollow` gives a ring. Size it with `--hl-dot-size`. For two-player boards:
 
@@ -368,9 +371,9 @@ The rings sit just outside the piece with a gap in the color behind it. On a boa
 
 **`.hl-turn`** says whose turn it is above a two-player board, with a small piece first: `<p class="hl-turn"><span class="hl-dot hl-dot--red"></span>Red to move</p>`. Add `.is-over` when the game has ended, for "Red wins!" or "It's a draw." in green.
 
-**`.hl-board`** is a soft gray tray behind a board, which sets it apart from the controls.
+**`.hl-board`** is a soft gray tray behind a board, which sets it apart from the controls (Boggle).
 
-**`.hl-orb`** is the thinking orb. It is gray at rest and pulses in the accent color with `.is-active`. It respects the "reduce motion" setting.
+**`.hl-orb`** is the thinking orb. It is gray at rest and pulses in the accent color with `.is-active`. It respects the "reduce motion" setting. MinnieMax draws its own copy inside its control bar, so no app uses this one on the page at the moment.
 
 ### Directory
 
@@ -382,7 +385,7 @@ The rings sit just outside the piece with a gap in the color behind it. On a boa
 
 ## 6. How each app was moved over
 
-Every app has been moved over. The steps and the table below record what changed, and are the pattern for a new app.
+Every app has been moved over. The steps record what changed, and are the pattern for a new app; the table says what each app uses now.
 
 **Every app:**
 
@@ -402,7 +405,7 @@ Every app has been moved over. The steps and the table below record what changed
 
 | App | Folder | Notes |
 | --- | --- | --- |
-| Bananagrams Solver | `bananagrams` | Board cells → `.hl-tile.hl-tile--wood`; `#solve` → `.hl-btn--primary`; `#message` → `.hl-status` |
+| Bananagrams Solver | `bananagrams` | Letters and words → `.hl-field` + `.hl-input-puzzle`; the board's own tiles in `--hl-wood` / `--hl-wood-edge`; Solve → `.hl-btn--primary.hl-btn--block`; the message → `.hl-status.is-quiet` |
 | Boggle Solver | `boggle` | Sizes → `.hl-segmented`; board → `input.hl-tile` in `.hl-board`, a word's path in accent with links drawn across the gaps; shortest word → `.hl-field--inline`; words → `.hl-results`, each with a small SVG board |
 | Battleship Helper | `battleship` | Sea → a 10 × 10 grid of `<button>`s (heat from `--hl-warning`, hits and sunk ships from `--hl-danger`, the suggestion `--hl-accent-soft`); advice → `.hl-panel--advice` + `.hl-answer`; fleets → `.hl-segmented`; rules → `.hl-switch` |
 | Boop Helper | `boop` | MinnieMax (see below). Cat colors → piece tokens. |
@@ -411,30 +414,30 @@ Every app has been moved over. The steps and the table below record what changed
 | Code Maker | `code-maker` | Rebuilt from Mastermind+ with Code Breaker's setup: digit tiles `.d0`–`.d9` → piece tokens; red/white key pins → `--hl-piece-red` and `--hl-piece-light`; color columns → a keypad of `<button>`s |
 | Connect Four Helper | `connect-four` | Built on the system from the start: `.hl-turn` above a tray of round holes (`.hl-dot`s), the suggestion an `.hl-dot--ghost.is-suggested` in an accent-soft column, the winning four `.is-won`; Done is `.hl-btn--primary` while editing |
 | Dots and Boxes Helper | `dots-and-boxes` | Built on the system from the start: `.hl-turn` and a score line above a tray of dots; lines and boxes are `.hl-plain` buttons in one 7 × 7 grid, the suggestion an accent `.is-suggested` line, a taken box tinted with `--hl-piece-red` or `--hl-piece-blue` and an `.hl-dot`; Done is `.hl-btn--primary` while editing |
-| Criss-Cross Solver | `criss-cross` | Grid → `.hl-grid`/`.hl-cell` with `.is-blocked` |
-| Cryptogram Solver | `cryptogram` | `input.plain` → `.hl-blank` (`.solver` → `.is-hint`, clash → `.is-error`); key → `.hl-details` + `.hl-keys` (13 columns); allow-self → `.hl-switch`; `.label` → `.hl-label`; Solve stays primary |
-| Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the add and remove controls → `.hl-btn--icon` / `.hl-btn--danger` |
+| Criss-Cross Solver | `criss-cross` | Its own grid of cells (blanks, operators, gray squares) drawn with the tokens; the solvers' status bar; the random puzzle → `.hl-btn--link` |
+| Cryptogram Solver | `cryptogram` | Two panes: the puzzle → `.hl-input-puzzle`, the board its own letter tiles; allow-self → `.hl-switch`; Solve → `.hl-btn--primary`, the other answers → `.hl-btn--icon.hl-btn--sm` arrows, copy → `.hl-btn--quiet`; clashes in `--hl-danger` / `-soft` |
+| Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the add buttons and each die's up, down and remove controls → `.hl-plain`, drawn by the app |
 | Gobblet Gobblers Helper | `gobblet` | Built on the system from the start: `.hl-turn`; three sizes of `.hl-dot` on a board of squares like Tic-Tac-Toe's; each hand a row of `<button>`s with an outline where a piece has gone; the piece to play `.is-suggested` and where it goes `.hl-dot--ghost.is-suggested`; hidden pieces as small dots in a corner badge |
-| Hangman Helper | `hangman-helper` | The specimen page's "In context" sample shows the target. `.letterbox` → `.hl-key` (`.on-board` → `.is-used`, `.crossed-off` → `.is-crossed`, `.suggested` → `.is-suggested`), 7 columns; textarea → `.hl-input-puzzle` |
-| Mancala Helper | `mancala-helper` | MinnieMax; pits → `.hl-cell` or `.hl-dot`-style pits on a `.hl-board` tray |
-| Pathfinder | `pathfinder` | `.status-bar` states → `.hl-status.is-busy/.is-done/.is-error`; `.button` → `<button>` |
+| Hangman Helper | `hangman-helper` | The board → `.hl-field` + `.hl-input-puzzle`; its own `.letterbox`es with `.hl-label` over them (on the board, crossed off, and the suggestion in the accent); the random puzzle → `.hl-btn--link` |
+| Mancala Helper | `mancala-helper` | MinnieMax; `.hl-turn`; pits → `.hl-plain` buttons on a `--hl-wood` board, the suggested pit in the accent |
+| Pathfinder | `pathfinder` | Its own grid drawn with the tokens; the solvers' status bar; Solve → `.hl-btn--primary.hl-btn--block`; the random puzzle → `.hl-btn--link` |
 | Pentago Helper | `pentago` | Built on the system from the start: `.hl-turn`; four blocks of `.hl-dot` marbles on `--hl-wood`; the suggested square an `.hl-dot--ghost.is-suggested` and its twist an `.hl-btn--icon.is-suggested` under the board, with the block to twist ringed in the accent; the winning five `.is-won` |
 | Reversi Helper | `reversi` | Built on the system from the start: `.hl-turn`; `.hl-dot` discs on a felt of `--hl-piece-green`; the suggestion an `.hl-dot--ghost.is-suggested`, the other moves small ghosts; Pass is a `<button class="is-suggested">`, shown only when it's the move |
-| Puzzle Calendar | `puzzle-calendar` | Move the inline styles into a `styles.css`; grid → `.hl-grid`; piece colors → piece tokens |
+| Puzzle Calendar | `puzzle-calendar` | Styles in `ui/styles.css`; the board's squares → `.hl-plain` on `--hl-wood`; piece colors → piece tokens; the other solutions → `.hl-btn--icon` arrows |
 | Quarto Helper | `quarto` | MinnieMax; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
-| Quixo Helper | `quixo` | MinnieMax; `.status` → `.hl-status`; `.tools` buttons are already close; `.suggested` → accent soft |
-| Skyscrapers Solver | `skyscrapers` | Grid → `.hl-grid` with `.is-clue` edges |
+| Quixo Helper | `quixo` | MinnieMax; cubes on `--hl-wood` (a picture of the game); its own `.status` turn line; `.suggested` → accent soft |
+| Skyscrapers Solver | `skyscrapers` | Its own board of clue inputs around the city, drawn with the tokens; the solvers' status bar; the random puzzle → `.hl-btn--link` |
 | Spelling Bee Solver | `spelling-bee` | Built on the system from the start: the hive is seven `input`s cut to hexagons (the center one `--hl-piece-yellow`, focus as an accent fill since the shape cuts off outlines); Answers and Hints → `.hl-segmented`; answers → `.hl-results` with pangrams `.is-best` and an `.hl-badge--accent`; rarer words → `.hl-details` + `.hl-results--columns`; hints grid → `.hl-table` with `tr.is-done` |
-| Spots Helper | `spots` | `.note` → `.hl-hint`; selects already match; completed dogs → `--hl-success` |
+| Spots Helper | `spots` | Two panes with `<h2>`s; `<select>`s; dog colors → piece tokens; completed dogs → `--hl-success`; the best move's announcement → `.hl-sr-only` |
 | Squadro Helper | `squadro` | MinnieMax; player colors → piece tokens |
 | Sudoku Solver | `sudoku` | Board → `.hl-cell`s on a grid with spacer tracks between boxes (`.is-given`, `.is-solved`, `.is-selected`, `.is-suggested`, `.is-error`); number pad → `.hl-keys` with counts in `<small>`; advice → `.hl-panel--advice`; sizes → `.hl-segmented`; rules → `.hl-switch`. Diagonals take a `--hl-piece-purple` tint, shaded boxes `--hl-warning`. |
-| Terraforming Mars | `terraforming-mars` | Many sections: `h2` + `.hl-label`; numbers → `.hl-stepper`; parameter bars → `.hl-meter` |
+| Terraforming Mars | `terraforming-mars` | Two panes of `<h2>` sections; parameters and card effects → `<select>`s; resources → its own steppers sized with `--hl-control-h`; resource colors → piece tokens |
 | Tic-Tac-Toe Helper | `tic-tac-toe` | Built on the system from the start: board tray, accent suggestion ring, `.hl-segmented` sizes, `.hl-options` switches, MinnieMax in the second pane |
 | Tiwanaku Solver | `tiwanaku` | `.sizes` → `.hl-segmented`; the board keeps its own earthy palette (it's a picture of the game) |
-| Word Finder | `word-finder` | `fieldset` already matches; results → `.hl-results--columns`; `small` hints → `.hl-hint` |
+| Word Finder | `word-finder` | Two panes (the clues `--sticky`, the results wider with `--hl-pane-2`) with `<h2>`s; results in its own columns |
 | Word Ladder Solver | `word-ladder` | Built on the system from the start: the two words → `.hl-field` + `.hl-input-puzzle` with an `.hl-btn--icon` swap; the ladder → rows of `.hl-tile`s (the ends `.is-filled`, each changed letter `.is-suggested`); other ladders → `.hl-btn-group` (◀ 1 of 6 ▶); messages → `.hl-status` |
-| Wordle Helper | `wordle` | Inputs → `input.hl-tile` (green → `.is-correct`, yellow → `.is-present`); ± → `.hl-plusminus`; `.ai-suggestion` → `.hl-panel--advice`; copy → `.hl-btn--quiet` |
-| Yhatzee Companion | `yhatzee` | Dice inputs → `input.hl-tile`; used combos → `.hl-chip.hl-chip--done`; combos table → `.hl-table` with `tr.is-best` |
+| Wordle Helper | `wordle` | Two panes; green, yellow and gray pickers → `.hl-plain` in `--hl-success` / `--hl-warning`; the row buttons' − and + drawn as SVG; its own suggestion box in accent soft |
+| Yhatzee Companion | `yhatzee` | Two panes of `<h2>` sections: the roll, the combos already used, and the suggestion, each drawn with the tokens |
 | Hatchlings directory | `hatchlings` | Done: loads `design/hatchlings.css` directly, with categories and search |
 
 ### Tests
