@@ -219,7 +219,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - Below 960px wide a pane is `display: contents`, so its children behave exactly as if the wrapper weren't there.
 - From 960px the panes sit side by side, each one column wide, `--hl-gutter` apart, centered as a pair. The first child of each pane loses its top margin, so the two tops line up.
 - **`--hl-pane-1` / `--hl-pane-2`** on the container let a pane grow when there's room, up to that width (Word Finder's results, 640px). A pane never shrinks below `--hl-width`.
-- **`.hl-pane--middle`** centers a short pane on a tall board (the Minnie Max apps).
+- **`.hl-pane--middle`** centers a short pane on a tall board (the MinnieMax apps).
 - **`.hl-pane--sticky`** keeps a pane in view while the other one scrolls (Word Finder's clues, Code Breaker's next guess, Boggle's board beside its long word list).
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
@@ -405,7 +405,7 @@ Every app has been moved over. The steps and the table below record what changed
 | Bananagrams Solver | `bananagrams` | Board cells → `.hl-tile.hl-tile--wood`; `#solve` → `.hl-btn--primary`; `#message` → `.hl-status` |
 | Boggle Solver | `boggle` | Sizes → `.hl-segmented`; board → `input.hl-tile` in `.hl-board`, a word's path in accent with links drawn across the gaps; shortest word → `.hl-field--inline`; words → `.hl-results`, each with a small SVG board |
 | Battleship Helper | `battleship` | Sea → a 10 × 10 grid of `<button>`s (heat from `--hl-warning`, hits and sunk ships from `--hl-danger`, the suggestion `--hl-accent-soft`); advice → `.hl-panel--advice` + `.hl-answer`; fleets → `.hl-segmented`; rules → `.hl-switch` |
-| Boop Helper | `boop` | Minnie Max (see below). Cat colors → piece tokens. |
+| Boop Helper | `boop` | MinnieMax (see below). Cat colors → piece tokens. |
 | BoxOff Automator | `box-off` | Color-cube pieces → piece tokens; actions → buttons |
 | Code Breaker | `code-breaker` | Setup and Solver tabs → `.hl-segmented` with `role="tab"`; length → `.hl-stepper`; repeats → `.hl-switch` in `.hl-options`; fields → `.hl-field`; guesses → `.hl-input-puzzle` with `<select>`s for the feedback; next guess → `.hl-panel--advice` in a sticky pane; a setup that can't work → `.hl-notice--danger` |
 | Code Maker | `code-maker` | Rebuilt from Mastermind+ with Code Breaker's setup: digit tiles `.d0`–`.d9` → piece tokens; red/white key pins → `--hl-piece-red` and `--hl-piece-light`; color columns → a keypad of `<button>`s |
@@ -415,20 +415,20 @@ Every app has been moved over. The steps and the table below record what changed
 | Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the add and remove controls → `.hl-btn--icon` / `.hl-btn--danger` |
 | Gobblet Gobblers Helper | `gobblet` | Built on the system from the start: `.hl-turn`; three sizes of `.hl-dot` on a board of squares like Tic-Tac-Toe's; each hand a row of `<button>`s with an outline where a piece has gone; the piece to play `.is-suggested` and where it goes `.hl-dot--ghost.is-suggested`; hidden pieces as small dots in a corner badge |
 | Hangman Helper | `hangman-helper` | The specimen page's "In context" sample shows the target. `.letterbox` → `.hl-key` (`.on-board` → `.is-used`, `.crossed-off` → `.is-crossed`, `.suggested` → `.is-suggested`), 7 columns; textarea → `.hl-input-puzzle` |
-| Mancala Helper | `mancala-helper` | Minnie Max; pits → `.hl-cell` or `.hl-dot`-style pits on a `.hl-board` tray |
+| Mancala Helper | `mancala-helper` | MinnieMax; pits → `.hl-cell` or `.hl-dot`-style pits on a `.hl-board` tray |
 | Pathfinder | `pathfinder` | `.status-bar` states → `.hl-status.is-busy/.is-done/.is-error`; `.button` → `<button>` |
 | Pentago Helper | `pentago` | Built on the system from the start: `.hl-turn`; four blocks of `.hl-dot` marbles on `--hl-wood`; the suggested square an `.hl-dot--ghost.is-suggested` and its twist an `.hl-btn--icon.is-suggested` under the board, with the block to twist ringed in the accent; the winning five `.is-won` |
 | Reversi Helper | `reversi` | Built on the system from the start: `.hl-turn`; `.hl-dot` discs on a felt of `--hl-piece-green`; the suggestion an `.hl-dot--ghost.is-suggested`, the other moves small ghosts; Pass is a `<button class="is-suggested">`, shown only when it's the move |
 | Puzzle Calendar | `puzzle-calendar` | Move the inline styles into a `styles.css`; grid → `.hl-grid`; piece colors → piece tokens |
-| Quarto Helper | `quarto` | Minnie Max; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
-| Quixo Helper | `quixo` | Minnie Max; `.status` → `.hl-status`; `.tools` buttons are already close; `.suggested` → accent soft |
+| Quarto Helper | `quarto` | MinnieMax; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
+| Quixo Helper | `quixo` | MinnieMax; `.status` → `.hl-status`; `.tools` buttons are already close; `.suggested` → accent soft |
 | Skyscrapers Solver | `skyscrapers` | Grid → `.hl-grid` with `.is-clue` edges |
 | Spelling Bee Solver | `spelling-bee` | Built on the system from the start: the hive is seven `input`s cut to hexagons (the center one `--hl-piece-yellow`, focus as an accent fill since the shape cuts off outlines); Answers and Hints → `.hl-segmented`; answers → `.hl-results` with pangrams `.is-best` and an `.hl-badge--accent`; rarer words → `.hl-details` + `.hl-results--columns`; hints grid → `.hl-table` with `tr.is-done` |
 | Spots Helper | `spots` | `.note` → `.hl-hint`; selects already match; completed dogs → `--hl-success` |
-| Squadro Helper | `squadro` | Minnie Max; player colors → piece tokens |
+| Squadro Helper | `squadro` | MinnieMax; player colors → piece tokens |
 | Sudoku Solver | `sudoku` | Board → `.hl-cell`s on a grid with spacer tracks between boxes (`.is-given`, `.is-solved`, `.is-selected`, `.is-suggested`, `.is-error`); number pad → `.hl-keys` with counts in `<small>`; advice → `.hl-panel--advice`; sizes → `.hl-segmented`; rules → `.hl-switch`. Diagonals take a `--hl-piece-purple` tint, shaded boxes `--hl-warning`. |
 | Terraforming Mars | `terraforming-mars` | Many sections: `h2` + `.hl-label`; numbers → `.hl-stepper`; parameter bars → `.hl-meter` |
-| Tic-Tac-Toe Helper | `tic-tac-toe` | Built on the system from the start: board tray, accent suggestion ring, `.hl-segmented` sizes, `.hl-options` switches, Minnie Max in the second pane |
+| Tic-Tac-Toe Helper | `tic-tac-toe` | Built on the system from the start: board tray, accent suggestion ring, `.hl-segmented` sizes, `.hl-options` switches, MinnieMax in the second pane |
 | Tiwanaku Solver | `tiwanaku` | `.sizes` → `.hl-segmented`; the board keeps its own earthy palette (it's a picture of the game) |
 | Word Finder | `word-finder` | `fieldset` already matches; results → `.hl-results--columns`; `small` hints → `.hl-hint` |
 | Word Ladder Solver | `word-ladder` | Built on the system from the start: the two words → `.hl-field` + `.hl-input-puzzle` with an `.hl-btn--icon` swap; the ladder → rows of `.hl-tile`s (the ends `.is-filled`, each changed letter `.is-suggested`); other ladders → `.hl-btn-group` (◀ 1 of 6 ▶); messages → `.hl-status` |
@@ -440,7 +440,7 @@ Every app has been moved over. The steps and the table below record what changed
 
 Every app with game or puzzle logic checks it against the game's rules, or against a plain brute-force search, with Node tests in its `tests/` folder (no npm needed); only Dice Sandbox has none, as its rolling is the shared `HLDice.roll`. Every app also has browser tests at `tests/run.html`, which drive the real page at phone width: tapping, typing, saving and reloading, undo, and the big-screen layout. Boop, Mancala, Quarto and Squadro keep their rules in `app.js`, so their tests load the real `app.js` with a stand-in for the widget; Connect Four, Gobblet Gobblers, Pentago, Quixo, Reversi and Tic-Tac-Toe keep theirs in a separate rules file. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
 
-### Minnie Max apps (Boop, Connect Four, Gobblet Gobblers, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe)
+### MinnieMax apps (Boop, Connect Four, Gobblet Gobblers, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe)
 
 `minnie-max.js` draws its "You play: Both, Red, Yellow or Neither" choice (for playing against it, or watching it play itself), its Speed choice, its "Think N moves ahead" control, the thinking orb, and the New Game and Undo buttons inside a **shadow root**. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
 
@@ -473,7 +473,7 @@ The new `.hl-app` frame shows them at the same 444:550 ratio.
 
 Most screens are a centered column, so a few pixels off shows. The rules the apps follow:
 
-- **Center the group, not the first item.** A row like Minnie Max's "Think [3] moves ahead ●" is centered as a whole.
+- **Center the group, not the first item.** A row like MinnieMax's "Think [3] moves ahead ●" is centered as a whole.
 - **Fill wells from the middle.** A well that holds a varying number of things, such as Code Maker's key pins, centers what it holds: one pin sits in the middle, three sit two over one.
 - **Hold space only while it's needed.** Bananagrams keeps room for the growing board only while it searches, so "Solved!" sits right under the finished board.
 - **Check it.** A quick script in the browser that compares each control's content box with its text or icon catches anything 1.5px or more off; every app passes.
