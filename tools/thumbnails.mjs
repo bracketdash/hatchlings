@@ -60,6 +60,10 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const c of [3, 3, 2, 4, 4, 2, 1]) { ConnectFourApp.play(ConnectFourApp.minnie, c); await wait(200); }
     await wait(2500); localStorage.clear();`],
+  ["dots-and-boxes", "dotsandboxes", `
+    localStorage.clear(); await wait(300);
+    for (const l of [0, 12, 3, 13, 1, 16, 7, 20, 9, 22, 5]) { DotsBoxesApp.play(DotsBoxesApp.minnie, l); await wait(150); }
+    await wait(3000); localStorage.clear();`],
   ["gobblet", "gobblet", `
     localStorage.clear(); await wait(300);
     for (const m of [{from:-1,size:3,to:4},{from:-1,size:2,to:0},{from:-1,size:3,to:0},{from:-1,size:1,to:8}]) { GobbletApp.play(GobbletApp.minnie, m); await wait(300); }
