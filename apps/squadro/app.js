@@ -59,10 +59,12 @@ function winnerOf(state) {
 /** Whose turn it is (or who won), and the hint under the board. */
 function drawText(minnie) {
   const { state, player } = minnie.getState();
-  const over = minnie.isGameOver({ state });
+  const drawn = minnie.isDrawByRepetition(); // the same position came up a third time
+  const over = minnie.isGameOver({ state }) || drawn;
   const status = document.querySelector("#status");
   status.classList.toggle("is-over", over);
-  if (over) status.textContent = `${NAMES[winnerOf(state)]} wins!`;
+  if (drawn) status.textContent = "A draw: the same position came up three times.";
+  else if (over) status.textContent = `${NAMES[winnerOf(state)]} wins!`;
   else status.innerHTML = `<span class="hl-dot ${DOTS[player]}"></span>${NAMES[player]} to move`;
   document.querySelector("#hint").textContent = hintText(minnie, player, over);
 }
@@ -310,7 +312,7 @@ new MinnieMax({
           const canMove = minnie
             .getMoves({ state, player })
             .some((move) => move.ri === ri && move.ci === ci);
-          if (!canMove || minnie.isGameOver({ state }) || minnie.isAiTurn()) {
+          if (!canMove || minnie.isGameOver({ state }) || minnie.isDrawByRepetition() || minnie.isAiTurn()) {
             return;
           }
           const { state: nextState, player: nextPlayer } = minnie.getNextState({

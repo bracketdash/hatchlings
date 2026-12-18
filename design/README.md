@@ -446,16 +446,17 @@ Every app with game or puzzle logic checks it against the game's rules, or again
 
 ### MinnieMax apps (Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe)
 
-`minnie-max.js` draws its "You play: Both, P1, P2 or Neither" choice (for playing against it, or watching it play itself), its Effort choice (Low, Medium or High) with the thinking orb beside it, and the New Game and Undo buttons inside a **shadow root**. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
+`minnie-max.js` draws a row for each player, P1 and P2, each with Manual (you play that side) apart from Low, Mid and High under an "AI" label (MinnieMax plays it, thinking that hard) and its own thinking orb at the end, and the New Game and Undo buttons, inside a **shadow root**. Manual is drawn as an outlined button on its own, so it reads as a different kind of choice without looking like the lesser one. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
 
 ```css
 background: var(--hl-surface, #fff);
 border: 1px solid var(--hl-line-strong, #c5ccd3);
-background: var(--hl-accent, #36658c);  /* the orb, while thinking */
-background: var(--hl-surface-3, #eceff3); /* the "You play" and Effort choices, drawn like .hl-segmented */
+background: var(--hl-accent, #36658c);  /* a row's orb, while MinnieMax thinks for that player */
+background: var(--hl-surface-3, #eceff3); /* the Low, Mid and High choices, drawn like .hl-segmented */
+color: var(--hl-muted, #5f6b77);          /* the "AI" label over them */
 ```
 
-Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All of them load the one copy in `logic/minnie-max.js` ([MinnieMax 5.1](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
+Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All of them load the one copy in `logic/minnie-max.js` ([MinnieMax 6](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
 
 Playing against MinnieMax, the app shows no suggestion; on MinnieMax's turn the board is disabled and the hint (`.hl-hint`) says it's choosing. Each also says whose turn it is above the board (`.hl-turn`, with the player's `.hl-dot`), and who won once it's over (`.is-over`).
 
@@ -477,7 +478,7 @@ The new `.hl-app` frame shows them at the same 444:550 ratio.
 
 Most screens are a centered column, so a few pixels off shows. The rules the apps follow:
 
-- **Center the group, not the first item.** A row like MinnieMax's "Effort [Low Medium High] ●" is centered as a whole.
+- **Center the group, not the first item.** A row like MinnieMax's "P1 [Manual] [Low Mid High] ●" is centered as a whole.
 - **Fill wells from the middle.** A well that holds a varying number of things, such as Code Maker's key pins, centers what it holds: one pin sits in the middle, three sit two over one.
 - **Hold space only while it's needed.** Bananagrams keeps room for the growing board only while it searches, so "Solved!" sits right under the finished board.
 - **Check it.** A quick script in the browser that compares each control's content box with its text or icon catches anything 1.5px or more off; every app passes.

@@ -58,10 +58,12 @@ function winnerOf(board, player) {
 /** Whose turn it is (or who won), and the hint under the bed. */
 function drawText(minnie) {
   const { state, player } = minnie.getState();
-  const over = minnie.isGameOver({ state });
+  const drawn = minnie.isDrawByRepetition(); // the same position came up a third time
+  const over = minnie.isGameOver({ state }) || drawn;
   const status = document.querySelector("#status");
   status.classList.toggle("is-over", over);
-  if (over) status.textContent = `${NAMES[winnerOf(state.board, player)]} wins!`;
+  if (drawn) status.textContent = "A draw: the same position came up three times.";
+  else if (over) status.textContent = `${NAMES[winnerOf(state.board, player)]} wins!`;
   else status.innerHTML = `<span class="hl-dot ${DOTS[player]}"></span>${NAMES[player]} to move`;
   document.querySelector("#hint").textContent = hintText(minnie, player, over);
 }
@@ -341,7 +343,7 @@ new MinnieMax({
             return;
           }
           const { state, player } = minnie.getState();
-          if (minnie.isGameOver({ state })) {
+          if (minnie.isGameOver({ state }) || minnie.isDrawByRepetition()) {
             return;
           }
           const { state: nextState, player: nextPlayer } = minnie.getNextState({
@@ -360,8 +362,9 @@ new MinnieMax({
           if (!classes.contains("big") && !classes.contains("little")) {
             return;
           }
-          // Only the player whose turn it is can pick up a piece, and not while MinnieMax plays its own.
-          if (playerIndex !== minnie.getState().player - 1 || minnie.isAiTurn()) {
+          // Only the player whose turn it is can pick up a piece, not while MinnieMax plays its own,
+          // and not once the game is a draw.
+          if (playerIndex !== minnie.getState().player - 1 || minnie.isAiTurn() || minnie.isDrawByRepetition()) {
             return;
           }
           if (selectedPiece) {

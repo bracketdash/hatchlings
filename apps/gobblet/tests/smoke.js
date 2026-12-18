@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'gobbletgobblershelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/gobblet.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/gobblet.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -56,7 +56,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     check('a piece in orange\'s hand is ringed', !!ringedSlot('o') && !ringedSlot('b'));
     check('and the square it goes to', ghostAt() >= 0 && squares()[ghostAt()].getAttribute('aria-label').includes('best move'));
     check('the hint says how far it looked', /^Best move, looking \d+ moves ahead: the ringed piece to the ringed square\.$/.test(hint()), hint());
-    eq('Medium effort to start', await t.effort(), 'Medium');
+    eq('both rows on Manual to start', await t.players(), ['Manual', 'Manual']);
     check('only orange\'s pieces can be picked up', slots('o').every((s) => !s.disabled) && slots('b').every((s) => s.disabled));
     eq('the turn button offers blue', $('#switch-turn').textContent, 'Blue\'s turn instead');
     t.buttons('every square and piece is a button', [...squares(), ...slots('o'), ...slots('b')]);
@@ -156,8 +156,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
-    await t.playAs('P1');
+    eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
+    await t.players('Manual', 'Mid');
     eq('playing it, nothing is ringed, and the hint says how to move', [ghostAt(), !!ringedSlot('o'), hint()], [-1, false, 'Your move: tap a piece in your hand or on the board, then where it goes.']);
     await t.click(slotOf('o', 3)); await t.click(squares()[4]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Blue\'s move…');
@@ -167,7 +167,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo takes back your move and its reply', [inHand('o').length, inHand('b').length], [6, 6]);
-    await t.playAs('P2');
+    await t.players('Mid', 'Manual');
+    check('the orb lights in the P1 row, not the P2 row', await until(() => t.thinking(1), { max: 2000 }) && !t.thinking(2));
     check('switching sides mid-game: MinnieMax plays orange now, and moves', await until(() => inHand('o').length === 5 && yourTurn(), { max: 15000 }), inHand('o'));
     eq('and it\'s your move as blue', status(), 'Blue to move');
     // Orange can win by covering blue's small piece at 2.
@@ -175,7 +176,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await move(['b', 1], 8);
     check('MinnieMax takes a win when it has one', await until(() => status() === 'Orange wins!', { max: 15000 }), status());
     await load(undefined);
-    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true', 'false']);
+    eq('the choices are still there after a reload', await t.players(), ['Mid', 'Manual']);
   });
 
   await section('Watching MinnieMax play itself', async () => {
@@ -183,11 +184,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    eq('the Effort row is there all along, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
-    await t.playAs('Neither');
-    eq('Neither: MinnieMax plays both sides, still at Medium', await t.effort(), 'Medium');
+    eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
-    await t.effort('Low');
+    await t.players('Low', 'Low');
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $$('#board button').every((s) => s.disabled) && $('#edit').disabled, { max: 5000 }));
     const moved = () => steps().length - 1;
@@ -195,10 +194,28 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
     check('taking at least about half a second over each move at Low', performance.now() - chosen >= 800, Math.round(performance.now() - chosen));
     await load(undefined);
-    eq('Neither and Low are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.effort()], ['Neither', 'Low']);
-    await t.playAs('Both');
-    check('Both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
-    await t.effort('Medium'); // put the effort back
+    eq('Low and Low are still chosen after a reload', await t.players(), ['Low', 'Low']);
+    await t.players('Manual', 'Manual');
+    check('Manual for both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
+  });
+
+  await section('A draw by repetition', async () => {
+    /* Two players moving the same pieces back and forth, until a position comes up a third time. */
+    const loop = [{"state":{"b":"...........................","w":""},"player":1},{"state":{"b":"..............o............","w":""},"player":2},{"state":{"b":"........b.....o............","w":""},"player":1},{"state":{"b":"..o.....b..................","w":""},"player":2},{"state":{"b":"..o.................b......","w":""},"player":1},{"state":{"b":"..............o.....b......","w":""},"player":2},{"state":{"b":"........b.....o............","w":""},"player":1},{"state":{"b":"..o.....b..................","w":""},"player":2},{"state":{"b":"..o.................b......","w":""},"player":1},{"state":{"b":"..............o.....b......","w":""},"player":2},{"state":{"b":"........b.....o............","w":""},"player":1}];
+    const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]').length;
+    await load(loop.slice(0, -1));
+    check('one move before, nothing is over and a move is suggested', status() !== 'A draw: the same position came up three times.' && !$('#board').classList.contains('over') && win.GobbletApp.scores.length > 0, status());
+    await t.players('Mid', 'Mid');
+    check('watching from there, MinnieMax plays on instead of making it a draw', await until(() => steps() >= loop.length, { max: 15000 }) && status() !== 'A draw: the same position came up three times.', status());
+    await t.players('Manual', 'Manual');
+    await load(loop);
+    eq('the same position a third time is a draw', status(), 'A draw: the same position came up three times.');
+    eq('with no suggestion', [ghostAt(), !!ringedSlot('o'), !!ringedSlot('b')], [-1, false, false]);
+    check('and no square or piece in hand can be picked', squares().every((s) => s.disabled) && slots('o').concat(slots('b')).every((s) => s.disabled));
+    await t.players('Mid', 'Mid');
+    await tick(2500);
+    eq('MinnieMax on both sides doesn\'t play on', steps(), loop.length);
+    await t.players('Manual', 'Manual');
   });
 
   await section('Saved games', async () => {

@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
    The saved game is put back afterwards. */
 const KEY = 'reversihelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/reversi.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/reversi.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -50,7 +50,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     eq('black\'s four moves are marked', legal().sort((a, b) => a - b), [sq('d3'), sq('c4'), sq('f5'), sq('e6')].sort((a, b) => a - b));
     check('one of them is suggested', legal().includes(ghostAt()) && squares()[ghostAt()].getAttribute('aria-label').endsWith('best move'));
     check('the hint says how far it looked', /^Best move, looking \d+ moves ahead: the ringed square\. The small dots show where else black can play\.$/.test(hint()), hint());
-    eq('Medium effort to start', await t.effort(), 'Medium');
+    eq('both rows on Manual to start', await t.players(), ['Manual', 'Manual']);
     check('only those squares can be tapped', squares().filter((s) => !s.disabled).length === 4);
     eq('the turn button offers white', $('#switch-turn').textContent, 'White\'s turn instead');
     check('no Pass button while there\'s a move', $('#pass').hidden);
@@ -148,8 +148,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
-    await t.playAs('P1');
+    eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
+    await t.players('Manual', 'Mid');
     eq('playing it, nothing is ringed, but the dots still show where you can play', [ghostAt(), legal().length, hint()], [-1, 4, 'Your move: the small dots show where you can play.']);
     await t.click(squares()[sq('d3')]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing White\'s move…');
@@ -159,7 +159,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo takes back your move and its reply', board(), START);
-    await t.playAs('P2');
+    await t.players('Mid', 'Manual');
+    check('the orb lights in the P1 row, not the P2 row', await until(() => t.thinking(1), { max: 2000 }) && !t.thinking(2));
     check('switching sides mid-game: MinnieMax plays black now, and moves', await until(() => discs() === 5 && yourTurn(), { max: 15000 }), board());
     eq('and it\'s your move as white', status(), 'White to move');
     // White in the corner, black beside it: black (MinnieMax) has nowhere to play, so it passes by itself.
@@ -167,7 +168,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     check('MinnieMax passes when it has nowhere to play', await until(() => status() === 'White to move' && yourTurn(), { max: 15000 }), [status(), hint()]);
     eq('and leaves you the move', [legal(), $('#pass').hidden], [[sq('c1')], true]);
     await load(undefined);
-    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true', 'false']);
+    eq('the choices are still there after a reload', await t.players(), ['Mid', 'Manual']);
   });
 
   await section('Watching MinnieMax play itself', async () => {
@@ -175,11 +176,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    eq('the Effort row is there all along, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
-    await t.playAs('Neither');
-    eq('Neither: MinnieMax plays both sides, still at Medium', await t.effort(), 'Medium');
+    eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
-    await t.effort('Low');
+    await t.players('Low', 'Low');
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('#edit').disabled && /^MinnieMax is choosing (Black|White)'s move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;
@@ -187,10 +186,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
     check('taking at least about half a second over each move at Low', performance.now() - chosen >= 800, Math.round(performance.now() - chosen));
     await load(undefined);
-    eq('Neither and Low are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.effort()], ['Neither', 'Low']);
-    await t.playAs('Both');
-    check('Both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
-    await t.effort('Medium'); // put the effort back
+    eq('Low and Low are still chosen after a reload', await t.players(), ['Low', 'Low']);
+    await t.players('Manual', 'Manual');
+    check('Manual for both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
   });
 
   await section('Saved games', async () => {

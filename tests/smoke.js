@@ -143,33 +143,32 @@
       await t.tick(wait);
     };
     /**
-     * MinnieMax games: choose who you play in the control bar's "You play" row, by the
-     * button's name ("Both", or a player such as "Red"), as a person would. Returns the button.
+     * MinnieMax games: choose who plays each side in the control bar's P1 and P2 rows, by
+     * the button's name ("Manual", "Low", "Mid" or "High"), as a person would. Leave a
+     * side out (or undefined) to keep its choice. With no names, says what each row has
+     * chosen, such as ["Manual", "Mid"].
      */
-    t.playAs = async (name, wait = 20) => {
+    t.players = async (p1, p2, wait = 20) => {
       const bar = doc.querySelector(".minniemax").shadowRoot;
-      const button = [...bar.querySelectorAll(".play-as button")].find((b) => b.textContent === name);
-      if (!button) throw new Error(`No "${name}" in the control bar's "You play" row`);
-      button.click();
-      await t.tick(wait);
-      return button;
+      const row = (n) => bar.querySelector(`.player[data-player="${n}"]`);
+      if (p1 === undefined && p2 === undefined) {
+        return [1, 2].map((n) => (row(n).querySelector('[aria-pressed="true"]') || {}).textContent);
+      }
+      // Manual first, so a swap never has MinnieMax playing both sides for a moment.
+      const order = [[1, p1], [2, p2]].sort((a, b) => (b[1] === "Manual") - (a[1] === "Manual"));
+      for (const [n, name] of order) {
+        if (name === undefined) continue;
+        const button = [...row(n).querySelectorAll("button[data-side]")].find((b) => b.textContent === name);
+        if (!button) throw new Error(`No "${name}" in the control bar's P${n} row`);
+        button.click();
+        await t.tick(wait);
+      }
+      return t.players();
     };
-    /**
-     * MinnieMax games: choose how hard MinnieMax thinks in the control bar's Effort row
-     * ("Low", "Medium" or "High"), as a person would. With no name, says which is chosen.
-     */
-    t.effort = async (name, wait = 20) => {
-      const bar = doc.querySelector(".minniemax").shadowRoot;
-      const buttons = [...bar.querySelectorAll(".effort button")];
-      if (name === undefined) return (buttons.find((b) => b.getAttribute("aria-pressed") === "true") || {}).textContent;
-      const button = buttons.find((b) => b.textContent === name);
-      if (!button) throw new Error(`No "${name}" in the control bar's Effort row`);
-      button.click();
-      await t.tick(wait);
-      return button;
-    };
-    /** MinnieMax games: is MinnieMax thinking (its orb busy)? */
-    t.thinking = () => doc.querySelector(".minniemax").getAttribute("aria-busy") === "true";
+    /** MinnieMax games: is MinnieMax thinking for `player` (1 or 2), or for either with no player? */
+    t.thinking = (player) => player
+      ? doc.querySelector(".minniemax").shadowRoot.querySelector(`.player[data-player="${player}"] .thinking-orb`).classList.contains("active")
+      : doc.querySelector(".minniemax").getAttribute("aria-busy") === "true";
     /** Paste text into `el` (default: the page). */
     t.paste = async (el, text, wait = 20) => {
       const target = el || doc;

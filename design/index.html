@@ -56,6 +56,20 @@
       .sp-cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
       .sp-cols > div > .hl-label:first-child { margin-top: 0; }
 
+      /* A picture of MinnieMax's control bar, with the same sizes as the real one in logic/minnie-max.js. */
+      .sp-mm { align-items: center; display: flex; flex-direction: column; gap: 8px; }
+      .sp-mm-row { align-items: center; display: flex; gap: 6px; }
+      .sp-mm-row:first-child { margin-top: 18px; }
+      .sp-mm-who { font-size: 16px; font-variant-numeric: tabular-nums; margin-right: 4px; min-width: 20px; }
+      .sp-mm .hl-segmented { padding: 2px; }
+      .sp-mm .hl-segmented > button { border-radius: calc(var(--hl-radius) - 2px); flex: none; font-size: 14px; height: 30px; padding: 0 8px; }
+      .sp-mm-manual { background: none; box-shadow: inset 0 0 0 1px var(--hl-line-strong); }
+      .sp-mm-ai { position: relative; }
+      .sp-mm-label { align-items: center; bottom: calc(100% + 3px); color: var(--hl-muted); display: flex; font-size: 11px; font-weight: 600; gap: 6px; left: 4px; letter-spacing: 0.06em; line-height: 14px; position: absolute; right: 4px; }
+      .sp-mm-label::before, .sp-mm-label::after { border-top: 1px solid var(--hl-line-strong); content: ""; flex: 1; }
+      .sp-mm .hl-orb { height: 28px; margin-left: 4px; width: 28px; }
+      .sp-mm > .hl-row { margin: 12px 0 0; }
+
       .sp-principles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 24px; }
       .sp-principle { background: var(--hl-surface-2); border-radius: 12px; padding: 16px; }
       .sp-principle b { color: var(--hl-ink); display: block; font-size: 15px; margin-bottom: 4px; }
@@ -628,19 +642,43 @@
 
             <section class="sp-section" id="thinking">
               <h2>Thinking</h2>
-              <p class="sp-desc">The MinnieMax control: how hard to think (each effort is a time limit; MinnieMax looks as far ahead as it can in that time), the orb that pulses while the AI thinks, and the game buttons.</p>
+              <p class="sp-desc">The MinnieMax control bar (version 6): a row for each player, P1 (who moves first) and P2. Each is Manual, where a person plays that side, or Low, Mid or High under a small "AI" label, where MinnieMax plays it, thinking that long. Each row's orb pulses while MinnieMax thinks for that side. Then New Game and Undo Move. Pick an effort in a row to see its orb think.</p>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
-                  <div class="hl-row" style="gap: 14px">
-                    <span>Effort</span>
-                    <div class="hl-segmented" role="radiogroup" aria-label="Effort" data-demo="segmented">
-                      <button role="radio" aria-checked="false">Low</button><button role="radio" aria-checked="true">Medium</button><button role="radio" aria-checked="false">High</button>
+                  <div class="sp-mm" data-demo="minniemax">
+                    <div class="sp-mm-row" role="radiogroup" aria-label="P1, player 1, who moves first">
+                      <span class="sp-mm-who" aria-hidden="true">P1</span>
+                      <div class="hl-segmented sp-mm-manual"><button role="radio" aria-checked="true">Manual</button></div>
+                      <div class="sp-mm-ai">
+                        <span class="sp-mm-label" aria-hidden="true">AI</span>
+                        <div class="hl-segmented"><button role="radio" aria-checked="false" aria-label="AI, Low">Low</button><button role="radio" aria-checked="false" aria-label="AI, Mid">Mid</button><button role="radio" aria-checked="false" aria-label="AI, High">High</button></div>
+                      </div>
+                      <div class="hl-orb"></div>
                     </div>
-                    <div class="hl-orb" id="orb"></div>
+                    <div class="sp-mm-row" role="radiogroup" aria-label="P2, player 2">
+                      <span class="sp-mm-who" aria-hidden="true">P2</span>
+                      <div class="hl-segmented sp-mm-manual"><button role="radio" aria-checked="false">Manual</button></div>
+                      <div class="sp-mm-ai">
+                        <div class="hl-segmented"><button role="radio" aria-checked="false" aria-label="AI, Low">Low</button><button role="radio" aria-checked="true" aria-label="AI, Mid">Mid</button><button role="radio" aria-checked="false" aria-label="AI, High">High</button></div>
+                      </div>
+                      <div class="hl-orb"></div>
+                    </div>
+                    <div class="hl-row"><button>New Game</button><button>Undo Move</button></div>
                   </div>
-                  <div class="hl-row"><button data-demo="orb">Think</button><button>New game</button><button>Undo move</button></div>
                 </div>
-                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+                <details class="sp-code sp-code--static"><summary>Markup</summary><pre>&lt;!-- MinnieMax draws the whole bar inside this element's shadow root,
+     with these tokens, so an app adds only the element and the script. --&gt;
+&lt;div class="minniemax"&gt;&lt;/div&gt;
+
+&lt;script src="../../logic/minnie-max.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  new MinnieMax({
+    el: document.querySelector(".minniemax"),
+    localStorageKey: "tictactoe",
+    initialState, getMoves, getNextState, getStateScore, isGameOver,
+    onChange: ({ minnie }) =&gt; draw(minnie),
+  });
+&lt;/script&gt;</pre></details>
               </div>
             </section>
 
@@ -718,9 +756,20 @@
           if (b) out.value = Math.max(1, Math.min(9, +out.value + (b === up ? 1 : -1)));
         });
       });
-      document.querySelector('[data-demo="orb"]').addEventListener("click", (e) => {
-        const on = document.getElementById("orb").classList.toggle("is-active");
-        e.target.textContent = on ? "Stop" : "Think";
+      // MinnieMax's bar: one choice per row; picking an effort lights that row's orb for a moment,
+      // longer for a harder effort, as if MinnieMax were thinking for that side.
+      document.querySelectorAll('[data-demo="minniemax"] .sp-mm-row').forEach((row) => {
+        const orb = row.querySelector(".hl-orb");
+        let timer;
+        row.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          row.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x === b));
+          clearTimeout(timer);
+          const ms = { Low: 1000, Mid: 2000, High: 4000 }[b.textContent] || 0;
+          orb.classList.toggle("is-active", ms > 0);
+          if (ms) timer = setTimeout(() => orb.classList.remove("is-active"), ms);
+        });
       });
       document.querySelectorAll(".hl-keys").forEach((keys) => keys.addEventListener("click", (e) => {
         const k = e.target.closest(".hl-key");

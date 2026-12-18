@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Player one plays o (kittens) and O (cats),
    player two t and T; the first hand of pieces is player one's. */
 const KEY = 'boophelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/rules.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   async function load(history) {
@@ -14,7 +14,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
   }
   /** Wait for the suggestion, or when playing against MinnieMax (which suggests nothing), for it to finish thinking. */
   const settle = () => until(() => $$('.board .suggested').length > 0 || (playing() && !t.thinking()), { max: 15000 });
-  const playing = () => $('.minniemax').shadowRoot.querySelector('.play-as [aria-pressed="true"]').dataset.ai !== '0';
+  const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null;
 
   const cell = (r, c) => $$('.board .row')[r].children[c];
   /** The board as six strings: e empty, o/O player one, t/T player two. */
@@ -44,7 +44,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     eq('an empty 6 × 6 bed', board(), rows());
     eq('each player has 8 kittens and no cats', [pieces(0), pieces(1)], [[8, 0], [8, 0]]);
     check('a square and a piece are suggested for player one', $$('.board .suggested').length === 1 && suggestedHand().join() === '0');
-    eq('Medium effort to start', await t.effort(), 'Medium');
+    eq('both rows on Manual to start', await t.players(), ['Manual', 'Manual']);
     eq('it says whose turn it is, with their color', [status(), !!$('#status .hl-dot--lime')], ['Lime to move', true]);
     check('and the hint says what the rings mean', /^Best move, looking \d+ moves ahead: the ringed piece on the ringed square\.$/.test(hint()), hint());
     t.fitsPhone();
@@ -115,15 +115,12 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.reset'));
     await settle();
     eq('New Game clears the bed', [board(), pieces(0)], [rows(), [8, 0]]);
-    await t.effort('High');
-    eq('High thinks harder', await t.effort(), 'High');
-    await t.effort('Medium');
     await settle();
     // A piece picked up, then the board redrawn: the piece goes back, so tapping a square does nothing.
     await t.click(hand(0).find((e) => e.classList.contains('little')));
-    await t.effort('High');
+    await t.players(undefined, 'High');
     await t.click(cell(3, 3));
-    await t.effort('Medium');
+    await t.players(undefined, 'Manual');
     await settle();
     eq('a picked-up piece is put back when the board is redrawn', [board(), pieces(0)], [rows(), [8, 0]]);
     await t.click(hand(0)[0]); await t.click(cell(0, 0));
@@ -135,10 +132,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    const choices = [...shadow('.play-as').querySelectorAll('button')];
-    eq('the control bar asks who you play', choices.map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
-    eq('Both at first: MinnieMax only suggests', choices.map((b) => b.getAttribute('aria-pressed')), ['true', 'false', 'false', 'false']);
-    await t.playAs('P1');
+    eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
+    eq('Manual for both at first: MinnieMax only suggests', await t.players(), ['Manual', 'Manual']);
+    await t.players('Manual', 'Mid');
     check('playing it, no suggestions show', !$$('.suggested').length);
     eq('the hint says how to move instead', hint(), 'Your move: tap a kitten or cat from your pile, then a square.');
     await place(0, 'little', 2, 2, false);
@@ -150,12 +146,13 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await tick(50);
     eq('Undo takes back your move and its reply', [board(), pieces(0), pieces(1)], [rows(), [8, 0], [8, 0]]);
-    await t.playAs('P2');
+    await t.players('Mid', 'Manual');
+    check('the orb lights in the P1 row, not the P2 row', await until(() => t.thinking(1), { max: 2000 }) && !t.thinking(2));
     check('switching sides mid-game: MinnieMax plays lime now, and moves', await until(() => pieces(0)[0] === 7 && !t.thinking(), { max: 15000 }), pieces(0));
     await load(undefined);
-    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true', 'false']);
-    await t.playAs('Both');
-    check('Both brings the suggestions back', await settle());
+    eq('the choices are still there after a reload', await t.players(), ['Mid', 'Manual']);
+    await t.players('Manual', 'Manual');
+    check('Manual for both brings the suggestions back', await settle());
   });
 
   await section('Watching MinnieMax play itself', async () => {
@@ -163,11 +160,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     /** The saved game: every step so far. */
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    eq('the Effort row is there all along, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
-    await t.playAs('Neither');
-    eq('Neither: MinnieMax plays both sides, still at Medium', await t.effort(), 'Medium');
+    eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
     const chosen = performance.now(); // just before the click: a long pass can hold up this test's own timers
-    await t.effort('Low');
+    await t.players('Low', 'Low');
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
     check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is choosing (Lime|Orange)'s move…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;
@@ -175,10 +170,36 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
     check('taking at least about half a second over each move at Low', performance.now() - chosen >= 800, Math.round(performance.now() - chosen));
     await load(undefined);
-    eq('Neither and Low are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.effort()], ['Neither', 'Low']);
-    await t.playAs('Both');
-    check('Both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
-    await t.effort('Medium'); // put the effort back
+    eq('Low and Low are still chosen after a reload', await t.players(), ['Low', 'Low']);
+    await t.players('Manual', 'Manual');
+    check('Manual for both: MinnieMax stops playing, and Undo Move is back', !bar('.undo').disabled === steps().length > 1);
+  });
+
+  await section('A draw by repetition', async () => {
+    /* Two players placing and booping the same kittens back and forth, until a position comes up a third time. */
+    const loop = [{"state":{"board":[["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"]],"pieces":[8,0,8,0]},"player":1},{"state":{"board":[["o","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"]],"pieces":[7,0,8,0]},"player":2},{"state":{"board":[["e","t","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"]],"pieces":[8,0,7,0]},"player":1},{"state":{"board":[["e","e","e","e","e","e"],["o","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"]],"pieces":[7,0,8,0]},"player":2},{"state":{"board":[["e","t","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"]],"pieces":[8,0,7,0]},"player":1},{"state":{"board":[["e","e","e","e","e","e"],["o","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"]],"pieces":[7,0,8,0]},"player":2},{"state":{"board":[["e","t","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"],["e","e","e","e","e","e"]],"pieces":[8,0,7,0]},"player":1}];
+    const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]').length;
+    await load(loop.slice(0, -1));
+    check('one move before, nothing is over and a move is suggested', status() !== 'A draw: the same position came up three times.' && $$('.board .suggested').length === 1, status());
+    await t.players('Mid', 'Mid');
+    check('watching from there, MinnieMax plays on instead of making it a draw', await until(() => steps() >= loop.length, { max: 15000 }) && status() !== 'A draw: the same position came up three times.', status());
+    await t.players('Manual', 'Manual');
+    await t.load(loop);
+    ({ win, doc } = t);
+    await tick(200);
+    eq('the same position a third time is a draw', status(), 'A draw: the same position came up three times.');
+    eq('with no suggestion', $$('.board .suggested').length, 0);
+    const before = board();
+    const empty = before.join('').indexOf('e');
+    for (const p of [0, 1]) {
+      await t.click(hand(p)[0]);
+      await t.click(cell(Math.floor(empty / 6), empty % 6));
+    }
+    eq('and no more pieces go down', board(), before);
+    await t.players('Mid', 'Mid');
+    await tick(2500);
+    eq('MinnieMax on both sides doesn\'t play on', steps(), loop.length);
+    await t.players('Manual', 'Manual');
   });
 
   await section('Saved games', async () => {

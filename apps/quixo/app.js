@@ -67,8 +67,9 @@ const shown = (minnie) =>
 function render(minnie) {
   const { state, player } = shown(minnie);
   const symbol = Q.symbolOf(player);
-  const over = !!state.w;
-  const winLines = over ? Q.linesOf(state.b, state.w) : [];
+  const drawn = !editing && minnie.isDrawByRepetition(); // the same position came up a third time
+  const over = !!state.w || drawn;
+  const winLines = state.w ? Q.linesOf(state.b, state.w) : [];
   const winCells = new Set([].concat(...winLines));
   const sug = editing ? null : suggestion;
   const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
@@ -100,7 +101,9 @@ function render(minnie) {
   boardEl.classList.toggle("over", over);
   boardEl.classList.toggle("editing", !!editing);
   statusEl.className = "status" + (over ? " done" : "");
-  if (over) {
+  if (drawn) {
+    statusEl.textContent = "A draw: the same position came up three times.";
+  } else if (over) {
     const mover = Q.symbolOf(Q.other(player));
     statusEl.textContent = state.w === mover
       ? NAMES[state.w] + " wins with five in a row!"
@@ -131,7 +134,7 @@ function think(minnie) {
   render(minnie);
   if (editing) return;
   const { state, player } = current(minnie);
-  if (state.w) return;
+  if (state.w || minnie.isDrawByRepetition()) return;
   if (!Q.getMoves(state, player).length) {
     note = NAMES[Q.symbolOf(player)] + " has no edge cube it can take, so there is no move to suggest.";
     return render(minnie);
@@ -155,7 +158,7 @@ function think(minnie) {
 function play(minnie, move) {
   if (editing || minnie.isAiTurn()) return;
   const { state, player } = current(minnie);
-  if (!Q.isLegal(state, player, move)) return;
+  if (minnie.isDrawByRepetition() || !Q.isLegal(state, player, move)) return;
   const next = Q.getNextState(state, player, move);
   selected = null;
   minnie.pushState(next.state, next.player); // onChange thinks about the new board
@@ -227,7 +230,7 @@ new MinnieMax({
       if (cube) {
         const i = Number(cube.dataset.i);
         if (selected === i) selected = null;
-        else if (!state.w && !minnie.isAiTurn() && Q.canTake(state.b, i, player)) selected = i;
+        else if (!state.w && !minnie.isDrawByRepetition() && !minnie.isAiTurn() && Q.canTake(state.b, i, player)) selected = i;
         else selected = null;
         render(minnie);
       } else if (slot && selected !== null) {

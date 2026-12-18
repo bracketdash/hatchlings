@@ -66,7 +66,8 @@ function render(minnie) {
   const { state, player } = shown(minnie);
   const { b } = state;
   const s = G.symbolOf(player);
-  const over = G.isOver(state);
+  const drawn = !editing && minnie.isDrawByRepetition(); // the same position came up a third time
+  const over = G.isOver(state) || drawn;
   const won = new Set(state.w ? [].concat(...G.linesOf(b, state.w)) : []);
   const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
   const best = !editing && !over && scores && scores.length ? scores[0].move : null;
@@ -128,6 +129,7 @@ function render(minnie) {
   boardEl.classList.toggle("editing", !!editing);
   statusEl.classList.toggle("is-over", over);
   if (state.w) statusEl.textContent = `${G.NAMES[state.w]} wins!`;
+  else if (drawn) statusEl.textContent = "A draw: the same position came up three times.";
   else statusEl.innerHTML = `<span class="hl-dot ${COLOR_CLASS[s]}"></span>${G.NAMES[s]} to move`;
 
   hintEl.textContent = hintText(state, player, over, minnie.aiPlayer !== 0, aiTurn);
@@ -168,7 +170,7 @@ function think(minnie) {
   render(minnie);
   if (editing || minnie.aiPlayer) return; // playing against MinnieMax: no advice, it plays its own moves
   const { state, player } = current(minnie);
-  if (G.isOver(state)) return;
+  if (G.isOver(state) || minnie.isDrawByRepetition()) return;
   minnie.getScoredMoves(state, player).then((scored) => {
     if (!scored || editing) return; // the board changed while it was waiting to think
     scores = scored;
@@ -180,7 +182,7 @@ function think(minnie) {
 
 function play(minnie, move) {
   const { state, player } = current(minnie);
-  if (editing || minnie.isAiTurn() || !G.isLegal(state, player, move)) return false;
+  if (editing || minnie.isAiTurn() || minnie.isDrawByRepetition() || !G.isLegal(state, player, move)) return false;
   picked = null;
   const next = G.getNextState(state, player, move);
   minnie.pushState(next.state, next.player); // onChange thinks about the new board
@@ -189,7 +191,7 @@ function play(minnie, move) {
 
 /** A tap on one of the pieces in hand: pick it up, or put it back. */
 function tapSlot(minnie, el) {
-  if (!editing && minnie.isAiTurn()) return;
+  if (!editing && (minnie.isAiTurn() || minnie.isDrawByRepetition())) return;
   const size = Number(el.dataset.size);
   const owner = el.dataset.owner;
   picked = picked && picked.from === -1 && picked.size === size && picked.owner === owner ? null : { from: -1, size, owner };
@@ -200,7 +202,7 @@ function tapSlot(minnie, el) {
 function tapSquare(minnie, i) {
   if (editing) return editSquare(minnie, i);
   const { state, player } = current(minnie);
-  if (G.isOver(state) || minnie.isAiTurn()) return;
+  if (G.isOver(state) || minnie.isDrawByRepetition() || minnie.isAiTurn()) return;
   const s = G.symbolOf(player);
   if (picked && picked.from === i) {
     picked = null;

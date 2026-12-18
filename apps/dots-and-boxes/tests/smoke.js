@@ -4,7 +4,7 @@
    The saved game is put back afterwards. Lines are numbered as in dotsboxes.js: the 12
    across first (4 rows of 3, from the top), then the 12 down (3 rows of 4). */
 const KEY = 'dotsandboxeshelper';
-HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/dotsboxes.test.js.' }, async (t) => {
+HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-ai', KEY + '-effort'], note: 'The rules have their own suite: node tests/dotsboxes.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
   /** Load the page, optionally with a saved history ([{ state, player }] or raw text), and wait for its advice. */
@@ -48,7 +48,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     check('a line is highlighted', suggested() >= 0);
     check('and named as the best move', line(suggested()).getAttribute('aria-label').endsWith('best move'));
     check('the hint says how far it looked', /^Best move, looking \d+ moves ahead: the highlighted line\.$/.test(hint()), hint());
-    eq('Medium effort to start', await t.effort(), 'Medium');
+    eq('both rows on Manual to start', await t.players(), ['Manual', 'Manual']);
     eq('the turn button offers blue', $('#switch-turn').textContent, 'Blue\'s turn instead');
     check('Clear only shows while editing', $('#clear').hidden);
     t.buttons('every line is a button with a name', lines());
@@ -126,8 +126,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
-    await t.playAs('P1');
+    eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
+    await t.players('Manual', 'Mid');
     eq('playing it, nothing is highlighted, and the hint says how to move', [suggested(), hint()], [-1, 'Your move: tap the gap between two dots to draw a line. Finish a box to take it and go again.']);
     await t.click(line(0));
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Blue\'s move…');
@@ -137,29 +137,26 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo takes back your move and its reply', drawn(), '0'.repeat(24));
-    await t.playAs('P2');
+    await t.players('Mid', 'Manual');
     check('switching sides mid-game: MinnieMax plays red now, and moves', await until(() => drawn().split('1').length - 1 === 1 && yourTurn(), { max: 15000 }), drawn());
-    await t.playAs('P1');
+    await t.players('Manual', 'Mid');
     await load(saved(allBut(13), '..rrrrbbb', 2));
     check('MinnieMax takes two boxes to win when it can', await until(() => status() === 'Blue wins, 5 to 4!', { max: 15000 }), status());
     await load(undefined);
-    eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'true', 'false', 'false']);
+    eq('the choices are still there after a reload', await t.players(), ['Manual', 'Mid']);
   });
 
   await section('Watching MinnieMax play itself', async () => {
     await load(null);
     const bar = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
     const steps = () => JSON.parse(win.localStorage.getItem(KEY) || '[]');
-    await t.playAs('Both');
-    await t.playAs('Neither');
-    eq('Neither: the Effort row is still there, at Medium', [bar('.effort').hidden, await t.effort()], [false, 'Medium']);
-    await t.effort('Low');
+    eq('both rows start on Manual', await t.players(), ['Manual', 'Manual']);
+    await t.players('Low', 'Low');
     check('Undo Move waits, and so do the lines', bar('.undo').disabled && await until(() => lines().every((el) => el.disabled), { max: 5000 }));
     check('MinnieMax plays both sides by itself', await until(() => new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
-    await t.playAs('Both');
-    await t.effort('Medium');
+    await t.players('Manual', 'Manual');
     await load(null);
-    check('Both brings the advice back', suggested() >= 0 && /highlighted line/.test(hint()), hint());
+    check('Manual for both brings the advice back', suggested() >= 0 && /highlighted line/.test(hint()), hint());
   });
 
   await section('Saved games', async () => {
