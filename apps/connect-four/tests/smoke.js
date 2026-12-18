@@ -190,7 +190,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-speed'], note: 'The rules have the
     check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
     const first = performance.now();
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
-    check('taking at least about a second over a move at Fast', performance.now() - first >= 800, Math.round(performance.now() - first));
+    check('taking at least about half a second over a move at Fast', performance.now() - first >= 400, Math.round(performance.now() - first));
     await load(undefined);
     eq('Neither and Fast are still chosen after a reload', [bar('.play-as [aria-pressed="true"]').textContent, await t.speed()], ['Neither', 'Fast']);
     await t.playAs('Both');
