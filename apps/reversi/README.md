@@ -6,7 +6,7 @@
 4. When a player has nowhere to play, a Pass button appears; tap it and the other player moves again. The game ends when neither can move, and most discs wins.
 5. To match a game already in progress, tap Edit board, then tap squares to change them: empty, black, white. Tap Done when the board matches yours.
 6. Switch whose turn it is at any time, choose how hard the AI thinks (its effort) and undo moves.
-7. Or play against MinnieMax: under "You play", choose Black or White, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
+7. Or play against MinnieMax: under "You play", choose P1 to play Black (who moves first) or P2 to play White, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
 
 Also called Othello, which is the same game with a fixed start: the four middle discs crossed, as here.
 

@@ -161,8 +161,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Black', 'White', 'Neither']);
-    await t.playAs('Black');
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
+    await t.playAs('P1');
     eq('playing it, nothing is ringed, and the hint says how to move', [ghostAt(), !!ringedTwist(), hint()], [-1, false, 'Your move: tap a square for your marble.']);
     await t.click(squares()[7]);
     eq('a marble down: the hint asks for a twist, with none ringed', [hint(), !!ringedTwist()], ['Now twist a block with one of the arrows. Tap the marble again to take it back.', false]);
@@ -174,7 +174,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo takes back your move and its reply', board(), '.'.repeat(36));
-    await t.playAs('White');
+    await t.playAs('P2');
     check('switching sides mid-game: MinnieMax plays black now, and moves', await until(() => count('b') === 1 && yourTurn(), { max: 15000 }), board());
     eq('and it\'s your move as white', status(), 'White to move');
     // Black (MinnieMax) has four in a row and wins with one marble, whatever white does here.

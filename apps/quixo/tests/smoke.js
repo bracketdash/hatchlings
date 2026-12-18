@@ -302,8 +302,8 @@ HLSmoke.run({ key: [KEY, KEY + "-ai", KEY + "-effort"], fresh: ["../index.html",
 
   await section("Playing against MinnieMax", async () => {
     await load(null);
-    eq("the control bar asks who you play", [...shadow(".play-as").querySelectorAll("button")].map((b) => b.textContent), ["Both", "X", "O", 'Neither']);
-    await t.playAs("X");
+    eq("the control bar asks who you play", [...shadow(".play-as").querySelectorAll("button")].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
+    await t.playAs("P1");
     await settle();
     eq("playing it, nothing is suggested, and the hint says how to move", [$$(".suggested").length, $("#hint").textContent], [0, "Your move: take a cube from the edge, then push it back in."]);
     click(cube(0, 1));
@@ -318,7 +318,7 @@ HLSmoke.run({ key: [KEY, KEY + "-ai", KEY + "-effort"], fresh: ["../index.html",
     click(shadow(".undo"));
     await settle();
     eq("Undo takes back your move and its reply", state().state.b, Q().EMPTY);
-    await t.playAs("O");
+    await t.playAs("P2");
     check("switching sides mid-game: MinnieMax plays X now, and moves", await until(() => (state().state.b.match(/x/g) || []).length === 1 && yourTurn(), { max: 15000 }), state().state.b);
     await load(undefined);
     eq("the choice is still there after a reload", [...shadow(".play-as").querySelectorAll("button")].map((b) => b.getAttribute("aria-pressed")), ["false", "false", "true", 'false']);

@@ -110,8 +110,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Player 1', 'Player 2', 'Neither']);
-    await t.playAs('Player 1');
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
+    await t.playAs('P1');
     eq('playing it, nothing is ringed, and the help leaves out the advice', [suggested(), shown()], [[], 'Tap the piece you\'ve been given (or are giving).']);
     await t.click(poolPiece(0, 0));
     eq('you give MinnieMax a piece, and it says what it\'s doing', [aiTurn(), shown()], [true, 'MinnieMax is placing the piece you gave it…']);
@@ -131,7 +131,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await tick(50);
     eq('and again, back past both of MinnieMax\'s steps to your give', [placed(), step()], [0, 'selecting']);
-    await t.playAs('Player 2');
+    await t.playAs('P2');
     check('switching sides mid-game: MinnieMax gives a piece as player 1', await until(() => step() === 'placing' && !aiTurn() && !t.thinking(), { max: 20000 }));
     await load(undefined);
     eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true', 'false']);

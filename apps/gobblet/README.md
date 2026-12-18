@@ -6,7 +6,7 @@
 4. Pieces hidden under others show as small dots in the corner of their square, so you don't lose track of them.
 5. To match a game already in progress, tap Edit board. Tap a piece from either side, then a square to put it there; tap a square with nothing picked up to take its top piece off. Tap Done when the board matches yours.
 6. Switch whose turn it is at any time, choose how hard the AI thinks (its effort) and undo moves.
-7. Or play against MinnieMax: under "You play", choose Orange or Blue, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
+7. Or play against MinnieMax: under "You play", choose P1 to play Orange (who moves first) or P2 to play Blue, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
 
 Lifting a piece can show what it was hiding. If that shows the other player three in a row, they win, unless the piece you lifted lands on that line and covers part of it again. Only when they have no line does a line of your own win.
 

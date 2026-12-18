@@ -67,7 +67,6 @@ function hintText(minnie, state, player, over) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "mancalahelper",
-  players: { 1: "Bottom", 2: "Top" }, // so the control bar offers to play one side against MinnieMax
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   getStateKey: ({ state, player }) => state.bigPockets.join() + "|" + state.smolPockets.join("|") + "|" + player,
   initialState: {

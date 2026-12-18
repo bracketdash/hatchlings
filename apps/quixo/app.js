@@ -193,7 +193,6 @@ function stopEditing(minnie) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
-  players: { 1: "X", 2: "O" }, // so the control bar offers to play one side against MinnieMax
   getStateKey: ({ state, player }) => state.b + player,
   initialState: Q.initialState(),
   getMoves: ({ state, player }) => Q.getMoves(state, player),

@@ -5,7 +5,7 @@
 3. See the best next move: the square is ringed with a faint marble in it, and so are the block to twist and its arrow, with a forced win (and how soon) when MinnieMax can see one. Once your marble is down, the ringed arrow is the best twist for where you put it.
 4. To match a game already in progress, tap Edit board, then tap squares to change them: empty, black, white. Tap Done when the board matches yours.
 5. Switch whose turn it is at any time, choose how hard the AI thinks (its effort) and undo moves.
-6. Or play against MinnieMax: under "You play", choose Black or White, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
+6. Or play against MinnieMax: under "You play", choose P1 to play Black (who moves first) or P2 to play White, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
 
 The rules it plays by: five in a row wins, across, down or on a diagonal. A marble that makes five wins at once, with no twist. Otherwise the twist decides: five for one player wins for them, even when the other player made the twist; five for both is a draw, and so is a full board with no five.
 

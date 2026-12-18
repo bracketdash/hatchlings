@@ -443,7 +443,7 @@ Every app with game or puzzle logic checks it against the game's rules, or again
 
 ### MinnieMax apps (Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe)
 
-`minnie-max.js` draws its "You play: Both, Red, Yellow or Neither" choice (for playing against it, or watching it play itself), its Effort choice (Low, Medium or High) with the thinking orb beside it, and the New Game and Undo buttons inside a **shadow root**. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
+`minnie-max.js` draws its "You play: Both, P1, P2 or Neither" choice (for playing against it, or watching it play itself), its Effort choice (Low, Medium or High) with the thinking orb beside it, and the New Game and Undo buttons inside a **shadow root**. Page CSS can't reach inside a shadow root, but custom properties can, so its styles use the tokens with neutral fallbacks:
 
 ```css
 background: var(--hl-surface, #fff);
@@ -452,7 +452,7 @@ background: var(--hl-accent, #36658c);  /* the orb, while thinking */
 background: var(--hl-surface-3, #eceff3); /* the "You play" and Effort choices, drawn like .hl-segmented */
 ```
 
-Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All of them load the one copy in `logic/minnie-max.js` ([MinnieMax 5.0](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
+Apps that load `hatchlings.css` match automatically, in light and dark, and other users of the library still get a tidy look. All of them load the one copy in `logic/minnie-max.js` ([MinnieMax 5.1](https://github.com/bracketdash/minnie-max)), so a change there reaches them all at once.
 
 Playing against MinnieMax, the app shows no suggestion; on MinnieMax's turn the board is disabled and the hint (`.hl-hint`) says it's choosing. Each also says whose turn it is above the board (`.hl-turn`, with the player's `.hl-dot`), and who won once it's over (`.is-over`).
 

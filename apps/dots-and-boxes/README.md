@@ -5,7 +5,7 @@
 3. See the best next move as a highlighted line, with how the game will go: a forced win when MinnieMax can see one, or which line holds out longest. The hint also says when the best line finishes a box and earns another turn.
 4. To match a game already in progress, tap Edit board, tap lines to draw or erase them, and tap a finished box to change whose it is. Tap Done.
 5. Switch whose turn it is at any time, choose how hard the AI thinks (its effort) and undo moves.
-6. Or play against MinnieMax: under "You play", choose Red or Blue, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
+6. Or play against MinnieMax: under "You play", choose P1 to play Red (who moves first) or P2 to play Blue, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
 
 The board is 3 × 3 boxes (4 × 4 dots, 24 lines), small enough for MinnieMax to see far ahead on a phone. With 9 boxes, every game has a winner.
 

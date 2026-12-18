@@ -189,7 +189,6 @@ build();
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
-  players: { 1: "Black", 2: "White" }, // so the control bar offers to play one side against MinnieMax
   initialState: R.initialState(),
   getMoves: ({ state, player }) => R.getMoves(state, player),
   getNextState: ({ state, player, move }) => R.getNextState(state, player, move),

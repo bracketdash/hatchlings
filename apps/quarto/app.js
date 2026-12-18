@@ -89,7 +89,6 @@ function validStep({ state: s }) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "quartohelper",
-  players: { 1: "Player 1", 2: "Player 2" }, // so the control bar offers to play one side against MinnieMax
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   initialState: {
     board: [

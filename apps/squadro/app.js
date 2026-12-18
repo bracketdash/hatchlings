@@ -82,7 +82,6 @@ function hintText(minnie, player, over) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "squadrohelper",
-  players: { 1: "Lime", 2: "Orange" }, // so the control bar offers to play one side against MinnieMax
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   getStateKey: ({ state, player }) => state.flat().join("") + player,
   initialState: [

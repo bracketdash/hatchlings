@@ -148,8 +148,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Black', 'White', 'Neither']);
-    await t.playAs('Black');
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
+    await t.playAs('P1');
     eq('playing it, nothing is ringed, but the dots still show where you can play', [ghostAt(), legal().length, hint()], [-1, 4, 'Your move: the small dots show where you can play.']);
     await t.click(squares()[sq('d3')]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing White\'s move…');
@@ -159,7 +159,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo takes back your move and its reply', board(), START);
-    await t.playAs('White');
+    await t.playAs('P2');
     check('switching sides mid-game: MinnieMax plays black now, and moves', await until(() => discs() === 5 && yourTurn(), { max: 15000 }), board());
     eq('and it\'s your move as white', status(), 'White to move');
     // White in the corner, black beside it: black (MinnieMax) has nowhere to play, so it passes by itself.

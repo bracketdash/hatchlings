@@ -170,8 +170,8 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-ai', KEY + '-effort'], note: 'The
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'X', 'O', 'Neither']);
-    await t.playAs('X');
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
+    await t.playAs('P1');
     eq('playing it, nothing is ringed, and the hint just says so', [ringed(), hint()], [-1, 'Your move.']);
     await t.click(cells()[0]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing O\'s move…');
@@ -181,7 +181,7 @@ HLSmoke.run({ key: [KEY, SHOW_ALL_KEY, KEY + '-ai', KEY + '-effort'], note: 'The
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo takes back your move and its reply', [board(), status()], ['.........', 'X to move']);
-    await t.playAs('O');
+    await t.playAs('P2');
     check('switching sides mid-game: MinnieMax plays X now, and moves', await until(() => board().replace(/\./g, '') === 'x' && yourTurn()), board());
     eq('and it\'s your move as O', [status(), hint()], ['O to move', 'Your move.']);
     await t.click(cells()[board().indexOf('.')]);

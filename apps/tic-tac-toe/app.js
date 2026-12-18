@@ -236,7 +236,6 @@ function moveFocus(e) {
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
-  players: { 1: "X", 2: "O" }, // so the control bar offers to play one side against MinnieMax
   initialState: T.initialState(3),
   getMoves: ({ state }) => T.getMoves(T.normalize(state)),
   getNextState: ({ state, player, move }) => T.getNextState(state, player, move),

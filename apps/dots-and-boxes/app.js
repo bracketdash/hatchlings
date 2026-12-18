@@ -215,7 +215,6 @@ buildBoard();
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
-  players: { 1: "Red", 2: "Blue" }, // so the control bar offers to play against MinnieMax, or watch it play itself
   initialState: D.initialState(),
   getMoves: ({ state }) => D.getMoves(state),
   getNextState: ({ state, player, move }) => D.getNextState(state, player, move),

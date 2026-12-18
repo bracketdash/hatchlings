@@ -151,8 +151,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Red', 'Yellow', 'Neither']);
-    await t.playAs('Red');
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
+    await t.playAs('P1');
     eq('playing it, nothing is ringed, and the hint says how to move', [ringed(), hint()], [-1, 'Your move: tap a column to drop a piece in it.']);
     await t.click(spots()[3]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Yellow\'s move…');
@@ -162,9 +162,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo takes back your move and its reply', pieces(), 0);
-    await t.playAs('Yellow');
+    await t.playAs('P2');
     check('switching sides mid-game: MinnieMax plays red now, and moves', await until(() => pieces() === 1 && yourTurn(), { max: 15000 }), rows());
-    await t.playAs('Red');
+    await t.playAs('P1');
     await load(saved(['r......', 'yyy.r.r']));
     await t.click(spots()[6]);
     check('MinnieMax takes a win when it has one', await until(() => status() === 'Yellow wins!', { max: 15000 }), rows());

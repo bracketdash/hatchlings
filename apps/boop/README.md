@@ -4,7 +4,7 @@
 2. Play the game as normal.
 3. See the best next move: the piece to play and the square to put it on are ringed, and the hint under the bed says when a player can force a win. The line above the bed says whose turn it is, and who won.
 4. Optionally adjust how long the AI thinks and undo moves.
-5. Or play against MinnieMax: under "You play", choose Lime or Orange, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
+5. Or play against MinnieMax: under "You play", choose P1 to play Lime (who moves first) or P2 to play Orange, and MinnieMax plays the other side by itself, with no suggestions for you. Switch sides at any time, even mid-game, or choose Both to get the suggestions back. Undo Move takes back your last move and its reply. Choose Neither to watch MinnieMax play both sides.
 
 The suggestions come from [MinnieMax](https://github.com/bracketdash/minnie-max), which assumes both players play their best, so the suggested move is the one that holds up against the strongest reply. How far it looks is up to the effort you choose: Low, Medium (the default) or High gives it about half a second, 1 second or 4.6 seconds, and it looks as many moves ahead as it can in that time. Its own moves take that long too, so they're easy to follow.
 

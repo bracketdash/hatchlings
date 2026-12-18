@@ -136,9 +136,9 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
   await section('Playing against MinnieMax', async () => {
     await load(null);
     const choices = [...shadow('.play-as').querySelectorAll('button')];
-    eq('the control bar asks who you play', choices.map((b) => b.textContent), ['Both', 'Lime', 'Orange', 'Neither']);
+    eq('the control bar asks who you play', choices.map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
     eq('Both at first: MinnieMax only suggests', choices.map((b) => b.getAttribute('aria-pressed')), ['true', 'false', 'false', 'false']);
-    await t.playAs('Lime');
+    await t.playAs('P1');
     check('playing it, no suggestions show', !$$('.suggested').length);
     eq('the hint says how to move instead', hint(), 'Your move: tap a kitten or cat from your pile, then a square.');
     await place(0, 'little', 2, 2, false);
@@ -150,7 +150,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await tick(50);
     eq('Undo takes back your move and its reply', [board(), pieces(0), pieces(1)], [rows(), [8, 0], [8, 0]]);
-    await t.playAs('Orange');
+    await t.playAs('P2');
     check('switching sides mid-game: MinnieMax plays lime now, and moves', await until(() => pieces(0)[0] === 7 && !t.thinking(), { max: 15000 }), pieces(0));
     await load(undefined);
     eq('the choice is still there after a reload', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'true', 'false']);

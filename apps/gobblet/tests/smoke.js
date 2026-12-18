@@ -156,8 +156,8 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
 
   await section('Playing against MinnieMax', async () => {
     await load(null);
-    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'Orange', 'Blue', 'Neither']);
-    await t.playAs('Orange');
+    eq('the control bar asks who you play', [...shadow('.play-as').querySelectorAll('button')].map((b) => b.textContent), ['Both', 'P1', 'P2', 'Neither']);
+    await t.playAs('P1');
     eq('playing it, nothing is ringed, and the hint says how to move', [ghostAt(), !!ringedSlot('o'), hint()], [-1, false, 'Your move: tap a piece in your hand or on the board, then where it goes.']);
     await t.click(slotOf('o', 3)); await t.click(squares()[4]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Blue\'s move…');
@@ -167,7 +167,7 @@ HLSmoke.run({ key: [KEY, KEY + '-ai', KEY + '-effort'], note: 'The rules have th
     await t.click(shadow('.undo'));
     await settle();
     eq('Undo takes back your move and its reply', [inHand('o').length, inHand('b').length], [6, 6]);
-    await t.playAs('Blue');
+    await t.playAs('P2');
     check('switching sides mid-game: MinnieMax plays orange now, and moves', await until(() => inHand('o').length === 5 && yourTurn(), { max: 15000 }), inHand('o'));
     eq('and it\'s your move as blue', status(), 'Blue to move');
     // Orange can win by covering blue's small piece at 2.

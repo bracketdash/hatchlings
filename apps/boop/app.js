@@ -88,7 +88,6 @@ const validStep = ({ state }) =>
 new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: "boophelper",
-  players: { 1: "Lime", 2: "Orange" }, // so the control bar offers to play one side against MinnieMax
   isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
   getStateKey: ({ state, player }) => state.board.flat().join("") + state.pieces.join() + player,
   initialState: {
