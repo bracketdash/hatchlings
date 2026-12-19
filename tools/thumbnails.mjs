@@ -40,6 +40,17 @@ const APPS = [
     const ins = [...document.querySelectorAll('.grid input')];
     ins.forEach((el, i) => { el.value = vals[i]; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new KeyboardEvent('keyup', {key: vals[i], bubbles:true})); });
     await wait(4000);`],
+  ["futoshiki", "futoshiki", `
+    localStorage.removeItem('futoshiki');
+    document.querySelector('#sizes [data-size="6"]').click();
+    const p = FutoshikiSolver.parse(FutoshikiPuzzles[6][1]);
+    const sq = document.querySelectorAll('.sq'), ac = document.querySelectorAll('.gap.across'), dn = document.querySelectorAll('.gap.down');
+    p.cells.forEach((v, i) => { if (v) { sq[i].click(); document.querySelector('#pad [data-n="' + v + '"]').click(); } });
+    p.across.forEach((v, k) => { for (let j = 0; j < v; j++) document.querySelectorAll('.gap.across')[k].click(); });
+    p.down.forEach((v, k) => { for (let j = 0; j < v; j++) document.querySelectorAll('.gap.down')[k].click(); });
+    document.getElementById('solve').click(); await wait(500);
+    document.querySelectorAll('.sq')[0].click(); await wait(100);
+    localStorage.removeItem('futoshiki');`],
   ["hashi", "hashi", `
     localStorage.removeItem('hashi');
     const sq = document.querySelectorAll('.sq');
