@@ -88,9 +88,12 @@
   const button = document.createElement("button");
   button.type = "button";
   button.className = "hl-help-toggle";
-  button.setAttribute("aria-label", "How to play");
+  // "How to play Kakuro" says "How to play"; an app with no game of its own titles
+  // its window "About Word Finder", and the button says "About this app".
+  const label = !title || /^\s*How to play/i.test(title.textContent) ? "How to play" : "About this app";
+  button.setAttribute("aria-label", label);
   button.setAttribute("aria-haspopup", "dialog");
-  button.title = "How to play";
+  button.title = label;
   button.innerHTML = QUESTION;
   // Left of the light / dark switch, and before it in the tab order.
   const theme = header.querySelector(".hl-theme-toggle");

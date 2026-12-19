@@ -135,25 +135,23 @@ section("every app has its tests, and its README says how to run them", () => {
   }
 });
 
-section("every app explains its game in a How to play window", () => {
-  // Apps with no single game whose rules fit in a window, and why.
-  const NO_HELP = {
+section("every app has a How to play (or About) window", () => {
+  // Apps with no game of their own explain themselves instead: "About Word Finder".
+  // A commercial board game gets a short sketch, not its whole rulebook.
+  const ABOUT = {
     "dice-sandbox": "a tray of dice for any game, not a game of its own",
-    "spots": "a full board game; the helper covers only picking a trick",
-    "terraforming-mars": "a long board game; the tracker only keeps the numbers",
-    "word-finder": "a word lookup for crosswords and the like, not one game",
+    "spots": "a commercial board game; the window sketches it and what the helper does",
+    "terraforming-mars": "a commercial board game; the window sketches it and what the tracker does",
+    "word-finder": "a word lookup for many games, not one game",
   };
   for (const a of apps) {
     const dialogs = a.html.match(/<dialog class="hl-help"[^>]*>[\s\S]*?<\/dialog>/g) || [];
-    if (NO_HELP[a.dir]) {
-      eq(`${a.dir}: no help window (it's listed as having none)`, dialogs.length, 0);
-      continue;
-    }
     eq(`${a.dir}: one <dialog class="hl-help">, right after </main>`, dialogs.length === 1 && /<\/main>\s*<dialog class="hl-help"/.test(a.html), true);
     if (dialogs.length !== 1) continue;
-    check(`${a.dir}: the help starts with <h2>How to play …</h2>`, /^<dialog class="hl-help"[^>]*>\s*<h2>How to play [^<]+<\/h2>/.test(dialogs[0]));
-    check(`${a.dir}: the help has some <h3> sections`, (dialogs[0].match(/<h3>/g) || []).length >= 1);
-    check(`${a.dir}: the help uses no classes or ids (hatchlings.js and the design system style it)`, !/\s(class|id|style)="/.test(dialogs[0].replace(/^<dialog[^>]*>/, "")));
+    const want = ABOUT[a.dir] ? "About" : "How to play";
+    check(`${a.dir}: the window starts with <h2>${want} …</h2>`, new RegExp(`^<dialog class="hl-help"[^>]*>\\s*<h2>${want} [^<]+</h2>`).test(dialogs[0]));
+    check(`${a.dir}: the window uses no classes, ids or styles (the design system styles it)`, !/\s(class|id|style)="/.test(dialogs[0].replace(/^<dialog[^>]*>/, "")));
+    if (!ABOUT[a.dir]) check(`${a.dir}: the window has some <h3> sections`, (dialogs[0].match(/<h3>/g) || []).length >= 1);
   }
 });
 

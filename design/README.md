@@ -209,7 +209,7 @@ Each one is shown on the specimen page (`index.html`).
   </dialog>
   ```
 
-  Write only `<h2>`, `<p>`, `<h3>`, `<ul>` / `<ol>` and `<b>` inside; the window styles them. It explains the game, not the app's buttons.
+  Write only `<h2>`, `<p>`, `<h3>`, `<ul>` / `<ol>` and `<b>` inside; the window styles them. It explains the game, not the app's buttons. A tool for many games, or a helper for a commercial board game, titles it "About …" instead, and the button's label becomes "About this app".
 - **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one. (Not with a How to play window, which takes that spot.)
 - **`.hl-lead`** is one centered gray line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Battleship, Boggle, BoxOff, Code Breaker, Code Maker, Dice Sandbox, Spelling Bee, Sudoku, Word Ladder, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
 - **`.hl-footer`** is a small gray line for credits, as at the foot of the directory. For more than one line, put each in its own `<p>`.

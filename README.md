@@ -39,7 +39,7 @@ No packages to install. Each app's tests also run on their own from its folder, 
    ```
    and a home button in the header: `<a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>`. The [design guide](design/README.md) covers the rest.
 
-   If the app is for a game with rules, add its How to play window right after `</main>`: a `<dialog class="hl-help">` that starts with `<h2>How to play Kakuro</h2>` and explains the game in a few short sections (Kakuro's is a good one to copy). `hatchlings.js` adds the "?" button to the header. An app with no game of its own to explain, such as Dice Sandbox, goes in the `NO_HELP` list in `tests/shared.test.js` with the reason.
+   Add its How to play window right after `</main>`: a `<dialog class="hl-help">` that starts with `<h2>How to play Kakuro</h2>` and explains the game in a few short sections (Kakuro's is a good one to copy). `hatchlings.js` adds the "?" button to the header. An app that is a tool for many games, or a helper for a commercial board game too big to explain, gets an About window instead (`<h2>About Word Finder</h2>`): what it's for, a short sketch of the game, and where the app helps. List it in `ABOUT` in `tests/shared.test.js`.
 2. Use what's in `words/` and `logic/` rather than copying it. If the new app needs something another app already has, move it into one of those folders.
 3. Add the app to the list in `tools/thumbnails.mjs` (with a few lines that put it in a good state), then run `node tools/thumbnails.mjs images <name>`. That saves a light `images/<name>.png` and a dark `images/<name>-dark.png`.
 4. In `index.html`, copy an existing `<a class="hl-app">` block into the one grid (`#apps`), in alphabetical order by name:

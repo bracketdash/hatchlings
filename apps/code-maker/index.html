@@ -101,25 +101,24 @@
       </div>
     </main>
     <dialog class="hl-help">
-      <h2>How to play Mastermind</h2>
-      <p>Mastermind is a game of cracking a secret code. The code maker hides a row of colored pegs, and the code breaker works it out from clues.</p>
-      <h3>The board</h3>
-      <p>The code is a short row of colors, and here each color is also a digit. Before the game starts, the players agree on how long the code is, how many colors it can use, and whether a color can repeat.</p>
+      <h2>How to play code-breaking games</h2>
+      <p>You know these games as Mastermind, Bulls and Cows, Bagels and more. They all come down to the same thing: cracking a secret code from the clues each guess earns.</p>
+      <h3>The setup</h3>
+      <p>One player, the <b>code maker</b>, secretly picks a short code: a row of digits, colors or letters. The other, the <b>code breaker</b>, tries to work it out. First the players agree on the rules: how long the code is, which symbols it can use, and whether a symbol can repeat.</p>
       <h3>How a turn works</h3>
       <ol>
-        <li>Guess a code of the same length.</li>
-        <li>The code maker answers with pins. A <b>red pin</b> means a right color in the right place.</li>
-        <li>A <b>white pin</b> means a right color in the wrong place.</li>
-        <li>Use the pins to make a better guess next time.</li>
+        <li>The code breaker guesses a whole code.</li>
+        <li>The code maker scores the guess: how many symbols are right and in the right place, and how many are right but in the wrong place.</li>
+        <li>The score never says which symbols those are, only how many.</li>
       </ol>
-      <p>The pins never say which pegs scored, only how many. Some versions give only the red pins, or only the white ones. The same game with digits is called Bulls and Cows: a bull is a red pin and a cow is a white one.</p>
+      <p>Each game has its own way of giving the score. With digits, the right-place ones are often called <b>bulls</b> and the wrong-place ones <b>cows</b>. With colored pegs, a red or black pin marks each right-place peg and a white pin each wrong-place one. Some games give only one of the two numbers.</p>
       <h3>The goal</h3>
-      <p>Crack the whole code, so every pin is red, in as few guesses as you can.</p>
+      <p>Crack the code in as few guesses as you can. Players often take turns as code maker and compare how many guesses each needed.</p>
       <h3>Tips</h3>
       <ul>
-        <li>Make each guess one that could still be the answer, given all the pins so far.</li>
-        <li>Early on, try a guess with lots of different colors. It tells you more than one full of repeats.</li>
-        <li>A guess with no pins at all is good news: none of its colors are in the code.</li>
+        <li>Make each guess one that could still be the answer, given every score so far.</li>
+        <li>Early on, try guesses with many different symbols. They tell you more than ones full of repeats.</li>
+        <li>A guess that scores nothing is good news: none of its symbols are in the code.</li>
       </ul>
     </dialog>
     <script src="../../logic/random.js"></script>
