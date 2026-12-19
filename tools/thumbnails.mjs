@@ -57,6 +57,12 @@ const APPS = [
     [...HashiPuzzles[7][2]].forEach((d, i) => { if (+d) { sq[i].click(); document.querySelector('#pad [data-n="' + d + '"]').click(); } });
     document.getElementById('solve').click(); await wait(800);
     localStorage.removeItem('hashi');`],
+  ["kakuro", "kakuro", `
+    localStorage.removeItem('kakuro');
+    document.querySelector('#sizes [data-size="8"]').click();
+    document.getElementById('random').click();
+    document.getElementById('solve').click(); await wait(800);
+    localStorage.removeItem('kakuro');`],
   ["katamino", "katamino", `
     localStorage.removeItem('katamino');
     for (const L of 'FILNPTUV') document.querySelector('[data-piece=' + L + ']').click();
