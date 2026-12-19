@@ -46,6 +46,11 @@ const APPS = [
     [...HashiPuzzles[7][2]].forEach((d, i) => { if (+d) { sq[i].click(); document.querySelector('#pad [data-n="' + d + '"]').click(); } });
     document.getElementById('solve').click(); await wait(800);
     localStorage.removeItem('hashi');`],
+  ["katamino", "katamino", `
+    localStorage.removeItem('katamino');
+    for (const L of 'FILNPTUV') document.querySelector('[data-piece=' + L + ']').click();
+    document.getElementById('solve').click(); await wait(1500);
+    localStorage.removeItem('katamino');`],
   ["pathfinder", "pathfinder", `
     const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => i[k].value = v);
     document.querySelector('.button').click(); await wait(5000);`],

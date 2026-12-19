@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Katamino Solver</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Katamino Solver</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-lead">Pick the pieces you're playing with, then solve.</p>
+          <div class="tray">
+            <div class="board" id="board" role="img" aria-label="Katamino board"></div>
+          </div>
+          <div class="hl-status-bar" id="bar"></div>
+          <p class="hl-sr-only" id="said" aria-live="polite"></p>
+          <div class="answers" id="answers" hidden>
+            <div class="hl-btn-group">
+              <button type="button" class="hl-btn--icon" id="prev" aria-label="Previous answer"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+              <span class="which hl-nums" id="which"></span>
+              <button type="button" class="hl-btn--icon" id="next" aria-label="Next answer"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="hl-pane hl-pane--middle">
+          <p class="hl-label count" id="count"></p>
+          <div class="picker" id="picker" aria-label="Pieces"></div>
+          <button type="button" class="hl-btn--primary hl-btn--block" id="solve">Solve</button>
+          <p class="hl-hint legend">Or pick a <button type="button" class="hl-btn--link" id="random">random set that fits</button>.</p>
+          <div class="tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
