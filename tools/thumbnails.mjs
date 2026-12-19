@@ -63,6 +63,11 @@ const APPS = [
     document.getElementById('random').click();
     document.getElementById('solve').click(); await wait(800);
     localStorage.removeItem('kakuro');`],
+  ["kenken", "kenken", `
+    localStorage.removeItem('kenken');
+    document.getElementById('random').click();
+    document.getElementById('solve').click(); await wait(600);
+    localStorage.removeItem('kenken');`],
   ["katamino", "katamino", `
     localStorage.removeItem('katamino');
     for (const L of 'FILNPTUV') document.querySelector('[data-piece=' + L + ']').click();
