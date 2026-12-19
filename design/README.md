@@ -225,7 +225,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Battleship, Boggle, Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Hashi, Pentago, Quarto, Quixo, Reversi, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Cryptogram, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Battleship, Boggle, Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Hashi, Pentago, Quarto, Quixo, Reversi, Slitherlink, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Cryptogram, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -428,6 +428,7 @@ Every app has been moved over. The steps record what changed, and are the patter
 | Quarto Helper | `quarto` | MinnieMax; lime and orange pieces → `--hl-piece-lime` / `--hl-piece-orange`; suggested square `#acf` → `--hl-accent-soft` |
 | Quixo Helper | `quixo` | MinnieMax; cubes on `--hl-wood` (a picture of the game); its own `.status` turn line; `.suggested` → accent soft |
 | Skyscrapers Solver | `skyscrapers` | Its own board of clue inputs around the city, drawn with the tokens; `.hl-status-bar`; the random puzzle → `.hl-btn--link` |
+| Slitherlink Solver | `slitherlink` | Built on the system from the start, like Hashi: a tray of `.hl-plain` squares with their clues, the dots and the loop an SVG over them, the loop in the accent; clues → `.hl-keys`; `.hl-status-bar`; sizes → `.hl-segmented`; the random puzzle → `.hl-btn--link` |
 | Spelling Bee Solver | `spelling-bee` | Built on the system from the start: the hive is seven `input`s cut to hexagons (the center one `--hl-piece-yellow`, focus as an accent fill since the shape cuts off outlines); Answers and Hints → `.hl-segmented`; answers → `.hl-results` with pangrams `.is-best` and an `.hl-badge--accent`; rarer words → `.hl-details` + `.hl-results--columns`; hints grid → `.hl-table` with `tr.is-done` |
 | Spots Helper | `spots` | Two panes with `<h2>`s; `<select>`s; dog colors → piece tokens; completed dogs → `--hl-success`; the best move's announcement → `.hl-sr-only` |
 | Squadro Helper | `squadro` | MinnieMax; player colors → piece tokens |

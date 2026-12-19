@@ -53,6 +53,13 @@ const APPS = [
   ["skyscrapers", "skyscrapers", `
     const i = [...document.querySelectorAll('input')]; const set = (k, v) => { i[k].value = v; i[k].dispatchEvent(new Event('input', {bubbles:true})); };
     set(0, 5); set(4, 1); await wait(3000);`],
+  ["slitherlink", "slitherlink", `
+    localStorage.removeItem('slitherlink');
+    document.querySelector('#sizes [data-size="7"]').click();
+    const sq = document.querySelectorAll('.sq');
+    [...SlitherlinkPuzzles[7][0]].forEach((d, i) => { if (d !== '.') { sq[i].click(); document.querySelector('#pad [data-v="' + d + '"]').click(); } });
+    document.getElementById('solve').click(); await wait(800);
+    localStorage.removeItem('slitherlink');`],
   ["sudoku", "sudoku", `
     const data = new DataTransfer(); data.setData('text/plain', '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79');
     document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); await wait(200);

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slitherlink Solver</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Slitherlink Solver</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-lead">Tap a square and give it its clue, then solve for the loop.</p>
+          <div class="board" id="board" aria-label="Slitherlink board">
+            <svg class="loop" id="loop" aria-hidden="true"></svg>
+          </div>
+          <div class="hl-status-bar" id="bar"></div>
+          <p class="hl-sr-only" id="said" aria-live="polite"></p>
+        </div>
+        <div class="hl-pane hl-pane--middle">
+          <div class="hl-keys pad" id="pad" aria-label="Clues"></div>
+          <button type="button" class="hl-btn--primary hl-btn--block" id="solve">Solve</button>
+          <p class="hl-hint legend">Or fill in a <button type="button" class="hl-btn--link" id="random">random puzzle</button>.</p>
+          <div class="hl-segmented hl-segmented--block sizes" id="sizes" role="radiogroup" aria-label="Board size">
+            <button type="button" role="radio" data-size="5">5 × 5</button>
+            <button type="button" role="radio" data-size="7">7 × 7</button>
+            <button type="button" role="radio" data-size="10">10 × 10</button>
+          </div>
+          <div class="tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/grid.js"></script>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="solver.js"></script>
+    <script src="puzzles.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

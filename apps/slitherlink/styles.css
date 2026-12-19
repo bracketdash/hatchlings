@@ -1,0 +1,110 @@
+/* Slitherlink Solver: only what's particular to this app.
+   The frame and colors come from hatchlings.css. */
+
+/* The board: a soft tray of squares, with a dot at every corner and the loop on the lines between. */
+.board {
+  --n: 5;
+  --pad: 14px;
+  aspect-ratio: 1;
+  background: var(--hl-surface-2);
+  border-radius: var(--hl-radius-lg);
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+  margin: 0 auto;
+  padding: var(--pad);
+  position: relative;
+  width: 100%;
+}
+
+.loop {
+  height: calc(100% - 2 * var(--pad));
+  left: var(--pad);
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  top: var(--pad);
+  width: calc(100% - 2 * var(--pad));
+}
+
+.loop .dots {
+  fill: var(--hl-muted);
+}
+
+.loop .lines {
+  stroke: var(--hl-accent);
+  stroke-linecap: round;
+  stroke-width: 4px;
+}
+
+.loop line {
+  vector-effect: non-scaling-stroke;
+}
+
+/* A square: its clue in the middle, if it has one. */
+.sq {
+  align-items: center;
+  border-radius: var(--hl-radius-sm);
+  color: var(--hl-ink);
+  display: flex;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-bold);
+  justify-content: center;
+  margin: 4px;
+  min-width: 0;
+}
+
+.board[data-size="7"] .sq { font-size: 22px; }
+.board[data-size="10"] .sq { font-size: 16px; margin: 3px; }
+
+.sq.is-selected {
+  background: var(--hl-accent-soft);
+  box-shadow: 0 0 0 2px var(--hl-accent);
+}
+
+/* The status bar (.hl-status-bar) is shared; here it sits a little lower. */
+.hl-status-bar {
+  margin-top: var(--hl-space-4);
+}
+
+/* The pad: 0 to 3 and erase. */
+.pad {
+  --hl-keys-cols: 5;
+  margin: var(--hl-space-4) auto 0;
+}
+
+.pad .hl-key {
+  font-size: var(--hl-text-xl);
+  min-width: 0;
+}
+
+.pad .hl-key svg {
+  display: block;
+  margin: 0 auto;
+}
+
+#solve {
+  margin-top: var(--hl-space-4);
+}
+
+.legend {
+  margin: var(--hl-space-3) 0 0;
+  text-align: center;
+}
+
+.sizes {
+  margin-top: var(--hl-space-5);
+}
+
+.tools {
+  display: flex;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin: var(--hl-space-4) 0 var(--hl-space-2);
+}
+
+/* Larger screens: the pad starts at the top of its pane, beside the board. */
+@media (min-width: 960px) {
+  .hl-pane > .pad { margin-top: 0; }
+}
