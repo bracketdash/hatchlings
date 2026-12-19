@@ -51,6 +51,18 @@ const APPS = [
     for (const L of 'FILNPTUV') document.querySelector('[data-piece=' + L + ']').click();
     document.getElementById('solve').click(); await wait(1500);
     localStorage.removeItem('katamino');`],
+  ["minesweeper", "minesweeper", `
+    localStorage.removeItem('minesweeper');
+    // A Beginner game from a fixed seed, a few squares opened, typed in through the pad.
+    let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const mine = new Set(); while (mine.size < 10) mine.add(Math.floor(r() * 81));
+    const near = HLGrid.neighbors(9, 9).around, cells = new Array(81).fill(-1);
+    const open = (i) => { const t = [i]; while (t.length) { const j = t.pop(); if (cells[j] !== -1 || mine.has(j)) continue; cells[j] = near[j].filter((k) => mine.has(k)).length; if (!cells[j]) t.push(...near[j]); } };
+    for (let k = 0; k < 3; k++) { let i; do i = Math.floor(r() * 81); while (mine.has(i)); open(i); }
+    const sq = document.querySelectorAll('.sq');
+    cells.forEach((v, i) => { if (v >= 0) { sq[i].click(); document.querySelector('#pad [data-v="' + v + '"]').click(); } });
+    sq[80].click(); await wait(300);
+    localStorage.removeItem('minesweeper');`],
   ["pathfinder", "pathfinder", `
     const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => i[k].value = v);
     document.querySelector('.button').click(); await wait(5000);`],
