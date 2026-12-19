@@ -40,6 +40,12 @@ const APPS = [
     const ins = [...document.querySelectorAll('.grid input')];
     ins.forEach((el, i) => { el.value = vals[i]; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new KeyboardEvent('keyup', {key: vals[i], bubbles:true})); });
     await wait(4000);`],
+  ["hashi", "hashi", `
+    localStorage.removeItem('hashi');
+    const sq = document.querySelectorAll('.sq');
+    [...HashiPuzzles[7][2]].forEach((d, i) => { if (+d) { sq[i].click(); document.querySelector('#pad [data-n="' + d + '"]').click(); } });
+    document.getElementById('solve').click(); await wait(800);
+    localStorage.removeItem('hashi');`],
   ["pathfinder", "pathfinder", `
     const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => i[k].value = v);
     document.querySelector('.button').click(); await wait(5000);`],

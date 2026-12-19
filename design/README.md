@@ -225,7 +225,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Battleship, Boggle, Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Pentago, Quarto, Quixo, Reversi, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Cryptogram, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Battleship, Boggle, Boop, Connect Four, Dots and Boxes, Gobblet Gobblers, Hashi, Pentago, Quarto, Quixo, Reversi, Squadro, Sudoku, Tic-Tac-Toe, Code Breaker, Code Maker, Cryptogram, Wordle, Word Finder, Spelling Bee, Word Ladder, Spots, Terraforming Mars, Tiwanaku and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -418,6 +418,7 @@ Every app has been moved over. The steps record what changed, and are the patter
 | Cryptogram Solver | `cryptogram` | Two panes: the puzzle → `.hl-input-puzzle`, the board its own letter tiles; allow-self → `.hl-switch`; Solve → `.hl-btn--primary`, the other answers → `.hl-btn--icon.hl-btn--sm` arrows, copy → `.hl-btn--quiet`; clashes in `--hl-danger` / `-soft` |
 | Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the roll buttons and each die's up, down and remove controls → `.hl-plain`, drawn by the app, with their + − × as SVG |
 | Gobblet Gobblers Helper | `gobblet` | Built on the system from the start: `.hl-turn`; three sizes of `.hl-dot` on a board of squares like Tic-Tac-Toe's; each hand a row of `<button>`s with an outline where a piece has gone; the piece to play `.is-suggested` and where it goes `.hl-dot--ghost.is-suggested`; hidden pieces as small dots in a corner badge |
+| Hashi Solver | `hashi` | Built on the system from the start: a tray of `.hl-plain` squares, islands as numbered circles, an island that can never be satisfied in `--hl-danger`; the bridges an SVG under them in the accent; island numbers → `.hl-keys` (× drawn as SVG); `.hl-status-bar`; sizes → `.hl-segmented`; the random puzzle → `.hl-btn--link` |
 | Hangman Helper | `hangman-helper` | The board → `.hl-field` + `.hl-input-puzzle`; its own `.letterbox`es with `.hl-label` over them (on the board, crossed off, and the suggestion in the accent); the random puzzle → `.hl-btn--link` |
 | Mancala Helper | `mancala-helper` | MinnieMax; `.hl-turn`; pits → `.hl-plain` buttons on a `--hl-wood` board, the suggested pit in the accent |
 | Pathfinder | `pathfinder` | Its own grid drawn with the tokens; `.hl-status-bar`; Solve → `.hl-btn--primary.hl-btn--block`; the random puzzle → `.hl-btn--link` |
