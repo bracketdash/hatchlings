@@ -99,6 +99,22 @@ HLSmoke.run({ key: 'katamino', note: 'The solver has its own suite: node tests/s
       check(`set ${i + 1} (${picked()}) fills its board`, bar() === 'is-done' && fits());
     }
     check('a new set each time', sets.size >= 3, [...sets].join(' '));
+    await t.load(null);
+    eq('the size starts at 5', $('#size').textContent, '5');
+    await t.click($('#fewer'));
+    await t.click($('#fewer'));
+    eq('− deals smaller sets, down to 3', [picked().length, $('#size').textContent, $('#fewer').disabled], [3, '3', true]);
+    await solve();
+    check(`the 3-piece set (${picked()}) fills its board`, bar() === 'is-done' && fits());
+    for (let n = 4; n <= 12; n++) {
+      await t.click($('#more'));
+      if (picked().length !== n) break;
+    }
+    eq('+ deals bigger sets, up to all 12', [picked().length, $('#more').disabled], [12, true]);
+    await t.click($('#fewer'));
+    await solve();
+    check(`an 11-piece set (${picked()}) fills its board`, picked().length === 11 && bar() === 'is-done' && fits());
+    t.fitsPhone();
   });
 
   await section('Undo and Clear', async () => {

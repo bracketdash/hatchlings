@@ -135,9 +135,22 @@
   margin-top: var(--hl-space-4);
 }
 
-.legend {
-  margin: var(--hl-space-3) 0 0;
-  text-align: center;
+.random-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin-top: var(--hl-space-3);
+}
+
+.random-row .hl-hint {
+  margin: 0;
+}
+
+.random-row .hl-stepper svg {
+  display: block;
+  margin: 0 auto;
 }
 
 .tools {

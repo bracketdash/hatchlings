@@ -36,7 +36,15 @@
           <p class="hl-label count" id="count"></p>
           <div class="picker" id="picker" aria-label="Pieces"></div>
           <button type="button" class="hl-btn--primary hl-btn--block" id="solve">Solve</button>
-          <p class="hl-hint legend">Or pick a <button type="button" class="hl-btn--link" id="random">random set that fits</button>.</p>
+          <div class="random-row">
+            <p class="hl-hint">Or pick a <button type="button" class="hl-btn--link" id="random">random set that fits</button> of</p>
+            <div class="hl-stepper" role="group" aria-label="Pieces in a random set">
+              <button type="button" id="fewer" aria-label="A random set with one piece fewer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+              <output id="size">5</output>
+              <button type="button" id="more" aria-label="A random set with one piece more"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+            </div>
+            <p class="hl-hint">pieces.</p>
+          </div>
           <div class="tools">
             <button type="button" id="undo">Undo</button>
             <button type="button" id="clear">Clear</button>

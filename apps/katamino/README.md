@@ -5,7 +5,7 @@ Katamino is a box of the twelve pentominoes (pieces made of five squares, named 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/katamino/
 2. Tap the pieces you're playing with. The board grows one column per piece.
 3. Tap **Solve** to see them packed in. Use ◀ and ▶ to look through the other answers (it counts up to 50).
-4. Or pick a random set that fits, the same size as the one you have (five pieces if you have fewer than three).
+4. Or pick a random set that fits, from 3 to 12 pieces: the link deals a new set the same size as the one you have (five pieces if you have fewer than three), and − and + deal one a piece smaller or bigger.
 
 The bar under the board turns green when it's solved and red when the pieces can't fill their board. Undo goes back a step, Clear puts every piece back, and your pieces are saved in your browser.
 

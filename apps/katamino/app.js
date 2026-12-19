@@ -104,6 +104,9 @@
   function draw() {
     const n = state.pieces.length;
     picker.querySelectorAll(".piece").forEach((b) => b.setAttribute("aria-pressed", String(state.pieces.includes(b.dataset.piece))));
+    $("size").textContent = state.pieces.length >= 3 ? n : 5;
+    $("fewer").disabled = n === 3;
+    $("more").disabled = n >= K.LETTERS.length;
     $("count").textContent = n ? `${n} piece${n === 1 ? "" : "s"}: a 5 × ${n} board` : "Tap the pieces in play";
     drawBoard();
     const nav = $("answers");
@@ -182,14 +185,19 @@
 
   $("clear").addEventListener("click", () => change(""));
 
-  // A random set the same size as the one picked (5 if fewer than 3), that fills its board.
-  $("random").addEventListener("click", () => {
-    const n = state.pieces.length >= 3 ? state.pieces.length : 5;
-    for (let tries = 0; tries < 200; tries++) {
+  // Random sets: the size starts at the number of pieces picked (5 if fewer than 3).
+  // − and + deal a set one piece smaller or bigger; the link deals another of the same size.
+  const randomSize = () => (state.pieces.length >= 3 ? state.pieces.length : 5);
+  function deal(n) {
+    for (let tries = 0; tries < 500; tries++) {
       const set = HLRandom.shuffle(K.LETTERS.slice()).slice(0, n).join("");
       if (normalize({ pieces: set }).pieces !== state.pieces && K.solve(set)) return change(set);
     }
-  });
+    // All 12 is the only set of 12: it's already on the board.
+  }
+  $("random").addEventListener("click", () => deal(randomSize()));
+  $("fewer").addEventListener("click", () => deal(Math.max(3, randomSize() - 1)));
+  $("more").addEventListener("click", () => deal(Math.min(K.LETTERS.length, randomSize() + 1)));
 
   load();
   draw();
