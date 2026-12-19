@@ -65,8 +65,8 @@
     builtFor = state.level;
     const { rows, cols } = size();
     boardEl.dataset.level = state.level;
-    boardEl.style.setProperty("--cols", cols);
-    boardEl.style.setProperty("--rows", rows);
+    $("wrap").style.setProperty("--cols", cols);
+    $("wrap").style.setProperty("--rows", rows);
     boardEl.textContent = "";
     squares = [];
     for (let i = 0; i < rows * cols; i++) {
@@ -197,6 +197,15 @@
   });
 
   $("clear").addEventListener("click", () => change({ ...state, cells: state.cells.map(() => COVERED) }));
+
+  // A board from the middle of a real game, the size picked, with its usual mines.
+  let lastBoard = null;
+  $("random").addEventListener("click", () => {
+    const text = HLRandom.another(MinesweeperBoards[state.level], lastBoard);
+    lastBoard = text;
+    const cells = [...text].map((ch) => (ch === "." ? COVERED : ch === "F" ? FLAG : +ch));
+    change({ level: state.level, mines: LEVELS[state.level].mines, cells });
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input")) return;

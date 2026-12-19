@@ -54,6 +54,8 @@ HLSmoke.run({ key: 'minesweeper', note: 'The odds have their own suite: node tes
     eq('and the corner is ringed', marked('is-suggested').length, 1);
     t.buttons('every square is a button with a name', squares());
     t.buttons('and every key on the pad', $$('#pad button'));
+    const row = $('.mines-row').getBoundingClientRect(), num = $('.mines-row .hl-stepper').getBoundingClientRect();
+    check('the mines row has room inside its box', num.right <= row.right - 8 && row.height >= 44, `${row.right - num.right} ${row.height}`);
     t.fitsPhone();
   });
 
@@ -138,6 +140,22 @@ HLSmoke.run({ key: 'minesweeper', note: 'The odds have their own suite: node tes
     await t.click($('#undo'));
   });
 
+  await section('Random boards', async () => {
+    await t.load(null);
+    await t.click($('#random'));
+    const first = squares().map((s) => s.className + s.textContent).join();
+    check('a board from a game in progress', marked('open').length > 0 && marked('covered').length > 20);
+    check('with something safe to open', marked('safe').length > 0, answer());
+    eq('and the usual mines', $('#mines').textContent, '10');
+    await t.click($('#random'));
+    check('another tap, another board', squares().map((s) => s.className + s.textContent).join() !== first);
+    await t.click($('[data-level="expert"]'));
+    await t.click($('#random'));
+    eq('each size has its own', [squares().length, $('#mines').textContent], [480, '99']);
+    await t.click($('#undo'));
+    eq('Undo goes back to the empty 30 × 16', marked('covered').length, 480);
+  });
+
   await section('Saving', async () => {
     const { cells } = game(9, 9, 10, 11, 2);
     await t.load({ state: { level: 'beginner', mines: 12, cells } });
@@ -165,9 +183,16 @@ HLSmoke.run({ key: 'minesweeper', note: 'The odds have their own suite: node tes
     await t.load({ state: { level: 'expert', mines: 99, cells } });
     await t.wide(1440, async () => {
       const w = $('#wrap'), a = $('#advice').getBoundingClientRect(), b = $('#board').getBoundingClientRect();
+      const p = $('#pad').getBoundingClientRect();
       check('the 30 × 16 board fits without scrolling', w.scrollWidth <= w.clientWidth + 1, `${w.scrollWidth} ${w.clientWidth}`);
-      check('the advice sits beside it', a.left > b.right, `${b.right} ${a.left}`);
+      check('the pad and the advice sit beside it', a.left > b.right && p.left > b.right, `${b.right} ${p.left} ${a.left}`);
+      for (const level of ['beginner', 'intermediate', 'expert']) {
+        await t.click($(`[data-level="${level}"]`));
+        const h = t.doc.defaultView.innerHeight, bottom = $('#wrap').getBoundingClientRect().bottom;
+        check(`the ${level} board fits the window's height`, bottom <= h, `${Math.round(bottom)} of ${h}`);
+      }
     });
-    await t.click($('[data-level="beginner"]'));
+    await t.click($('#undo'));
+    await t.click($('#undo'));
   });
 });

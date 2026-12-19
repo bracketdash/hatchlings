@@ -13,6 +13,8 @@
 }
 
 .board-wrap {
+  --cols: 9;
+  --rows: 9;
   background: var(--hl-surface-2);
   border-radius: var(--hl-radius-lg);
   overflow-x: auto;
@@ -20,8 +22,6 @@
 }
 
 .board {
-  --cols: 9;
-  --rows: 9;
   aspect-ratio: var(--cols) / var(--rows);
   display: grid;
   gap: 2px;
@@ -167,10 +167,18 @@
   margin-top: var(--hl-space-3);
 }
 
+/* The mines row sits in .hl-options like its switch, so it gets the same room and divider. */
 .mines-row {
   align-items: center;
   display: flex;
+  gap: 10px;
   justify-content: space-between;
+  min-height: 44px;
+  padding: var(--hl-space-2) var(--hl-space-3);
+}
+
+.mines-row + label {
+  border-top: 1px solid var(--hl-line);
 }
 
 .mines-row .hl-stepper svg {
@@ -185,7 +193,15 @@
   margin: var(--hl-space-4) 0 var(--hl-space-2);
 }
 
-/* Larger screens: the advice starts at the top of its pane, beside the board. */
+/* Larger screens: the pad, advice and settings sit beside the board, and the
+   board is never taller than the screen. Below it there's only its tray's
+   padding; above it, the header, the lead and the sizes (about 230px all told,
+   in the column's own zoomed pixels). */
 @media (min-width: 960px) {
-  .hl-pane > .advice { margin-top: 0; }
+  .hl-pane > .pad { margin-top: 0; }
+
+  .board-wrap {
+    margin: 0 auto;
+    max-width: calc((100dvh / var(--hl-zoom) - 262px) * var(--cols) / var(--rows) + 12px);
+  }
 }

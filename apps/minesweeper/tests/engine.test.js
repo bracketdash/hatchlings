@@ -5,6 +5,7 @@
 const { check, eq, section, done } = require("../../../tests/check.js").suite();
 const M = require("../engine.js");
 const HLRandom = require("../../../logic/random.js");
+const BOARDS = require("../puzzles.js");
 const { COVERED, FLAG } = M;
 
 /** The squares around square i, worked out here the plain way. */
@@ -147,6 +148,24 @@ section("Made-up boards", () => {
       check(`Expert, every other ${what} all ${v}s: answered within 2 seconds`, ms < 2000, `${ms} ms`);
       check(`... with every chance between 0 and 1`, !a.ok || a.odds.every((p) => p === null || (p >= -1e-9 && p <= 1 + 1e-9)));
     }
+  }
+});
+
+section("The random boards", () => {
+  for (const key of Object.keys(M.LEVELS)) {
+    const L = M.LEVELS[key], list = BOARDS[key] || [];
+    let ok = true;
+    for (const text of list) {
+      const cells = [...text].map((ch) => (ch === "." ? COVERED : ch === "F" ? FLAG : +ch));
+      const a = cells.length === L.rows * L.cols && cells.every((v) => v >= FLAG && v <= 8) && M.analyze(L.rows, L.cols, cells, L.mines);
+      // Fits the rules with the usual mines, has something safe to open, and is mid-game: some opened, plenty covered.
+      if (!a || !a.ok || !a.safe.length || !cells.some((v) => v >= 0) || cells.filter((v) => v === COVERED).length < cells.length / 3) {
+        ok = false;
+        check(`${L.name}: ${text}`, false);
+      }
+    }
+    check(`${L.name}: ${list.length} boards, each one a game in progress with something safe to open`, ok && list.length >= 8);
+    check(`${L.name}: all different`, new Set(list).size === list.length);
   }
 });
 

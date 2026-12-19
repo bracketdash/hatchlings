@@ -27,10 +27,10 @@
           <div class="board-wrap" id="wrap">
             <div class="board" id="board" aria-label="Minesweeper board"></div>
           </div>
-          <div class="hl-keys pad" id="pad" aria-label="What the square shows"></div>
-          <p class="hl-hint legend">Tap a square, then what it shows in your game.</p>
         </div>
         <div class="hl-pane hl-pane--middle">
+          <div class="hl-keys pad" id="pad" aria-label="What the square shows"></div>
+          <p class="hl-hint legend">Tap a square, then what it shows in your game. Or try a <button type="button" class="hl-btn--link" id="random">random board</button>.</p>
           <section class="hl-panel hl-panel--advice advice" id="advice" aria-live="polite">
             <p class="hl-answer" id="answer"></p>
             <p class="why" id="why"></p>
@@ -54,8 +54,10 @@
       </div>
     </main>
     <script src="../../logic/grid.js"></script>
+    <script src="../../logic/random.js"></script>
     <script src="../../logic/store.js"></script>
     <script src="engine.js"></script>
+    <script src="puzzles.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
