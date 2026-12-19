@@ -48,6 +48,7 @@
       .sp-demo .hl-chip .count { color: var(--hl-muted); font-size: var(--hl-text-xs); font-variant-numeric: tabular-nums; font-weight: 400; }
       .sp-demo .hl-chip[aria-pressed="true"] .count { color: inherit; opacity: 0.75; }
       .sp-dir-grid { margin-top: var(--hl-space-5); }
+      .sp-help-demo { max-width: 375px; margin: 0 auto; }
       .sp-demo--dots { background-color: var(--hl-surface); background-image: radial-gradient(var(--hl-line) 1px, transparent 1px); background-size: 16px 16px; }
       .sp-caption { border-top: 1px solid var(--hl-line); color: var(--hl-muted); font-size: 13px; margin: 0; padding: 10px 16px; }
       .sp-code { border-top: 1px solid var(--hl-line); }
@@ -325,9 +326,24 @@
               </div>
               <div class="sp-example">
                 <div class="sp-demo" style="padding: 0">
-                  <div class="header hl-header--stacked"><h1>Hatchlings</h1><p class="hl-subtitle">Little apps by Michael Hatch</p></div>
+                  <div class="header hl-header--stacked"><h1>Hatchlings</h1><p class="hl-subtitle">Apps &amp; Libraries from Michael Hatch</p></div>
                 </div>
                 <p class="sp-caption">The directory's stacked header with its tagline.</p>
+              </div>
+              <div class="sp-example">
+                <div class="sp-demo" style="padding: 0">
+                  <div class="header sp-help-demo"><a class="hl-home" href="#frame" aria-label="All Hatchlings"></a><h1>Gobblet Gobblers Helper</h1><button type="button" class="hl-help-toggle" aria-label="How to play" data-sp-help><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"/><circle cx="12" cy="17.1" r="1.15" fill="currentColor"/></svg></button><button type="button" class="hl-theme-toggle" aria-label="Switch to dark mode" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button></div>
+                </div>
+                <p class="sp-caption">With a How to play window, <code>hatchlings.js</code> adds a "?" left of the light / dark switch, and the title keeps to the middle (a long one wraps on a phone). Tap the "?" here, or in this page's own header, to open the example window: the title in a bar with a close button, the rest scrolling under it. Esc, the × or a tap outside closes it.</p>
+                <details class="sp-code"><summary>Markup</summary><pre>&lt;/main&gt;
+&lt;dialog class="hl-help"&gt;
+  &lt;h2&gt;How to play Kakuro&lt;/h2&gt;
+  &lt;p&gt;Kakuro is a crossword made of numbers…&lt;/p&gt;
+  &lt;h3&gt;The rules&lt;/h3&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Fill every white square with a digit from 1 to 9.&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/dialog&gt;</pre></details>
               </div>
             </section>
 
@@ -714,6 +730,21 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Kakuro</h2>
+      <p>An example of the How to play window, with Kakuro's rules. Kakuro is a crossword made of numbers: instead of words you write digits, and instead of clues you get sums.</p>
+      <h3>The rules</h3>
+      <ul>
+        <li>Fill every white square with a digit from 1 to 9.</li>
+        <li>The digits in a <b>run</b> (an unbroken line of white squares) add up to the sum in the black square before it.</li>
+        <li>No digit appears twice in the same run.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>Some sums can only be made one way: two squares making 3 must be 1 and 2.</li>
+        <li>Where two runs cross, the square has to suit both.</li>
+      </ul>
+    </dialog>
 
     <script>
       // ---------- Specimen-only behavior ----------
@@ -793,6 +824,7 @@
       }));
       document.querySelectorAll("button[aria-pressed]:not(.hl-chip)").forEach((b) =>
         b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
+      document.querySelectorAll("[data-sp-help]").forEach((b) => b.addEventListener("click", () => document.querySelector(".header > .hl-help-toggle")?.click()));
       // Directory chips, as on the index: a tag toggles, All clears them, and none chosen is All.
       document.querySelectorAll("#directory .hl-chips").forEach((box) => box.addEventListener("click", (e) => {
         const chip = e.target.closest(".hl-chip");

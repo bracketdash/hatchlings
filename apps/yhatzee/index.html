@@ -50,6 +50,34 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Yhatzee</h2>
+      <p>This is the classic dice game, usually spelled Yahtzee. You roll five dice to make poker-style combos and fill in a score card, trying to rack up the most points.</p>
+      <h3>How a turn works</h3>
+      <ol>
+        <li>Roll all five dice.</li>
+        <li>Keep any dice you like and roll the rest again. You get up to three rolls in all.</li>
+        <li>Score your dice in one empty box on your card. If they fit no box, you must still pick one and score 0 there.</li>
+      </ol>
+      <p>The game ends after 13 turns, once every box is filled.</p>
+      <h3>Scoring</h3>
+      <ul>
+        <li><b>Aces to Sixes</b>: add up only the dice showing that number. Three 4s in Fours scores 12.</li>
+        <li><b>3 of a Kind</b> and <b>4 of a Kind</b>: at least that many dice the same. Score the total of all five dice.</li>
+        <li><b>Full House</b>: three of one number and two of another. Scores 25.</li>
+        <li><b>Small Straight</b>: four numbers in a row, like 2 3 4 5. Scores 30.</li>
+        <li><b>Large Straight</b>: five numbers in a row. Scores 40.</li>
+        <li><b>Yahtzee</b>: all five dice the same. Scores 50.</li>
+        <li><b>Chance</b>: anything at all. Score the total of all five dice.</li>
+      </ul>
+      <p>The <b>joker rule</b>: if you roll another Yahtzee after the Yahtzee box is filled, and its number's box from Aces to Sixes is filled too, it scores full points as a Full House or either straight.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>Keep Chance as a safety net for a bad turn, not a quick home for an ordinary roll.</li>
+        <li>When a turn goes badly, a 0 in a box that's hard to fill, like Yahtzee or Aces, can cost less than wasting a good box.</li>
+        <li>On most score cards, Aces to Sixes earn a bonus if they add up to 63 or more. That's three of each number, so aim for at least three.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/combos.js"></script>
     <script src="../../logic/dice.js"></script>
     <script src="companion.js"></script>

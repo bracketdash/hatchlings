@@ -1,6 +1,7 @@
-/* Hatchlings: the light / dark switch in the top right of every header.
+/* Hatchlings: the light / dark switch in the top right of every header, and the
+   "How to play" button and window for apps that have one (see the end of this file).
    The theme line in <head> applies the saved choice before the page paints;
-   this file only adds the button. Load it with defer, after that line:
+   this file only adds the buttons. Load it with defer, after that line:
      <script src="hatchlings.js" defer></script>
    The choice is saved as "hl-theme" and shared by every app on the site. */
 (() => {
@@ -48,4 +49,63 @@
   });
 
   show();
+})();
+
+/* How to play: if the page has <dialog class="hl-help"> (its first <h2> is the title),
+   add a "?" button just left of the light / dark switch that opens it. The title goes
+   in a bar with a close button; Esc, the close button or a tap outside closes it. */
+(() => {
+  const help = document.querySelector("dialog.hl-help");
+  const header = document.querySelector(".header");
+  if (!help || !header || header.querySelector(".hl-help-toggle")) return;
+
+  const QUESTION = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+    + '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"/>'
+    + '<circle cx="12" cy="17.1" r="1.15" fill="currentColor"/></svg>';
+  const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  // Bar (title and close) above a body that scrolls.
+  const title = help.querySelector("h2");
+  const bar = document.createElement("div");
+  bar.className = "hl-help__bar";
+  const body = document.createElement("div");
+  body.className = "hl-help__body";
+  if (title) {
+    if (!title.id) title.id = "hl-help-title";
+    help.setAttribute("aria-labelledby", title.id);
+    bar.append(title);
+  }
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "hl-help__close";
+  close.setAttribute("aria-label", "Close");
+  close.title = "Close";
+  close.innerHTML = CROSS;
+  bar.append(close);
+  body.append(...help.childNodes);
+  help.append(bar, body);
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "hl-help-toggle";
+  button.setAttribute("aria-label", "How to play");
+  button.setAttribute("aria-haspopup", "dialog");
+  button.title = "How to play";
+  button.innerHTML = QUESTION;
+  // Left of the light / dark switch, and before it in the tab order.
+  const theme = header.querySelector(".hl-theme-toggle");
+  if (theme) theme.before(button);
+  else header.append(button);
+
+  button.addEventListener("click", () => {
+    help.showModal();
+    body.scrollTop = 0;
+    close.focus();
+  });
+  close.addEventListener("click", () => help.close());
+  // A tap on the dimmed page around the window lands on the dialog itself.
+  help.addEventListener("click", (e) => {
+    if (e.target === help) help.close();
+  });
+  help.addEventListener("close", () => button.focus());
 })();

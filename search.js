@@ -1,7 +1,7 @@
 "use strict";
 
 /* The directory page: search and tag filters over one grid of tiles: every Hatchlings
-   app, plus the original games, MinnieMax and the design systems.
+   app, plus my own games and the libraries (MinnieMax and the design systems).
 
    TAGS is the one list of tags. Each tile names its tags in data-tags, the main one
    first ("words codes"). The chips, their counts, the line under each name and the
@@ -22,7 +22,8 @@ const TAGS = [
   { id: "codes", label: "Codes", hint: "Crack a secret code, or keep one hidden.", words: "logic puzzle solvers secret" },
   { id: "two-player", label: "Two-Player", hint: 'Games for two, most with AI suggestions from <a href="https://bracketdash.github.io/minnie-max/">MinnieMax</a>.', words: "two player trainers ai" },
   { id: "tabletop", label: "Tabletop", hint: "Trackers, dice and planners to keep beside a board game.", words: "tabletop companions board game" },
-  { id: "originals", label: "Originals", hint: "Games of my own, the MinnieMax engine, and the design systems behind it all.", words: "original originalish games libraries library hatch" },
+  { id: "games", label: "Games", hint: "Games of my own, each with its own site: play against the computer or friends.", words: "original originalish games play hatch" },
+  { id: "libraries", label: "Libraries", hint: "The engine and the design systems these apps and games are built on.", words: "library libraries code engine developers hatch" },
 ];
 
 if (typeof module !== "undefined") module.exports = { TAGS };

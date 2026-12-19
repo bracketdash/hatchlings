@@ -198,7 +198,19 @@ Each one is shown on the specimen page (`index.html`).
 
 - The **home link** is a quiet way back to the directory, in the header's left corner. Every app has one. Leave it empty; the chevron is drawn in CSS.
 - The **directory's tagline** uses `<p class="hl-subtitle">` with `class="header hl-header--stacked"`.
-- **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one.
+- **How to play.** An app whose game has rules puts a `<dialog class="hl-help">` right after `</main>`. `hatchlings.js` adds a "?" button (`.hl-help-toggle`) just left of the light / dark switch, and the header widens its side padding to 84px so the title stays centered (a long title wraps onto two balanced lines on a phone). The window covers nearly the whole page: up to 640px wide and 820px tall, 12px from the edges on a phone. Its title sits in a bar with a close button (`.hl-help__bar`, `.hl-help__close`) and the rest scrolls (`.hl-help__body`). Esc, the × or a tap on the dimmed page closes it, and focus goes back to the "?". It opens with a short rise and fade, which "reduce motion" turns off.
+
+  ```html
+  <dialog class="hl-help">
+    <h2>How to play Kakuro</h2>
+    <p>Kakuro is a crossword made of numbers…</p>
+    <h3>The rules</h3>
+    <ul><li>Fill every white square with a digit from 1 to 9.</li></ul>
+  </dialog>
+  ```
+
+  Write only `<h2>`, `<p>`, `<h3>`, `<ul>` / `<ol>` and `<b>` inside; the window styles them. It explains the game, not the app's buttons.
+- **`.hl-header-end`** holds one small control at the header's right, if an app ever needs one. (Not with a How to play window, which takes that spot.)
 - **`.hl-lead`** is one centered gray line under the header saying what the app does. Apps use it rather than an `.intro` of their own (Battleship, Boggle, BoxOff, Code Breaker, Code Maker, Dice Sandbox, Spelling Bee, Sudoku, Word Ladder, Quarto's step lines). Help that belongs to a board, such as "The ringed square is the best move", sits under the board as `.hl-hint`.
 - **`.hl-footer`** is a small gray line for credits, as at the foot of the directory. For more than one line, put each in its own `<p>`.
 
@@ -377,7 +389,7 @@ The rings sit just outside the piece with a gap in the color behind it. On a boa
 
 ### Directory
 
-`.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` under the name. The directory page is one such grid of every app, and every original (the games, MinnieMax and the design systems), in alphabetical order, under the search box and a row of filter chips (`button.hl-chip` with `aria-pressed`: All, then one per tag, each with a small count). While the grid mixes tags, each tile's `<small>` names its main tag; with one tag chosen, a `.hl-hint` above the grid says what that tag is instead.
+`.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` under the name. The directory page is one such grid of every app, and the games and libraries (MinnieMax and the design systems), in alphabetical order, under the search box and a row of filter chips (`button.hl-chip` with `aria-pressed`: All, then one per tag, each with a small count). While the grid mixes tags, each tile's `<small>` names its main tag; with one tag chosen, a `.hl-hint` above the grid says what that tag is instead.
 
 The page sets fixed column counts so the rows line up: 2 on phones, 4 from 720px, 6 from 1140px and 8 from 1600px (the page up to 1560px wide there). Each step keeps the thumbnails at least as big as the old fit-as-many-as-you-can grid made them at 1440×820 and 1920×970. From 960px the search sits beside the chips, and that bar sticks to the top while the grid scrolls, with a hairline under it once it's stuck. On phones the chips are one row that scrolls sideways, and the bar scrolls away with the page.
 

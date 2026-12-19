@@ -45,6 +45,26 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Hitori</h2>
+      <p>Hitori is a Japanese puzzle where you start with a full board and take numbers away. Its name means "alone": by the end, each number stands alone in its row and column.</p>
+      <h3>The board</h3>
+      <p>The board is a square grid, usually 5 to 12 squares a side, with a number in every square. Many numbers repeat.</p>
+      <h3>The rules</h3>
+      <p>Shade some squares to cross out their numbers, so that:</p>
+      <ul>
+        <li>No number shows more than once in any row or column, counting only the unshaded squares.</li>
+        <li>No two shaded squares touch by a side. Touching at a corner is fine.</li>
+        <li>All the unshaded squares stay joined into one area, side to side.</li>
+      </ul>
+      <p>You only shade a square to get rid of a repeat. A good puzzle has exactly one answer.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>In a run of three like 3 3 3, the middle one stays and both ends get shaded, since two touching squares can't both be shaded.</li>
+        <li>When a number sits between two of the same, like 4 2 4, the middle square stays unshaded: one of the 4s will be shaded beside it.</li>
+        <li>Every square next to a shaded one is unshaded. Once you know a square stays, shade the repeats of its number in its row and column.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/grid.js"></script>
     <script src="../../logic/random.js"></script>
     <script src="../../logic/store.js"></script>

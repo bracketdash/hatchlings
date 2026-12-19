@@ -80,6 +80,24 @@
         <p class="hl-hint legend">Enter clues for how many buildings can be seen from that side, or fill in a <button type="button" class="hl-btn--link" id="random">random puzzle</button>.</p>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Skyscrapers</h2>
+      <p>Skyscrapers is a logic puzzle about a small city seen from the outside. You place buildings of different heights so that the right number can be seen from each side.</p>
+      <h3>The board</h3>
+      <p>The city is a 5 × 5 grid. Each square holds one building, from 1 to 5 floors tall. Numbers around the edge are the clues; some spots may have no clue.</p>
+      <h3>The rules</h3>
+      <ul>
+        <li>Each row has one building of every height from 1 to 5, and so does each column.</li>
+        <li>A clue says how many buildings you can see looking into that row or column from that spot. A taller building hides every shorter one behind it.</li>
+      </ul>
+      <p>For example, the row 2 1 4 3 5 shows three buildings from the left (2, 4 and 5) and just one from the right (5).</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>A clue of 1 means the tallest building, the 5, stands right next to it.</li>
+        <li>A clue of 5 means the row climbs one step at a time: 1, 2, 3, 4, 5 from that side.</li>
+        <li>A big clue pushes the tall buildings away from it. With a clue of 4, the 5 can't be in the first three squares.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/random.js"></script>
     <script src="puzzles.js"></script>
     <script src="app.js"></script>

@@ -43,6 +43,25 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Futoshiki</h2>
+      <p>Futoshiki is a Japanese number puzzle. It works like a small Sudoku with no boxes, plus greater-than and less-than signs that tell you which of two squares is bigger.</p>
+      <h3>The board</h3>
+      <p>The board is a square grid, from 4 × 4 up to 9 × 9. Some squares start with a number. Between some neighboring squares there is a sign: &lt; or &gt; across a row, ∧ or ∨ between rows. The open side of the sign faces the bigger number, and the point faces the smaller one.</p>
+      <h3>The rules</h3>
+      <ul>
+        <li>On a board of size n, fill every square with a number from 1 to n.</li>
+        <li>Each row holds every number once, and so does each column.</li>
+        <li>Every sign must be true: the number on its open side is bigger than the number at its point.</li>
+      </ul>
+      <p>A good puzzle has exactly one answer.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>A square that is bigger than its neighbor can't be 1, and a square that is smaller can't be the biggest number. Chains rule out even more: in a chain of three squares that each get bigger, the first is at most n − 2.</li>
+        <li>Check each row and column for a number that has only one place left to go.</li>
+        <li>Follow chains of signs from a number you know. A 2 that is bigger than its neighbor makes that neighbor a 1.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/grid.js"></script>
     <script src="../../logic/random.js"></script>
     <script src="../../logic/store.js"></script>

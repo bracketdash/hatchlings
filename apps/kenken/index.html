@@ -62,6 +62,26 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play KenKen</h2>
+      <p>KenKen, also called Calcudoku, mixes the row-and-column rule of Sudoku with a little arithmetic.</p>
+      <h3>The board</h3>
+      <p>The board is a square grid, from 3 × 3 up to 9 × 9. Thick lines split it into <b>cages</b>, groups of squares that touch. Each cage has a clue in its corner: a target number and an operation (+, −, × or ÷). A cage of one square just shows its number.</p>
+      <h3>The rules</h3>
+      <ul>
+        <li>On a board of size n, fill every square with a number from 1 to n.</li>
+        <li>Each row holds every number once, and so does each column.</li>
+        <li>The numbers in each cage make its target with its operation. For + and ×, combine them all. For − and ÷, which only come in cages of two, take the bigger number minus (or divided by) the smaller one.</li>
+        <li>A number can repeat inside a cage, as long as the repeats aren't in the same row or column.</li>
+      </ul>
+      <p>Some puzzles hide the operations and give only the targets, which makes them harder. A good puzzle has exactly one answer.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>Fill in the one-square cages first. They are free numbers.</li>
+        <li>Big × targets have few ways to be made. On a 6 × 6 board, a two-square cage of 30× must be 5 and 6.</li>
+        <li>Every row adds up to the same total (1 + 2 + … + n). If you know all but one square of a row, the last one is a subtraction away.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/grid.js"></script>
     <script src="../../logic/random.js"></script>
     <script src="../../logic/store.js"></script>

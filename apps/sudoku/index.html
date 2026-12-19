@@ -56,6 +56,25 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Sudoku</h2>
+      <p>Sudoku is a number-placing puzzle. You don't need any math, just careful looking: every number has one place it can go.</p>
+      <h3>The board</h3>
+      <p>The classic board is 9 × 9, split into nine 3 × 3 <b>boxes</b>. Some squares start with numbers, and you fill in the rest. Mini boards work the same way: 6 × 6 with boxes of 2 rows by 3 columns, and 4 × 4 with 2 × 2 boxes.</p>
+      <h3>The rules</h3>
+      <ul>
+        <li>Each row holds every number once: 1 to 9 on the classic board, 1 to 6 or 1 to 4 on the minis.</li>
+        <li>Each column holds every number once.</li>
+        <li>Each box holds every number once.</li>
+      </ul>
+      <p>Two popular variants add one more group that follows the same rule. In <b>X-Sudoku</b>, both long diagonals hold every number once. In <b>Windoku</b> (also called Hyper Sudoku), four extra shaded boxes on the 9 × 9 board do too. A good puzzle has exactly one answer.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>Pick a number and a box, then look along the rows and columns that cross it. If that number already sits in all of them but one, there may be only one square left for it.</li>
+        <li>Look for a square that can only be one number, because the other numbers are already in its row, column or box.</li>
+        <li>Pencil in small notes of what each square could be. When two squares in a group can only be the same two numbers, those numbers can't go anywhere else in that group.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/random.js"></script>
     <script src="../../logic/grid.js"></script>
     <script src="../../logic/combos.js"></script>

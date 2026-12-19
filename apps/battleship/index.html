@@ -63,6 +63,30 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Battleship</h2>
+      <p>Battleship is a guessing game for two players. Each of you hides a fleet of ships, and you take turns firing shots to find and sink the other's.</p>
+      <h3>The board</h3>
+      <p>Each player has a grid of 10 by 10 squares, named by a letter and a number, like B7. Ships lie in a straight line across or down, never at a slant, and never on top of each other. Two fleets are common:</p>
+      <ul>
+        <li><b>Classic</b>: a Carrier (5 squares), a Battleship (4), a Cruiser (3), a Submarine (3) and a Destroyer (2). Ships may touch.</li>
+        <li><b>Sea battle</b>: ten ships, one of 4 squares, two of 3, three of 2 and four of 1. Ships may not touch, not even at the corners.</li>
+      </ul>
+      <h3>How a turn works</h3>
+      <ol>
+        <li>Call out a square on your opponent's grid.</li>
+        <li>They answer <b>miss</b> if it's open water, <b>hit</b> if it strikes a ship, or <b>sunk</b> if that hit was the ship's last square.</li>
+        <li>Mark the result so you don't fire there again.</li>
+      </ol>
+      <h3>The goal</h3>
+      <p>The first player to sink the whole enemy fleet wins.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>While hunting, fire in a checkerboard pattern. A ship two or more squares long can't hide between your shots.</li>
+        <li>After a hit, try the squares next to it, then follow the line once you find a second hit.</li>
+        <li>In sea battle, once a ship sinks, every square around it must be empty.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/random.js"></script>
     <script src="../../logic/grid.js"></script>
     <script src="../../logic/store.js"></script>

@@ -548,6 +548,51 @@
   outline-color: var(--hl-header-text);
 }
 
+/* "How to play": added by hatchlings.js just left of the light / dark switch
+   when the page has a <dialog class="hl-help">. It looks just like the switch. */
+.header > .hl-help-toggle {
+  background: transparent;
+  border: 0;
+  border-radius: var(--hl-radius);
+  box-shadow: none;
+  color: var(--hl-header-muted);
+  height: 36px;
+  padding: 0;
+  position: absolute;
+  right: calc(var(--hl-space-2) + 36px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+}
+
+.header > .hl-help-toggle svg {
+  height: 20px;
+  width: 20px;
+}
+
+.header > .hl-help-toggle:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--hl-header-text);
+}
+
+.header > .hl-help-toggle:active:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.header > .hl-help-toggle:focus-visible {
+  outline-color: var(--hl-header-text);
+}
+
+/* Two buttons on the right: the same room on the left keeps the title centered. */
+.header:has(> .hl-help-toggle) {
+  padding-left: 84px;
+  padding-right: 84px;
+}
+
+.header:has(> .hl-help-toggle) > h1 {
+  text-wrap: balance;
+}
+
 /* Optional: a slot at the right of the header for one small control. */
 .header > .hl-header-end {
   align-items: center;
@@ -1503,6 +1548,139 @@ select.is-invalid:focus {
 .hl-badge--warning { background: var(--hl-warning-soft); color: var(--hl-warning); }
 .hl-badge--danger { background: var(--hl-danger-soft); color: var(--hl-danger); }
 
+/* How to play: a window over nearly the whole page, explaining the game.
+   <dialog class="hl-help"><h2>How to play Kakuro</h2> … </dialog>
+   hatchlings.js adds the "?" button to the header, puts the title in a bar
+   with a close button, and closes it on Esc, the close button or a tap
+   outside. Inside: <p>, <h3>, <ul> / <ol>, and <b> for names of things. */
+.hl-help {
+  background: var(--hl-surface);
+  border: 1px solid var(--hl-line);
+  border-radius: var(--hl-radius-lg);
+  box-shadow: var(--hl-shadow-raised);
+  color: var(--hl-text);
+  display: none;
+  flex-direction: column;
+  height: min(100% - 24px, 820px);
+  height: min(100dvh - 24px, 820px);
+  margin: auto;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  width: min(100% - 24px, 640px);
+}
+
+.hl-help[open] {
+  animation: hl-help-in 160ms ease-out;
+  display: flex;
+}
+
+.hl-help::backdrop {
+  background: rgb(16 24 40 / 0.55);
+}
+
+@keyframes hl-help-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* The page behind stays put while the window is open. */
+html:has(.hl-help[open]) {
+  overflow: hidden;
+}
+
+.hl-help__bar {
+  align-items: center;
+  border-bottom: 1px solid var(--hl-line);
+  display: flex;
+  flex: none;
+  gap: var(--hl-space-2);
+  min-height: 52px;
+  padding: var(--hl-space-2) var(--hl-space-2) var(--hl-space-2) var(--hl-space-5);
+}
+
+.hl-help__bar > h2 {
+  color: var(--hl-ink);
+  flex: 1;
+  font-size: var(--hl-text-xl);
+  font-weight: var(--hl-weight-bold);
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* The close button: a plain × drawn as SVG, 36px like the header's buttons. */
+.hl-help__close,
+button.hl-help__close {
+  background: transparent;
+  border: 0;
+  border-radius: var(--hl-radius);
+  box-shadow: none;
+  color: var(--hl-muted);
+  flex: none;
+  height: 36px;
+  padding: 0;
+  width: 36px;
+}
+
+.hl-help__close svg {
+  height: 18px;
+  width: 18px;
+}
+
+.hl-help__close:hover:not(:disabled) {
+  background: var(--hl-surface-2);
+  color: var(--hl-ink);
+}
+
+.hl-help__body {
+  flex: 1;
+  font-size: var(--hl-text-md);
+  line-height: 1.6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--hl-space-4) var(--hl-space-5) var(--hl-space-6);
+}
+
+.hl-help__body > :first-child { margin-top: 0; }
+.hl-help__body > :last-child { margin-bottom: 0; }
+
+.hl-help__body p {
+  margin: 0 0 var(--hl-space-3);
+}
+
+.hl-help__body h3 {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-xs);
+  font-weight: var(--hl-weight-bold);
+  letter-spacing: 0.06em;
+  margin: var(--hl-space-5) 0 var(--hl-space-2);
+  text-transform: uppercase;
+}
+
+.hl-help__body ul,
+.hl-help__body ol {
+  margin: 0 0 var(--hl-space-3);
+  padding-left: 1.3em;
+}
+
+.hl-help__body li + li {
+  margin-top: var(--hl-space-1);
+}
+
+.hl-help__body b {
+  color: var(--hl-ink);
+  font-weight: var(--hl-weight-bold);
+}
+
+@media (min-width: 720px) {
+  .hl-help__body { font-size: 15px; }
+}
+
+@media (max-width: 380px) {
+  .hl-help__bar { padding-left: var(--hl-space-4); }
+  .hl-help__body { padding-left: var(--hl-space-4); padding-right: var(--hl-space-4); }
+}
+
 /* ======================================================================
    11. Lists and tables
    ====================================================================== */
@@ -1882,7 +2060,8 @@ input.hl-cell { min-height: 0; }
   .hl-orb.is-active,
   .hl-orb::before,
   .hl-status.is-busy::before,
-  .hl-status-bar.is-busy { animation: none; }
+  .hl-status-bar.is-busy,
+  .hl-help[open] { animation: none; }
   :where(*) { transition-duration: 0s !important; }
 }
 

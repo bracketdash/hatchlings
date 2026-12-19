@@ -6,7 +6,7 @@ Everything for testing that more than one app shares: the runner, the two test k
 | --- | --- |
 | `run.js` | Runs every Node test file: `shared.test.js` and `directory.test.js`, `tests/words`, `tests/logic`, then each `apps/*/tests`. `npm test` calls it. |
 | `shared.test.js` | Keeps the shared code current and in use; see below. |
-| `directory.test.js` | Keeps the directory page in step with the apps: one tile per app folder and every other tile tagged originals, all in alphabetical order, each with known tags and its thumbnails, and every tag with at least one tile. |
+| `directory.test.js` | Keeps the directory page in step with the apps: one tile per app folder and every other tile tagged games or libraries, all in alphabetical order, each with known tags and its thumbnails, and every tag with at least one tile. |
 | `check.js` | `HLCheck`, the test helpers every Node test file uses: `check`, `eq`, `same`, `section`, and `done` for the "N passed, M failed" line. |
 | `smoke.js` | `HLSmoke`, the browser test kit: draws the test page, loads the app in a 375px frame like a phone, and drives it through its real controls. Needs `check.js` loaded first. |
 | `words/` | Tests for `words/words.js` and the packed lists |
@@ -40,6 +40,7 @@ To run them all at once, `node tools/suites.mjs` serves the repo, opens each sui
 - a page links to a `design/`, `logic/` or `words/` file that isn't there;
 - an app does by hand what a helper does: `localStorage` (use `HLStore`), `Math.random() *` (use `HLRandom.another`, `HLRandom.shuffle` or `HLDice.roll`), or its own `shuffle`, `permutations`, `neighbors`, dice outcomes, word tries or letter frequencies. A line that really must can end in `// shared-ok: why`;
 - an app has no browser suite, no Node tests (unless it's listed with a reason, as Dice Sandbox is), or a README that doesn't name each of its tests;
+- an app has no How to play window (`<dialog class="hl-help">` right after `</main>`, starting with `<h2>How to play …</h2>`), unless it's in `NO_HELP` with a reason;
 - `logic/minnie-max.js` differs from `../minnie-max/minnie-max.js`, when that repo is checked out next door.
 
 When something moves into `logic/` or `words/` because apps were each writing it, add a rule to its list so the copies can't come back.

@@ -35,6 +35,25 @@
         </label>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play BoxOff</h2>
+      <p>BoxOff is a puzzle for one player. You take pegs off the board in matching pairs, and the goal is to clear it completely.</p>
+      <h3>The board</h3>
+      <p>The board is 8 squares by 8, filled with 64 pegs: 16 each of red, green, blue and yellow, mixed up at random.</p>
+      <h3>The rules</h3>
+      <ul>
+        <li>On each move, take away two pegs of the same color.</li>
+        <li>Picture the smallest box (rectangle) with those two pegs at opposite corners. Every other square in that box must already be empty.</li>
+        <li>Two matching pegs side by side can always be taken, since nothing lies between them.</li>
+        <li>The game ends when the board is clear, which is a win, or when no pair can be taken.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>Don't grab every pair you see. A careless move can leave a lone peg walled in by other colors.</li>
+        <li>Clearing the edges early opens up long rows and columns, which make big boxes easier to empty.</li>
+        <li>Keep an eye on the color with the most pegs still trapped. It's usually the one that ends the game.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/random.js"></script>
     <script src="app.js"></script>
   </body>

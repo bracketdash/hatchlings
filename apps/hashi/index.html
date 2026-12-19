@@ -41,6 +41,27 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Hashi</h2>
+      <p>Hashi, short for Hashiwokakero and also sold as Bridges, is a Japanese puzzle about linking islands with bridges.</p>
+      <h3>The board</h3>
+      <p>The board is a grid of water dotted with <b>islands</b>. Each island is a circle with a number from 1 to 8: how many bridges it needs.</p>
+      <h3>The rules</h3>
+      <ul>
+        <li>Bridges run in straight lines, across or down, from one island to another. They never bend or go diagonally.</li>
+        <li>Two islands can be joined by one bridge or two, but no more.</li>
+        <li>Bridges can't cross each other or pass over an island.</li>
+        <li>Every island ends up with exactly as many bridges as its number.</li>
+        <li>All the islands must be joined into one group, so you can walk from any island to any other.</li>
+      </ul>
+      <p>A good puzzle has exactly one answer.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>Count an island's neighbors. A 4 in a corner with two neighbors needs two bridges to each. An 8 needs two in all four directions.</li>
+        <li>If an island needs just one less than the most it could get, it still gets at least one bridge to every neighbor. A 3 with two neighbors gets one bridge to each, then one more on one side.</li>
+        <li>Keep the whole map joined. Two 1s can never link to each other, and two 2s can't share a double bridge, or they'd be cut off from everything else.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/grid.js"></script>
     <script src="../../logic/random.js"></script>
     <script src="../../logic/store.js"></script>

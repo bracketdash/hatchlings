@@ -50,6 +50,26 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Lights Out</h2>
+      <p>Lights Out is a classic handheld puzzle game. Some lights on a grid are on, and your job is to switch them all off.</p>
+      <h3>The board</h3>
+      <p>The classic game is a 5 × 5 grid of lights, but other sizes are played too, from 3 × 3 up to 9 × 9. Each light is either on or off.</p>
+      <h3>How a turn works</h3>
+      <ul>
+        <li>Press any light. It flips, on to off or off to on.</li>
+        <li>The lights right above, below, left and right of it flip too. Diagonal neighbors don't change.</li>
+        <li>On the edge or in a corner, there are fewer neighbors to flip.</li>
+      </ul>
+      <h3>The goal</h3>
+      <p>Turn every light off, ideally in as few presses as you can. Not every pattern can be cleared on every board size, but any board made by pressing lights on an all-dark board can.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>The order of presses doesn't matter, and pressing a light twice is the same as not pressing it. So an answer is just a set of lights to press once each.</li>
+        <li>Try "chasing the lights": go row by row from the top, and for each light still on, press the light just below it. That clears every row but the last one.</li>
+        <li>If the bottom row is still lit, try a few presses in the top row and chase again. When the board can be cleared, some set of top-row presses will do it.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/grid.js"></script>
     <script src="../../logic/random.js"></script>
     <script src="../../logic/store.js"></script>

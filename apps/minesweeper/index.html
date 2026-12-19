@@ -53,6 +53,27 @@
         </div>
       </div>
     </main>
+    <dialog class="hl-help">
+      <h2>How to play Minesweeper</h2>
+      <p>Minesweeper is a classic computer game of sharp logic and the occasional brave guess. Mines are hidden under a field of covered squares, and you uncover every square that is safe.</p>
+      <h3>The board</h3>
+      <p>The field is a grid of covered squares with a set number of mines hidden among them. The standard levels are Beginner (9 × 9 with 10 mines), Intermediate (16 × 16 with 40) and Expert (30 × 16 with 99).</p>
+      <h3>How a turn works</h3>
+      <ul>
+        <li>Open a covered square. If it hides a mine, the game is over.</li>
+        <li>If it's safe, it shows a number from 0 to 8: how many of the eight squares around it, corners included, hide mines.</li>
+        <li>A 0 has no mines around it, so its neighbors open on their own, often clearing a whole patch at once.</li>
+        <li>Put a flag on a square you're sure is a mine, so you don't open it by mistake.</li>
+      </ul>
+      <h3>The goal</h3>
+      <p>Open every square that isn't a mine. You win as soon as only the mines are left covered.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>If a number has exactly that many covered squares around it, they're all mines. A 1 with only one covered neighbor points right at its mine.</li>
+        <li>If a number already has that many flags around it, every other covered square next to it is safe.</li>
+        <li>Compare neighboring numbers, like a 1 beside a 2 along a wall. The squares they share often show which square is safe.</li>
+      </ul>
+    </dialog>
     <script src="../../logic/grid.js"></script>
     <script src="../../logic/random.js"></script>
     <script src="../../logic/store.js"></script>
