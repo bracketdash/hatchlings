@@ -137,6 +137,10 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const m of [{from:-1,size:3,to:4},{from:-1,size:2,to:0},{from:-1,size:3,to:0},{from:-1,size:1,to:8}]) { GobbletApp.play(GobbletApp.minnie, m); await wait(300); }
     await wait(2500); localStorage.clear();`],
+  ["hex", "hex", `
+    localStorage.clear(); await wait(300);
+    for (const m of [24, 17, 25, 30, 18, 11, 31]) { HexApp.play(HexApp.minnie, m); await wait(200); }
+    await wait(2500); localStorage.clear();`],
   ["mancala-helper", "mancala", `await wait(1500); document.querySelectorAll('.row')[1].children[2].click(); await wait(3000);`],
   ["pentago", "pentago", `
     localStorage.clear(); await wait(300);

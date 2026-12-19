@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hex Helper</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Hex Helper</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-turn" id="status" aria-live="polite"></p>
+          <div class="board" id="board" role="grid" aria-label="Board"></div>
+          <p class="hint hl-hint" id="hint"></p>
+        </div>
+        <div class="hl-pane hl-pane--middle">
+          <div class="hl-segmented hl-segmented--block sizes" id="sizes" role="radiogroup" aria-label="Board size">
+            <button type="button" role="radio" data-size="5">5 × 5</button>
+            <button type="button" role="radio" data-size="7">7 × 7</button>
+            <button type="button" role="radio" data-size="9">9 × 9</button>
+            <button type="button" role="radio" data-size="11">11 × 11</button>
+          </div>
+          <div class="hl-options">
+            <label>Swap rule <span class="hl-switch"><input type="checkbox" id="swap-rule" /></span></label>
+          </div>
+          <div class="tools">
+            <button type="button" id="swap" hidden>Swap</button>
+            <button type="button" id="switch-turn"></button>
+            <button type="button" id="edit">Edit board</button>
+            <button type="button" id="clear" hidden>Clear board</button>
+          </div>
+          <div class="minniemax"></div>
+        </div>
+      </div>
+    </main>
+    <dialog class="hl-help">
+      <h2>How to play Hex</h2>
+      <p>Hex is a game of connection for two players. Each of you tries to build an unbroken chain of stones between your own two sides of the board.</p>
+      <h3>The board</h3>
+      <p>The board is a diamond of hexagons, often 11 by 11, though smaller boards make quicker games. Red owns the top and bottom edges, and Blue owns the left and right edges. Red goes first.</p>
+      <h3>How a turn works</h3>
+      <p>Place one stone of your color on any empty hexagon. Stones never move and are never taken.</p>
+      <h3>Winning</h3>
+      <p>The first player to join their two edges with a chain of touching stones wins. Each hexagon touches six others, so a chain can bend and twist. Hex can never end in a draw: once the board is full, exactly one player has a chain.</p>
+      <h3>The swap rule</h3>
+      <p>Moving first is a big advantage, so many players use the <b>swap rule</b>. After Red's first stone, Blue may swap instead of playing: Red's stone becomes a blue stone in the mirror-image spot, and Red moves next. That way Red's best first move is one that's only a little good.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>The middle of the board is strongest early on. A stone there can head toward either edge.</li>
+        <li>Learn the <b>bridge</b>: two of your stones with two empty hexagons between them. If your opponent takes one, you take the other, and the two stones stay linked.</li>
+        <li>Blocking right next to an enemy stone rarely works. Block from a little farther away, where you have room to stop them going around.</li>
+      </ul>
+    </dialog>
+    <script src="../../logic/minnie-max.js"></script>
+    <script src="../../logic/grid.js"></script>
+    <script src="hex.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

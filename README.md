@@ -66,7 +66,7 @@ The tags are:
 | `pieces` | Pieces | Fitting pieces into a board, or clearing them off | BoxOff, Katamino, Puzzle Calendar |
 | `words` | Words | Games played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Spelling Bee, Word Finder, Word Ladder, Wordle |
 | `codes` | Codes | Secret codes to crack or keep | Code Breaker, Code Maker, Cryptogram |
-| `two-player` | Two-Player | Games for two, most with [MinnieMax](https://github.com/bracketdash/minnie-max) suggesting the best move or playing against you | Boop, Connect Four, Cornered!, Dots and Boxes, Gobblet Gobblers, Mancala, MinnieMax, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
+| `two-player` | Two-Player | Games for two, most with [MinnieMax](https://github.com/bracketdash/minnie-max) suggesting the best move or playing against you | Boop, Connect Four, Cornered!, Dots and Boxes, Gobblet Gobblers, Hex, Mancala, MinnieMax, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
 | `tabletop` | Tabletop | Trackers, dice and planners to keep beside a board game | Battleship, Dice Sandbox, Spots, Terraforming Mars, Tiwanaku, Yhatzee |
 | `games` | Games | My own games, each in its own repository with its own site | Cornered!, RPG Battle Card Game, Shardkeepers |
 | `libraries` | Libraries | What the apps and games are built on: the MinnieMax engine and the two design systems | Hatch Games Design, Hatchlings Design System, MinnieMax |
