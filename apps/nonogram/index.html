@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nonogram Solver</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Nonogram Solver</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-lead">Type in each row's and column's clue.</p>
+          <div class="board-wrap">
+            <div class="board" id="board">
+              <div class="corner"></div>
+              <div class="col-clues" id="col-clues"></div>
+              <div class="row-clues" id="row-clues"></div>
+              <div class="picture" id="picture" role="img" aria-label="The picture"></div>
+            </div>
+          </div>
+          <div class="hl-status-bar" id="bar"></div>
+          <p class="hl-sr-only" id="said" aria-live="polite"></p>
+          <p class="hl-hint note" id="note" hidden></p>
+        </div>
+        <div class="hl-pane hl-pane--middle">
+          <div class="edit">
+            <button type="button" class="step" id="prev" aria-label="Previous line"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg></button>
+            <label class="hl-field edit-field">
+              <span class="hl-field__label" id="line-name">Row 1</span>
+              <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="clue" placeholder="Blank: nothing filled" />
+            </label>
+            <button type="button" class="step" id="next" aria-label="Next line"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg></button>
+          </div>
+          <p class="hl-hint panel-hint">Numbers in order, split by spaces or dots: <b>3 1 2</b>. Enter goes to the next line. Tap a clue on the board to jump to it.</p>
+          <button type="button" class="hl-btn--primary hl-btn--block" id="solve">Solve</button>
+          <p class="hl-hint legend">Or fill in a <button type="button" class="hl-btn--link" id="random">random puzzle</button>.</p>
+          <div class="hl-segmented hl-segmented--block sizes" id="sizes" role="radiogroup" aria-label="Board size">
+            <button type="button" role="radio" data-size="5">5</button>
+            <button type="button" role="radio" data-size="10">10</button>
+            <button type="button" role="radio" data-size="15">15</button>
+            <button type="button" role="radio" data-size="20">20</button>
+          </div>
+          <div class="tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="solver.js"></script>
+    <script src="puzzles.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

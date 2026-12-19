@@ -63,6 +63,12 @@ const APPS = [
     document.getElementById('random').click();
     document.getElementById('solve').click(); await wait(800);
     localStorage.removeItem('kakuro');`],
+  ["nonogram", "nonogram", `
+    localStorage.removeItem('nonogram');
+    document.querySelector('#sizes [data-size="15"]').click();
+    document.getElementById('random').click();
+    document.getElementById('solve').click(); await wait(600);
+    localStorage.removeItem('nonogram');`],
   ["kenken", "kenken", `
     localStorage.removeItem('kenken');
     document.getElementById('random').click();
