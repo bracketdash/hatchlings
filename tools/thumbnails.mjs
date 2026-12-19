@@ -74,6 +74,11 @@ const APPS = [
     document.getElementById('random').click();
     document.getElementById('solve').click(); await wait(600);
     localStorage.removeItem('nonogram');`],
+  ["lights-out", "lights-out", `
+    localStorage.removeItem('lightsout');
+    document.getElementById('random').click();
+    document.getElementById('show').click(); await wait(300);
+    localStorage.removeItem('lightsout');`],
   ["kenken", "kenken", `
     localStorage.removeItem('kenken');
     document.getElementById('random').click();

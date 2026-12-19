@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lights Out Solver</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Lights Out Solver</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-lead">Set up the lights, and see which to press.</p>
+          <div class="board" id="board" aria-label="Lights Out board"></div>
+          <div class="hl-status-bar" id="bar"></div>
+          <p class="hl-hint note" id="note" hidden></p>
+          <p class="hl-sr-only" id="said" aria-live="polite"></p>
+        </div>
+        <div class="hl-pane hl-pane--middle">
+          <div class="hl-segmented hl-segmented--block modes" id="modes" role="radiogroup" aria-label="What a tap does">
+            <button type="button" role="radio" data-mode="setup">Set up</button>
+            <button type="button" role="radio" data-mode="play">Play</button>
+          </div>
+          <p class="hl-hint panel-hint" id="mode-hint"></p>
+          <div class="hl-options">
+            <label>Show the presses <span class="hl-switch"><input type="checkbox" id="show" /></span></label>
+          </div>
+          <p class="hl-hint legend">Or start from a <button type="button" class="hl-btn--link" id="random">random puzzle</button>.</p>
+          <div class="hl-segmented hl-segmented--block sizes" id="sizes" role="radiogroup" aria-label="Board size">
+            <button type="button" role="radio" data-size="3">3</button>
+            <button type="button" role="radio" data-size="4">4</button>
+            <button type="button" role="radio" data-size="5">5</button>
+            <button type="button" role="radio" data-size="6">6</button>
+            <button type="button" role="radio" data-size="7">7</button>
+            <button type="button" role="radio" data-size="8">8</button>
+            <button type="button" role="radio" data-size="9">9</button>
+          </div>
+          <div class="tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="clear">All off</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="../../logic/grid.js"></script>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
