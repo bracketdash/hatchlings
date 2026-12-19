@@ -1,10 +1,10 @@
 # Hatchlings: notes for Claude
 
-Michael Hatch's collection of little puzzle and game helper apps. Live at https://bracketdash.github.io/hatchlings/ (GitHub Pages, served straight from `main` of bracketdash/hatchlings), so a push to `main` publishes.
+Michael Hatch's collection of little puzzle and game helper apps, and the front page for his other work (his games, MinnieMax and the design systems), which sit in the same grid as tiles tagged `originals`. Live at https://bracketdash.github.io/hatchlings/ (GitHub Pages, served straight from `main` of bracketdash/hatchlings), so a push to `main` publishes.
 
 The standards are written down in this repo. This file is the short version; the full rules are in:
 
-- `README.md`: layout, tests, how to add an app, the categories
+- `README.md`: layout, tests, how to add an app, the tags
 - `design/README.md`: the design system (tokens, components, large screens, thumbnails, the checklist in section 8). The specimen page is `design/index.html`.
 - `logic/README.md` and `words/README.md`: shared code and word lists, and which apps use what
 - `tests/README.md`: the test runner and the two test kits, with examples
@@ -47,7 +47,7 @@ The standards are written down in this repo. This file is the short version; the
    - When you fix a bug, add the check that would have caught it, and make sure it fails on the old code.
    - The app's README ends with a "Tests:" line naming each test file and what it checks.
 3. Thumbnails: add an entry to `APPS` in `tools/thumbnails.mjs` (folder, image name, setup script that puts the app in a typical, interesting state), then `node tools/thumbnails.mjs images <imagename>`. That makes both `images/<imagename>.png` (light) and `images/<imagename>-dark.png` (dark). Both are required. Look at both before committing. Needs Node 22+ and Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`.
-4. `index.html`: copy an `<a class="hl-app">` block into the right category, in alphabetical order, with both thumbnails (`thumb-light`, `thumb-dark`), the name, and search words in `data-keywords` (other names for the game, what it works with). Counts and the "Search N apps" placeholder update themselves.
+4. `index.html`: copy an `<a class="hl-app">` block into the one grid (`#apps`), in alphabetical order by name, with its tags in `data-tags` (ids from `TAGS` in `search.js`, the main one first; the table is in README.md), both thumbnails (`thumb-light`, `thumb-dark`), the name, and search words in `data-keywords` (other names for the game, what it works with). Chip counts and the "Search N apps & libraries" placeholder update themselves; `tests/directory.test.js` checks the tile, its tags, its order and its thumbnails.
 5. Update the docs that list apps: the tables in `design/README.md` (section 6, the panes list), and the "Used by" column in `logic/README.md` or `words/README.md` for each shared file it loads.
 6. Run `npm test` and `node tools/suites.mjs <name>`; check light and dark at 375px, 1440×820 and 1920×970.
 

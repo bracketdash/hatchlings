@@ -44,6 +44,10 @@
       .sp-example { border: 1px solid var(--hl-line); border-radius: 12px; display: flex; flex-direction: column; margin: 0 0 16px; overflow: hidden; }
       .sp-demo { background: var(--hl-surface); flex: 1 1 auto; padding: 24px; }
       .sp-demo--app > * { margin-left: auto; margin-right: auto; max-width: 352px; }
+      /* The directory's chip counts and grid gap, as in the page's own styles.css. */
+      .sp-demo .hl-chip .count { color: var(--hl-muted); font-size: var(--hl-text-xs); font-variant-numeric: tabular-nums; font-weight: 400; }
+      .sp-demo .hl-chip[aria-pressed="true"] .count { color: inherit; opacity: 0.75; }
+      .sp-dir-grid { margin-top: var(--hl-space-5); }
       .sp-demo--dots { background-color: var(--hl-surface); background-image: radial-gradient(var(--hl-line) 1px, transparent 1px); background-size: 16px 16px; }
       .sp-caption { border-top: 1px solid var(--hl-line); color: var(--hl-muted); font-size: 13px; margin: 0; padding: 10px 16px; }
       .sp-code { border-top: 1px solid var(--hl-line); }
@@ -688,12 +692,17 @@
 
             <section class="sp-section" id="directory">
               <h2>Directory</h2>
-              <p class="sp-desc">App tiles for the Hatchlings index: thumbnails in a thin frame that darkens when you point at them, with the app's name below.</p>
+              <p class="sp-desc">The Hatchlings index: filter chips (All, then one per tag, each with a count) above one grid of app tiles. Each thumbnail sits in a thin frame that darkens when you point at it, with the app's name and its main tag below.</p>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
-                  <div class="hl-apps">
-                    <a class="hl-app" href="../apps/cryptogram/index.html"><img src="../images/cryptogram.png" alt="" /><span>Cryptogram Solver</span></a>
-                    <a class="hl-app" href="../apps/quixo/index.html"><img src="../images/quixo.png" alt="" /><span>Quixo Helper</span></a>
+                  <div class="hl-chips" role="group" aria-label="Show apps by kind">
+                    <button type="button" class="hl-chip" aria-pressed="true">All <span class="count">43</span></button>
+                    <button type="button" class="hl-chip" aria-pressed="false">Words <span class="count">8</span></button>
+                    <button type="button" class="hl-chip" aria-pressed="false">Two-Player <span class="count">11</span></button>
+                  </div>
+                  <div class="hl-apps sp-dir-grid">
+                    <a class="hl-app" href="../apps/cryptogram/index.html" data-tags="words codes"><img src="../images/cryptogram.png" alt="" /><span>Cryptogram Solver</span><small>Words</small></a>
+                    <a class="hl-app" href="../apps/quixo/index.html" data-tags="two-player"><img src="../images/quixo.png" alt="" /><span>Quixo Helper</span><small>Two-Player</small></a>
                   </div>
                 </div>
                 <details class="sp-code"><summary>Markup</summary><pre></pre></details>
@@ -784,6 +793,15 @@
       }));
       document.querySelectorAll("button[aria-pressed]:not(.hl-chip)").forEach((b) =>
         b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
+      // Directory chips, as on the index: a tag toggles, All clears them, and none chosen is All.
+      document.querySelectorAll("#directory .hl-chips").forEach((box) => box.addEventListener("click", (e) => {
+        const chip = e.target.closest(".hl-chip");
+        if (!chip) return;
+        const [all, ...tags] = box.querySelectorAll(".hl-chip");
+        if (chip === all) tags.forEach((t) => t.setAttribute("aria-pressed", "false"));
+        else chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+        all.setAttribute("aria-pressed", String(!tags.some((t) => t.getAttribute("aria-pressed") === "true")));
+      }));
 
       // Highlight the section in view.
       const links = [...document.querySelectorAll(".sp-nav a")];

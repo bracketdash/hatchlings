@@ -1,5 +1,6 @@
 // Take a light and a dark 444x550 thumbnail of each Hatchlings app in apps/,
-// with the app set up in a typical state first (see APPS below).
+// with the app set up in a typical state first (see APPS below), and of the other
+// tiles: MinnieMax and the two design systems (see PAGES).
 //   node tools/thumbnails.mjs images            every app
 //   node tools/thumbnails.mjs images wordle     just one (by image name)
 // Needs Node 22+ (for WebSocket) and Chrome. Saves <name>.png and <name>-dark.png.
@@ -237,6 +238,39 @@ await send("Page.enable");
 await send("Network.enable");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Emulation.setDeviceMetricsOverride", { width: 444, height: 550, deviceScaleFactor: 1, mobile: false });
+
+// Tiles that aren't Hatchlings apps: MinnieMax and the two design systems. Each is a page
+// (from the repo root; the others are checked out next door, as in M:\Code), its image name,
+// how to set it to light or dark (null: it only has one look, so it gets one image), and
+// a setup script that puts the interesting part at the top.
+const PAGES = [
+  ["../minnie-max/index.html", "minniemax-site", (t) => `document.documentElement.dataset.theme = '${t}'`,
+    `document.querySelector('.theme-toggle')?.remove();`],
+  ["design/index.html", "hatchlings-design", (t) => `document.documentElement.dataset.hlTheme = '${t}'`,
+    `document.querySelector('.header').style.display = 'none'; document.querySelector('.sp-nav').style.display = 'none';
+     document.querySelector('#in-context h2').scrollIntoView(); window.scrollBy(0, -12);`],
+  ["../hatch-games-design/index.html", "hatch-games-design", null,
+    `document.querySelector('.sp-nav').style.display = 'none'; document.querySelector('#in-context h2').scrollIntoView(); window.scrollBy(0, -12);`],
+];
+
+for (const [page, name, theme, setup] of PAGES) {
+  if (ONLY.length && !ONLY.includes(name)) continue;
+  const loaded = once("Page.loadEventFired");
+  await send("Page.navigate", { url: `${BASE}/${page}?t=${Date.now()}` });
+  await loaded;
+  await sleep(1000);
+  for (const look of theme ? ["light", "dark"] : ["light"]) {
+    try {
+      await evaluate(`(async () => { ${theme ? theme(look) : ""}; window.scrollTo(0, 0); ${setup} })()`);
+    } catch (err) { console.log(`  ! ${name}: ${err.message}`); }
+    await sleep(1200);
+    // The clip is in page coordinates, so it starts where the page is scrolled to.
+    const y = await evaluate("window.scrollY");
+    const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y, width: 444, height: 550, scale: 1 } });
+    writeFileSync(join(OUT, look === "light" ? `${name}.png` : `${name}-dark.png`), Buffer.from(shot.data, "base64"));
+  }
+  console.log("shot", name);
+}
 
 for (const [repo, name, setup] of APPS) {
   if (ONLY.length && !ONLY.includes(name)) continue;

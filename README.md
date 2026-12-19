@@ -1,6 +1,6 @@
-# Hatchlings: Little Apps by Michael Hatch
+# Hatchlings: Apps & Libraries from Michael Hatch
 
-Just a quick little home for my little apps.
+Just a quick little home for my little apps, and a front door to the rest: my own games, the MinnieMax engine and the design systems.
 
 See it live: https://bracketdash.github.io/hatchlings/
 
@@ -10,14 +10,14 @@ Everything is plain HTML, CSS and JavaScript with no build step. Open `index.htm
 
 | Folder | What it holds |
 | --- | --- |
-| `index.html`, `styles.css`, `search.js` | The directory page: tiles by category, with search |
+| `index.html`, `styles.css`, `search.js` | The directory page: one grid of tiles (every app, plus the originals), with search and tag filters |
 | `apps/<name>/` | One folder per app, each with its own `index.html`, scripts and `README.md`, and `tests/` for any with game or puzzle logic |
 | [`design/`](design/README.md) | The shared look: `hatchlings.css`, the light / dark switch in `hatchlings.js`, and the specimen page |
 | [`words/`](words/README.md) | The shared word lists, and the code that packs and unpacks them |
 | [`logic/`](logic/README.md) | Code shared by the puzzle and strategy apps: the MinnieMax engine, code-breaking scores, shuffling, boards, dice, saving and undo |
-| `images/` | Tile thumbnails, light and dark |
-| [`tests/`](tests/README.md) | The test runner, the test kits every app's tests use, and the tests for `words/` and `logic/` |
-| `tools/` | `thumbnails.mjs` makes the thumbnails |
+| `images/` | Tile thumbnails, light and dark (one image for a tile with only one look) |
+| [`tests/`](tests/README.md) | The test runner, the test kits every app's tests use, the tests for `words/` and `logic/`, and the directory check |
+| `tools/` | `thumbnails.mjs` makes the thumbnails, for the apps and for MinnieMax and the design systems |
 
 Apps reach the shared folders with relative paths, such as `../../design/hatchlings.css` and `../../words/data/all.js`. Each folder's README lists who uses what.
 
@@ -40,26 +40,41 @@ No packages to install. Each app's tests also run on their own from its folder, 
    and a home button in the header: `<a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>`. The [design guide](design/README.md) covers the rest.
 2. Use what's in `words/` and `logic/` rather than copying it. If the new app needs something another app already has, move it into one of those folders.
 3. Add the app to the list in `tools/thumbnails.mjs` (with a few lines that put it in a good state), then run `node tools/thumbnails.mjs images <name>`. That saves a light `images/<name>.png` and a dark `images/<name>-dark.png`.
-4. In `index.html`, copy an existing `<a class="hl-app">` block into the right category, in alphabetical order:
+4. In `index.html`, copy an existing `<a class="hl-app">` block into the one grid (`#apps`), in alphabetical order by name:
+   ```html
+   <a class="hl-app" href="apps/kakuro/index.html" data-tags="numbers" data-keywords="cross sums kakkuro runs digits">
+     <img class="thumb-light" src="images/kakuro.png" alt="" width="444" height="550" loading="lazy" />
+     <img class="thumb-dark" src="images/kakuro-dark.png" alt="" width="444" height="550" loading="lazy" />
+     <span>Kakuro Solver</span>
+   </a>
+   ```
    - the link, `apps/<name>/index.html`;
+   - its tags in `data-tags`, from the table below, the main one first (it's the small line under the name). Most apps have one; give a second only when people would look for the app there too, as Cryptogram Solver is `words codes`;
    - the two thumbnails (`thumb-light` and `thumb-dark`); the page shows the one that matches the theme;
    - the app's name;
    - a few extra search words in `data-keywords`, such as the game's other names or what the app works with.
-5. That's all: the category counts and the "Search N apps" placeholder update themselves.
+5. That's all: the chip counts and the "Search N apps & libraries" placeholder update themselves. `npm test` runs `tests/directory.test.js`, which fails if an app has no tile (or two), a tile is out of order, has no tag or an unknown one, or is missing a thumbnail.
 
-The categories are:
+The tags are:
 
-| Category | What goes there |
-| --- | --- |
-| Logic Puzzle Solvers | Grids, codes and brain-teasers |
-| MinnieMax Trainers | Two-player games where [MinnieMax](https://github.com/bracketdash/minnie-max) suggests the best move, or plays against you |
-| Tabletop Companions | Trackers, dice and planners to keep beside a board game |
-| Word Puzzle Solvers | Games played with letters |
-| Originalish Games | Games of my own (or nearly), each in its own repository; no chip at the top |
+| Tag | Chip | What goes there | Apps |
+| --- | --- | --- | --- |
+| `numbers` | Numbers | Grids filled with digits | Criss-Cross, Futoshiki, Kakuro, KenKen, Pathfinder, Skyscrapers, Sudoku |
+| `grids` | Grids | Grids where you shade, link or switch squares | Hashi, Hitori, Lights Out, Minesweeper, Nonogram, Slitherlink |
+| `pieces` | Pieces | Fitting pieces into a board, or clearing them off | BoxOff, Katamino, Puzzle Calendar |
+| `words` | Words | Games played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Spelling Bee, Word Finder, Word Ladder, Wordle |
+| `codes` | Codes | Secret codes to crack or keep | Code Breaker, Code Maker, Cryptogram |
+| `two-player` | Two-Player | Games for two, most with [MinnieMax](https://github.com/bracketdash/minnie-max) suggesting the best move or playing against you | Boop, Connect Four, Cornered!, Dots and Boxes, Gobblet Gobblers, Mancala, MinnieMax, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
+| `tabletop` | Tabletop | Trackers, dice and planners to keep beside a board game | Battleship, Dice Sandbox, Spots, Terraforming Mars, Tiwanaku, Yhatzee |
+| `originals` | Originals | Not Hatchlings apps: my own games, the MinnieMax engine and the design systems, each with its own site | Cornered!, Hatch Games Design, Hatchlings Design System, MinnieMax, RPG Battle Card Game, Shardkeepers |
 
-To add a category, copy a whole `<section class="category">`, change its `id` (and the `-title` and `-body` ids and `aria-controls` that follow from it), and add a matching chip to the `.jump` list near the top. Each title opens and closes its section; the page remembers closed ones, and a search opens every section with a match.
+Each tag's chip label, its one-line description (shown above the grid when it's the only tag chosen) and a few extra search words live in the `TAGS` list at the top of `search.js`. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (no more than eight or so), so the chips can be taken in at a glance.
 
-Search reads everything in each tile, plus its keywords and category, so a new app is searchable without any further changes.
+People pick any number of chips; the grid shows apps with any of them, and **All** clears them. The page remembers the chosen tags (`hl-filters` in `localStorage`) and puts them in the address beside the search (`?q=word&tags=words,codes`), so a filtered view can be shared.
+
+**Everything is a tile.** A tile that isn't a Hatchlings app (a game in its own repository, MinnieMax, a design system) goes in the same grid, in the same alphabetical order, links to its site, and carries `originals` first in its `data-tags`, plus any other tag that fits (Cornered! and MinnieMax are also `two-player`). Its thumbnail is a light and dark pair like an app's, or one plain `<img>` (no `thumb-` class) when it only has one look, as the dark-only games and the Hatch Games design system do. MinnieMax and the design systems' thumbnails come from `PAGES` in `tools/thumbnails.mjs` (`node tools/thumbnails.mjs images minniemax-site`), which reads those repositories from the folders next to this one.
+
+Search reads everything in each tile, plus its keywords and its tags' names and search words, so a new app is searchable without any further changes.
 
 ## Design
 

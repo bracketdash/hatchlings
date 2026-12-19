@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hatchlings - Little Apps by Michael Hatch</title>
-    <meta name="description" content="Little helper apps for word puzzles, logic puzzles, strategy games and tabletop games." />
+    <title>Hatchlings - Apps &amp; Libraries from Michael Hatch</title>
+    <meta name="description" content="Little helper apps for word puzzles, logic puzzles, strategy games and tabletop games, plus original games, a game engine and design systems." />
     <link rel="stylesheet" href="design/hatchlings.css" />
     <link rel="stylesheet" href="styles.css" />
     <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
@@ -15,339 +15,265 @@
     <main class="app-container">
       <div class="header hl-header--stacked">
         <h1>Hatchlings</h1>
-        <p class="hl-subtitle">Little apps by Michael Hatch</p>
+        <p class="hl-subtitle">Apps &amp; Libraries from Michael Hatch</p>
       </div>
       <div class="container">
-        <div class="top">
+        <div class="top" id="top">
           <div class="search" role="search">
             <label class="hl-sr-only" for="search">Search the apps</label>
-            <input id="search" type="search" placeholder="Search 32 apps" autocomplete="off" spellcheck="false" />
+            <input id="search" type="search" placeholder="Search the apps" autocomplete="off" spellcheck="false" />
             <kbd class="hl-kbd" aria-hidden="true">/</kbd>
           </div>
-          <nav class="jump hl-chips" aria-label="Categories">
-            <a class="hl-chip" href="#logic">Logic Puzzle Solvers</a>
-            <a class="hl-chip" href="#minniemax">MinnieMax Trainers</a>
-            <a class="hl-chip" href="#tabletop">Tabletop Companions</a>
-            <a class="hl-chip" href="#word">Word Puzzle Solvers</a>
-          </nav>
+          <div class="filters hl-chips" id="filters" role="group" aria-label="Show apps by kind"></div>
         </div>
-        <p class="hl-status is-quiet" id="no-results" aria-live="polite" hidden></p>
+        <p class="hl-hint tag-hint" id="tag-hint" hidden></p>
+        <div class="empty" id="no-results" aria-live="polite"></div>
 
-        <section class="category" id="logic" aria-labelledby="logic-title">
-          <div class="category-head">
-            <h2 id="logic-title">
-              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="logic-body">
-                <span class="category-title">Logic Puzzle Solvers</span>
-                <span class="hl-badge">8</span>
-              </button>
-            </h2>
-          </div>
-          <div class="category-body" id="logic-body">
-            <p class="hl-hint">Grids, codes and brain-teasers, worked out step by step.</p>
-            <div class="hl-apps">
-              <a class="hl-app" href="apps/box-off/index.html" data-keywords="solitaire colors generates solves boxoff boards">
-                <img class="thumb-light" src="images/boxoff.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/boxoff-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>BoxOff Automator</span>
-              </a>
-              <a class="hl-app" href="apps/code-breaker/index.html" data-keywords="mastermind bulls and cows pegs pins digits secret code guesses bagels pico fermi">
-                <img class="thumb-light" src="images/codebreaker.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/codebreaker-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Code Breaker</span>
-              </a>
-              <a class="hl-app" href="apps/code-maker/index.html" data-keywords="mastermind bulls and cows pegs pins digits secret code game play guesses cheating evil adversary">
-                <img class="thumb-light" src="images/codemaker.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/codemaker-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Code Maker</span>
-              </a>
-              <a class="hl-app" href="apps/criss-cross/index.html" data-keywords="math numbers operators fills arithmetic criss cross grids">
-                <img class="thumb-light" src="images/crisscross.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/crisscross-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Criss-Cross Solver</span>
-              </a>
-              <a class="hl-app" href="apps/futoshiki/index.html" data-keywords="futoshiki unequal inequality greater less than signs latin square numbers grids">
-                <img class="thumb-light" src="images/futoshiki.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/futoshiki-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Futoshiki Solver</span>
-              </a>
-              <a class="hl-app" href="apps/hashi/index.html" data-keywords="hashiwokakero bridges islands connect numbers grids">
-                <img class="thumb-light" src="images/hashi.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/hashi-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Hashi Solver</span>
-              </a>
-              <a class="hl-app" href="apps/hitori/index.html" data-keywords="hitori shade shading numbers repeats nikoli grids">
-                <img class="thumb-light" src="images/hitori.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/hitori-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Hitori Solver</span>
-              </a>
-              <a class="hl-app" href="apps/kakuro/index.html" data-keywords="kakuro cross sums kakkuro sums runs digits numbers grids">
-                <img class="thumb-light" src="images/kakuro.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/kakuro-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Kakuro Solver</span>
-              </a>
-              <a class="hl-app" href="apps/katamino/index.html" data-keywords="pentominoes pentomino pieces packing tiling shapes board">
-                <img class="thumb-light" src="images/katamino.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/katamino-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Katamino Solver</span>
-              </a>
-              <a class="hl-app" href="apps/kenken/index.html" data-keywords="kenken calcudoku mathdoku cages arithmetic sums products latin square numbers grids">
-                <img class="thumb-light" src="images/kenken.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/kenken-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>KenKen Solver</span>
-              </a>
-              <a class="hl-app" href="apps/lights-out/index.html" data-keywords="lights out lightsout lights off merlin flip toggle presses switches grids">
-                <img class="thumb-light" src="images/lights-out.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/lights-out-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Lights Out Solver</span>
-              </a>
-              <a class="hl-app" href="apps/minesweeper/index.html" data-keywords="mines minesweeper safe squares odds probability flags beginner intermediate expert">
-                <img class="thumb-light" src="images/minesweeper.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/minesweeper-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Minesweeper Helper</span>
-              </a>
-              <a class="hl-app" href="apps/nonogram/index.html" data-keywords="nonogram picross griddlers hanjie paint by numbers pic-a-pix picture logic grids clues">
-                <img class="thumb-light" src="images/nonogram.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/nonogram-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Nonogram Solver</span>
-              </a>
-              <a class="hl-app" href="apps/pathfinder/index.html" data-keywords="grid numbers finds path clues">
-                <img class="thumb-light" src="images/pathfinder.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/pathfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Pathfinder Solver</span>
-              </a>
-              <a class="hl-app" href="apps/puzzle-calendar/index.html" data-keywords="pentomino date pieces day answer puzzle calendar">
-                <img class="thumb-light" src="images/calendar.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/calendar-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Puzzle Calendar Solver</span>
-              </a>
-              <a class="hl-app" href="apps/skyscrapers/index.html" data-keywords="towers latin square numbers solves skyscraper grids edge clues">
-                <img class="thumb-light" src="images/skyscrapers.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/skyscrapers-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Skyscrapers Solver</span>
-              </a>
-              <a class="hl-app" href="apps/slitherlink/index.html" data-keywords="loop the loop fences dots lines numbers grids">
-                <img class="thumb-light" src="images/slitherlink.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/slitherlink-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Slitherlink Solver</span>
-              </a>
-              <a class="hl-app" href="apps/sudoku/index.html" data-keywords="number place grid 9x9 6x6 4x4 mini diagonal x-sudoku windoku hyper hint next step candidates pencil marks">
-                <img class="thumb-light" src="images/sudoku.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/sudoku-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Sudoku Solver</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section class="category" id="minniemax" aria-labelledby="minniemax-title">
-          <div class="category-head">
-            <h2 id="minniemax-title">
-              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="minniemax-body">
-                <span class="category-title">MinnieMax Trainers</span>
-                <span class="hl-badge">10</span>
-              </button>
-            </h2>
-          </div>
-          <div class="category-body" id="minniemax-body">
-            <p class="hl-hint">Two-player games with AI suggestions from <a href="https://bracketdash.github.io/minnie-max/">MinnieMax</a>.</p>
-            <div class="hl-apps">
-              <a class="hl-app" href="apps/boop/index.html" data-keywords="cats kittens ai minimax moves boop">
-                <img class="thumb-light" src="images/boop.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/boop-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Boop Helper</span>
-              </a>
-              <a class="hl-app" href="apps/connect-four/index.html" data-keywords="four in a row connect 4 drop discs gravity columns red yellow ai minimax moves">
-                <img class="thumb-light" src="images/connectfour.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/connectfour-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Connect Four Helper</span>
-              </a>
-              <a class="hl-app" href="apps/dots-and-boxes/index.html" data-keywords="dots boxes lines squares pigs in a pen dot game paddocks boxes chains ai minimax moves">
-                <img class="thumb-light" src="images/dotsandboxes.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/dotsandboxes-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Dots and Boxes Helper</span>
-              </a>
-              <a class="hl-app" href="apps/gobblet/index.html" data-keywords="gobblet gobblers tic tac toe stack cover nesting pieces sizes hide gobble ai minimax moves">
-                <img class="thumb-light" src="images/gobblet.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/gobblet-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Gobblet Gobblers Helper</span>
-              </a>
-              <a class="hl-app" href="apps/mancala-helper/index.html" data-keywords="kalah stones pits ai minimax moves mancala">
-                <img class="thumb-light" src="images/mancala.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/mancala-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Mancala Helper</span>
-              </a>
-              <a class="hl-app" href="apps/pentago/index.html" data-keywords="pentago five in a row twist rotate quadrant blocks marbles black white ai minimax moves">
-                <img class="thumb-light" src="images/pentago.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/pentago-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Pentago Helper</span>
-              </a>
-              <a class="hl-app" href="apps/quarto/index.html" data-keywords="ai minimax placements pieces hand over">
-                <img class="thumb-light" src="images/quarto.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/quarto-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Quarto Helper</span>
-              </a>
-              <a class="hl-app" href="apps/quixo/index.html" data-keywords="cubes tic tac toe ai minimax pushes quixo">
-                <img class="thumb-light" src="images/quixo.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/quixo-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Quixo Helper</span>
-              </a>
-              <a class="hl-app" href="apps/reversi/index.html" data-keywords="reversi othello flip discs black white corners ai minimax moves">
-                <img class="thumb-light" src="images/reversi.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/reversi-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Reversi Helper</span>
-              </a>
-              <a class="hl-app" href="apps/squadro/index.html" data-keywords="race ai minimax moves squadro">
-                <img class="thumb-light" src="images/squadro.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/squadro-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Squadro Helper</span>
-              </a>
-              <a class="hl-app" href="apps/tic-tac-toe/index.html" data-keywords="noughts and crosses tic tac toe x o misere 4x4 ai minimax moves">
-                <img class="thumb-light" src="images/tictactoe.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/tictactoe-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Tic-Tac-Toe Helper</span>
-              </a>
-            </div>
-            <a class="minniemax-ad" href="https://bracketdash.github.io/minnie-max/">
-              <img src="images/minniemax.webp" alt="" width="480" height="480" loading="lazy" />
-              <span class="minniemax-ad-text">
-                <strong>Making a two-player game?</strong>
-                <span>MinnieMax, the engine behind these trainers, can suggest moves in yours.</span>
-              </span>
-            </a>
-          </div>
-        </section>
-
-        <section class="category" id="tabletop" aria-labelledby="tabletop-title">
-          <div class="category-head">
-            <h2 id="tabletop-title">
-              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="tabletop-body">
-                <span class="category-title">Tabletop Companions</span>
-                <span class="hl-badge">6</span>
-              </button>
-            </h2>
-          </div>
-          <div class="category-body" id="tabletop-body">
-            <p class="hl-hint">Trackers, dice and planners to keep beside a board game.</p>
-            <div class="hl-apps">
-              <a class="hl-app" href="apps/battleship/index.html" data-keywords="sea battle battleships naval grid hit miss sunk odds probability">
-                <img class="thumb-light" src="images/battleship.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/battleship-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Battleship Helper</span>
-              </a>
-              <a class="hl-app" href="apps/dice-sandbox/index.html" data-keywords="one deck dungeon roll colored dice keep tweak">
-                <img class="thumb-light" src="images/dice.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/dice-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Dice Sandbox</span>
-              </a>
-              <a class="hl-app" href="apps/spots/index.html" data-keywords="dogs dice will score">
-                <img class="thumb-light" src="images/spots.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/spots-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Spots Helper</span>
-              </a>
-              <a class="hl-app" href="apps/terraforming-mars/index.html" data-keywords="megacredits score resources production generation">
-                <img class="thumb-light" src="images/terraformingmars.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/terraformingmars-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Terraforming Mars Tracker</span>
-              </a>
-              <a class="hl-app" href="apps/tiwanaku/index.html" data-keywords="board crops deduction deduces hidden terrain">
-                <img class="thumb-light" src="images/tiwanaku.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/tiwanaku-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Tiwanaku Solver</span>
-              </a>
-              <a class="hl-app" href="apps/yhatzee/index.html" data-keywords="yahtzee dice score odds combo roll">
-                <img class="thumb-light" src="images/yhatzee.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/yhatzee-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Yhatzee Companion</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section class="category" id="word" aria-labelledby="word-title">
-          <div class="category-head">
-            <h2 id="word-title">
-              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="word-body">
-                <span class="category-title">Word Puzzle Solvers</span>
-                <span class="hl-badge">8</span>
-              </button>
-            </h2>
-          </div>
-          <div class="category-body" id="word-body">
-            <p class="hl-hint">Solvers and helpers for games played with letters.</p>
-            <div class="hl-apps">
-              <a class="hl-app" href="apps/bananagrams/index.html" data-keywords="anagram tiles crossword builds full grid">
-                <img class="thumb-light" src="images/bananagrams.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/bananagrams-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Bananagrams Solver</span>
-              </a>
-              <a class="hl-app" href="apps/boggle/index.html" data-keywords="letter cubes dice grid words find every word paths big boggle">
-                <img class="thumb-light" src="images/boggle.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/boggle-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Boggle Solver</span>
-              </a>
-              <a class="hl-app" href="apps/cryptogram/index.html" data-keywords="cipher quote code cracks letter substitution puzzles">
-                <img class="thumb-light" src="images/cryptogram.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/cryptogram-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Cryptogram Solver</span>
-              </a>
-              <a class="hl-app" href="apps/hangman-helper/index.html" data-keywords="guess letters letter next">
-                <img class="thumb-light" src="images/hangman.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/hangman-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Hangman Helper</span>
-              </a>
-              <a class="hl-app" href="apps/spelling-bee/index.html" data-keywords="nyt new york times hive honeycomb pangram seven letters center hints grid">
-                <img class="thumb-light" src="images/spellingbee.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/spellingbee-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Spelling Bee Solver</span>
-              </a>
-              <a class="hl-app" href="apps/word-finder/index.html" data-keywords="crossword clue pattern anagram words fit letters know">
-                <img class="thumb-light" src="images/wordfinder.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/wordfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Word Finder</span>
-              </a>
-              <a class="hl-app" href="apps/word-ladder/index.html" data-keywords="doublets word golf weaver change one letter at a time steps chain">
-                <img class="thumb-light" src="images/wordladder.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/wordladder-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Word Ladder Solver</span>
-              </a>
-              <a class="hl-app" href="apps/wordle/index.html" data-keywords="five letters guess narrows down answer guesses">
-                <img class="thumb-light" src="images/wordle.png" alt="" width="444" height="550" loading="lazy" />
-                <img class="thumb-dark" src="images/wordle-dark.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Wordle Helper</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section class="category" id="elsewhere" aria-labelledby="elsewhere-title" data-extra>
-          <div class="category-head">
-            <h2 id="elsewhere-title">
-              <button type="button" class="category-toggle" aria-expanded="true" aria-controls="elsewhere-body">
-                <span class="category-title">Originalish Games</span>
-              </button>
-            </h2>
-          </div>
-          <div class="category-body" id="elsewhere-body">
-            <p class="hl-hint">Not Hatchlings, but still Hatch.</p>
-            <div class="hl-apps">
-              <a class="hl-app" href="https://bracketdash.github.io/cornered/" data-keywords="strategy game two player grid war territory computer supply lines sieges glory 9x9">
-                <img src="images/cornered.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Cornered!</span>
-              </a>
-              <a class="hl-app" href="https://bracketdash.github.io/rpg-battle-card-game/" data-keywords="cards deck champions party fantasy hot seat computer draft battle 100 card">
-                <img src="images/rpgbattle.png" alt="" width="444" height="550" loading="lazy" />
-                <span>RPG Battle Card Game</span>
-              </a>
-              <a class="hl-app" href="https://bracketdash.github.io/shardkeepers/" data-keywords="splendor cards gems engine building recruit heroes hot seat computer gather shards win over realms">
-                <img src="images/shardkeepers.png" alt="" width="444" height="550" loading="lazy" />
-                <span>Shardkeepers</span>
-              </a>
-            </div>
-          </div>
-        </section>
+        <div class="hl-apps" id="apps">
+          <a class="hl-app" href="apps/bananagrams/index.html" data-tags="words" data-keywords="anagram tiles crossword builds full grid">
+            <img class="thumb-light" src="images/bananagrams.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/bananagrams-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Bananagrams Solver</span>
+          </a>
+          <a class="hl-app" href="apps/battleship/index.html" data-tags="tabletop" data-keywords="sea battle battleships naval grid hit miss sunk odds probability">
+            <img class="thumb-light" src="images/battleship.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/battleship-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Battleship Helper</span>
+          </a>
+          <a class="hl-app" href="apps/boggle/index.html" data-tags="words" data-keywords="letter cubes dice grid words find every word paths big boggle">
+            <img class="thumb-light" src="images/boggle.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/boggle-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Boggle Solver</span>
+          </a>
+          <a class="hl-app" href="apps/boop/index.html" data-tags="two-player" data-keywords="minniemax cats kittens ai minimax moves boop">
+            <img class="thumb-light" src="images/boop.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/boop-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Boop Helper</span>
+          </a>
+          <a class="hl-app" href="apps/box-off/index.html" data-tags="pieces" data-keywords="solitaire colors generates solves boxoff boards">
+            <img class="thumb-light" src="images/boxoff.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/boxoff-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>BoxOff Automator</span>
+          </a>
+          <a class="hl-app" href="apps/code-breaker/index.html" data-tags="codes" data-keywords="mastermind bulls and cows pegs pins digits secret code guesses bagels pico fermi">
+            <img class="thumb-light" src="images/codebreaker.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/codebreaker-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Code Breaker</span>
+          </a>
+          <a class="hl-app" href="apps/code-maker/index.html" data-tags="codes" data-keywords="mastermind bulls and cows pegs pins digits secret code game play guesses cheating evil adversary">
+            <img class="thumb-light" src="images/codemaker.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/codemaker-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Code Maker</span>
+          </a>
+          <a class="hl-app" href="apps/connect-four/index.html" data-tags="two-player" data-keywords="minniemax four in a row connect 4 drop discs gravity columns red yellow ai minimax moves">
+            <img class="thumb-light" src="images/connectfour.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/connectfour-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Connect Four Helper</span>
+          </a>
+          <a class="hl-app" href="https://bracketdash.github.io/cornered/" data-tags="originals two-player" data-keywords="strategy game two player grid war territory computer supply lines sieges glory 9x9">
+            <img src="images/cornered.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Cornered!</span>
+          </a>
+          <a class="hl-app" href="apps/criss-cross/index.html" data-tags="numbers" data-keywords="math numbers operators fills arithmetic criss cross grids">
+            <img class="thumb-light" src="images/crisscross.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/crisscross-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Criss-Cross Solver</span>
+          </a>
+          <a class="hl-app" href="apps/cryptogram/index.html" data-tags="words codes" data-keywords="cipher quote code cracks letter substitution puzzles">
+            <img class="thumb-light" src="images/cryptogram.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/cryptogram-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Cryptogram Solver</span>
+          </a>
+          <a class="hl-app" href="apps/dice-sandbox/index.html" data-tags="tabletop" data-keywords="one deck dungeon roll colored dice keep tweak">
+            <img class="thumb-light" src="images/dice.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/dice-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Dice Sandbox</span>
+          </a>
+          <a class="hl-app" href="apps/dots-and-boxes/index.html" data-tags="two-player" data-keywords="minniemax dots boxes lines squares pigs in a pen dot game paddocks boxes chains ai minimax moves">
+            <img class="thumb-light" src="images/dotsandboxes.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/dotsandboxes-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Dots and Boxes Helper</span>
+          </a>
+          <a class="hl-app" href="apps/futoshiki/index.html" data-tags="numbers" data-keywords="futoshiki unequal inequality greater less than signs latin square numbers grids">
+            <img class="thumb-light" src="images/futoshiki.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/futoshiki-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Futoshiki Solver</span>
+          </a>
+          <a class="hl-app" href="apps/gobblet/index.html" data-tags="two-player" data-keywords="minniemax gobblet gobblers tic tac toe stack cover nesting pieces sizes hide gobble ai minimax moves">
+            <img class="thumb-light" src="images/gobblet.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/gobblet-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Gobblet Gobblers Helper</span>
+          </a>
+          <a class="hl-app" href="apps/hangman-helper/index.html" data-tags="words" data-keywords="guess letters letter next">
+            <img class="thumb-light" src="images/hangman.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/hangman-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Hangman Helper</span>
+          </a>
+          <a class="hl-app" href="apps/hashi/index.html" data-tags="grids" data-keywords="hashiwokakero bridges islands connect numbers grids">
+            <img class="thumb-light" src="images/hashi.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/hashi-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Hashi Solver</span>
+          </a>
+          <a class="hl-app" href="https://bracketdash.github.io/hatch-games-design/" data-tags="originals" data-keywords="design system css components tokens style guide specimen dark games">
+            <img src="images/hatch-games-design.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Hatch Games Design</span>
+          </a>
+          <a class="hl-app" href="design/index.html" data-tags="originals" data-keywords="design system css components tokens style guide specimen light dark">
+            <img class="thumb-light" src="images/hatchlings-design.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/hatchlings-design-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Hatchlings Design System</span>
+          </a>
+          <a class="hl-app" href="apps/hitori/index.html" data-tags="grids" data-keywords="hitori shade shading numbers repeats nikoli grids">
+            <img class="thumb-light" src="images/hitori.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/hitori-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Hitori Solver</span>
+          </a>
+          <a class="hl-app" href="apps/kakuro/index.html" data-tags="numbers" data-keywords="kakuro cross sums kakkuro sums runs digits numbers grids">
+            <img class="thumb-light" src="images/kakuro.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/kakuro-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Kakuro Solver</span>
+          </a>
+          <a class="hl-app" href="apps/katamino/index.html" data-tags="pieces" data-keywords="pentominoes pentomino pieces packing tiling shapes board">
+            <img class="thumb-light" src="images/katamino.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/katamino-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Katamino Solver</span>
+          </a>
+          <a class="hl-app" href="apps/kenken/index.html" data-tags="numbers" data-keywords="kenken calcudoku mathdoku cages arithmetic sums products latin square numbers grids">
+            <img class="thumb-light" src="images/kenken.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/kenken-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>KenKen Solver</span>
+          </a>
+          <a class="hl-app" href="apps/lights-out/index.html" data-tags="grids" data-keywords="lights out lightsout lights off merlin flip toggle presses switches grids">
+            <img class="thumb-light" src="images/lights-out.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/lights-out-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Lights Out Solver</span>
+          </a>
+          <a class="hl-app" href="apps/mancala-helper/index.html" data-tags="two-player" data-keywords="minniemax kalah stones pits ai minimax moves mancala">
+            <img class="thumb-light" src="images/mancala.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/mancala-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Mancala Helper</span>
+          </a>
+          <a class="hl-app" href="apps/minesweeper/index.html" data-tags="grids" data-keywords="mines minesweeper safe squares odds probability flags beginner intermediate expert">
+            <img class="thumb-light" src="images/minesweeper.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/minesweeper-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Minesweeper Helper</span>
+          </a>
+          <a class="hl-app" href="https://bracketdash.github.io/minnie-max/" data-tags="originals two-player" data-keywords="minimax engine library javascript ai look ahead best move coach control bar developers">
+            <img class="thumb-light" src="images/minniemax-site.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/minniemax-site-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>MinnieMax</span>
+          </a>
+          <a class="hl-app" href="apps/nonogram/index.html" data-tags="grids" data-keywords="nonogram picross griddlers hanjie paint by numbers pic-a-pix picture logic grids clues">
+            <img class="thumb-light" src="images/nonogram.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/nonogram-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Nonogram Solver</span>
+          </a>
+          <a class="hl-app" href="apps/pathfinder/index.html" data-tags="numbers" data-keywords="grid numbers finds path clues">
+            <img class="thumb-light" src="images/pathfinder.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/pathfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Pathfinder Solver</span>
+          </a>
+          <a class="hl-app" href="apps/pentago/index.html" data-tags="two-player" data-keywords="minniemax pentago five in a row twist rotate quadrant blocks marbles black white ai minimax moves">
+            <img class="thumb-light" src="images/pentago.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/pentago-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Pentago Helper</span>
+          </a>
+          <a class="hl-app" href="apps/puzzle-calendar/index.html" data-tags="pieces" data-keywords="pentomino date pieces day answer puzzle calendar">
+            <img class="thumb-light" src="images/calendar.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/calendar-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Puzzle Calendar Solver</span>
+          </a>
+          <a class="hl-app" href="apps/quarto/index.html" data-tags="two-player" data-keywords="minniemax ai minimax placements pieces hand over">
+            <img class="thumb-light" src="images/quarto.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/quarto-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Quarto Helper</span>
+          </a>
+          <a class="hl-app" href="apps/quixo/index.html" data-tags="two-player" data-keywords="minniemax cubes tic tac toe ai minimax pushes quixo">
+            <img class="thumb-light" src="images/quixo.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/quixo-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Quixo Helper</span>
+          </a>
+          <a class="hl-app" href="apps/reversi/index.html" data-tags="two-player" data-keywords="minniemax reversi othello flip discs black white corners ai minimax moves">
+            <img class="thumb-light" src="images/reversi.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/reversi-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Reversi Helper</span>
+          </a>
+          <a class="hl-app" href="https://bracketdash.github.io/rpg-battle-card-game/" data-tags="originals" data-keywords="cards deck champions party fantasy hot seat computer draft battle 100 card">
+            <img src="images/rpgbattle.png" alt="" width="444" height="550" loading="lazy" />
+            <span>RPG Battle Card Game</span>
+          </a>
+          <a class="hl-app" href="https://bracketdash.github.io/shardkeepers/" data-tags="originals" data-keywords="splendor cards gems engine building recruit heroes hot seat computer gather shards win over realms">
+            <img src="images/shardkeepers.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Shardkeepers</span>
+          </a>
+          <a class="hl-app" href="apps/skyscrapers/index.html" data-tags="numbers" data-keywords="towers latin square numbers solves skyscraper grids edge clues">
+            <img class="thumb-light" src="images/skyscrapers.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/skyscrapers-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Skyscrapers Solver</span>
+          </a>
+          <a class="hl-app" href="apps/slitherlink/index.html" data-tags="grids" data-keywords="loop the loop fences dots lines numbers grids">
+            <img class="thumb-light" src="images/slitherlink.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/slitherlink-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Slitherlink Solver</span>
+          </a>
+          <a class="hl-app" href="apps/spelling-bee/index.html" data-tags="words" data-keywords="nyt new york times hive honeycomb pangram seven letters center hints grid">
+            <img class="thumb-light" src="images/spellingbee.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/spellingbee-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Spelling Bee Solver</span>
+          </a>
+          <a class="hl-app" href="apps/spots/index.html" data-tags="tabletop" data-keywords="dogs dice will score">
+            <img class="thumb-light" src="images/spots.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/spots-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Spots Helper</span>
+          </a>
+          <a class="hl-app" href="apps/squadro/index.html" data-tags="two-player" data-keywords="minniemax race ai minimax moves squadro">
+            <img class="thumb-light" src="images/squadro.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/squadro-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Squadro Helper</span>
+          </a>
+          <a class="hl-app" href="apps/sudoku/index.html" data-tags="numbers" data-keywords="number place grid 9x9 6x6 4x4 mini diagonal x-sudoku windoku hyper hint next step candidates pencil marks">
+            <img class="thumb-light" src="images/sudoku.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/sudoku-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Sudoku Solver</span>
+          </a>
+          <a class="hl-app" href="apps/terraforming-mars/index.html" data-tags="tabletop" data-keywords="megacredits score resources production generation">
+            <img class="thumb-light" src="images/terraformingmars.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/terraformingmars-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Terraforming Mars Tracker</span>
+          </a>
+          <a class="hl-app" href="apps/tic-tac-toe/index.html" data-tags="two-player" data-keywords="minniemax noughts and crosses tic tac toe x o misere 4x4 ai minimax moves">
+            <img class="thumb-light" src="images/tictactoe.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/tictactoe-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Tic-Tac-Toe Helper</span>
+          </a>
+          <a class="hl-app" href="apps/tiwanaku/index.html" data-tags="tabletop" data-keywords="board crops deduction deduces hidden terrain">
+            <img class="thumb-light" src="images/tiwanaku.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/tiwanaku-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Tiwanaku Solver</span>
+          </a>
+          <a class="hl-app" href="apps/word-finder/index.html" data-tags="words" data-keywords="crossword clue pattern anagram words fit letters know">
+            <img class="thumb-light" src="images/wordfinder.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/wordfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Word Finder</span>
+          </a>
+          <a class="hl-app" href="apps/word-ladder/index.html" data-tags="words" data-keywords="doublets word golf weaver change one letter at a time steps chain">
+            <img class="thumb-light" src="images/wordladder.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/wordladder-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Word Ladder Solver</span>
+          </a>
+          <a class="hl-app" href="apps/wordle/index.html" data-tags="words" data-keywords="five letters guess narrows down answer guesses">
+            <img class="thumb-light" src="images/wordle.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/wordle-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Wordle Helper</span>
+          </a>
+          <a class="hl-app" href="apps/yhatzee/index.html" data-tags="tabletop" data-keywords="yahtzee dice score odds combo roll">
+            <img class="thumb-light" src="images/yhatzee.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/yhatzee-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Yhatzee Companion</span>
+          </a>
+        </div>
 
         <footer class="hl-footer">
-          <p>Hatchlings use a shared design system. <a href="design/index.html">See it here</a></p>
           <p>All of these are open source. <a href="https://github.com/bracketdash">See them on GitHub</a></p>
         </footer>
       </div>

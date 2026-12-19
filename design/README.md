@@ -206,7 +206,7 @@ Each one is shown on the specimen page (`index.html`).
 
 Every app is designed for a phone first. Bigger screens get two things on top, and neither applies below 720px wide, so phones never change.
 
-**The column scales up.** `.app-container > .container` gets `zoom: var(--hl-zoom)`. Boards, tiles, text and tap targets all grow together and keep the proportions they were tuned to. Each step needs a minimum width *and* height, so a board never outgrows a short laptop window. The header grows a little too (56px, 24px title). The directory doesn't scale: it sets `zoom: 1` and spreads its thumbnails over more columns instead.
+**The column scales up.** `.app-container > .container` gets `zoom: var(--hl-zoom)`. Boards, tiles, text and tap targets all grow together and keep the proportions they were tuned to. Each step needs a minimum width *and* height, so a board never outgrows a short laptop window. The header grows a little too (56px, 24px title). The directory doesn't scale: it sets `zoom: 1` and spreads its thumbnails over more columns instead (4, 6, then 8).
 
 **Two panes, side by side.** An app with a board and a panel (or a form and its results) can opt in:
 
@@ -272,7 +272,7 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 | Class | Use |
 | --- | --- |
 | `.hl-segmented` | Pick one of a few: Tiwanaku Short/Long, board sizes, difficulty. Buttons inside take `role="radio"` and `aria-checked`. Labels wrapping radio buttons also work. |
-| `.hl-chip` in `.hl-chips` | Pick any number, such as filters. Wrap a checkbox, or use `aria-pressed`. `.hl-chip--done` crosses a chip out once it's checked. No app uses it at the moment. |
+| `.hl-chip` in `.hl-chips` | Pick any number, such as filters. Wrap a checkbox, or use `aria-pressed`. `.hl-chip--done` crosses a chip out once it's checked. The directory's tag filters use it. |
 | `.hl-switch` | On/off settings, such as the Cryptogram's "allow self-mapping" or Sudoku's rules |
 | `.hl-check` | A plain checkbox or radio button with its text |
 | `.hl-options` | A short list of settings, one per 44px row, each with a switch or checkbox at the right |
@@ -377,7 +377,9 @@ The rings sit just outside the piece with a gap in the color behind it. On a boa
 
 ### Directory
 
-`.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` description. On a tablet or computer the directory page spreads it to as many columns as fit (about 160px each, up to a 1200px page), with the search beside the category shortcuts.
+`.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` under the name. The directory page is one such grid of every app, and every original (the games, MinnieMax and the design systems), in alphabetical order, under the search box and a row of filter chips (`button.hl-chip` with `aria-pressed`: All, then one per tag, each with a small count). While the grid mixes tags, each tile's `<small>` names its main tag; with one tag chosen, a `.hl-hint` above the grid says what that tag is instead.
+
+The page sets fixed column counts so the rows line up: 2 on phones, 4 from 720px, 6 from 1140px and 8 from 1600px (the page up to 1560px wide there). Each step keeps the thumbnails at least as big as the old fit-as-many-as-you-can grid made them at 1440×820 and 1920×970. From 960px the search sits beside the chips, and that bar sticks to the top while the grid scrolls, with a hairline under it once it's stuck. On phones the chips are one row that scrolls sideways, and the bar scrolls away with the page.
 
 - **Thumbnails** get a thin gray frame with 8px corners instead of the thick blue outline and 20px corners.
 - **Pointing at a tile** darkens its frame and tints its name. Nothing moves.
@@ -448,7 +450,7 @@ Every app has been moved over. The steps record what changed, and are the patter
 | Word Ladder Solver | `word-ladder` | Built on the system from the start: the two words → `.hl-field` + `.hl-input-puzzle` with an `.hl-btn--icon` swap; the ladder → rows of `.hl-tile`s (the ends `.is-filled`, each changed letter `.is-suggested`); other ladders → `.hl-btn-group` (◀ 1 of 6 ▶); messages → `.hl-status` |
 | Wordle Helper | `wordle` | Two panes; green, yellow and gray pickers → `.hl-plain` in `--hl-success` / `--hl-warning`; the row buttons' − and + drawn as SVG; its own suggestion box in accent soft |
 | Yhatzee Companion | `yhatzee` | Two panes of `<h2>` sections: the roll, the combos already used, and the suggestion, each drawn with the tokens |
-| Hatchlings directory | `hatchlings` | Done: loads `design/hatchlings.css` directly, with categories and search |
+| Hatchlings directory | `hatchlings` | Done: loads `design/hatchlings.css` directly; one `.hl-apps` grid with search and `.hl-chip` tag filters |
 
 ### Tests
 
@@ -476,7 +478,9 @@ Some boards copy the real game's look, such as Tiwanaku's terrain colors or Quix
 
 ## 7. Thumbnails
 
-Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mjs images` takes them from the files in this repository (set `HL_BASE` to take them from a server instead):
+Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mjs images` takes them from the files in this repository (set `HL_BASE` to take them from a server instead). It also takes MinnieMax's and the two design systems' from their pages (its `PAGES` list): the Hatch Games design system only has its dark look, so it gets one image.
+
+For each app it:
 
 1. Loads each app in headless Chrome at 444×550 and runs a few lines that put it in a typical state.
 2. Hides the header (the tile already shows the app's name).

@@ -1,110 +1,190 @@
 "use strict";
 
-/* Quick search: filters the app tiles as you type. Press / to jump to the box,
-   Escape to clear it. The query is kept in the address (?q=) so a search can be shared.
-   Each category opens and closes from its title; closed ones are remembered. */
-(() => {
+/* The directory page: search and tag filters over one grid of tiles: every Hatchlings
+   app, plus the original games, MinnieMax and the design systems.
+
+   TAGS is the one list of tags. Each tile names its tags in data-tags, the main one
+   first ("words codes"). The chips, their counts, the line under each name and the
+   line above a filtered grid all come from here, so adding a tag is one line below.
+
+   Type to search; press / to jump to the box, Escape to clear it, Enter to open the
+   only app left. Chips narrow the grid to apps with any chosen tag. The query and the
+   chosen tags are kept in the address (?q=...&tags=words,codes) so a view can be
+   shared, and the tags are remembered (hl-filters) for the next visit. */
+
+const TAGS = [
+  // id: used in data-tags and the address · label: the chip · hint: the line above the grid
+  // when only this tag is chosen (may hold a link) · words: extra search words for its apps
+  { id: "numbers", label: "Numbers", hint: "Grids to fill with digits, from Sudoku to KenKen.", words: "logic puzzle solvers digits" },
+  { id: "grids", label: "Grids", hint: "Shade, link or switch squares until every rule holds.", words: "logic puzzle solvers" },
+  { id: "pieces", label: "Pieces", hint: "Fit pieces into a board, or clear them off it.", words: "logic puzzle solvers shapes" },
+  { id: "words", label: "Words", hint: "Solvers and helpers for games played with letters.", words: "word puzzle solvers letters" },
+  { id: "codes", label: "Codes", hint: "Crack a secret code, or keep one hidden.", words: "logic puzzle solvers secret" },
+  { id: "two-player", label: "Two-Player", hint: 'Games for two, most with AI suggestions from <a href="https://bracketdash.github.io/minnie-max/">MinnieMax</a>.', words: "two player trainers ai" },
+  { id: "tabletop", label: "Tabletop", hint: "Trackers, dice and planners to keep beside a board game.", words: "tabletop companions board game" },
+  { id: "originals", label: "Originals", hint: "Games of my own, the MinnieMax engine, and the design systems behind it all.", words: "original originalish games libraries library hatch" },
+];
+
+if (typeof module !== "undefined") module.exports = { TAGS };
+
+if (typeof document !== "undefined") (() => {
   const input = document.getElementById("search");
   const box = input.closest(".search");
-  const jump = document.querySelector(".jump");
+  const top = document.getElementById("top");
+  const chipBox = document.getElementById("filters");
+  const hint = document.getElementById("tag-hint");
   const empty = document.getElementById("no-results");
-  const sections = [...document.querySelectorAll(".category")];
+  const grid = document.getElementById("apps");
+  const byId = new Map(TAGS.map((t) => [t.id, t]));
 
-  const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9+ ]+/g, " ");
+  const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+ ]+/g, " ");
 
-  // Everything a tile can be found by: its name, its keywords and its category.
-  const apps = sections.flatMap((section) => {
-    const category = section.querySelector(".category-title").textContent;
-    return [...section.querySelectorAll(".hl-app")].map((tile) => ({
-      tile,
-      section,
-      name: fold(tile.querySelector("span").textContent),
-      text: fold([tile.textContent, tile.dataset.keywords || "", category].join(" ")),
-    }));
-  });
+  // The old open / closed sections are gone; forget them.
+  try { localStorage.removeItem("hl-closed-categories"); } catch (e) { /* private mode */ }
 
-  /* ---------- opening and closing categories ---------- */
+  /* ---------- the tiles ---------- */
 
-  const STORAGE_KEY = "hl-closed-categories";
-  let closed = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved)) closed = new Set(saved.filter((id) => sections.some((s) => s.id === id)));
-  } catch (e) { /* nothing saved, or private mode */ }
-  let searching = false;
-
-  /** Show each section open or closed; while searching, every section with a match is open. */
-  function showCategories() {
-    for (const section of sections) {
-      const open = searching || !closed.has(section.id);
-      const toggle = section.querySelector(".category-toggle");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.disabled = searching;
-      section.querySelector(".category-body").hidden = !open;
+  const toTile = (tile) => {
+    const tags = (tile.dataset.tags || "").split(" ").filter((id) => byId.has(id));
+    const name = tile.querySelector("span").textContent;
+    if (tags.length) {
+      // The main tag, as a small line under the name (shown when the grid is mixed).
+      const small = document.createElement("small");
+      small.textContent = byId.get(tags[0]).label;
+      tile.append(small);
     }
+    return {
+      tile,
+      tags,
+      name: fold(name),
+      text: fold([name, tile.dataset.keywords || "", ...tags.map((id) => byId.get(id).label + " " + (byId.get(id).words || ""))].join(" ")),
+    };
+  };
+  const apps = [...grid.querySelectorAll(".hl-app")].map(toTile);
+
+  /* ---------- the chips ---------- */
+
+  const makeChip = (id, label) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "hl-chip";
+    chip.dataset.tag = id;
+    chip.innerHTML = `<span>${label}</span><span class="count"></span>`;
+    chipBox.append(chip);
+    return chip;
+  };
+  const allChip = makeChip("", "All");
+  const chips = TAGS.map((t) => makeChip(t.id, t.label));
+
+  const STORAGE_KEY = "hl-filters";
+  const clean = (list) => [...new Set(list)].filter((id) => byId.has(id));
+  let chosen = [];
+  const params = new URLSearchParams(location.search);
+  if (params.has("tags")) {
+    chosen = clean(params.get("tags").split(","));
+  } else {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (Array.isArray(saved)) chosen = clean(saved);
+    } catch (e) { /* nothing saved, broken, or private mode */ }
   }
 
-  function setOpen(section, open) {
-    if (open) closed.delete(section.id);
-    else closed.add(section.id);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...closed])); } catch (e) { /* private mode */ }
-    showCategories();
+  function setChosen(list) {
+    chosen = clean(list);
+    update();
+    // If the bar is stuck to the top, bring the start of the grid back up under it.
+    if (top.classList.contains("is-stuck")) window.scrollTo(0, sentinel.offsetTop);
   }
 
-  for (const section of sections) {
-    section.querySelector(".category-toggle").addEventListener("click", () => setOpen(section, closed.has(section.id)));
-  }
-
-  // A chip or a link to a closed category opens it.
-  function openFromHash() {
-    const section = sections.find((s) => "#" + s.id === location.hash);
-    if (section && closed.has(section.id)) setOpen(section, true);
-  }
-  window.addEventListener("hashchange", openFromHash);
-  jump.addEventListener("click", (e) => {
-    const chip = e.target.closest("a[href^='#']");
-    const section = chip && sections.find((s) => "#" + s.id === chip.getAttribute("href"));
-    if (section && closed.has(section.id)) setOpen(section, true);
+  chipBox.addEventListener("click", (e) => {
+    const chip = e.target.closest(".hl-chip");
+    if (!chip) return;
+    const id = chip.dataset.tag;
+    if (!id) setChosen([]);
+    else if (chosen.includes(id)) setChosen(chosen.filter((t) => t !== id));
+    else setChosen([...chosen, id]);
   });
 
-  /* ---------- search ---------- */
+  /* ---------- showing what matches ---------- */
 
-  function filter() {
-    const words = fold(input.value).split(" ").filter(Boolean);
+  const wordsOf = () => fold(input.value).split(" ").filter(Boolean);
+  // Every word must match the start of a word somewhere, so "mast" finds Mastermind
+  // but "ter" doesn't find every app with "letter" in its description.
+  const matches = (app, words) => words.every((w) => app.name.includes(w) || (" " + app.text).includes(" " + w));
+
+  function update() {
+    const words = wordsOf();
+    const query = input.value.trim();
     box.classList.toggle("has-query", words.length > 0);
-    jump.classList.toggle("is-hidden", words.length > 0);
-    searching = words.length > 0;
-    showCategories();
 
     let shown = 0;
+    const counts = new Map(TAGS.map((t) => [t.id, 0]));
+    let total = 0;
     for (const app of apps) {
-      // Every word must match the start of a word somewhere, so "mast" finds Mastermind
-      // but "ter" doesn't find every app with "letter" in its description.
-      const hit = words.every((w) => app.name.includes(w) || (" " + app.text).includes(" " + w));
-      app.tile.hidden = !hit;
-      if (hit) shown++;
-    }
-    for (const section of sections) {
-      const count = section.querySelectorAll(".hl-app:not([hidden])").length;
-      section.hidden = count === 0;
-      const badge = section.querySelector(".hl-badge");
-      if (badge) badge.textContent = count;
+      const hit = matches(app, words);
+      if (hit) {
+        total++;
+        for (const id of app.tags) counts.set(id, counts.get(id) + 1);
+      }
+      const show = hit && (!chosen.length || app.tags.some((id) => chosen.includes(id)));
+      app.tile.hidden = !show;
+      if (show) shown++;
     }
 
-    empty.hidden = shown > 0;
-    if (!shown) empty.textContent = `No apps match “${input.value.trim()}”.`;
+    allChip.setAttribute("aria-pressed", String(!chosen.length));
+    allChip.querySelector(".count").textContent = total;
+    allChip.setAttribute("aria-label", `All, ${total}`);
+    chips.forEach((chip, i) => {
+      const n = counts.get(TAGS[i].id);
+      chip.setAttribute("aria-pressed", String(chosen.includes(TAGS[i].id)));
+      chip.querySelector(".count").textContent = n;
+      chip.setAttribute("aria-label", `${TAGS[i].label}, ${n}`);
+      chip.classList.toggle("is-empty", n === 0);
+    });
+
+    // One tag chosen: say what it is, and drop the now-identical line under each name.
+    const one = chosen.length === 1 ? byId.get(chosen[0]) : null;
+    hint.hidden = !one || shown === 0;
+    if (one) hint.innerHTML = one.hint;
+    grid.classList.toggle("is-one-tag", !!one);
+    grid.hidden = shown === 0;
+
+    if (shown === 0) {
+      const tags = chosen.map((id) => byId.get(id).label);
+      const tagText = tags.length ? ` in ${tags.length > 1 ? tags.slice(0, -1).join(", ") + " or " + tags[tags.length - 1] : tags[0]}` : "";
+      empty.innerHTML = `<p class="hl-status is-quiet"></p><button type="button" class="hl-btn">Show all apps</button>`;
+      empty.firstChild.textContent = query ? `No apps match “${query}”${tagText}.` : `No apps${tagText}.`;
+      empty.lastChild.addEventListener("click", () => {
+        input.value = "";
+        setChosen([]);
+        input.focus();
+      });
+    } else if (empty.firstChild) {
+      empty.textContent = "";
+    }
+
+    // Remember the tags (from a chip or a shared link) for coming back from an app.
+    try {
+      if (chosen.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(chosen));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (e) { /* private mode */ }
 
     const url = new URL(location.href);
-    if (words.length) url.searchParams.set("q", input.value.trim());
+    if (query) url.searchParams.set("q", query);
     else url.searchParams.delete("q");
+    if (chosen.length) url.searchParams.set("tags", chosen.join(","));
+    else url.searchParams.delete("tags");
     history.replaceState(null, "", url);
   }
 
-  input.addEventListener("input", filter);
+  /* ---------- keys ---------- */
+
+  input.addEventListener("input", update);
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
+    if (e.key === "Escape" && input.value) {
+      e.preventDefault();
       input.value = "";
-      filter();
+      update();
     } else if (e.key === "Enter") {
       // Enter opens the app if only one is left.
       const left = apps.filter((a) => !a.tile.hidden);
@@ -118,12 +198,23 @@
     }
   });
 
-  // Counts come from the page itself, so adding a tile is all it takes.
-  input.placeholder = `Search ${apps.filter((a) => !("extra" in a.section.dataset)).length} apps`;
-  const q = new URLSearchParams(location.search).get("q");
-  if (q) input.value = q;
-  filter();
-  openFromHash();
+  /* ---------- the sticky bar ---------- */
 
-  window.HatchlingsSearch = { filter, apps, setOpen, get closed() { return [...closed]; } };
+  // A marker just above the bar: once it scrolls out of view, the bar is stuck,
+  // and gets its hairline. (The bar only sticks from 960px; see styles.css.)
+  const sentinel = document.createElement("div");
+  sentinel.className = "top-sentinel";
+  top.before(sentinel);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      top.classList.toggle("is-stuck", !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }).observe(sentinel);
+  }
+
+  // The count comes from the page itself, so adding a tile is all it takes.
+  input.placeholder = `Search ${apps.length} apps & libraries`;
+  if (params.get("q")) input.value = params.get("q");
+  update();
+
+  window.HatchlingsSearch = { update, apps, get chosen() { return [...chosen]; }, setChosen };
 })();

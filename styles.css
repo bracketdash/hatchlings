@@ -39,174 +39,90 @@
   display: none;
 }
 
-/* ---------- category shortcuts ---------- */
+/* ---------- tag filters ---------- */
 
-.jump {
+/* Chips are made by search.js from its TAGS list: All, then one per tag,
+   each with how many apps it would show for the current search. */
+.filters {
   margin: var(--hl-space-3) 0 0;
 }
 
-.jump .hl-chip {
-  text-decoration: none;
+/* Phones: one row of chips that scrolls sideways, out to the screen's edges,
+   fading at the right so the rest are clearly there. Only on touch screens,
+   where a swipe scrolls it: a narrow window with a mouse wraps them instead. */
+@media (max-width: 719px) and (hover: none) and (pointer: coarse) {
+  .filters {
+    flex-wrap: nowrap;
+    margin: var(--hl-space-3) calc(-1 * var(--hl-space-3)) 0;
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    overflow-x: auto;
+    padding: 3px var(--hl-space-7) 3px var(--hl-space-3);
+    scroll-padding: 0 var(--hl-space-3);
+    scrollbar-width: none;
+  }
+
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filters .hl-chip {
+    flex: none;
+  }
 }
 
-.jump.is-hidden {
-  display: none;
-}
-
-/* ---------- categories ---------- */
-
-.category {
-  margin-top: var(--hl-space-6);
-  scroll-margin-top: var(--hl-space-4);
-}
-
-.category-head {
-  align-items: center;
-  display: flex;
-  gap: var(--hl-space-2);
-}
-
-.category-head > h2 {
-  flex: 1;
-  margin: 0;
-}
-
-/* The title is a button that opens and closes its section: the whole row
-   is the target, with a chevron at the end like .hl-details. */
-.category-toggle,
-button.category-toggle {
-  background: transparent;
-  border: 0;
-  border-radius: var(--hl-radius);
-  box-shadow: none;
-  color: inherit;
-  font: inherit;
-  gap: var(--hl-space-2);
-  height: auto;
-  justify-content: flex-start;
-  margin: 0 calc(-1 * var(--hl-space-2));
-  padding: 4px var(--hl-space-2);
-  text-align: left;
-  white-space: normal;
-  width: calc(100% + 2 * var(--hl-space-2));
-}
-
-.category-toggle:hover:not(:disabled) {
-  background: var(--hl-surface-2);
-}
-
-.category-toggle::after {
-  border-bottom: 2px solid var(--hl-muted);
-  border-right: 2px solid var(--hl-muted);
-  content: "";
-  flex: none;
-  height: 7px;
-  margin: 4px 4px 0 auto;
-  transform: rotate(-135deg);
-  transition: transform var(--hl-ease);
-  width: 7px;
-}
-
-.category-toggle[aria-expanded="false"]::after {
-  margin-top: -4px;
-  transform: rotate(45deg);
-}
-
-/* While searching every section with a match is open: the toggles rest. */
-.category-toggle:disabled {
-  cursor: default;
-  opacity: 1;
-}
-
-.category-toggle:disabled::after {
-  visibility: hidden;
-}
-
-/* Closed sections sit closer together, like a list of headings. */
-.category:has(.category-toggle[aria-expanded="false"]) + .category:has(.category-toggle[aria-expanded="false"]) {
-  margin-top: var(--hl-space-3);
-}
-
-.category-body > .hl-hint {
-  margin: 2px 0 var(--hl-space-4);
-}
-
-#no-results {
-  margin-top: var(--hl-space-5);
-}
-
-/* The closing section: things that aren't apps, set a little apart. */
-#elsewhere {
-  border-top: 1px solid var(--hl-line);
-  margin-top: var(--hl-space-7);
-  padding-top: var(--hl-space-5);
-}
-
-/* ---------- the MinnieMax card ---------- */
-
-/* A small card under the MinnieMax Trainers, pointing developers to the engine.
-   Its frame and hover follow the app thumbnails; it steps aside while searching. */
-.minniemax-ad {
-  align-items: center;
-  background: var(--hl-surface);
-  border: 1px solid var(--hl-line);
-  border-radius: var(--hl-radius-lg);
-  box-shadow: var(--hl-shadow-sm);
-  color: var(--hl-ink);
-  display: flex;
-  gap: var(--hl-space-3);
-  margin-top: var(--hl-space-5);
-  padding: var(--hl-space-3) var(--hl-space-4) var(--hl-space-3) var(--hl-space-3);
-  text-decoration: none;
-  transition: border-color var(--hl-ease);
-}
-
-.minniemax-ad > img {
-  border-radius: var(--hl-radius);
-  flex: none;
-  height: 64px;
-  width: 64px;
-}
-
-.minniemax-ad-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.35;
-}
-
-.minniemax-ad-text > strong {
-  font-size: var(--hl-text-md);
-  font-weight: var(--hl-weight-bold);
-}
-
-.minniemax-ad-text > span {
+.filters .count {
   color: var(--hl-muted);
-  font-size: var(--hl-text-sm);
+  font-size: var(--hl-text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
 }
 
-/* An arrow drawn in CSS, like the section chevrons. */
-.minniemax-ad::after {
-  border-right: 2px solid var(--hl-muted);
-  border-top: 2px solid var(--hl-muted);
-  content: "";
-  flex: none;
-  height: 7px;
-  margin-right: 2px;
-  transform: rotate(45deg);
-  transition: border-color var(--hl-ease);
-  width: 7px;
+.filters .hl-chip[aria-pressed="true"] .count {
+  color: inherit;
+  opacity: 0.75;
 }
 
-.minniemax-ad:hover { border-color: var(--hl-line-strong); }
-.minniemax-ad:hover strong { color: var(--hl-accent); }
-.minniemax-ad:hover::after { border-color: var(--hl-accent); }
-.minniemax-ad:active { border-color: var(--hl-accent-line); }
-.minniemax-ad:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 3px; }
+/* No app with this tag matches the search: the chip steps back, but still works. */
+.filters .hl-chip.is-empty:not([aria-pressed="true"]) {
+  border-color: var(--hl-line);
+  color: var(--hl-faint);
+}
 
-.app-container:has(.search.has-query) .minniemax-ad {
+.filters .hl-chip.is-empty .count {
+  color: var(--hl-faint);
+}
+
+/* Only one tag chosen: one line saying what it is. */
+.tag-hint {
+  margin: var(--hl-space-4) 0 0;
+}
+
+/* ---------- the grid ---------- */
+
+#apps {
+  margin-top: var(--hl-space-5);
+}
+
+/* The main tag under each name (.hl-app > small) shows while the grid mixes tags. */
+#apps.is-one-tag .hl-app > small {
   display: none;
+}
+
+/* ---------- nothing found ---------- */
+
+.empty {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hl-space-3);
+}
+
+.empty:not(:empty) {
+  margin-top: var(--hl-space-5);
+}
+
+.empty > .hl-status {
+  margin: 0;
 }
 
 /* ---------- thumbnails ---------- */
@@ -238,8 +154,9 @@ button.category-toggle {
 /* ---------- larger screens ---------- */
 
 /* The directory doesn't scale up like an app: it spreads out instead.
-   Wider screens get more thumbnails per row, and the search sits beside
-   the category shortcuts. Phones keep the two-column list above. */
+   Fixed column counts keep every row even: 2 on phones (from hatchlings.css),
+   then 4, 6 and 8. Each step comes in where the thumbnails would otherwise
+   grow past the size they had before, so they never get smaller than that. */
 @media (min-width: 720px) {
   .app-container > .container {
     max-width: none;
@@ -249,50 +166,56 @@ button.category-toggle {
 
   .hl-apps {
     gap: var(--hl-space-6) var(--hl-space-5);
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
-
-  .minniemax-ad {
-    margin-top: var(--hl-space-6);
-    max-width: 640px;
-  }
-
-  .category-toggle,
-  button.category-toggle {
-    width: auto;
-  }
-
-  .category-head > h2 {
-    flex: none;
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
+/* From 960px the search sits beside the chips, and the bar stays at the top
+   while the grid scrolls under it. Phones scroll it away with the page. */
 @media (min-width: 960px) {
   .top {
     align-items: center;
+    background: var(--hl-surface);
+    border-bottom: 1px solid transparent;
     display: flex;
     gap: var(--hl-space-3) var(--hl-space-5);
+    margin: 0 calc(-1 * var(--hl-space-3));
+    padding: var(--hl-space-3);
+    position: sticky;
+    top: 0;
+    transition: border-color var(--hl-ease);
+    z-index: 5;
+  }
+
+  .top.is-stuck {
+    border-bottom-color: var(--hl-line);
   }
 
   .top > .search {
     flex: 0 0 340px;
   }
 
-  .top > .jump {
+  .top > .filters {
     margin: 0;
   }
 
+  #apps {
+    margin-top: var(--hl-space-4);
+  }
+}
+
+@media (min-width: 1140px) {
   .hl-apps {
-    grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+    grid-template-columns: repeat(6, 1fr);
   }
 }
 
 @media (min-width: 1600px) {
   .app-container > .container {
-    width: min(100% - 64px, 1360px);
+    width: min(100% - 64px, 1560px);
   }
 
   .hl-apps {
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(8, 1fr);
   }
 }
