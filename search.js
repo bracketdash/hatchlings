@@ -16,7 +16,7 @@ const TAGS = [
   // id: used in data-tags and the address · label: the chip · hint: the line above the grid
   // when only this tag is chosen (may hold a link) · words: extra search words for its apps
   { id: "numbers", label: "Numbers", hint: "Grids to fill with digits, from Sudoku to KenKen.", words: "logic puzzle solvers digits" },
-  { id: "grids", label: "Grids", hint: "Shade, link or switch squares until every rule holds.", words: "logic puzzle solvers" },
+  { id: "grids", label: "Grids", hint: "Logic puzzles on a grid: fill, shade, link or switch squares until every rule holds.", words: "logic puzzle solvers squares" },
   { id: "pieces", label: "Pieces", hint: "Fit pieces into a board, or clear them off it.", words: "logic puzzle solvers shapes" },
   { id: "words", label: "Words", hint: "Solvers and helpers for games played with letters.", words: "word puzzle solvers letters" },
   { id: "codes", label: "Codes", hint: "Crack a secret code, or keep one hidden.", words: "logic puzzle solvers secret" },
