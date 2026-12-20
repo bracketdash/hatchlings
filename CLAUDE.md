@@ -1,6 +1,6 @@
 # Hatchlings: notes for Claude
 
-Michael Hatch's collection of little puzzle and game helper apps, and the front page for his other work (his games, MinnieMax and the design systems), which sit in the same grid as tiles tagged `games` or `libraries`. Cornered! is the first of the games to become a Hatchlings app (`apps/cornered/`), built on the games plugin (`design/hatchlings-games.css` and `.js`, documented in section 9 of `design/README.md`); its standalone repo is left as it is. Live at https://bracketdash.github.io/hatchlings/ (GitHub Pages, served straight from `main` of bracketdash/hatchlings), so a push to `main` publishes.
+Michael Hatch's collection of little puzzle and game helper apps, and the front page for his other work (his games, MinnieMax and the design systems), which sit in the same grid as tiles tagged `games` or `libraries`. Cornered is the first of the games to become a Hatchlings app (`apps/cornered/`), built on the games plugin (`design/hatchlings-games.css` and `.js`, documented in section 9 of `design/README.md`); its standalone repo is left as it is. Live at https://bracketdash.github.io/hatchlings/ (GitHub Pages, served straight from `main` of bracketdash/hatchlings), so a push to `main` publishes.
 
 The standards are written down in this repo. This file is the short version; the full rules are in:
 

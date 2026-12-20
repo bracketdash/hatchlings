@@ -69,9 +69,9 @@ The tags are:
 | `pieces` | Pieces | Fitting pieces into a board, or clearing them off | BoxOff, Katamino, Puzzle Calendar |
 | `words` | Words | Games played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Spelling Bee, Word Finder, Word Ladder, Wordle |
 | `codes` | Codes | Secret codes to crack or keep | Code Breaker, Code Maker, Cryptogram |
-| `two-player` | Two-Player | Games for two, most with [MinnieMax](https://github.com/bracketdash/minnie-max) suggesting the best move or playing against you | Boop, Checkers, Connect Four, Cornered!, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, MinnieMax, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
+| `two-player` | Two-Player | Games for two, most with [MinnieMax](https://github.com/bracketdash/minnie-max) suggesting the best move or playing against you | Boop, Checkers, Connect Four, Cornered, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, MinnieMax, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
 | `tabletop` | Tabletop | Trackers, dice and planners to keep beside a board game | Battleship, Dice Sandbox, Spots, Terraforming Mars, Tiwanaku, Yhatzee |
-| `games` | Games | My own games: Cornered! plays here as a Hatchlings app, the others each have their own repository and site | Cornered!, RPG Battle Card Game, Shardkeepers |
+| `games` | Games | My own games: Cornered plays here as a Hatchlings app, the others each have their own repository and site | Cornered, RPG Battle Card Game, Shardkeepers |
 | `libraries` | Libraries | What the apps and games are built on: the MinnieMax engine and the two design systems | Hatch Games Design, Hatchlings Design System, MinnieMax |
 
 Each tag's chip label, its one-line description (shown above the grid when it's the only tag chosen) and a few extra search words live in the `TAGS` list at the top of `search.js`. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (about nine at most), so the chips can be taken in at a glance.
@@ -80,7 +80,7 @@ People pick any number of chips; the grid shows apps with any of them, and **All
 
 **Everything is a tile.** A tile that isn't a Hatchlings app (a game in its own repository, MinnieMax, a design system) goes in the same grid, in the same alphabetical order, links to its site, and carries `games` or `libraries` first in its `data-tags`, plus any other tag that fits (MinnieMax is also `two-player`). Its thumbnail is a light and dark pair like an app's, or one plain `<img>` (no `thumb-` class) when it only has one look, as the dark-only games and the Hatch Games design system do. MinnieMax and the design systems' thumbnails come from `PAGES` in `tools/thumbnails.mjs` (`node tools/thumbnails.mjs images minniemax-site`), which reads those repositories from the folders next to this one.
 
-A game of mine can also become a Hatchlings app, as Cornered! has: it lives in `apps/` like any other, keeps `games` first in its tags (Cornered! is `games two-player`), and has a light and dark thumbnail pair. Its standalone repository stays as it was.
+A game of mine can also become a Hatchlings app, as Cornered has: it lives in `apps/` like any other, keeps `games` first in its tags (Cornered is `games two-player`), and has a light and dark thumbnail pair. Its standalone repository stays as it was.
 
 Search reads everything in each tile, plus its keywords and its tags' names and search words, so a new app is searchable without any further changes.
 

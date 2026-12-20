@@ -1,4 +1,4 @@
-// Cornered!: tests for the rules. Run with: node tests/engine.test.js (or npm test).
+// Cornered: tests for the rules. Run with: node tests/engine.test.js (or npm test).
 (function () {
   'use strict';
   var T = require('./expect.js');

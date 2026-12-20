@@ -1,4 +1,4 @@
-// Cornered!: tests for the computer opponent. Run with: node tests/ai.test.js (or npm test).
+// Cornered: tests for the computer opponent. Run with: node tests/ai.test.js (or npm test).
 (function () {
   'use strict';
   var T = require('./expect.js');

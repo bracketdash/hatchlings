@@ -1,4 +1,4 @@
-# Cornered!
+# Cornered
 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/cornered/
 2. A game starts at once: you play P1 (blue), who always goes first, against the AI as P2 (orange). Pick who plays each side in the rows beside the board, as in the MinnieMax apps: Manual (a person), or the AI at Low, Mid or High. You can change them at any time, even mid-turn, so two people can share a screen, or you can watch the AI play itself.
@@ -12,7 +12,7 @@ The game is saved as you go, with who plays each side and the options, so a relo
 
 ## How it works
 
-Cornered! is one of my own games. It started as its own site (https://bracketdash.github.io/cornered/, which carries on unchanged) and this is its Hatchlings version: the same rules and computer opponent, drawn with the Hatchlings design system and its games plugin (`design/hatchlings-games.css` and `.js`), which supplies the player rows (worded and drawn like the MinnieMax control bar), Glory meters, facts line, the two-tap buttons and the marching troops. The title screen, tutorial, sound, battle log, turn banners, toasts, confetti and results charts of the original are left out; the results are a table under the scores.
+Cornered is one of my own games. It started as its own site (https://bracketdash.github.io/cornered/, which carries on unchanged) and this is its Hatchlings version: the same rules and computer opponent, drawn with the Hatchlings design system and its games plugin (`design/hatchlings-games.css` and `.js`), which supplies the player rows (worded and drawn like the MinnieMax control bar), Glory meters, facts line, the two-tap buttons and the marching troops. The title screen, tutorial, sound, battle log, turn banners, toasts, confetti and results charts of the original are left out; the results are a table under the scores.
 
 `engine.js` holds the rules, with no page: the maps, Muster, the four orders, battles, supply lines, Glory and the ways to win. Board neighbors and distances come from `HLGrid`, and random battlefields from `HLRandom.seeded`, so a seed always makes the same map. `ai.js` is the AI: it plans a whole turn on a copy of the game, scoring each position by Glory, income, supply, threats to its Keep and to yours, and the Crown. At Low it adds a lot of noise to its choices, at Mid a little, and at High none, looking at several orders together.
 

@@ -1,4 +1,4 @@
-/* Cornered!: the page. The rules are in engine.js and the computer in ai.js; this
+/* Cornered: the page. The rules are in engine.js and the computer in ai.js; this
    file draws the board and runs the turns.
 
    One game is saved under "cornered" (with who plays each side, the new-game

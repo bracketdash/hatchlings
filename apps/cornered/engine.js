@@ -1,5 +1,5 @@
 /*
- * Cornered!: the rules
+ * Cornered: the rules
  * Pure game logic, no page. Works as a plain <script> (window.Cornered.Engine)
  * and in Node (module.exports), so tests/engine.test.js can run it.
  * Board neighbors and distances come from HLGrid, and seeded randomness from HLRandom.
