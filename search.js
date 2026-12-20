@@ -49,7 +49,7 @@ if (typeof document !== "undefined") (() => {
     const tags = (tile.dataset.tags || "").split(" ").filter((id) => byId.has(id));
     const name = tile.querySelector("span").textContent;
     if (tags.length) {
-      // The main tag, as a small line under the name (shown when the grid is mixed).
+      // The main tag, as a small line under the name (shown when two or more tags are chosen).
       const small = document.createElement("small");
       small.textContent = byId.get(tags[0]).label;
       tile.append(small);
@@ -143,11 +143,12 @@ if (typeof document !== "undefined") (() => {
       chip.classList.toggle("is-empty", n === 0);
     });
 
-    // One tag chosen: say what it is, and drop the now-identical line under each name.
+    // One tag chosen: say what it is. The line under each name shows only while two or
+    // more tags are chosen, where it tells them apart; under All it would only be clutter.
     const one = chosen.length === 1 ? byId.get(chosen[0]) : null;
     hint.hidden = !one || shown === 0;
     if (one) hint.innerHTML = one.hint;
-    grid.classList.toggle("is-one-tag", !!one);
+    grid.classList.toggle("is-plain", chosen.length < 2);
     grid.hidden = shown === 0;
 
     if (shown === 0) {

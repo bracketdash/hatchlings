@@ -1,4 +1,4 @@
-# Hatchlings: Apps & Libraries from Michael Hatch
+# Hatchlings: Apps and libraries from Michael Hatch
 
 Just a quick little home for my little apps, and a front door to the rest: my own games, the MinnieMax engine and the design systems.
 

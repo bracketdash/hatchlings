@@ -110,8 +110,8 @@
   margin-top: var(--hl-space-5);
 }
 
-/* The main tag under each name (.hl-app > small) shows while the grid mixes tags. */
-#apps.is-one-tag .hl-app > small {
+/* The main tag under each name (.hl-app > small) shows only while two or more tags are chosen. */
+#apps.is-plain .hl-app > small {
   display: none;
 }
 
