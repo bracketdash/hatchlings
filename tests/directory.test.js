@@ -1,14 +1,14 @@
 // Keeps the directory page (index.html) in step with the apps. Run with: node tests/directory.test.js (or npm test).
 //
-// Everything is a tile in one grid: every Hatchlings app, the games in their own
-// repositories, and the libraries (MinnieMax and the design systems). Checks, without a browser:
+// Everything is a tile in one grid: every Hatchlings app (my games among them) and the
+// libraries (MinnieMax and the design system). Checks, without a browser:
 //   - every folder in apps/ has exactly one tile; every other tile is tagged games or
 //     libraries and links to its site (or, for this repo's design system, its page);
 //   - every tile has at least one tag, and every tag is in TAGS in search.js (so it has a chip);
-//   - every tag in TAGS has at least one app, a label and a hint;
+//   - every tag in TAGS has at least one app and a label;
 //   - the tiles are in alphabetical order by name;
 //   - every thumbnail exists: a light and a dark one, or one image for a tile that
-//     only has one look (the dark-only games and Hatch Games design system);
+//     only has one look;
 //   - the old category sections, MinnieMax card and Originalish Games section are gone.
 // Set HL_INDEX to check another copy of the page (this is how the test was checked
 // against broken pages).

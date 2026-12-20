@@ -1,7 +1,7 @@
 "use strict";
 
 /* The directory page: search and tag filters over one grid of tiles: every Hatchlings
-   app, plus my own games and the libraries (MinnieMax and the design systems).
+   app, plus my own games and the libraries (MinnieMax and the design system).
 
    TAGS is the one list of tags. Each tile names its tags in data-tags, the main one
    first ("words codes"). The chips and their counts come from

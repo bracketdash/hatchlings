@@ -346,7 +346,7 @@ The rings sit just outside the piece with a gap in the color behind it. On a boa
 
 ### Directory
 
-`.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` under the name. The directory page is one such grid of every app, and the games and libraries (MinnieMax and the design systems), in alphabetical order, under the search box and a row of filter chips (`button.hl-chip` with `aria-pressed`: All, then one per tag, each with a small count). While the grid mixes tags, each tile's `<small>` names its main tag; with one tag chosen, a `.hl-hint` above the grid says what that tag is instead.
+`.hl-apps` is a two-column grid of `.hl-app` links, each holding the thumbnail `<img>` and a name `<span>`, with an optional one-line `<small>` under the name. The directory page is one such grid of every app (the games among them) and the libraries (MinnieMax and the design system), in alphabetical order, under the search box and a row of filter chips (`button.hl-chip` with `aria-pressed`: All, then one per tag, each with a small count). Its tiles show only the thumbnail and the name.
 
 The page sets fixed column counts so the rows line up: 2 on phones, 4 from 720px, 6 from 1140px and 8 from 1600px (the page up to 1560px wide there). Each step keeps the thumbnails at least as big as the old fit-as-many-as-you-can grid made them at 1440×820 and 1920×970. From 960px the search sits beside the chips, and that bar sticks to the top while the grid scrolls, with a hairline under it once it's stuck. On phones the chips are one row that scrolls sideways, and the bar scrolls away with the page.
 
@@ -435,7 +435,7 @@ Some boards copy the real game's look, such as Tiwanaku's terrain colors or Quix
 
 ## 7. Thumbnails
 
-Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mjs images` takes them from the files in this repository (set `HL_BASE` to take them from a server instead). It also takes MinnieMax's and the two design systems' from their pages (its `PAGES` list): the Hatch Games design system only has its dark look, so it gets one image.
+Each app has two directory thumbnails, light and dark. `node tools/thumbnails.mjs images` takes them from the files in this repository (set `HL_BASE` to take them from a server instead). It also takes MinnieMax's and this design system's from their pages (its `PAGES` list).
 
 For each app it:
 
