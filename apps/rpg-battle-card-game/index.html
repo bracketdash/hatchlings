@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RPG Battle Card Game</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="../../design/hatchlings-games.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>RPG Battle Card Game</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane hl-pane--sticky">
+          <p class="hl-turn" id="status" aria-live="polite"></p>
+          <dl class="hl-facts" id="facts"></dl>
+          <div class="field" id="field">
+            <div class="party" id="party-1" aria-label="P2's champions"></div>
+            <div class="pool" id="pool" hidden></div>
+            <div class="party" id="party-0" aria-label="P1's champions"></div>
+          </div>
+          <p class="hl-hint" id="hint" aria-live="polite"></p>
+          <div class="hand" id="hand" aria-label="Your hand"></div>
+          <div class="hl-row actions">
+            <button type="button" id="skip">Skip</button>
+            <button type="button" id="trade">Trade</button>
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="play" class="hl-btn--primary">Play</button>
+            <button type="button" id="dodge">Dodge</button>
+            <button type="button" id="counter">Counter</button>
+            <button type="button" id="take">Take the hit</button>
+            <button type="button" id="cancel">Cancel</button>
+            <button type="button" id="again" class="hl-btn--primary">Play again</button>
+          </div>
+        </div>
+        <div class="hl-pane">
+          <div id="seats"></div>
+          <table class="hl-table results" id="results" hidden></table>
+          <details class="hl-details" id="setup">
+            <summary>New game</summary>
+            <div class="hl-field">
+              <span class="hl-field__label">Champions</span>
+              <div id="teams" class="hl-segmented--block"></div>
+              <p class="hl-hint" id="teams-hint"></p>
+            </div>
+            <div><button type="button" id="new" class="hl-btn--block">Start a new game</button></div>
+          </details>
+          <details class="hl-details" id="options">
+            <summary>Options</summary>
+            <div class="hl-field">
+              <span class="hl-field__label">Speed</span>
+              <div id="speed" class="hl-segmented--block"></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </main>
+    <dialog class="hl-help">
+      <h2>How to play RPG Battle Card Game</h2>
+      <p>Two players each lead a party of three champions into battle with a shared deck of 100 action cards. The last player with a champion standing wins.</p>
+      <h3>The draft</h3>
+      <p>Players take turns picking champions until each has three: P1 picks first, so P2, who picks last, takes the first turn. Each champion has HP, <b>STR</b> (how hard their attacks hit), <b>MAG</b> (how much their heals restore) and an ability of their own.</p>
+      <h3>How a turn works</h3>
+      <ul>
+        <li>Your standing champions act one at a time, left to right. Each plays one card from your hand, or skips.</li>
+        <li>Attacks deal the actor's STR times the card's number; heals restore MAG times it. Attack All hits every enemy champion.</li>
+        <li><b>Absorb</b> moves damage from your other champions onto the actor. <b>Revive</b> brings back a knocked-out champion. Discard, Draw and Steal play with the cards in hand.</li>
+        <li>Any time on your turn you may <b>trade</b> 2 cards for 1 from the deck, as often as you like.</li>
+        <li>At the end of your turn, draw back up to 5 cards, or draw 1 if you already hold 5 or more.</li>
+      </ul>
+      <h3>Quick actions</h3>
+      <p>When one of your champions is attacked, you may answer with <b>Dodge</b> (no damage) or <b>Counter</b> (the attacker takes the damage instead). They can't be played on your own turn.</p>
+      <h3>The champions</h3>
+      <ul>
+        <li><b>Vex</b>: when she dodges, the attacker takes 2. <b>Kalen</b>: restores 3 HP when his attack lands.</li>
+        <li><b>Anya</b>: her attacks can't be dodged or countered. <b>Sera</b>: enemies must attack her while she stands, and each hit deals 2 less.</li>
+        <li><b>Gideon</b>: draws a card when he knocks someone out. <b>Mystra</b>: her heals and revives restore 3 more.</li>
+        <li><b>Sybil</b>: while she stands, you draw up to 6. <b>Thorne</b>: +2 STR at half HP or less.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>Save a Revive for your hardest hitter.</li>
+        <li>Knock out Sera first, or every single attack has to go through her.</li>
+      </ul>
+    </dialog>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="../../design/hatchlings-games.js"></script>
+    <script src="engine.js"></script>
+    <script src="ai.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

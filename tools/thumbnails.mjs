@@ -147,6 +147,20 @@ const APPS = [
     const from = s.tiles.findIndex((t, i) => t.owner === 0 && t.troops >= 3 && E.targetsFrom(s, i).some((j) => s.tiles[j].owner === 1));
     if (from >= 0) CorneredApp.tap(from);
     await wait(300); localStorage.removeItem('cornered');`],
+  ["rpg-battle-card-game", "rpgbattle", `
+    // Random teams, a few turns of the AI against itself, then your turn with an attack picked.
+    localStorage.removeItem('rpg-battle');
+    const g = RPGApp.game; g.options.speed = 2; g.setup.teams = 'random';
+    document.querySelector('.hl-seat:nth-child(1) [data-id="medium"]').click(); RPGApp.newGame();
+    for (let k = 0; k < 300 && g.state.turn < 3 && g.state.phase !== 'over'; k++) await wait(50);
+    document.querySelector('.hl-seat:nth-child(1) [data-id="manual"]').click();
+    for (let k = 0; k < 300 && (g.busy || g.state.current !== 0 || g.state.pending); k++) {
+      if (document.getElementById('take') && !document.getElementById('take').hidden) document.getElementById('take').click();
+      await wait(50);
+    }
+    const attack = [...document.querySelectorAll('#hand .card.g-attack:not(.is-dim)')][0];
+    if (attack) attack.click();
+    await wait(300); localStorage.removeItem('rpg-battle');`],
   ["dots-and-boxes", "dotsandboxes", `
     localStorage.clear(); await wait(300);
     for (const l of [0, 12, 3, 13, 1, 16, 7, 20, 9, 22, 5]) { DotsBoxesApp.play(DotsBoxesApp.minnie, l); await wait(150); }
