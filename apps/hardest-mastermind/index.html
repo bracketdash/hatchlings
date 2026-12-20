@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hardest Mastermind</title>
+    <meta name="description" content="Mastermind against a code-maker that dodges every guess: each guess gets the key pins that leave the most codes, so you only win once a single code is left." />
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="../../design/hatchlings-games.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Hardest Mastermind</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane hl-pane--sticky">
+          <p class="hl-turn" id="status" aria-live="polite"></p>
+          <dl class="hl-facts" id="facts"></dl>
+          <div class="board" id="board" aria-label="Your guesses"></div>
+          <p class="hl-hint" id="hint" aria-live="polite"></p>
+        </div>
+        <div class="hl-pane">
+          <div class="entry" id="entry">
+            <div class="palette" id="palette" aria-label="Colors"></div>
+            <div class="hl-row entry-actions">
+              <button type="button" id="erase" aria-label="Erase a peg"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M11.5 9.5l5 5M16.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+              <button type="button" id="check" class="hl-btn--primary">Check</button>
+            </div>
+          </div>
+          <div class="over" id="over" hidden>
+            <p class="hl-answer" id="over-title"></p>
+            <p class="over-text" id="over-text"></p>
+          </div>
+          <div class="hl-row actions">
+            <button type="button" id="give-up">Give up</button>
+            <button type="button" id="again" class="hl-btn--primary">Play again</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <dialog class="hl-help">
+      <h2>How to play Hardest Mastermind</h2>
+      <p>It's Mastermind, with a twist: the secret code isn't picked until it has to be.</p>
+      <h3>The rules</h3>
+      <p>The code is a row of 4 pegs, each one of 6 colors. A color can repeat, so there are 1,296 codes. Guess a whole code, and the key pins score it:</p>
+      <ul>
+        <li><b>Red pin</b>: one peg is the right color in the right place.</li>
+        <li><b>White pin</b>: one peg is a right color, but in the wrong place.</li>
+        <li>No pin: a color that isn't in the code (or not as many times as you used it).</li>
+      </ul>
+      <p>The pins never say which pegs they mean, only how many. Keep guessing until you get 4 red pins. There's no limit on guesses: the score is how many you take.</p>
+      <h3>The twist</h3>
+      <p>There's no secret code. After each guess, the game looks at every code that still fits all the pins so far, and gives the pins that leave the most of them. It never lies: every pin you see is true for at least one real code, and it never contradicts itself. But you only win once a single code is left, and you guess it.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>The game keeps the biggest group of codes, so a guess that splits the codes that fit into many small groups leaves it the least room.</li>
+        <li>No pins at all is good news: none of those colors are in the code.</li>
+        <li>Near the end, guess a code that can tell the last few apart, even if it can't be the answer itself.</li>
+      </ul>
+    </dialog>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="../../logic/codes.js"></script>
+    <script src="../../design/hatchlings-games.js"></script>
+    <script src="rules.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

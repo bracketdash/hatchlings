@@ -11,7 +11,7 @@ Wordle against an answer that dodges every guess for as long as it can.
 
 ## How it cheats
 
-There is no secret word. After each guess, the game looks at every word that still fits all the colors so far, groups them by the colors each would give your guess, and answers with the biggest group: the colors that rule out the fewest words. Code Maker plays Mastermind the same way.
+There is no secret word. After each guess, the game looks at every word that still fits all the colors so far, groups them by the colors each would give your guess, and answers with the biggest group: the colors that rule out the fewest words. Hardest Mastermind plays Mastermind the same way.
 
 It never contradicts itself. Every color it shows is true for every word left, so you can never catch it out, and the same game and guess always get the same colors. It only lets you win once a single word is left and you guess it. When groups tie, it shows the colors that give least away (fewer greens, then fewer yellows), then picks one of those at random, the same one every time for that game.
 

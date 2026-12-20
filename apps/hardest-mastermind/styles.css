@@ -1,0 +1,161 @@
+/* Hardest Mastermind: the board of colored pegs and key pins, and the color palette. */
+
+[hidden] { display: none !important; }
+
+.board {
+  --peg: 34px;
+  --pin: 13px;
+  display: grid;
+  gap: 6px;
+  justify-content: center;
+  margin: 4px 0 2px;
+}
+
+.board .row {
+  align-items: center;
+  background: var(--hl-surface-2);
+  border-radius: var(--hl-radius);
+  display: flex;
+  gap: 12px;
+  padding: 6px 10px;
+}
+
+.board .row.is-typing {
+  box-shadow: inset 0 0 0 2px var(--hl-line-strong);
+}
+
+.board .row.is-won {
+  box-shadow: inset 0 0 0 2px var(--hl-success);
+}
+
+.board .num {
+  color: var(--hl-muted);
+  font-size: var(--hl-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-bold);
+  text-align: right;
+  width: 18px;
+}
+
+.code {
+  display: inline-flex;
+  gap: 8px;
+  vertical-align: middle;
+}
+
+/* A peg: a round, slightly domed color. An empty hole is a small dark dip. */
+.peg {
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18), inset 0 2px 0 rgb(255 255 255 / 0.25);
+  display: inline-block;
+  height: var(--peg, 34px);
+  width: var(--peg, 34px);
+}
+
+.peg.hole {
+  background: var(--hl-surface-3);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.18);
+  transform: scale(0.5);
+}
+
+/* Each color, from the piece tokens, so they hold up in light and dark. */
+.c1 { background: var(--hl-piece-red); }
+.c2 { background: var(--hl-piece-blue); }
+.c3 { background: var(--hl-piece-green); }
+.c4 { background: var(--hl-piece-yellow); }
+.c5 { background: var(--hl-piece-purple); }
+.c6 { background: var(--hl-piece-orange); }
+
+/* The key pins: a 2 × 2 well, red for right place, white for right color. */
+.pins {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(2, var(--pin));
+  height: calc(var(--pin) * 2 + 4px);
+  width: calc(var(--pin) * 2 + 4px);
+}
+
+.pin {
+  border-radius: 50%;
+  height: var(--pin);
+  width: var(--pin);
+}
+
+.pin--red { background: var(--hl-piece-red); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18); }
+.pin--white { background: var(--hl-piece-light); box-shadow: inset 0 0 0 1px var(--hl-line-strong); }
+.pin--none { background: var(--hl-surface-3); transform: scale(0.45); }
+
+.pin.is-fresh {
+  animation: hm-drop 260ms ease-out both;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+@keyframes hm-drop {
+  from { opacity: 0; transform: scale(1.8); }
+  to { opacity: 1; }
+}
+
+.pin--none.is-fresh { animation-name: hm-drop-none; }
+
+@keyframes hm-drop-none {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin.is-fresh { animation: none; }
+}
+
+#hint {
+  min-height: 1.5em;
+  margin: 6px 0;
+  text-align: center;
+}
+
+/* The palette: one big round button per color. */
+.palette {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.palette .swatch {
+  border-radius: 50%;
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18), inset 0 2px 0 rgb(255 255 255 / 0.25);
+  height: 48px;
+  width: 48px;
+}
+
+.palette .swatch:disabled {
+  opacity: 0.45;
+}
+
+.entry-actions,
+.actions {
+  justify-content: center;
+}
+
+.entry-actions {
+  margin-bottom: 12px;
+}
+
+.entry-actions > #check,
+.actions > button {
+  min-width: 140px;
+}
+
+.over {
+  text-align: center;
+}
+
+.over .code {
+  --peg: 22px;
+  gap: 5px;
+  margin-left: 6px;
+}
+
+.over-text {
+  color: var(--hl-muted);
+  margin: 4px 0 0;
+}

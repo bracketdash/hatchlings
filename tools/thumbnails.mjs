@@ -33,12 +33,6 @@ const APPS = [
     document.getElementById('use').click(); sel(1, 'bulls', '1'); sel(1, 'cows', '1'); await wait(800);
     document.getElementById('use').click(); await wait(800); document.activeElement.blur();
     localStorage.removeItem('codebreaker');`],
-  ["code-maker", "codemaker", `
-    localStorage.removeItem('codemaker'); document.getElementById('start').click();
-    const key = d => document.querySelector('.key[data-digit="' + d + '"]').click();
-    for (const g of ['1122', '3456', '6543']) { [...g].forEach(key); document.getElementById('submit').click(); await wait(400); }
-    key('2'); key('5'); await wait(200);
-    localStorage.removeItem('codemaker');`],
   ["criss-cross", "crisscross", `
     // 8 1 6 / 3 5 7 / 4 9 2 with only + and -, so the order of operations can't matter.
     const vals = ['+','-','3', '-','+','+', '+','+','15', '+','+','-', '+','-','11', '9','15','11'];
@@ -172,6 +166,13 @@ const APPS = [
     const pick = document.querySelector('#market .hero[data-key]:not(.is-dim)');
     if (pick) pick.click();
     await wait(300); localStorage.removeItem('shardkeepers');`],
+  ["hardest-mastermind", "hardestmastermind", `
+    // A game a few guesses in, the next code half picked.
+    localStorage.removeItem('hardest-mastermind'); HardestMastermindApp.newGame();
+    const press = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    for (const g of ['1122', '3344', '5656']) { for (const c of g) press(c); press('Enter'); await wait(100); }
+    press('1'); press('5');
+    await wait(1500); localStorage.removeItem('hardest-mastermind');`],
   ["hardest-wordle", "hardestwordle", `
     // A game a few guesses in, the next word half typed.
     localStorage.removeItem('hardest-wordle'); HardestWordleApp.newGame();

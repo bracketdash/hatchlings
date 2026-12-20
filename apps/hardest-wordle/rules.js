@@ -4,8 +4,8 @@
  * still fits the colors so far (from Wordle's own 2,309 answers), groups them by the colors each would give this guess,
  * and answers with the biggest group: the colors that rule out the fewest words. Every
  * answer fits at least one real word, so no one can prove there was never an answer.
- * You only win once one word is left and you guess it. (Code Maker plays Mastermind
- * the same way.)
+ * You only win once one word is left and you guess it. (Hardest Mastermind plays
+ * Mastermind the same way.)
  *
  * Ties go to the colors that show less (fewer greens, then fewer yellows), then to a
  * random one of them, the same one every time for the same game and guess.
