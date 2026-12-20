@@ -139,7 +139,7 @@
       });
     });
 
-    it('Warlord beats Recruit most of the time', function () {
+    it('High beats Low most of the time', function () {
       var wins = 0;
       for (var g = 0; g < 6; g++) {
         var s = playOut('hard', 'easy', 'classic', 100 + g);

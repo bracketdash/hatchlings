@@ -1,5 +1,5 @@
-/* Cornered!: the page. The rules are in engine.js, the computer in ai.js and the
-   sound effects in sound.js; this file draws the board and runs the turns.
+/* Cornered!: the page. The rules are in engine.js and the computer in ai.js; this
+   file draws the board and runs the turns.
 
    One game is saved under "cornered" (with who plays each side, the new-game
    choices and the options), so a reload carries on where you were. */
@@ -8,14 +8,16 @@
 
   const E = window.Cornered.Engine;
   const AI = window.Cornered.AI;
-  const Sound = window.Cornered.Sound;
   const R = E.RULES;
   const TER = E.TERRAIN;
 
   const KEY = "cornered";
-  const ARMY = ["Azure", "Ember"];
+  const ARMY = ["P1", "P2"];
   const COLOR = ["blue", "orange"];
-  const LEVELS = ["easy", "normal", "hard"].map((id) => ({ id, name: AI.LEVELS[id].name }));
+  // Who plays each side, as the MinnieMax apps put it: Manual (a person), or the AI at Low, Mid or High.
+  const LEVELS = [{ id: "low", name: "Low" }, { id: "medium", name: "Mid" }, { id: "high", name: "High" }];
+  const AI_LEVEL = { low: "easy", medium: "normal", high: "hard" }; // the names ai.js uses
+  const OLD_SEATS = { you: "manual", easy: "low", normal: "medium", hard: "high" }; // saves from before
   const LENGTHS = {
     quick: { name: "Quick", glory: 15, rounds: 20 },
     standard: { name: "Standard", glory: 20, rounds: 30 },
@@ -24,9 +26,9 @@
   // Speed: how long the computer thinks, a troop takes to march, and the pause between its orders.
   const SPEEDS = [{ think: 650, march: 330, gap: 420 }, { think: 300, march: 170, gap: 200 }, { think: 0, march: 0, gap: 0 }];
   const DEFAULTS = {
-    seats: ["you", "normal"],
-    setup: { map: "classic", length: "standard", first: "random" },
-    options: { speed: 0, sound: true, odds: true, ask: true, patterns: false, names: false },
+    seats: ["manual", "medium"],
+    setup: { map: "classic", length: "standard" },
+    options: { speed: 0, odds: true, ask: true, patterns: false, names: false },
   };
 
   const SVG = (path, cls) => `<svg class="${cls || "icon"}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
@@ -46,9 +48,9 @@
     send: $("send"), sendN: $("send-n"), sendLess: $("send-less"), sendMore: $("send-more"),
     auto: $("auto"), fortify: $("fortify"), undo: $("undo"), done: $("done"), end: $("end"), again: $("again"),
     seats: $("seats"), scores: $("scores"), results: $("results"),
-    map: $("map"), length: $("length"), lengthHint: $("length-hint"), first: $("first"), newGame: $("new"),
-    speed: $("speed"), log: $("log"),
-    opt: { sound: $("opt-sound"), odds: $("opt-odds"), ask: $("opt-ask"), patterns: $("opt-patterns"), names: $("opt-names") },
+    map: $("map"), length: $("length"), lengthHint: $("length-hint"), newGame: $("new"),
+    speed: $("speed"),
+    opt: { odds: $("opt-odds"), ask: $("opt-ask"), patterns: $("opt-patterns"), names: $("opt-names") },
   };
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -68,13 +70,12 @@
 
   function load() {
     const saved = HLStore.read(KEY, {});
-    const seatIds = ["you"].concat(LEVELS.map((l) => l.id));
-    const seats = Array.isArray(saved.seats) ? [0, 1].map((p) => pickFrom(saved.seats[p], seatIds, DEFAULTS.seats[p])) : DEFAULTS.seats.slice();
+    const seatIds = ["manual"].concat(LEVELS.map((l) => l.id));
+    const seats = Array.isArray(saved.seats) ? [0, 1].map((p) => pickFrom(OLD_SEATS[saved.seats[p]] || saved.seats[p], seatIds, DEFAULTS.seats[p])) : DEFAULTS.seats.slice();
     const s = saved.setup || {};
     const setup = {
       map: pickFrom(s.map, E.MAPS.map((m) => m.id).concat("random"), DEFAULTS.setup.map),
       length: pickFrom(s.length, Object.keys(LENGTHS), DEFAULTS.setup.length),
-      first: pickFrom(s.first, ["random", 0, 1], DEFAULTS.setup.first),
     };
     const o = saved.options || {};
     const options = {};
@@ -99,12 +100,12 @@
 
   /* ------------------------------------------------------------ who plays */
 
-  const isHuman = (p) => game.seats[p] === "you";
+  const isHuman = (p) => game.seats[p] === "manual";
   const humans = () => [0, 1].filter(isHuman).length;
   const over = () => game.state.phase === "over";
   const humanTurn = () => !over() && isHuman(game.state.current);
   const canAct = () => humanTurn() && !game.busy;
-  /** "You" when one person plays against the computer; the army's name otherwise. */
+  /** "You" when one person plays against the AI; P1 or P2 otherwise. */
   const who = (p) => (humans() === 1 && isHuman(p) ? "You" : ARMY[p]);
 
   /* ------------------------------------------------------------ the board */
@@ -233,7 +234,7 @@
     const s = game.state;
     if (over()) return { text: reason() };
     if (game.note) return game.note;
-    if (!humanTurn()) return { text: `${ARMY[s.current]} (${AI.LEVELS[game.seats[s.current]].name}) is choosing its orders.` };
+    if (!humanTurn()) return { text: `${ARMY[s.current]} is choosing its orders.` };
     const forecast = hoverForecast();
     if (forecast) return { text: forecast };
     if (s.phase === "muster") return { text: `Tap a ringed tile to add a troop: ${s.reinforcements} to place.` };
@@ -308,7 +309,7 @@
       if (!over()) bits.push("+" + E.computeIncome(s, p).total + " troops" + (rate ? " and +" + rate + " Glory" : "") + " next turn");
       if (cut) bits.push(`<span class="warn">${cut} cut off</span>`);
       const turn = !over() && s.current === p;
-      const label = ARMY[p] + (isHuman(p) ? (humans() === 1 ? " · You" : "") : " · " + AI.LEVELS[game.seats[p]].name);
+      const label = ARMY[p] + (isHuman(p) ? (humans() === 1 ? " · You" : "") : " · AI");
       return `<div class="hl-score${turn ? " is-turn" : ""}" style="--hl-dot: var(--hl-piece-${COLOR[p]})">`
         + `<span class="hl-dot"></span><b>${esc(label)}</b><span class="hl-score__value">${g} / ${s.gloryTarget} Glory</span>`
         + `<div class="hl-score__bar" role="img" aria-label="${g} of ${s.gloryTarget} Glory"><span style="width: ${fill}%"></span><span class="is-next" style="width: ${next}%"></span></div>`
@@ -333,20 +334,6 @@
       + row("Enemy troops defeated", st.killed[0], st.killed[1]) + row("Troops lost", st.lost[0], st.lost[1], true) + "</tbody>";
   }
 
-  let logShown = "";
-  function drawLog() {
-    const s = game.state;
-    const key = s.log.length + ":" + (s.log.length ? s.log[s.log.length - 1].text : "");
-    if (key === logShown) return;
-    logShown = key;
-    const lines = s.log.slice(-80).reverse().map((e) => {
-      const win = /^Victory: (.*)$/.exec(e.text);
-      const text = win ? `<b>${ARMY[e.player]} wins:</b> ${esc(win[1])}` : esc(e.text);
-      return `<li style="--hl-dot: var(--hl-piece-${COLOR[e.player]})"><span class="hl-dot" title="${ARMY[e.player]}"></span><span class="hl-log__when">R${e.round}</span><span>${text}</span></li>`;
-    });
-    els.log.innerHTML = lines.join("") || '<li class="is-empty">Nothing has happened yet.</li>';
-  }
-
   function render() {
     drawBoard();
     drawStatus();
@@ -354,19 +341,7 @@
     drawActions();
     drawScores();
     drawResults();
-    drawLog();
     seats.thinking(game.busy && !over() && !isHuman(game.state.current) ? game.state.current : -1);
-  }
-
-  /* ------------------------------------------------------------ sound */
-
-  function sounds(events) {
-    const played = new Set();
-    const map = { place: "place", move: "move", claim: "claim", battle: "attack", capture: "capture", repelled: "repelled", fortify: "fortify", glory: "glory", momentum: "momentum", attrition: "attrition", desert: "attrition" };
-    for (const e of events) {
-      const name = map[e.type];
-      if (name && !played.has(name)) { played.add(name); Sound.play(name); }
-    }
   }
 
   /** What an order did, in a few words, for the hint line. */
@@ -402,7 +377,6 @@
     }
     const r = E.apply(game.state, action);
     if (!r.ok) return r;
-    sounds(r.events);
     const at = action.type === "move" ? [action.to] : action.type === "fortify" || action.type === "place" ? [action.idx] : [];
     flash(at.concat(r.events.filter((e) => e.type === "desert" || e.type === "attrition").map((e) => e.idx)));
     return r;
@@ -419,7 +393,6 @@
     game.busy = false;
     if (!r.ok) {
       game.note = { text: r.error, error: true };
-      Sound.play("error");
       render();
       return;
     }
@@ -444,15 +417,8 @@
     }
     save();
     render();
-    if (over()) {
-      if (turnEnded || !game.finished) {
-        game.finished = true;
-        Sound.play(humans() === 1 ? (isHuman(game.state.winner) ? "victory" : "defeat") : "victory");
-      }
-      return;
-    }
+    if (over()) return;
     if (!isHuman(game.state.current)) computerTurn();
-    else if (turnEnded) Sound.play("turn");
   }
 
   /** The computer plays the whole turn, one order at a time, at the chosen speed. */
@@ -467,7 +433,7 @@
     if (token !== game.token) return;
     let plan;
     try {
-      plan = AI.planTurn(game.state, game.seats[p]);
+      plan = AI.planTurn(game.state, AI_LEVEL[game.seats[p]]);
     } catch (e) {
       plan = [];
     }
@@ -498,17 +464,13 @@
   function newGame() {
     stopComputer();
     const L = LENGTHS[game.setup.length];
-    const first = game.setup.first === "random" ? (Math.random() < 0.5 ? 0 : 1) : game.setup.first;
-    game.state = E.createGame({ mapId: game.setup.map, firstPlayer: first, gloryTarget: L.glory, maxRounds: L.rounds });
+    game.state = E.createGame({ mapId: game.setup.map, firstPlayer: 0, gloryTarget: L.glory, maxRounds: L.rounds });
     game.undo = [];
     game.selected = null;
     game.send = null;
-    game.note = { text: (game.setup.first === "random" ? `Coin toss: ${who(first) === "You" ? "you go" : ARMY[first] + " goes"} first. ` : "") + `${game.state.map.name}, first to ${L.glory} Glory.` };
-    game.finished = false;
-    logShown = "";
+    game.note = { text: `${game.state.map.name}, first to ${L.glory} Glory. P1 goes first.` };
     buildBoard();
     after(false);
-    if (humanTurn()) Sound.play("turn");
   }
 
   /* ------------------------------------------------------------ taps */
@@ -517,7 +479,7 @@
     const s = game.state;
     if (over()) return;
     if (!humanTurn()) {
-      game.note = { text: `It's ${ARMY[s.current]}'s turn. Set its row to You to play it yourself.` };
+      game.note = { text: `It's ${ARMY[s.current]}'s turn. Set its row to Manual to play it yourself.` };
       render();
       return;
     }
@@ -527,8 +489,7 @@
       if (E.placeableTiles(s).includes(i)) act({ type: "place", idx: i, count: fill ? R.CAP : 1 });
       else {
         game.note = { error: true, text: t.owner !== s.current ? "Place troops on your own ringed tiles." : t.troops >= R.CAP ? `That tile is full (${R.CAP} troops at most).` : "That tile is cut off from your Keep, so it can't take troops." };
-        Sound.play("error");
-        render();
+          render();
       }
       return;
     }
@@ -540,11 +501,9 @@
     if (t.owner === s.current && game.selected !== i) {
       game.selected = i;
       game.send = null;
-      Sound.play("select");
     } else if (game.selected != null) {
       game.selected = null;
       game.send = null;
-      Sound.play("deselect");
     }
     render();
   }
@@ -553,7 +512,6 @@
     const max = sendMax();
     if (!canAct() || max < 2) return;
     game.send = Math.min(Math.max(sendCount() + d, 1), max);
-    Sound.play("click");
     render();
   }
 
@@ -568,7 +526,7 @@
     act({ type: "fortify", idx: game.selected });
   }
 
-  /** Let the computer place this turn's troops, as a Captain would. */
+  /** Let the AI place this turn's troops, as it would at Mid. */
   async function autoPlace() {
     const s = game.state;
     if (!canAct() || s.phase !== "muster") return;
@@ -579,7 +537,6 @@
       if (r.ok) events.push(...r.events);
     }
     if (s.phase === "muster") events.push(...E.endMuster(s).events);
-    sounds(events);
     flash(events.filter((e) => e.type === "place").map((e) => e.idx));
     game.undo.push(before);
     game.note = null;
@@ -592,7 +549,6 @@
     game.selected = null;
     game.send = null;
     game.note = null;
-    Sound.play("undo");
     save();
     render();
   }
@@ -676,7 +632,7 @@
     },
   });
 
-  // New game: the battlefield, the length and who goes first apply from the next game.
+  // New game: the battlefield and the length apply from the next game. P1 always goes first.
   els.map.innerHTML = E.MAPS.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join("") + '<option value="random">A random one</option>';
   els.map.value = game.setup.map;
   els.map.addEventListener("change", () => { game.setup.map = els.map.value; save(); });
@@ -691,12 +647,6 @@
     onPick(id) { game.setup.length = id; lengthHint(); save(); },
   });
   lengthHint();
-  HLGames.choice(els.first, {
-    label: "First move",
-    options: [{ id: 0, name: ARMY[0] }, { id: 1, name: ARMY[1] }, { id: "random", name: "Coin toss" }],
-    value: game.setup.first,
-    onPick(id) { game.setup.first = id; save(); },
-  });
   HLGames.confirm(els.newGame, {
     again: "Tap again to give up this game",
     when: () => !over() && (game.state.turn > 2 || game.undo.length > 0),
@@ -712,7 +662,6 @@
   });
   function applyOptions() {
     const o = game.options;
-    Sound.enabled = o.sound;
     document.body.classList.toggle("no-odds", !o.odds);
     document.body.classList.toggle("patterns", o.patterns);
     document.body.classList.toggle("tile-names", o.names);
@@ -723,12 +672,11 @@
       game.options[k] = box.checked;
       applyOptions();
       save();
-      if (k === "sound" && box.checked) Sound.play("click");
     });
   }
   applyOptions();
 
-  // Keys: E end turn, F fortify, A auto-place, D done placing, Z undo, [ ] troops to send, M sound, Esc let go.
+  // Keys: E end turn, F fortify, A auto-place, D done placing, Z undo, [ ] troops to send, Esc let go.
   document.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("input, select, textarea, dialog")) return;
     if (e.altKey) return;
@@ -739,7 +687,6 @@
     const keys = {
       e: () => click(els.end), f: fortify, a: () => click(els.auto), d: () => click(els.done), z: undo,
       "[": () => adjustSend(-1), "-": () => adjustSend(-1), "]": () => adjustSend(1), "=": () => adjustSend(1), "+": () => adjustSend(1),
-      m: () => { els.opt.sound.click(); },
       escape: () => { if (game.selected != null) { game.selected = null; game.send = null; render(); } },
     };
     if (!keys[k]) return;
@@ -753,7 +700,6 @@
   window.CorneredApp = { game, render, newGame, tap, act: (a) => act(a), save };
 
   if (game.state) {
-    game.finished = over();
     buildBoard();
     after(false);
   } else newGame();

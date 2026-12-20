@@ -136,10 +136,10 @@ const APPS = [
   ["cornered", "cornered", `
     // A few rounds of the computer against itself, then your turn with a tile picked beside the enemy.
     localStorage.removeItem('cornered');
-    const g = CorneredApp.game; Object.assign(g.options, { speed: 2, sound: false }); g.setup.first = 0; g.setup.map = 'classic';
-    document.querySelector('.hl-seat:nth-child(1) [data-id="normal"]').click(); CorneredApp.newGame();
+    const g = CorneredApp.game; g.options.speed = 2; g.setup.map = 'classic';
+    document.querySelector('.hl-seat:nth-child(1) [data-id="medium"]').click(); CorneredApp.newGame();
     for (let k = 0; k < 300 && g.state.round < 7; k++) await wait(50);
-    document.querySelector('.hl-seat:nth-child(1) [data-id="you"]').click();
+    document.querySelector('.hl-seat:nth-child(1) [data-id="manual"]').click();
     for (let k = 0; k < 300 && (g.busy || g.state.current !== 0); k++) await wait(50);
     if (g.state.phase === 'muster') document.getElementById('auto').click();
     await wait(200);

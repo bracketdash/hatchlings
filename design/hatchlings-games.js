@@ -2,8 +2,8 @@
 
    The parts a whole game needs on top of the design system, drawn the same way in
    every game:
-     HLGames.seats(el, opts)      who plays each side: You, or the computer at a level
-     HLGames.choice(el, opts)     a row of .hl-segmented radio buttons (speed, length, first move)
+     HLGames.seats(el, opts)      who plays each side: Manual, or the AI at Low, Mid or High
+     HLGames.choice(el, opts)     a row of .hl-segmented radio buttons (speed, length)
      HLGames.confirm(btn, opts)   a second tap before something that throws a game away
      HLGames.fly(layer, a, b, o)  a piece moving from one square to another
      HLGames.SPEEDS               the three speeds every game offers: Normal, Fast, Instant
@@ -68,24 +68,26 @@
   }
 
   /**
-   * Who plays each side. One row per side: its dot, "You", and the computer's levels.
+   * Who plays each side, with the same rows, words and look as the MinnieMax control bar,
+   * so a game played here reads like the MinnieMax apps: "P1", Manual (a person plays that
+   * side), then Low, Mid and High under an "AI" label, and an orb that turns while it thinks.
    *   HLGames.seats(el, {
-   *     sides: [{ name: "Azure", color: "blue" }, { name: "Ember", color: "orange" }],
-   *     levels: [{ id: "easy", name: "Recruit" }, …],   // the computer's levels, easiest first
-   *     you: "You", label: "Computer",                    // the defaults
-   *     value: ["you", "normal"],                         // "you" or a level id, per side
+   *     sides: [{ name: "P1" }, { name: "P2" }],          // P1 moves first
+   *     levels: [{ id: "low", name: "Low" }, …],          // optional: these three are the default
+   *     value: ["manual", "medium"],                      // "manual" or a level id, per side
    *     onPick(side, id) {}
    *   })
    * Returns { set(values), thinking(side) }: thinking(-1) stops every orb.
    */
-  function seats(el, { sides, levels, you = "You", label = "Computer", value, onPick }) {
+  const EFFORTS = [{ id: "low", name: "Low" }, { id: "medium", name: "Mid" }, { id: "high", name: "High" }];
+  function seats(el, { sides, levels = EFFORTS, manual = "Manual", label = "AI", value, onPick }) {
     el.classList.add("hl-seats");
     el.innerHTML = sides.map((s, i) => `
-      <div class="hl-seat" style="--hl-dot: var(--hl-piece-${esc(s.color)})" role="radiogroup" aria-label="Who plays ${esc(s.name)}">
-        <span class="hl-dot" title="${esc(s.name)}"></span>
-        <div class="hl-segmented hl-seat__you"><button type="button" role="radio" data-side="${i}" data-id="you" aria-label="You play ${esc(s.name)}">${esc(you)}</button></div>
+      <div class="hl-seat" role="radiogroup" aria-label="${esc(s.name)}, player ${i + 1}${i === 0 ? ", who moves first" : ""}">
+        <span class="hl-seat__who" aria-hidden="true">${esc(s.name)}</span>
+        <div class="hl-segmented hl-seat__manual"><button type="button" role="radio" data-side="${i}" data-id="manual">${esc(manual)}</button></div>
         <div class="hl-seat__levels"><span class="hl-seat__label" aria-hidden="true">${esc(label)}</span>
-          <div class="hl-segmented">${levels.map((l) => `<button type="button" role="radio" data-side="${i}" data-id="${esc(l.id)}" aria-label="The computer plays ${esc(s.name)} as ${esc(l.name)}">${esc(l.name)}</button>`).join("")}</div>
+          <div class="hl-segmented">${levels.map((l) => `<button type="button" role="radio" data-side="${i}" data-id="${esc(l.id)}" aria-label="${esc(label)}, ${esc(l.name)}">${esc(l.name)}</button>`).join("")}</div>
         </div>
         <span class="hl-orb" aria-hidden="true"></span>
       </div>`).join("");

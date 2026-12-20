@@ -2,8 +2,8 @@
  * Hatchlings games: the plugin for whole games, on top of the design system
  *
  * The helper apps sit beside a game you play at the table. A whole game played
- * here needs a few more parts: who plays each side, a running score, a log of
- * what happened, and facts such as the round. They live in this file so the
+ * here needs a few more parts: who plays each side, a running score, and facts
+ * such as the round. They live in this file so the
  * helpers don't carry them. Load it AFTER hatchlings.css and before the
  * app's own stylesheet, with hatchlings-games.js beside it:
  *
@@ -12,8 +12,8 @@
  *   <link rel="stylesheet" href="styles.css" />
  *
  * Same rules as the base: plain CSS, the --hl-* tokens only, hl- names, light
- * and dark. Each player's color is a piece token set as --hl-dot on the part,
- * so a dot, a bar and a name can all take it at once.
+ * and dark. A player's color is a piece token set as --hl-dot on the part, so
+ * its dot and its bar take it at once.
  *
  * The guide is section 9 of design/README.md; the specimen page shows each part.
  */
@@ -22,15 +22,17 @@
    1. Players: who plays each side
    ====================================================================== */
 
-/* One row per side: its dot, "You", then the computer's levels under a
-   label, and an orb that turns while that side thinks. HLGames.seats() draws it.
+/* The MinnieMax control bar's rows, drawn with the system's own parts, so a game
+   played here reads like the MinnieMax apps: "P1", Manual (a person plays that side),
+   then Low, Mid and High under an "AI" label, and an orb that turns while that side
+   thinks. The sizes match the bar's. HLGames.seats() draws it.
 
    <div class="hl-seats">
-     <div class="hl-seat" style="--hl-dot: var(--hl-piece-blue)">
-       <span class="hl-dot"></span>
-       <div class="hl-segmented hl-seat__you">…You…</div>
-       <div class="hl-seat__levels"><span class="hl-seat__label">Computer</span>
-         <div class="hl-segmented">…Recruit Captain Warlord…</div></div>
+     <div class="hl-seat">
+       <span class="hl-seat__who">P1</span>
+       <div class="hl-segmented hl-seat__manual">…Manual…</div>
+       <div class="hl-seat__levels"><span class="hl-seat__label">AI</span>
+         <div class="hl-segmented">…Low Mid High…</div></div>
        <span class="hl-orb"></span>
      </div>
    </div> */
@@ -41,6 +43,7 @@
   gap: var(--hl-space-2);
   margin: var(--hl-space-3) 0;
   padding-top: 18px; /* room for the label over the first row's levels */
+  user-select: none;
 }
 
 .hl-seat {
@@ -49,11 +52,26 @@
   gap: 6px;
 }
 
-.hl-seat > .hl-dot { --hl-dot-size: 18px; margin-right: 2px; }
+.hl-seat__who {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+  min-width: 20px;
+}
 
-/* "You" is a different kind of choice from the levels, so it stands apart as
-   an outline, as Manual does in the MinnieMax apps. */
-.hl-seat__you {
+.hl-seat .hl-segmented { padding: 2px; }
+
+.hl-seat .hl-segmented > button {
+  border-radius: calc(var(--hl-radius) - 2px);
+  font-size: 14px;
+  font-weight: 500;
+  height: 30px;
+  padding: 0 8px;
+}
+
+/* Manual is a different kind of choice from the efforts, not a lesser one, so it
+   stands apart as an outline. */
+.hl-seat__manual {
   background: none;
   box-shadow: inset 0 0 0 1px var(--hl-line-strong);
 }
@@ -84,7 +102,7 @@
 
 .hl-seat + .hl-seat .hl-seat__label { display: none; }
 
-.hl-seat > .hl-orb { height: 26px; margin-left: 2px; width: 26px; }
+.hl-seat > .hl-orb { height: 28px; margin-left: 4px; width: 28px; }
 
 /* ======================================================================
    2. Scores: a meter per side
@@ -95,7 +113,7 @@
    small facts can follow. .is-turn marks the side to move.
 
    <div class="hl-score is-turn" style="--hl-dot: var(--hl-piece-blue)">
-     <span class="hl-dot"></span><b>Azure</b><span class="hl-score__value">12 / 20</span>
+     <span class="hl-dot"></span><b>P1</b><span class="hl-score__value">12 / 20</span>
      <div class="hl-score__bar"><span style="width: 60%"></span><span class="is-next" style="width: 10%"></span></div>
      <small>8 tiles · 14 troops · +4 next turn</small>
    </div> */
@@ -174,35 +192,7 @@
 .hl-facts .is-used dd { color: var(--hl-faint); text-decoration: line-through; }
 
 /* ======================================================================
-   4. Log: what happened, newest first
-   ====================================================================== */
-
-/* <ol class="hl-log"><li style="--hl-dot: …"><span class="hl-dot"></span><span class="hl-log__when">R3</span><span>Captured C4.</span></li></ol>
-   It scrolls past about ten lines. Usually inside an .hl-details. */
-.hl-log {
-  font-size: var(--hl-text-sm);
-  list-style: none;
-  margin: 0;
-  max-height: 280px;
-  overflow-y: auto;
-  padding: 0;
-}
-
-.hl-log > li {
-  align-items: baseline;
-  display: grid;
-  gap: var(--hl-space-2);
-  grid-template-columns: auto 30px 1fr;
-  padding: 5px 0;
-}
-
-.hl-log > li + li { border-top: 1px solid var(--hl-line); }
-.hl-log > li > .hl-dot { --hl-dot-size: 10px; align-self: center; }
-.hl-log__when { color: var(--hl-muted); font-variant-numeric: tabular-nums; }
-.hl-log > li.is-empty { color: var(--hl-muted); display: block; }
-
-/* ======================================================================
-   5. Two-tap buttons
+   4. Two-tap buttons
    ====================================================================== */
 
 /* HLGames.confirm(button, ...) asks for a second tap before something that
@@ -218,7 +208,7 @@
 }
 
 /* ======================================================================
-   6. Movement on the board
+   5. Movement on the board
    ====================================================================== */
 
 /* A piece in flight from one square to another (HLGames.fly): a dot in the

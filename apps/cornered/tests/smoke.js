@@ -8,11 +8,11 @@ HLSmoke.run({ key: KEY, note: 'The rules and the computer have their own suites:
   const { check, eq, section, tick, until, $, $$ } = t;
   let win;
 
-  const OPTIONS = { speed: 2, sound: false, odds: true, ask: true, patterns: false, names: false };
+  const OPTIONS = { speed: 2, odds: true, ask: true, patterns: false, names: false };
   /** A save: who plays, the new-game choices and the options, with or without a game. */
-  const saved = (state, more = {}) => Object.assign({ v: 1, seats: ['you', 'normal'], setup: { map: 'classic', length: 'standard', first: 0 }, options: OPTIONS, state }, more);
+  const saved = (state, more = {}) => Object.assign({ v: 1, seats: ['manual', 'medium'], setup: { map: 'classic', length: 'standard' }, options: OPTIONS, state }, more);
   const OPEN = ['.........', '.A.......', '.........', '.........', '.........', '.........', '.........', '.......B.', '.........'];
-  /** A game on an open board, in Azure's Orders, with tiles set as { index: [owner, troops] }. */
+  /** A game on an open board, in P1's Orders, with tiles set as { index: [owner, troops] }. */
   function position(tiles, { phase = 'orders', glory } = {}) {
     const E = win.Cornered.Engine;
     const s = E.createGame({ rows: OPEN, firstPlayer: 0 });
@@ -50,18 +50,20 @@ HLSmoke.run({ key: KEY, note: 'The rules and the computer have their own suites:
     await tick(10);
     await settle();
   };
-  const KEEP = 10; // Azure's Keep on the Classic and open boards (B2)
+  const KEEP = 10; // P1's Keep on the Classic and open boards (B2)
 
   /* ------------------------------------------------------------------ */
 
   await section('A first visit', async () => {
     await load(null);
     eq('a 9 × 9 battlefield', tiles().length, 81);
-    check('the game is under way at once', /Your turn|Ember is playing/.test(status()), status());
-    eq('Azure is you and Ember the Captain', [$('.hl-seat:nth-child(1) [aria-checked="true"]').textContent, $('.hl-seat:nth-child(2) [aria-checked="true"]').textContent], ['You', 'Captain']);
+    check('the game is under way at once', /Your turn|P2 is playing/.test(status()), status());
+    eq('P1 is Manual and P2 the AI at Mid', [$('.hl-seat:nth-child(1) [aria-checked="true"]').textContent, $('.hl-seat:nth-child(2) [aria-checked="true"]').textContent], ['Manual', 'Mid']);
+    eq('the rows read like the MinnieMax control bar', [$$('.hl-seat__who').map((e) => e.textContent).join(), $('.hl-seat__label').textContent, $$('.hl-seat:nth-child(1) .hl-seat__levels button').map((b) => b.textContent).join()], ['P1,P2', 'AI', 'Low,Mid,High']);
+    check('there is no first-move choice, sound switch or battle log', !$('#first') && !$('#opt-sound') && !$('#log'));
     check('both armies have a Glory meter', $$('.hl-score').length === 2 && /0 \/ 20 Glory/.test($('.hl-score').textContent));
     t.buttons('every tile is a button with a name', tiles());
-    check('a tile says what it is', /^B2, Keep, Azure \d troops?/.test(tile(KEEP).getAttribute('aria-label')), tile(KEEP).getAttribute('aria-label'));
+    check('a tile says what it is', /^B2, Keep, P1 \d troops?/.test(tile(KEEP).getAttribute('aria-label')), tile(KEEP).getAttribute('aria-label'));
     t.fitsPhone();
   });
 
@@ -106,7 +108,7 @@ HLSmoke.run({ key: KEY, note: 'The rules and the computer have their own suites:
   });
 
   await section('A battle', async () => {
-    // Azure's 5 at E5 beside Ember's 2 at F5, with Azure's 2 at F4 in support.
+    // P1's 5 at E5 beside P2's 2 at F5, with P1's 2 at F4 in support.
     await load(saved(position({ [KEEP]: [0, 3], 40: [0, 5], 41: [1, 2], 32: [0, 2] })));
     await tap(40);
     check('an enemy tile next to it is ringed in red, with the odds', tile(41).classList.contains('is-attack') && tile(41).querySelector('.odds').textContent === '5–2', tile(41).querySelector('.odds').textContent);
@@ -129,7 +131,6 @@ HLSmoke.run({ key: KEY, note: 'The rules and the computer have their own suites:
     await t.click($('#end'));
     await settle();
     check('a second tap ends it, and the computer plays its turn', status() === 'Your turn' && app().state.round === 2, status());
-    check('the battle log lists what happened', $$('#log li').length > 1 && /R1/.test($('#log').textContent));
     await t.click($('#opt-ask'));
     await press('done');
     await t.click($('#end'));
@@ -139,18 +140,18 @@ HLSmoke.run({ key: KEY, note: 'The rules and the computer have their own suites:
 
   await section('Who plays each side', async () => {
     await load(saved(position({ [KEEP]: [0, 3] })));
-    await seat(1, 'you');
+    await seat(1, 'manual');
     await press('end');
     await press('end');
-    eq('with two people playing, the turn passes to Ember', [status(), app().state.current], ['Ember to move', 1]);
+    eq('with two people playing, the turn passes to P2', [status(), app().state.current], ['P2 to move', 1]);
     check('and the scores drop "You"', !/You/.test($('#scores').textContent));
-    await seat(1, 'easy');
-    check('making Ember the computer mid-turn lets it play at once', status() === 'Azure to move' || status() === 'Your turn', status());
+    await seat(1, 'low');
+    check('making P2 the AI mid-turn lets it play at once', status() === 'P1 to move' || status() === 'Your turn', status());
     const round = app().state.round;
-    await seat(0, 'hard');
+    await seat(0, 'high');
     await until(() => app().state.round > round || app().state.phase === 'over', { max: 20000 });
     check('the computer can play both sides', app().state.round > round || app().state.phase === 'over');
-    await seat(0, 'you');
+    await seat(0, 'manual');
     await until(() => status() === 'Your turn' || app().state.phase === 'over', { max: 20000 });
     check('and hands a side back when you take it, even mid-turn', (status() === 'Your turn' && !app().busy) || app().state.phase === 'over', status());
   });
@@ -191,7 +192,6 @@ HLSmoke.run({ key: KEY, note: 'The rules and the computer have their own suites:
     await load(undefined);
     eq('options are kept after a reload', [$('#opt-patterns').checked, $('#opt-names').checked, $('#speed [aria-checked="true"]').textContent], [true, true, 'Fast']);
     check('and take effect', win.document.body.classList.contains('patterns') && win.document.body.classList.contains('tile-names'));
-    check('Sound follows its switch', win.Cornered.Sound.enabled === $('#opt-sound').checked);
   });
 
   await section('Keys', async () => {
@@ -243,8 +243,10 @@ HLSmoke.run({ key: KEY, note: 'The rules and the computer have their own suites:
     eq('the game is still there after a reload', [owner(11), troops(11)], [0, 4]);
     await load('{not json');
     check('a broken save starts a fresh game', tiles().length === 81 && app().state.round === 1);
-    await load({ seats: ['robot', 7], setup: { map: 'moon', length: 'forever', first: 5 }, options: { speed: 9, sound: 'loud' }, state: { size: 9, tiles: [1, 2, 3] } });
-    check('a nonsense save is cleaned up', tiles().length === 81 && app().seats.join() === 'you,normal' && app().setup.map === 'classic' && app().options.speed === 0 && app().options.sound === true, JSON.stringify([app().seats, app().setup, app().options]));
+    await load(saved(position({ [KEEP]: [0, 5] }), { seats: ['you', 'hard'] }));
+    eq('a save from before keeps who plays each side', app().seats, ['manual', 'high']);
+    await load({ seats: ['robot', 7], setup: { map: 'moon', length: 'forever' }, options: { speed: 9, odds: 'yes' }, state: { size: 9, tiles: [1, 2, 3] } });
+    check('a nonsense save is cleaned up', tiles().length === 81 && app().seats.join() === 'manual,medium' && app().setup.map === 'classic' && app().options.speed === 0 && app().options.odds === true, JSON.stringify([app().seats, app().setup, app().options]));
   });
 
   await section('A big screen', async () => {

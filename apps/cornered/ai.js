@@ -9,9 +9,9 @@
   var R = E.RULES, T = E.TERRAIN;
 
   var LEVELS = {
-    easy:   { name: 'Recruit',   noise: 4.0, threat: 0.35, beam: 1, keepCare: 0.5 },
-    normal: { name: 'Captain',   noise: 0.6, threat: 0.75, beam: 1, keepCare: 1 },
-    hard:   { name: 'Warlord',   noise: 0,   threat: 0.85, beam: 4, keepCare: 1 }
+    easy:   { name: 'Low',       noise: 4.0, threat: 0.35, beam: 1, keepCare: 0.5 },
+    normal: { name: 'Mid',       noise: 0.6, threat: 0.75, beam: 1, keepCare: 1 },
+    hard:   { name: 'High',      noise: 0,   threat: 0.85, beam: 4, keepCare: 1 }
   };
 
   var W = {

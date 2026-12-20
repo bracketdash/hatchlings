@@ -54,10 +54,6 @@
               <div id="length" class="hl-segmented--block"></div>
               <p class="hl-hint" id="length-hint"></p>
             </div>
-            <div class="hl-field">
-              <span class="hl-field__label">First move</span>
-              <div id="first" class="hl-segmented--block"></div>
-            </div>
             <div><button type="button" id="new" class="hl-btn--block">Start a new game</button></div>
           </details>
           <details class="hl-details" id="options">
@@ -67,23 +63,18 @@
               <div id="speed" class="hl-segmented--block"></div>
             </div>
             <div class="hl-options">
-              <label>Sound <span class="hl-switch"><input type="checkbox" id="opt-sound" /></span></label>
               <label>Battle odds on the board <span class="hl-switch"><input type="checkbox" id="opt-odds" /></span></label>
               <label>Ask before ending a turn early <span class="hl-switch"><input type="checkbox" id="opt-ask" /></span></label>
               <label>Patterns for each army <span class="hl-switch"><input type="checkbox" id="opt-patterns" /></span></label>
               <label>Tile names <span class="hl-switch"><input type="checkbox" id="opt-names" /></span></label>
             </div>
           </details>
-          <details class="hl-details" id="log-box">
-            <summary>Battle log</summary>
-            <ol class="hl-log" id="log"></ol>
-          </details>
         </div>
       </div>
     </main>
     <dialog class="hl-help">
       <h2>How to play Cornered!</h2>
-      <p>Two armies, Azure and Ember, start in their Keeps near opposite corners of a 9 by 9 battlefield. There are no dice: every battle is simple arithmetic, so you always know the outcome before you commit.</p>
+      <p>Two armies, P1 (blue) and P2 (orange), start in their Keeps near opposite corners of a 9 by 9 battlefield. There are no dice: every battle is simple arithmetic, so you always know the outcome before you commit.</p>
       <h3>The goal</h3>
       <p>Capture the enemy <b>Keep</b> and you win at once. Or be first to the <b>Glory</b> target (20 in a standard game). If the rounds run out, the side with more Glory wins.</p>
       <h3>How a turn works</h3>
@@ -92,7 +83,7 @@
         <li><b>Muster.</b> Place your reinforcements on your tiles, at most 5 troops to a tile. You get 2, plus 1 for every 3 tiles, plus 1 for each Village and the Crown.</li>
         <li><b>Orders.</b> Give up to 3 orders. Move troops into a tile next to one of yours (not diagonally) to claim it, join up, or attack. Or <b>fortify</b> a tile for 1 more defense until your next turn. One troop always stays behind.</li>
       </ul>
-      <p>The first player gets only 2 orders on the first turn, and the second player 1 extra reinforcement.</p>
+      <p>P1 always goes first, so P1 gets only 2 orders on the first turn, and P2 gets 1 extra reinforcement.</p>
       <h3>Battles</h3>
       <p><b>Attack</b> is the troops you send, plus half the troops (rounded down) on each of your other tiles touching the target. <b>Defense</b> is the troops there, plus 1 on a Hill, 2 on a Keep and 1 if fortified. Attack must be higher to win. The loser's troops are wiped out; the winner loses half as many as the loser had. Capturing a tile is worth 1 Glory, and your first capture each turn gives the order back.</p>
       <h3>Supply</h3>
@@ -109,7 +100,6 @@
     <script src="../../design/hatchlings-games.js"></script>
     <script src="engine.js"></script>
     <script src="ai.js"></script>
-    <script src="sound.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
