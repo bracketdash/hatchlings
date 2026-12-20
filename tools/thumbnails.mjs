@@ -196,6 +196,10 @@ const APPS = [
     document.querySelectorAll('#words li')[0].dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); await wait(200);
     localStorage.removeItem('boggle');`],
   ["cryptogram", "cryptogram", `document.getElementById('example').click(); await wait(500); document.getElementById('solve').click(); await wait(2500);`],
+  ["gomoku", "gomoku", `
+    localStorage.clear(); await wait(300);
+    for (const m of [112, 113, 97, 127, 98, 82, 96]) { GomokuApp.play(GomokuApp.minnie, m); await wait(250); }
+    await wait(2500); localStorage.clear();`],
   ["hangman-helper", "hangman", `
     const ta = document.querySelector('textarea'); ta.value = "?NE FLE? ?VER THE CUCK??'S NEST"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
   ["word-finder", "wordfinder", `
