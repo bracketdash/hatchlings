@@ -29,30 +29,44 @@ function fitsHistory(word, history) {
   );
 }
 
+// Wordle's own answers (shared from words/, loaded before this file): the original game's
+// list, less the few the New York Times took out.
+const answers = new Set(HLWords.list("answers"));
+
 // Words this far down the list of most used words count as everyday ones.
 const EVERYDAY = 10000;
 
-// The best next guess: of the words that could still be the answer (the everyday ones when
-// there are any, then any in the list of most used words), the one whose letters, and letters in their places, are shared by the most
-// of them, weighted by how likely each is. Its colors then tell the most about the rest.
+// The words worth suggesting, each with how likely it is to be the answer: Wordle's own
+// answers that still fit, all equally likely. If none fit (the Times sometimes picks a word
+// from outside the list), the everyday words that fit, then any in the list of most used
+// words, then any word at all, with common words likelier.
+function pool(fits) {
+  const real = fits.filter((word) => answers.has(word));
+  if (real.length) return { pool: real, weight: () => 1 };
+  const everyday = fits.filter((word) => commonness.get(word) < EVERYDAY);
+  const known = fits.filter((word) => commonness.has(word));
+  return { pool: everyday.length ? everyday : known.length ? known : fits, weight: likelihood };
+}
+
+// The best next guess: of the words worth suggesting, the one whose letters, and letters in
+// their places, are shared by the most of them, weighted by how likely each is. Its colors
+// then tell the most about the rest.
 function nextBestGuess(history) {
   const fits = words.filter((word) => fitsHistory(word, history));
   if (!fits.length) {
     return false;
   }
-  const everyday = fits.filter((word) => commonness.get(word) < EVERYDAY);
-  const known = fits.filter((word) => commonness.has(word));
-  const pool = everyday.length ? everyday : known.length ? known : fits;
+  const { pool: candidates, weight } = pool(fits);
   const inPlace = Array.from({ length: 5 }, () => ({}));
   const anywhere = {};
-  for (const word of pool) {
-    const weight = likelihood(word);
-    new Set(word).forEach((letter) => (anywhere[letter] = (anywhere[letter] || 0) + weight));
-    for (let i = 0; i < 5; i++) inPlace[i][word[i]] = (inPlace[i][word[i]] || 0) + weight;
+  for (const word of candidates) {
+    const w = weight(word);
+    new Set(word).forEach((letter) => (anywhere[letter] = (anywhere[letter] || 0) + w));
+    for (let i = 0; i < 5; i++) inPlace[i][word[i]] = (inPlace[i][word[i]] || 0) + w;
   }
-  let best = pool[0];
+  let best = candidates[0];
   let bestScore = -1;
-  for (const word of pool) {
+  for (const word of candidates) {
     let score = 0;
     new Set(word).forEach((letter) => (score += anywhere[letter]));
     for (let i = 0; i < 5; i++) score += inPlace[i][word[i]];
@@ -65,5 +79,5 @@ function nextBestGuess(history) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { feedback, fitsHistory, nextBestGuess, words, commonness };
+  module.exports = { feedback, fitsHistory, nextBestGuess, words, commonness, answers };
 }

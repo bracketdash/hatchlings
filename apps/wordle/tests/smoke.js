@@ -55,7 +55,7 @@ HLSmoke.run({ key: 'wordle', note: "The solver has its own suite: node tests/sol
     await press('!');
     check('only letters go in', word(0) === 'C????' && at() === '0:1');
     for (const ch of 'rate') await press(ch);
-    eq('a whole guess, all gray: a suggestion', suggestion(), 'LIONS');
+    eq('a whole guess, all gray: a suggestion', suggestion(), 'LOUSY');
     check('no message under it', message() === '' && copyOn());
     await press('ArrowLeft');
     await press('ArrowLeft');
@@ -72,9 +72,9 @@ HLSmoke.run({ key: 'wordle', note: "The solver has its own suite: node tests/sol
   await section('Colors', async () => {
     await paint(0, 'gxxxx');
     eq('tap green under a letter', colors(0), 'gxxxx');
-    eq('green C: a new suggestion', suggestion(), 'CHILD');
+    eq('green C: a new suggestion', suggestion(), 'CLINK');
     await paint(0, 'xyxxg');
-    eq('yellow R, green E', [colors(0), suggestion()], ['xyxxg', 'WORSE']);
+    eq('yellow R, green E', [colors(0), suggestion()], ['xyxxg', 'SURGE']);
     eq('the boxes show their colors', boxes(0).map((b) => b.className), ['', 'yellow', '', '', 'green']);
     await paint(0, 'yyyyy');
     eq('colors no word fits: it says so', [message(), copyOn()], ['unavailable', false]);
@@ -90,9 +90,9 @@ HLSmoke.run({ key: 'wordle', note: "The solver has its own suite: node tests/sol
     check('and goes to it', at() === '1:0');
     eq('the new row waits to be filled in', message(), 'incomplete');
     await typeWord(1, 'build');
-    eq('two all-gray guesses', suggestion(), 'SHOWN');
+    eq('two all-gray guesses', suggestion(), 'SHOWY');
     await t.click($('#btn-minus'));
-    check('− removes the last row', rows().length === 1 && !minusOn() && suggestion() === 'LIONS');
+    check('− removes the last row', rows().length === 1 && !minusOn() && suggestion() === 'LOUSY');
     await t.click($('#btn-minus'));
     eq('but never the first', rows().length, 1);
     await paint(0, 'gxxxx');
@@ -101,7 +101,7 @@ HLSmoke.run({ key: 'wordle', note: "The solver has its own suite: node tests/sol
     check('in green', boxes(1)[0].className === 'green');
     await t.click($('#btn-minus'));
     await t.click($('#btn-copy'));
-    check('Add to guesses puts the suggestion in a new row', rows().length === 2 && word(1) === 'CHILD', word(1));
+    check('Add to guesses puts the suggestion in a new row', rows().length === 2 && word(1) === 'CLINK', word(1));
     await load();
     await t.click($('#btn-copy'));
     eq('on an empty first row it fills that row', [rows().length, word(0)], [1, 'CRATE']);

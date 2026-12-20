@@ -9,6 +9,8 @@ vm.createContext(sandbox);
 vm.runInContext(
   fs.readFileSync(path.join(root, "../../words/data/wordle.js"), "utf8") +
     "\n" +
+    fs.readFileSync(path.join(root, "../../words/data/answers.js"), "utf8") +
+    "\n" +
     fs.readFileSync(path.join(root, "../../words/data/ranked.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "../../words/words.js"), "utf8") +
@@ -18,7 +20,7 @@ vm.runInContext(
     fs.readFileSync(path.join(root, "solver.js"), "utf8"),
   sandbox
 );
-const { feedback, fitsHistory, nextBestGuess, words, commonness } = sandbox.module.exports;
+const { feedback, fitsHistory, nextBestGuess, words, commonness, answers } = sandbox.module.exports;
 
 const { check, done } = require("../../../tests/check.js").suite();
 const colors = (s) => s.split("").map((c) => ({ g: "green", y: "yellow", x: "gray" })[c]);
@@ -63,26 +65,40 @@ for (const answer of sample) {
   check(`solves ${answer} (${turns} guesses after crate)`, guess === answer);
 }
 
-// Suggestions are everyday words, since Wordle's answers are. (It once suggested SOOLS here.)
-const common = (w) => commonness.has(w) && commonness.get(w) < 20000;
-check("the first suggestion is a common word", common(nextBestGuess([])), nextBestGuess([]));
+// Suggestions are Wordle's own answers while any fit. (It once suggested SOOLS here.)
+check("2,309 answers to rank by", answers.size === 2309);
+check("the first suggestion is one of Wordle's answers", answers.has(nextBestGuess([])), nextBestGuess([]));
 const allGray = nextBestGuess([["crate", colors("xxxxx")]]);
-check("after an all-gray CRATE, it suggests a common word", common(allGray), allGray);
+check("after an all-gray CRATE, it suggests one of Wordle's answers", answers.has(allGray), allGray);
 
-// Played from scratch on common words, it solves most in about 4 guesses, hardly ever more than 6.
-const everyday = [...commonness.keys()].filter((_, i) => i % 50 === 7).slice(0, 60);
+// A word from outside the list (the Times sometimes picks one) is still found: once no
+// answer fits, it falls back to common words.
+for (const outside of ["crabs", "baked", "lynch"]) {
+  const h = [];
+  let guess = "crate", turns = 0;
+  while (guess !== outside && turns < 12) {
+    h.push([guess, feedback(guess, outside)]);
+    guess = nextBestGuess(h);
+    turns++;
+  }
+  check(`finds ${outside.toUpperCase()}, which isn't one of the answers (${turns} guesses after crate)`, guess === outside && !answers.has(outside));
+}
+
+// Played from CRATE on a spread of Wordle's answers, it solves most in 3 or 4 guesses,
+// hardly ever more than 6. (Ranked by common words instead, it averaged 4.0 on these.)
+const sampleAnswers = [...answers].filter((_, i) => i % 40 === 7);
 const turnsFor = (answer) => {
   const h = [];
   for (let n = 1; n <= 12; n++) {
-    const guess = nextBestGuess(h);
+    const guess = n === 1 ? "crate" : nextBestGuess(h);
     if (guess === answer) return n;
     h.push([guess, feedback(guess, answer)]);
   }
   return 13;
 };
-const turns = everyday.map(turnsFor);
+const turns = sampleAnswers.map(turnsFor);
 const average = turns.reduce((a, b) => a + b, 0) / turns.length;
-check(`averages at most 4.2 guesses on ${turns.length} common words (${average.toFixed(2)})`, average <= 4.2);
+check(`averages at most 3.8 guesses on ${turns.length} of Wordle's answers (${average.toFixed(2)})`, average <= 3.8);
 check("at most 2 of them take more than 6 guesses", turns.filter((n) => n > 6).length <= 2, turns.filter((n) => n > 6).length);
 
 // Nothing fits impossible colors.
