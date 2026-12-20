@@ -9,20 +9,19 @@
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
    only app left. Chips narrow the grid to apps with any chosen tag. The query and the
-   chosen tags are kept in the address (?q=...&tags=words,codes) so a view can be
+   chosen tags are kept in the address (?q=...&tags=words,deduction) so a view can be
    shared, and the tags are remembered (hl-filters) for the next visit. */
 
 const TAGS = [
-  // id: used in data-tags and the address · label: the chip · words: extra search words
-  // when only this tag is chosen (may hold a link) · words: extra search words for its apps
+  // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
   { id: "numbers", label: "Numbers", words: "logic puzzle solvers digits" },
   { id: "grids", label: "Grids", words: "logic puzzle solvers squares" },
   { id: "pieces", label: "Pieces", words: "logic puzzle solvers shapes" },
   { id: "words", label: "Words", words: "word puzzle solvers letters" },
-  { id: "codes", label: "Codes", words: "logic puzzle solvers secret" },
-  { id: "two-player", label: "Two-Player", words: "two player trainers ai" },
+  { id: "deduction", label: "Deduction", words: "logic puzzle solvers secret codes hidden clues guess" },
+  { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move" },
   { id: "tabletop", label: "Tabletop", words: "tabletop companions board game" },
-  { id: "games", label: "Games", words: "original originalish games play hatch" },
+  { id: "games", label: "Original Games", words: "original originalish games play hatch" },
   { id: "libraries", label: "Libraries", words: "library libraries code engine developers hatch" },
 ];
 
@@ -71,7 +70,9 @@ if (typeof document !== "undefined") (() => {
   const chips = TAGS.map((t) => makeChip(t.id, t.label));
 
   const STORAGE_KEY = "hl-filters";
-  const clean = (list) => [...new Set(list)].filter((id) => byId.has(id));
+  // Tags that were renamed, so old links and saved choices still work.
+  const RENAMED = { codes: "deduction", "two-player": "minniemax" };
+  const clean = (list) => [...new Set(list.map((id) => RENAMED[id] || id))].filter((id) => byId.has(id));
   let chosen = [];
   const params = new URLSearchParams(location.search);
   if (params.has("tags")) {
