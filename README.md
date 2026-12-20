@@ -54,7 +54,7 @@ No packages to install. Each app's tests also run on their own from its folder, 
    </a>
    ```
    - the link, `apps/<name>/index.html`;
-   - its tags in `data-tags`, from the table below, the main one first (it's the small line under the name). Most apps have one; give a second only when people would look for the app there too, as Cryptogram Solver is `words codes`;
+   - its tags in `data-tags`, from the table below, the main one first. Most apps have one; give a second only when people would look for the app there too, as Cryptogram Solver is `words codes`;
    - the two thumbnails (`thumb-light` and `thumb-dark`); the page shows the one that matches the theme;
    - the app's name;
    - a few extra search words in `data-keywords`, such as the game's other names or what the app works with.

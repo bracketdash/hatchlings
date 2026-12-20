@@ -60,7 +60,7 @@ section("Tags", () => {
   eq("tag ids are all different", ids.length, new Set(ids).size);
   for (const t of TAGS) {
     check(`tag ${t.id} is lowercase letters and dashes`, /^[a-z]+(-[a-z]+)*$/.test(t.id));
-    check(`tag ${t.id} has a label and a hint`, !!t.label && !!t.hint);
+    check(`tag ${t.id} has a label`, !!t.label);
   }
   for (const t of tiles) {
     const tags = (t.tags || "").split(" ").filter(Boolean);

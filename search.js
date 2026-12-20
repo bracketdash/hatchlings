@@ -4,8 +4,8 @@
    app, plus my own games and the libraries (MinnieMax and the design systems).
 
    TAGS is the one list of tags. Each tile names its tags in data-tags, the main one
-   first ("words codes"). The chips, their counts, the line under each name and the
-   line above a filtered grid all come from here, so adding a tag is one line below.
+   first ("words codes"). The chips and their counts come from
+   here, so adding a tag is one line below.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
    only app left. Chips narrow the grid to apps with any chosen tag. The query and the
@@ -13,17 +13,17 @@
    shared, and the tags are remembered (hl-filters) for the next visit. */
 
 const TAGS = [
-  // id: used in data-tags and the address · label: the chip · hint: the line above the grid
+  // id: used in data-tags and the address · label: the chip · words: extra search words
   // when only this tag is chosen (may hold a link) · words: extra search words for its apps
-  { id: "numbers", label: "Numbers", hint: "Grids to fill with digits, from Sudoku to KenKen.", words: "logic puzzle solvers digits" },
-  { id: "grids", label: "Grids", hint: "Logic puzzles on a grid: fill, shade, link or switch squares until every rule holds.", words: "logic puzzle solvers squares" },
-  { id: "pieces", label: "Pieces", hint: "Fit pieces into a board, or clear them off it.", words: "logic puzzle solvers shapes" },
-  { id: "words", label: "Words", hint: "Solvers and helpers for games played with letters.", words: "word puzzle solvers letters" },
-  { id: "codes", label: "Codes", hint: "Crack a secret code, or keep one hidden.", words: "logic puzzle solvers secret" },
-  { id: "two-player", label: "Two-Player", hint: 'Games for two, most with AI suggestions from <a href="https://bracketdash.github.io/minnie-max/">MinnieMax</a>.', words: "two player trainers ai" },
-  { id: "tabletop", label: "Tabletop", hint: "Trackers, dice and planners to keep beside a board game.", words: "tabletop companions board game" },
-  { id: "games", label: "Games", hint: "Games of my own: play against the computer or friends.", words: "original originalish games play hatch" },
-  { id: "libraries", label: "Libraries", hint: "The engine and the design systems these apps and games are built on.", words: "library libraries code engine developers hatch" },
+  { id: "numbers", label: "Numbers", words: "logic puzzle solvers digits" },
+  { id: "grids", label: "Grids", words: "logic puzzle solvers squares" },
+  { id: "pieces", label: "Pieces", words: "logic puzzle solvers shapes" },
+  { id: "words", label: "Words", words: "word puzzle solvers letters" },
+  { id: "codes", label: "Codes", words: "logic puzzle solvers secret" },
+  { id: "two-player", label: "Two-Player", words: "two player trainers ai" },
+  { id: "tabletop", label: "Tabletop", words: "tabletop companions board game" },
+  { id: "games", label: "Games", words: "original originalish games play hatch" },
+  { id: "libraries", label: "Libraries", words: "library libraries code engine developers hatch" },
 ];
 
 if (typeof module !== "undefined") module.exports = { TAGS };
@@ -33,7 +33,6 @@ if (typeof document !== "undefined") (() => {
   const box = input.closest(".search");
   const top = document.getElementById("top");
   const chipBox = document.getElementById("filters");
-  const hint = document.getElementById("tag-hint");
   const empty = document.getElementById("no-results");
   const grid = document.getElementById("apps");
   const byId = new Map(TAGS.map((t) => [t.id, t]));
@@ -48,12 +47,6 @@ if (typeof document !== "undefined") (() => {
   const toTile = (tile) => {
     const tags = (tile.dataset.tags || "").split(" ").filter((id) => byId.has(id));
     const name = tile.querySelector("span").textContent;
-    if (tags.length) {
-      // The main tag, as a small line under the name (shown when two or more tags are chosen).
-      const small = document.createElement("small");
-      small.textContent = byId.get(tags[0]).label;
-      tile.append(small);
-    }
     return {
       tile,
       tags,
@@ -143,12 +136,6 @@ if (typeof document !== "undefined") (() => {
       chip.classList.toggle("is-empty", n === 0);
     });
 
-    // One tag chosen: say what it is. The line under each name shows only while two or
-    // more tags are chosen, where it tells them apart; under All it would only be clutter.
-    const one = chosen.length === 1 ? byId.get(chosen[0]) : null;
-    hint.hidden = !one || shown === 0;
-    if (one) hint.innerHTML = one.hint;
-    grid.classList.toggle("is-plain", chosen.length < 2);
     grid.hidden = shown === 0;
 
     if (shown === 0) {
