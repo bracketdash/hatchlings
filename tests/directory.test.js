@@ -1,9 +1,9 @@
 // Keeps the directory page (index.html) in step with the apps. Run with: node tests/directory.test.js (or npm test).
 //
-// Everything is a tile in one grid: every Hatchlings app (my games among them) and the
-// libraries (MinnieMax and the design system). Checks, without a browser:
-//   - every folder in apps/ has exactly one tile; every other tile is tagged games or
-//     libraries and links to its site (or, for this repo's design system, its page);
+// Everything is a tile in one grid: every Hatchlings app (my games among them) and
+// MinnieMax. Checks, without a browser:
+//   - every folder in apps/ has exactly one tile; every other tile links to its site;
+//   - the footer links to the design system's page;
 //   - every tile has at least one tag, and every tag is in TAGS in search.js (so it has a chip);
 //   - every tag in TAGS has at least one app and a label;
 //   - the tiles are in alphabetical order by name;
@@ -50,9 +50,12 @@ section("Tiles and folders", () => {
     check(`${t.name} links to a folder in apps/`, !!folderOf(t) && folders.includes(folderOf(t)), t.href);
   }
   for (const t of tiles.filter((t) => !t.href.startsWith("apps/"))) {
-    check(`${t.name}, not a Hatchlings app, is tagged games or libraries`, (t.tags || "").split(" ").some((id) => id === "games" || id === "libraries"), t.tags);
     check(`${t.name} links to its site or a page here`, /^https:\/\/[^"\s]+$/.test(t.href) || exists(t.href), t.href);
   }
+});
+
+section("Footer", () => {
+  check("the footer links to the design system", /<footer[\s\S]*href="design\/index\.html"[\s\S]*<\/footer>/.test(html));
 });
 
 section("Tags", () => {

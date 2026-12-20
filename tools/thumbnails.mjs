@@ -1,6 +1,6 @@
 // Take a light and a dark 444x550 thumbnail of each Hatchlings app in apps/,
 // with the app set up in a typical state first (see APPS below), and of the other
-// tiles: MinnieMax and the design system (see PAGES).
+// tile: MinnieMax (see PAGES).
 //   node tools/thumbnails.mjs images            every app
 //   node tools/thumbnails.mjs images wordle     just one (by image name)
 // Needs Node 22+ (for WebSocket) and Chrome. Saves <name>.png and <name>-dark.png.
@@ -290,16 +290,13 @@ await send("Network.enable");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Emulation.setDeviceMetricsOverride", { width: 444, height: 550, deviceScaleFactor: 1, mobile: false });
 
-// Tiles that aren't Hatchlings apps: MinnieMax and the design system. Each is a page
+// Tiles that aren't Hatchlings apps: MinnieMax. Each is a page
 // (from the repo root; the others are checked out next door, as in M:\Code), its image name,
 // how to set it to light or dark (null: it only has one look, so it gets one image), and
 // a setup script that puts the interesting part at the top.
 const PAGES = [
   ["../minnie-max/index.html", "minniemax-site", (t) => `document.documentElement.dataset.theme = '${t}'`,
     `document.querySelector('.theme-toggle')?.remove();`],
-  ["design/index.html", "hatchlings-design", (t) => `document.documentElement.dataset.hlTheme = '${t}'`,
-    `document.querySelector('.header').style.display = 'none'; document.querySelector('.sp-nav').style.display = 'none';
-     document.querySelector('#in-context h2').scrollIntoView(); window.scrollBy(0, -12);`],
 ];
 
 for (const [page, name, theme, setup] of PAGES) {

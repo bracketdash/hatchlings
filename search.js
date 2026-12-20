@@ -1,11 +1,12 @@
 "use strict";
 
 /* The directory page: search and tag filters over one grid of tiles: every Hatchlings
-   app, plus my own games and the libraries (MinnieMax and the design system).
+   app (my own games among them), plus MinnieMax.
 
    TAGS is the one list of tags. Each tile names its tags in data-tags, the main one
-   first ("words codes"). The chips and their counts come from
-   here, so adding a tag is one line below.
+   first ("puzzles words"). The chips and their counts come from here, so adding a tag
+   is one line below. The chips are shown in order of how many tiles each has, most
+   first (ties keep the order below), so the list stays in order as apps come and go.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
    only app left. Chips narrow the grid to apps with any chosen tag. The query and the
@@ -14,15 +15,14 @@
 
 const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
+  { id: "board-games", label: "Board Games", words: "board game tabletop dice companions trackers" },
   { id: "puzzles", label: "Puzzles", words: "logic puzzle solvers solo one answer" },
-  { id: "numbers", label: "Numbers", words: "logic puzzle solvers digits" },
+  { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move engine library" },
   { id: "grids", label: "Grids", words: "logic puzzle solvers squares" },
   { id: "words", label: "Word Games", words: "word puzzle solvers letters" },
   { id: "deduction", label: "Deduction", words: "logic puzzle solvers secret codes hidden clues guess" },
-  { id: "board-games", label: "Board Games", words: "board game tabletop dice companions trackers" },
-  { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move" },
+  { id: "numbers", label: "Numbers", words: "logic puzzle solvers digits" },
   { id: "games", label: "Original Games", words: "original originalish games play hatch" },
-  { id: "libraries", label: "Libraries", words: "library libraries code engine developers hatch" },
 ];
 
 if (typeof module !== "undefined") module.exports = { TAGS };
@@ -67,11 +67,14 @@ if (typeof document !== "undefined") (() => {
     return chip;
   };
   const allChip = makeChip("", "All");
-  const chips = TAGS.map((t) => makeChip(t.id, t.label));
+  // Most tiles first; sort() is stable, so ties keep their order in TAGS.
+  const sizeOf = (id) => apps.filter((app) => app.tags.includes(id)).length;
+  const order = TAGS.map((t) => ({ t, n: sizeOf(t.id) })).sort((x, y) => y.n - x.n).map((x) => x.t);
+  const chips = order.map((t) => makeChip(t.id, t.label));
 
   const STORAGE_KEY = "hl-filters";
   // Tags that were renamed, so old links and saved choices still work.
-  const RENAMED = { codes: "deduction", "two-player": "minniemax", pieces: "puzzles", tabletop: "board-games" };
+  const RENAMED = { codes: "deduction", "two-player": "minniemax", pieces: "puzzles", tabletop: "board-games", libraries: "minniemax" };
   const clean = (list) => [...new Set(list.map((id) => RENAMED[id] || id))].filter((id) => byId.has(id));
   let chosen = [];
   const params = new URLSearchParams(location.search);
@@ -130,10 +133,10 @@ if (typeof document !== "undefined") (() => {
     allChip.querySelector(".count").textContent = total;
     allChip.setAttribute("aria-label", `All, ${total}`);
     chips.forEach((chip, i) => {
-      const n = counts.get(TAGS[i].id);
-      chip.setAttribute("aria-pressed", String(chosen.includes(TAGS[i].id)));
+      const n = counts.get(order[i].id);
+      chip.setAttribute("aria-pressed", String(chosen.includes(order[i].id)));
       chip.querySelector(".count").textContent = n;
-      chip.setAttribute("aria-label", `${TAGS[i].label}, ${n}`);
+      chip.setAttribute("aria-label", `${order[i].label}, ${n}`);
       chip.classList.toggle("is-empty", n === 0);
     });
 

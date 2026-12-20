@@ -1,6 +1,6 @@
 # Hatchlings: Apps and libraries from Michael Hatch
 
-Just a quick little home for my little apps, and a front door to the rest: my own games, the MinnieMax engine and the design system.
+Just a quick little home for my little apps, and a front door to the rest: my own games and the MinnieMax engine.
 
 See it live: https://bracketdash.github.io/hatchlings/
 
@@ -10,14 +10,14 @@ Everything is plain HTML, CSS and JavaScript with no build step. Open `index.htm
 
 | Folder | What it holds |
 | --- | --- |
-| `index.html`, `styles.css`, `search.js` | The directory page: one grid of tiles (every app, plus my games and libraries), with search and tag filters |
+| `index.html`, `styles.css`, `search.js` | The directory page: one grid of tiles (every app, my games among them, plus MinnieMax), and the design system in the footer, with search and tag filters |
 | `apps/<name>/` | One folder per app, each with its own `index.html`, scripts and `README.md`, and `tests/` for any with game or puzzle logic |
 | [`design/`](design/README.md) | The shared look: `hatchlings.css`, the light / dark switch in `hatchlings.js`, the games plugin (`hatchlings-games.css` and `.js`) and the specimen page |
 | [`words/`](words/README.md) | The shared word lists, and the code that packs and unpacks them |
 | [`logic/`](logic/README.md) | Code shared by the puzzle and strategy apps: the MinnieMax engine, code-breaking scores, shuffling, boards, dice, saving and undo |
 | `images/` | Tile thumbnails, light and dark (one image for a tile with only one look) |
 | [`tests/`](tests/README.md) | The test runner, the test kits every app's tests use, the tests for `words/` and `logic/`, and the directory check |
-| `tools/` | `thumbnails.mjs` makes the thumbnails, for the apps and for MinnieMax and the design system; `suites.mjs` runs every app's browser suite in headless Chrome |
+| `tools/` | `thumbnails.mjs` makes the thumbnails, for the apps and for MinnieMax; `suites.mjs` runs every app's browser suite in headless Chrome |
 
 Apps reach the shared folders with relative paths, such as `../../design/hatchlings.css` and `../../words/data/all.js`. Each folder's README lists who uses what.
 
@@ -64,25 +64,24 @@ The tags are:
 
 | Tag | Chip | What goes there | Apps |
 | --- | --- | --- | --- |
+| `board-games` | Board Games | Board and dice games: the MinnieMax games, my Cornered, and helpers to keep beside a game on the table | Battleship, Boop, Checkers, Connect Four, Cornered, Dice Sandbox, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Spots, Squadro, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, Yhatzee |
 | `puzzles` | Puzzles | Solo puzzles with one right answer: grids, pieces and word puzzles | BoxOff, Criss-Cross, Cryptogram, Futoshiki, Hashi, Hitori, Kakuro, Katamino, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Puzzle Calendar, Skyscrapers, Slitherlink, Spelling Bee, Sudoku, Word Ladder, Wordle |
-| `numbers` | Numbers | Grids filled with digits | Criss-Cross, Futoshiki, Kakuro, KenKen, Pathfinder, Skyscrapers, Sudoku |
+| `minniemax` | MinnieMax | [MinnieMax](https://github.com/bracketdash/minnie-max), my look-ahead engine, and the games for two that use it to suggest the best move or play against you | Boop, Checkers, Connect Four, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, MinnieMax, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
 | `grids` | Grids | Puzzles on a grid, where you fill, shade, link or switch squares | Criss-Cross, Futoshiki, Hashi, Hitori, Kakuro, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Skyscrapers, Slitherlink, Sudoku, Tiwanaku |
 | `words` | Word Games | Games and puzzles played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Spelling Bee, Word Finder, Word Ladder, Wordle |
 | `deduction` | Deduction | Working out what's hidden from the clues you're given: a secret code or word, a mine, a fleet, a crop | Battleship, Code Breaker, Code Maker, Cryptogram, Hangman, Minesweeper, Tiwanaku, Wordle |
-| `board-games` | Board Games | Board and dice games: the MinnieMax games, my Cornered, and helpers to keep beside a game on the table | Battleship, Boop, Checkers, Connect Four, Cornered, Dice Sandbox, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Spots, Squadro, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, Yhatzee |
-| `minniemax` | MinnieMax | The games for two that use [MinnieMax](https://github.com/bracketdash/minnie-max) to suggest the best move or play against you | Boop, Checkers, Connect Four, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
+| `numbers` | Numbers | Grids filled with digits | Criss-Cross, Futoshiki, Kakuro, KenKen, Pathfinder, Skyscrapers, Sudoku |
 | `games` | Original Games | My own games, played here as Hatchlings apps (each also has its own repository and site) | Cornered, RPG Battle Card Game, Shardkeepers |
-| `libraries` | Libraries | What the apps and games are built on: the MinnieMax engine and the Hatchlings design system | Hatchlings Design System, MinnieMax |
 
-Each tag's chip label and a few extra search words live in the `TAGS` list at the top of `search.js`. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (about nine at most), so the chips can be taken in at a glance.
+The chips are shown in order of how many tiles each has, most first. Each tag's chip label and a few extra search words live in the `TAGS` list at the top of `search.js`. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (about nine at most), so the chips can be taken in at a glance.
 
 People pick any number of chips; the grid shows apps with any of them, and **All** clears them. The page remembers the chosen tags (`hl-filters` in `localStorage`) and puts them in the address beside the search (`?q=word&tags=words,deduction`), so a filtered view can be shared.
 
-**Everything is a tile.** A tile that isn't a Hatchlings app (MinnieMax, the design system's specimen page) goes in the same grid, in the same alphabetical order, links to its site, and carries `games` or `libraries` first in its `data-tags`, plus any other tag that fits. Its thumbnail is a light and dark pair like an app's, or one plain `<img>` (no `thumb-` class) if it only has one look. MinnieMax's and the design system's thumbnails come from `PAGES` in `tools/thumbnails.mjs` (`node tools/thumbnails.mjs images minniemax-site`), which reads those repositories from the folders next to this one.
+**Everything is a tile,** except the design system, which has a line in the footer. A tile that isn't a Hatchlings app (MinnieMax) goes in the same grid, in the same alphabetical order, links to its site, and carries its tags like any app. Its thumbnail is a light and dark pair like an app's, or one plain `<img>` (no `thumb-` class) if it only has one look. MinnieMax's thumbnails come from `PAGES` in `tools/thumbnails.mjs` (`node tools/thumbnails.mjs images minniemax-site`), which reads its repository from the folder next to this one.
 
 A game of mine can also become a Hatchlings app, as Cornered, RPG Battle Card Game and Shardkeepers have: it lives in `apps/` like any other, is tagged `games`, and has a light and dark thumbnail pair. Its standalone repository stays as it was.
 
-Give each tile every tag it qualifies for, its main one first: a digit grid such as Sudoku is `puzzles numbers grids`. MinnieMax itself is only `libraries`: the `minniemax` tag is for the apps that use it. Old links and saved choices with retired tags are read as their new ones (`codes` as `deduction`, `two-player` as `minniemax`, `pieces` as `puzzles`, `tabletop` as `board-games`: `RENAMED` in `search.js`).
+Give each tile every tag it qualifies for, its main one first: a digit grid such as Sudoku is `puzzles numbers grids`. MinnieMax's own tile is tagged `minniemax` too, beside the games that use it. Old links and saved choices with retired tags are read as their new ones (`codes` as `deduction`, `two-player` as `minniemax`, `pieces` as `puzzles`, `tabletop` as `board-games`, `libraries` as `minniemax`: `RENAMED` in `search.js`).
 
 Search reads everything in each tile, plus its keywords and its tags' names and search words, so a new app is searchable without any further changes.
 

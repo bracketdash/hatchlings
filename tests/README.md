@@ -6,7 +6,7 @@ Everything for testing that more than one app shares: the runner, the two test k
 | --- | --- |
 | `run.js` | Runs every Node test file: `shared.test.js` and `directory.test.js`, `tests/words`, `tests/logic`, then each `apps/*/tests`. `npm test` calls it. |
 | `shared.test.js` | Keeps the shared code current and in use; see below. |
-| `directory.test.js` | Keeps the directory page in step with the apps: one tile per app folder and every other tile tagged games or libraries, all in alphabetical order, each with known tags and its thumbnails, and every tag with at least one tile. |
+| `directory.test.js` | Keeps the directory page in step with the apps: one tile per app folder, all in alphabetical order, each with known tags and its thumbnails, every tag with at least one tile, and the design system linked in the footer. |
 | `check.js` | `HLCheck`, the test helpers every Node test file uses: `check`, `eq`, `same`, `section`, and `done` for the "N passed, M failed" line. |
 | `smoke.js` | `HLSmoke`, the browser test kit: draws the test page, loads the app in a 375px frame like a phone, and drives it through its real controls. Needs `check.js` loaded first. |
 | `words/` | Tests for `words/words.js` and the packed lists |
