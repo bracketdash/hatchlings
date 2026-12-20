@@ -17,7 +17,8 @@ The word lists the word apps share, and the code that packs and unpacks them.
 | `all` | Every word (about 349,000) | trie | Cryptogram, Hangman Helper, Word Finder |
 | `bananagrams` | Words allowed in Bananagrams | trie | Bananagrams |
 | `enable` | The ENABLE word-game list (about 173,000 words, no names; public domain, from [dolph/dictionary](https://github.com/dolph/dictionary)) | trie | Boggle, Spelling Bee, Word Ladder |
-| `wordle` | Five-letter words | columns | Wordle Helper |
+| `wordle` | Five-letter words | columns | Hardest Wordle, Wordle Helper |
+| `answers` | Wordle's answers: the original game's 2,315, less the six the New York Times took out (AGORA, PUPAL, LYNCH, FIBRE, SLAVE, WENCH) | columns | Hardest Wordle |
 | `ranked` | The 46,000 most used words, most used first ([FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0) | spaced | Cryptogram, Hangman Helper, Spelling Bee (which answers are common), Word Ladder (which ladders read best), Wordle Helper (likelier answers first) |
 
 ## Using a list

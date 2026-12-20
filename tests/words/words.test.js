@@ -31,7 +31,7 @@ check("words packed by column come back in the same order", () => {
   assert.strictEqual(back[back.length - 1], "abbey");
 });
 
-for (const name of ["all", "bananagrams", "enable", "wordle"]) {
+for (const name of ["all", "bananagrams", "enable", "wordle", "answers"]) {
   check(`the ${name} list matches lists/${name}.txt`, () => {
     const txt = fs.readFileSync(path.join(__dirname, "..", "..", "words", "lists", name + ".txt"), "utf-8").split(/\r?\n/).filter(Boolean);
     assert.deepStrictEqual(sorted(W.list(name)), sorted(txt));
@@ -43,8 +43,20 @@ check("the data files are what build.js makes", () => {
     const txt = fs.readFileSync(path.join(__dirname, "..", "..", "words", "lists", name + ".txt"), "utf-8").split(/\r?\n/).filter(Boolean);
     assert.strictEqual(W.packed(name), W.encodeTrie(txt), name);
   }
-  const wordle = fs.readFileSync(path.join(__dirname, "..", "..", "words", "lists", "wordle.txt"), "utf-8").split(/\r?\n/).filter(Boolean);
-  assert.strictEqual(W.packed("wordle"), W.encodeColumns(wordle));
+  for (const name of ["wordle", "answers"]) {
+    const txt = fs.readFileSync(path.join(__dirname, "..", "..", "words", "lists", name + ".txt"), "utf-8").split(/\r?\n/).filter(Boolean);
+    assert.strictEqual(W.packed(name), W.encodeColumns(txt), name);
+  }
+});
+
+check("every Wordle answer is a five-letter word Wordle takes, each once", () => {
+  const wordle = new Set(W.list("wordle"));
+  const answers = W.list("answers");
+  assert.strictEqual(answers.length, 2309);
+  assert.strictEqual(new Set(answers).size, answers.length);
+  assert.ok(answers.every((w) => /^[a-z]{5}$/.test(w) && wordle.has(w)));
+  // The six the New York Times took out of the original list.
+  assert.ok(!["agora", "pupal", "lynch", "fibre", "slave", "wench"].some((w) => answers.includes(w)));
 });
 
 check("every wordle word has five letters", () => {

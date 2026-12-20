@@ -17,27 +17,9 @@ function likelihood(word) {
   return commonness.has(word) ? 1 / Math.log2(commonness.get(word) + 2) : 0.02;
 }
 
-// The colors Wordle shows for `guess` when the answer is `answer`. Greens are
-// marked first; each other letter turns yellow only while the answer still has
-// an unclaimed copy of it, so repeated letters come out the way the game does them.
-function feedback(guess, answer) {
-  const colors = new Array(5).fill("gray");
-  const unclaimed = {};
-  for (let i = 0; i < 5; i++) {
-    if (guess[i] === answer[i]) {
-      colors[i] = "green";
-    } else {
-      unclaimed[answer[i]] = (unclaimed[answer[i]] || 0) + 1;
-    }
-  }
-  for (let i = 0; i < 5; i++) {
-    if (colors[i] !== "green" && unclaimed[guess[i]] > 0) {
-      colors[i] = "yellow";
-      unclaimed[guess[i]]--;
-    }
-  }
-  return colors;
-}
+// The colors Wordle shows for `guess` when the answer is `answer`, from logic/codes.js
+// (loaded before this file).
+const feedback = HLCodes.colors;
 
 // A word could still be the answer if every guess so far would have got
 // exactly the colors the game gave it.

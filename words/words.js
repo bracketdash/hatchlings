@@ -190,7 +190,7 @@
 
   /* ---------- the lists ---------- */
 
-  const FORMATS = { all: "trie", bananagrams: "trie", enable: "trie", wordle: "columns", ranked: "spaced" };
+  const FORMATS = { all: "trie", bananagrams: "trie", enable: "trie", wordle: "columns", answers: "columns", ranked: "spaced" };
 
   /** The packed text of a list, loading its data file in Node if it isn't here yet. */
   function packed(name) {

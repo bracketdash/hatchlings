@@ -5,7 +5,7 @@
 //     names exactly the apps whose pages load it;
 //   - every shared function has a test, and every page's shared scripts exist;
 //   - no app does by hand what a shared helper does (saving, random picks,
-//     shuffling, neighbors, combinations, word tries, letter frequencies);
+//     shuffling, neighbors, combinations, word tries, letter frequencies, Wordle's colors);
 //   - every app has its tests and says so in its README;
 //   - logic/minnie-max.js still matches the minnie-max repo, when it's next door.
 // When this fails, the message says what to change. A new helper means a new row
@@ -34,12 +34,23 @@ const apps = fs.readdirSync(path.join(ROOT, "apps")).filter((d) => exists("apps"
   };
 });
 
-/** The apps a README "Used by" cell names, by the name on each app's page (with or without "Helper", "Solver" and so on). */
+/** The apps a README "Used by" cell names, by the name on each app's page (with or without "Helper", "Solver" and so on).
+    Longer names go first and are taken out once found, so "Hardest Wordle" doesn't also count as "Wordle". */
 function named(cell) {
-  return apps.filter(({ name }) => {
+  let rest = cell;
+  const found = [];
+  for (const { name, dir } of [...apps].sort((a, b) => b.name.length - a.name.length)) {
     const short = name.replace(/ (Helper|Solver|Automator|Companion|Tracker)$/, "");
-    return [name, short].some((n) => new RegExp(`(^|[^\\w-])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\w-])`).test(cell));
-  }).map((a) => a.dir);
+    for (const n of [name, short]) {
+      const re = new RegExp(`(^|[^\\w-])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\w-])`, "g");
+      if (re.test(rest)) {
+        found.push(dir);
+        rest = rest.replace(re, "$1 $2");
+        break;
+      }
+    }
+  }
+  return found;
 }
 /** The rows of the first markdown table whose header starts with `first`, as arrays of cells. */
 function table(markdown, first) {
@@ -104,6 +115,7 @@ section("no app does by hand what a shared helper does", () => {
     [/function\s+(lines|windows|allLines)\b|lines\.push\(Array\.from/, "HLGrid.lines (logic/grid.js), every straight line of N squares"],
     [/function\s+(outcomes|rollMany|diceOf|countsOf)\b/, "HLDice (logic/dice.js)"],
     [/function\s+(compileTrie|parseTrie|encodeTrie|trieWords|wordCosts)\b|etaoin/i, "HLWords (words/words.js)"],
+    [/unclaimed\[/, "HLCodes.colors (logic/codes.js), Wordle's colors"],
   ];
   for (const [pattern, instead] of RULES) {
     const found = apps.flatMap((a) => a.own.flatMap(({ file, text }) => text.split("\n")

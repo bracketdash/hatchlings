@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hardest Wordle</title>
+    <meta name="description" content="Wordle against an answer that dodges every guess: each guess gets the colors that leave the most words, so you only win once a single word is left." />
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="../../design/hatchlings-games.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Hardest Wordle</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane hl-pane--sticky">
+          <p class="hl-turn" id="status" aria-live="polite"></p>
+          <dl class="hl-facts" id="facts"></dl>
+          <div class="board" id="board" aria-label="Your guesses"></div>
+          <p class="hl-hint" id="hint" aria-live="polite"></p>
+        </div>
+        <div class="hl-pane">
+          <div class="keyboard" id="keyboard" aria-label="Keyboard"></div>
+          <div class="over" id="over" hidden>
+            <p class="hl-answer" id="over-title"></p>
+            <p class="over-text" id="over-text"></p>
+          </div>
+          <div class="hl-row actions">
+            <button type="button" id="give-up">Give up</button>
+            <button type="button" id="again" class="hl-btn--primary">Play again</button>
+          </div>
+          <details class="hl-details" id="setup">
+            <summary>New game</summary>
+            <div class="hl-field">
+              <span class="hl-field__label">Answers</span>
+              <div id="pool" class="hl-segmented--block"></div>
+              <p class="hl-hint" id="pool-hint"></p>
+            </div>
+            <div class="hl-options">
+              <label>Hard mode <span class="hl-switch"><input type="checkbox" id="hard" /></span></label>
+            </div>
+            <p class="hl-hint" id="hard-hint">Every green must stay put, and every yellow letter must be used.</p>
+            <div><button type="button" id="new" class="hl-btn--block">Start a new game</button></div>
+          </details>
+        </div>
+      </div>
+    </main>
+    <dialog class="hl-help">
+      <h2>How to play Hardest Wordle</h2>
+      <p>It's Wordle, with a twist: the answer isn't picked until it has to be.</p>
+      <h3>The rules</h3>
+      <p>Guess a five-letter word. Each letter then turns a color:</p>
+      <ul>
+        <li><b>Green</b>: the right letter in the right place.</li>
+        <li><b>Yellow</b>: the letter is in the word, somewhere else.</li>
+        <li><b>Gray</b>: the letter isn't in the word (or not as many times as you used it).</li>
+      </ul>
+      <p>Keep guessing until every letter is green. There's no limit on guesses: the score is how many you take.</p>
+      <h3>The twist</h3>
+      <p>There's no secret word. After each guess, the game looks at every word that still fits all the colors so far, and gives the colors that leave the most of them. It never lies: every color you see is true for at least one real word, and it never contradicts itself. But you only win once a single word is left, and you guess it.</p>
+      <p>The answers come from the same list of 2,309 words Wordle itself picks from, though any word Wordle takes can be a guess. In <b>Hard mode</b>, every green must stay where it is and every yellow letter must be used in your next guess.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>The game keeps the biggest group of words, so a guess that splits the words that fit into many small groups leaves it the least room.</li>
+        <li>Grays come thick and fast at first. Use them: try five new letters until the words that fit run low.</li>
+        <li>Near the end, guess a word that can tell the last few apart, even if it can't be the answer itself.</li>
+      </ul>
+    </dialog>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="../../logic/codes.js"></script>
+    <script src="../../words/data/wordle.js"></script>
+    <script src="../../words/data/answers.js"></script>
+    <script src="../../words/words.js"></script>
+    <script src="../../design/hatchlings-games.js"></script>
+    <script src="rules.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

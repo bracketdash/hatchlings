@@ -13,6 +13,8 @@ vm.runInContext(
     "\n" +
     fs.readFileSync(path.join(root, "../../words/words.js"), "utf8") +
     "\n" +
+    fs.readFileSync(path.join(root, "../../logic/codes.js"), "utf8") +
+    "\n" +
     fs.readFileSync(path.join(root, "solver.js"), "utf8"),
   sandbox
 );

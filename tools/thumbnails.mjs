@@ -172,6 +172,13 @@ const APPS = [
     const pick = document.querySelector('#market .hero[data-key]:not(.is-dim)');
     if (pick) pick.click();
     await wait(300); localStorage.removeItem('shardkeepers');`],
+  ["hardest-wordle", "hardestwordle", `
+    // A game a few guesses in, the next word half typed.
+    localStorage.removeItem('hardest-wordle'); HardestWordleApp.newGame();
+    const press = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    for (const w of ['crate', 'sloth', 'pinky', 'dumbo']) { for (const c of w) press(c); press('Enter'); await wait(100); }
+    for (const c of 'fu') press(c);
+    await wait(1500); localStorage.removeItem('hardest-wordle');`],
   ["dots-and-boxes", "dotsandboxes", `
     localStorage.clear(); await wait(300);
     for (const l of [0, 12, 3, 13, 1, 16, 7, 20, 9, 22, 5]) { DotsBoxesApp.play(DotsBoxesApp.minnie, l); await wait(150); }

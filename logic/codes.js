@@ -1,4 +1,4 @@
-/* Hatchlings codes: the arithmetic of code-breaking games like Mastermind.
+/* Hatchlings codes: the arithmetic of code-breaking games like Mastermind and Wordle.
 
    A code is a string ("abcd") or an array (["a", "b", "c", "d"]) of symbols.
    A guess is scored as [exact, near]: symbols in the right place, and
@@ -62,7 +62,29 @@
     return out;
   }
 
-  const api = { score, allCodes, fits, scores };
+  /**
+   * The colors Wordle shows for `guess` when the answer is `answer`: an array of
+   * "green", "yellow" and "gray", one per letter. Greens are marked first; each other
+   * letter turns yellow only while the answer still has an unclaimed copy of it, so
+   * repeated letters come out the way the game does them.
+   */
+  function colors(guess, answer) {
+    const out = new Array(guess.length).fill("gray");
+    const unclaimed = {};
+    for (let i = 0; i < guess.length; i++) {
+      if (guess[i] === answer[i]) out[i] = "green";
+      else unclaimed[answer[i]] = (unclaimed[answer[i]] || 0) + 1;
+    }
+    for (let i = 0; i < guess.length; i++) {
+      if (out[i] !== "green" && unclaimed[guess[i]] > 0) {
+        out[i] = "yellow";
+        unclaimed[guess[i]]--;
+      }
+    }
+    return out;
+  }
+
+  const api = { score, allCodes, fits, scores, colors };
   root.HLCodes = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

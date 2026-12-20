@@ -68,10 +68,10 @@ The tags are:
 | `puzzles` | Puzzles | Solo puzzles with one right answer: grids, pieces and word puzzles | BoxOff, Criss-Cross, Cryptogram, Futoshiki, Hashi, Hitori, Kakuro, Katamino, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Puzzle Calendar, Skyscrapers, Slitherlink, Spelling Bee, Sudoku, Word Ladder, Wordle |
 | `minniemax` | MinnieMax | [MinnieMax](https://github.com/bracketdash/minnie-max), my look-ahead engine, and the games for two that use it to suggest the best move or play against you | Boop, Checkers, Connect Four, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, MinnieMax, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
 | `grids` | Grids | Puzzles on a grid, where you fill, shade, link or switch squares | Criss-Cross, Futoshiki, Hashi, Hitori, Kakuro, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Skyscrapers, Slitherlink, Sudoku, Tiwanaku |
-| `words` | Word Games | Games and puzzles played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Spelling Bee, Word Finder, Word Ladder, Wordle |
-| `deduction` | Deduction | Working out what's hidden from the clues you're given: a secret code or word, a mine, a fleet, a crop | Battleship, Code Breaker, Code Maker, Cryptogram, Hangman, Minesweeper, Tiwanaku, Wordle |
+| `words` | Word Games | Games and puzzles played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Hardest Wordle, Spelling Bee, Word Finder, Word Ladder, Wordle |
+| `deduction` | Deduction | Working out what's hidden from the clues you're given: a secret code or word, a mine, a fleet, a crop | Battleship, Code Breaker, Code Maker, Cryptogram, Hangman, Hardest Wordle, Minesweeper, Tiwanaku, Wordle |
 | `numbers` | Numbers | Grids filled with digits | Criss-Cross, Futoshiki, Kakuro, KenKen, Pathfinder, Skyscrapers, Sudoku |
-| `games` | Original Games | My own games, played here as Hatchlings apps (each also has its own repository and site) | Cornered, RPG Battle Card Game, Shardkeepers |
+| `games` | Original Games | My own games, played here as Hatchlings apps (Cornered, RPG Battle Card Game and Shardkeepers also have their own repositories and sites) | Cornered, Hardest Wordle, RPG Battle Card Game, Shardkeepers |
 
 The chips are shown in order of how many tiles each has, most first. Each tag's chip label and a few extra search words live in the `TAGS` list at the top of `search.js`. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (about nine at most), so the chips can be taken in at a glance.
 
@@ -79,7 +79,7 @@ People pick any number of chips; the grid shows apps with any of them, and **All
 
 **Everything is a tile,** except the design system, which has a line in the footer. A tile that isn't a Hatchlings app (MinnieMax) goes in the same grid, in the same alphabetical order, links to its site, and carries its tags like any app. Its thumbnail is a light and dark pair like an app's, or one plain `<img>` (no `thumb-` class) if it only has one look. MinnieMax's thumbnails come from `PAGES` in `tools/thumbnails.mjs` (`node tools/thumbnails.mjs images minniemax-site`), which reads its repository from the folder next to this one.
 
-A game of mine can also become a Hatchlings app, as Cornered, RPG Battle Card Game and Shardkeepers have: it lives in `apps/` like any other, is tagged `games`, and has a light and dark thumbnail pair. Its standalone repository stays as it was.
+A game of mine can also be a Hatchlings app, as Cornered, Hardest Wordle, RPG Battle Card Game and Shardkeepers are: it lives in `apps/` like any other, is tagged `games`, and has a light and dark thumbnail pair. Its standalone repository stays as it was.
 
 Give each tile every tag it qualifies for, its main one first: a digit grid such as Sudoku is `puzzles numbers grids`. MinnieMax's own tile is tagged `minniemax` too, beside the games that use it. Old links and saved choices with retired tags are read as their new ones (`codes` as `deduction`, `two-player` as `minniemax`, `pieces` as `puzzles`, `tabletop` as `board-games`, `libraries` as `minniemax`: `RENAMED` in `search.js`).
 

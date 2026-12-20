@@ -31,6 +31,29 @@ check("scores lists every possible result once", () => {
   assert.deepStrictEqual([...seen].sort(), scores.map((s) => s.join()).sort());
 });
 
+check("Wordle colors: greens, yellows and grays", () => {
+  assert.deepStrictEqual(HLCodes.colors("crate", "trace"), ["yellow", "green", "green", "yellow", "green"]);
+  assert.deepStrictEqual(HLCodes.colors("crate", "crate"), Array(5).fill("green"));
+  assert.deepStrictEqual(HLCodes.colors("fuzzy", "crate"), Array(5).fill("gray"));
+});
+check("Wordle colors: a repeated letter is yellow only while the answer has a copy left", () => {
+  // SPEED against ABIDE: one E is yellow, the other gray.
+  assert.deepStrictEqual(HLCodes.colors("speed", "abide"), ["gray", "gray", "yellow", "gray", "yellow"]);
+  // EERIE against THEME: the E in place is green first, then one more E is yellow.
+  assert.deepStrictEqual(HLCodes.colors("eerie", "theme"), ["yellow", "gray", "gray", "gray", "green"]);
+  // A green claims its copy before any yellow: LLAMA against HELLO.
+  assert.deepStrictEqual(HLCodes.colors("llama", "hello"), ["yellow", "yellow", "gray", "gray", "gray"]);
+});
+check("Wordle colors agree with exact and near counts", () => {
+  const words = ["crate", "speed", "abide", "eerie", "theme", "llama", "hello", "mamma", "array"];
+  for (const g of words) for (const a of words) {
+    const c = HLCodes.colors(g, a);
+    const [exact, near] = HLCodes.score(g, a);
+    assert.strictEqual(c.filter((x) => x === "green").length, exact, `${g} ${a}`);
+    assert.strictEqual(c.filter((x) => x === "yellow").length, near, `${g} ${a}`);
+  }
+});
+
 /* ---------- random ---------- */
 check("a seed repeats", () => {
   const a = HLRandom.seeded(42), b = HLRandom.seeded(42);
