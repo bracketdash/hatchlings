@@ -205,7 +205,7 @@ if (typeof document !== "undefined") (() => {
   }
 
   // The count comes from the page itself, so adding a tile is all it takes.
-  input.placeholder = `Search ${apps.length} apps & libraries`;
+  input.placeholder = `Search ${apps.length} apps`;
   if (params.get("q")) input.value = params.get("q");
   update();
 

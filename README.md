@@ -1,4 +1,4 @@
-# Hatchlings: Apps and libraries from Michael Hatch
+# Hatchlings: Apps from Michael Hatch
 
 Just a quick little home for my little apps, and a front door to the rest: my own games and the MinnieMax engine.
 
@@ -58,7 +58,7 @@ No packages to install. Each app's tests also run on their own from its folder, 
    - the two thumbnails (`thumb-light` and `thumb-dark`); the page shows the one that matches the theme;
    - the app's name;
    - a few extra search words in `data-keywords`, such as the game's other names or what the app works with.
-5. That's all: the chip counts and the "Search N apps & libraries" placeholder update themselves. `npm test` runs `tests/directory.test.js`, which fails if an app has no tile (or two), a tile is out of order, has no tag or an unknown one, or is missing a thumbnail.
+5. That's all: the chip counts and the "Search N apps" placeholder update themselves. `npm test` runs `tests/directory.test.js`, which fails if an app has no tile (or two), a tile is out of order, has no tag or an unknown one, or is missing a thumbnail.
 
 The tags are:
 
