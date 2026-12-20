@@ -1,7 +1,7 @@
 /* Hardest Wordle: Wordle against an answer that never makes up its mind.
  *
  * No word is picked at the start. After each guess the game looks at every word that
- * still fits the colors so far, groups them by the colors each would give this guess,
+ * still fits the colors so far (from Wordle's own 2,309 answers), groups them by the colors each would give this guess,
  * and answers with the biggest group: the colors that rule out the fewest words. Every
  * answer fits at least one real word, so no one can prove there was never an answer.
  * You only win once one word is left and you guess it. (Code Maker plays Mastermind
@@ -21,18 +21,12 @@
   const HLRandom = root.HLRandom || require("../../logic/random.js");
 
   let lists = null;
-  /** The guesses Wordle accepts, and the two answer pools: Wordle's own answers, or any accepted word. */
+  /** The guesses Wordle accepts, and the answers: Wordle's own 2,309. */
   function words() {
     if (lists) return lists;
-    const accepted = HLWords.list("wordle");
-    lists = {
-      guesses: new Set(accepted),
-      pools: { wordle: HLWords.list("answers").slice().sort(), any: accepted.slice().sort() },
-    };
+    lists = { guesses: new Set(HLWords.list("wordle")), answers: HLWords.list("answers").slice().sort() };
     return lists;
   }
-
-  const POOLS = { wordle: "Wordle's answers", any: "Any word Wordle takes" };
 
   /* ---------- colors ---------- */
 
@@ -41,9 +35,9 @@
   const colorsOf = (guess, answer) => HLCodes.colors(guess, answer).map((c) => CODE[c]).join("");
   const WIN = "ggggg";
 
-  /** The words of a pool that still fit every row ({ word, colors }). */
-  function candidates(pool, rows) {
-    let list = words().pools[pool] || words().pools.wordle;
+  /** The answers that still fit every row ({ word, colors }). */
+  function candidates(rows) {
+    let list = words().answers;
     for (const r of rows) list = list.filter((w) => colorsOf(r.word, w) === r.colors);
     return list;
   }
@@ -53,7 +47,7 @@
     for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0) % 2147483646 + 1;
   }
-  const seedFor = (pool, rows, extra) => hashOf(JSON.stringify([pool, rows.map((r) => r.word + r.colors), extra]));
+  const seedFor = (rows, extra) => hashOf(JSON.stringify([rows.map((r) => r.word + r.colors), extra]));
 
   const count = (colors, c) => colors.split(c).length - 1;
 
@@ -62,8 +56,8 @@
    * Returns { colors, win, left, groups }: the colors to show, whether that's the win,
    * how many words fit afterwards, and how the words that fit split between the answers.
    */
-  function respond(pool, rows, guess) {
-    const fit = candidates(pool, rows);
+  function respond(rows, guess) {
+    const fit = candidates(rows);
     if (!fit.length) throw new Error("No word fits the colors so far.");
     const groups = new Map();
     for (const w of fit) {
@@ -84,7 +78,7 @@
       else if (cmp === 0) best.push(c);
     }
     best.sort();
-    const rng = HLRandom.seeded(seedFor(pool, rows, guess));
+    const rng = HLRandom.seeded(seedFor(rows, guess));
     const colors = best[Math.floor(rng() * best.length)];
     return {
       colors,
@@ -95,36 +89,19 @@
   }
 
   /** A word that fits every row, to show someone who gives up. */
-  function reveal(pool, rows) {
-    const fit = candidates(pool, rows);
+  function reveal(rows) {
+    const fit = candidates(rows);
     if (!fit.length) return null;
-    const rng = HLRandom.seeded(seedFor(pool, rows, "reveal"));
+    const rng = HLRandom.seeded(seedFor(rows, "reveal"));
     return fit[Math.floor(rng() * fit.length)];
   }
 
   /* ---------- guesses ---------- */
 
-  const ORDINAL = ["1st", "2nd", "3rd", "4th", "5th"];
-
-  /**
-   * What's wrong with a guess, or "" if it's fine. In hard mode, every green must stay
-   * where it is and every yellow letter must be used, as in Wordle's own hard mode.
-   */
-  function problem(word, rows, hard) {
+  /** What's wrong with a guess, or "" if it's fine: any five-letter word Wordle takes will do. */
+  function problem(word) {
     if (!/^[a-z]{5}$/.test(word)) return "Type five letters.";
     if (!words().guesses.has(word)) return "That's not in the word list.";
-    if (!hard) return "";
-    for (const r of rows) {
-      for (let i = 0; i < 5; i++) {
-        if (r.colors[i] === "g" && word[i] !== r.word[i]) return `The ${ORDINAL[i]} letter must be ${r.word[i].toUpperCase()}.`;
-      }
-      // Each yellow or green letter, as many times as the row shows it.
-      const need = {};
-      for (let i = 0; i < 5; i++) if (r.colors[i] !== "-") need[r.word[i]] = (need[r.word[i]] || 0) + 1;
-      for (const [l, n] of Object.entries(need)) {
-        if (count(word, l) < n) return n > 1 ? `The guess must have ${n} ${l.toUpperCase()}s.` : `The guess must have an ${l.toUpperCase()}.`.replace(/an ([^AEFHILMNORSX])/, "a $1");
-      }
-    }
     return "";
   }
 
@@ -145,33 +122,30 @@
   /* ---------- saving ---------- */
 
   /**
-   * A clean saved game: { pool, hard, rows, over, secret }.
+   * A clean saved game: { rows, over, secret }.
    * rows are { word, colors }; over is null, "won" or "gave-up"; secret is the word
    * shown on giving up. Rows that don't fit together (an old or edited save) are cut
    * off at the first one that leaves no word.
    */
   function normalizeGame(saved) {
     const s = saved && typeof saved === "object" ? saved : {};
-    const pool = POOLS[s.pool] ? s.pool : "wordle";
-    const hard = s.hard === true;
     const rows = [];
     for (const r of Array.isArray(s.rows) ? s.rows.slice(0, 100) : []) {
       const word = String((r && r.word) || "").toLowerCase();
       const colors = String((r && r.colors) || "");
       if (!/^[a-z]{5}$/.test(word) || !/^[gy-]{5}$/.test(colors)) break;
-      const next = [...rows, { word, colors }];
-      if (!candidates(pool, next).length) break;
+      if (!candidates([...rows, { word, colors }]).length) break;
       rows.push({ word, colors });
       if (colors === WIN) break;
     }
     const won = rows.length > 0 && rows[rows.length - 1].colors === WIN;
     let over = won ? "won" : s.over === "gave-up" ? "gave-up" : null;
-    let secret = over === "gave-up" && typeof s.secret === "string" && candidates(pool, rows).includes(s.secret) ? s.secret : null;
+    const secret = over === "gave-up" && typeof s.secret === "string" && candidates(rows).includes(s.secret) ? s.secret : null;
     if (over === "gave-up" && !secret) over = null;
-    return { pool, hard, rows, over, secret };
+    return { rows, over, secret };
   }
 
-  const api = { POOLS, WIN, words, colorsOf, candidates, respond, reveal, problem, letterStates, normalizeGame };
+  const api = { WIN, words, colorsOf, candidates, respond, reveal, problem, letterStates, normalizeGame };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.HardestWordle = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

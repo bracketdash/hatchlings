@@ -9,12 +9,9 @@
     status: $("status"), facts: $("facts"), board: $("board"), hint: $("hint"), keyboard: $("keyboard"),
     over: $("over"), overTitle: $("over-title"), overText: $("over-text"),
     giveUp: $("give-up"), again: $("again"),
-    setup: $("setup"), pool: $("pool"), poolHint: $("pool-hint"), hard: $("hard"), newGame: $("new"),
   };
 
-  let game = HW.normalizeGame(null); // { pool, hard, rows, over, secret }
-  let next = { pool: "wordle", hard: false }; // the settings for the next new game
-  let best = {};   // fewest guesses to win, by "pool" or "pool-hard"
+  let game = HW.normalizeGame(null); // { rows, over, secret }
   let typed = "";  // the letters of the next guess so far
   let left = 0;    // how many words still fit
   let message = "";
@@ -22,22 +19,16 @@
 
   /* ---------- saving ---------- */
 
-  const bestKey = (g) => g.pool + (g.hard ? "-hard" : "");
-
   function load() {
     const saved = HLStore.read(STORAGE_KEY);
     if (!saved || typeof saved !== "object") return;
     try {
       game = HW.normalizeGame(saved.game);
-      next = { pool: HW.POOLS[saved.next && saved.next.pool] ? saved.next.pool : game.pool, hard: saved.next ? saved.next.hard === true : game.hard };
-      for (const [k, v] of Object.entries(saved.best && typeof saved.best === "object" ? saved.best : {})) {
-        if (/^(wordle|any)(-hard)?$/.test(k) && Number.isInteger(v) && v > 0) best[k] = v;
-      }
     } catch (e) { game = HW.normalizeGame(null); /* a broken save starts fresh */ }
   }
 
   function save() {
-    HLStore.write(STORAGE_KEY, { game, next, best });
+    HLStore.write(STORAGE_KEY, { game });
   }
 
   /* ---------- playing ---------- */
@@ -60,24 +51,20 @@
 
   function submit() {
     if (!playing()) return;
-    const problem = HW.problem(typed, game.rows, game.hard);
+    const problem = HW.problem(typed);
     if (problem) {
       message = problem;
       shake();
       render();
       return;
     }
-    const r = HW.respond(game.pool, game.rows, typed);
+    const r = HW.respond(game.rows, typed);
     game.rows.push({ word: typed, colors: r.colors });
     fresh = game.rows.length - 1;
     left = r.left;
     typed = "";
     message = "";
-    if (r.win) {
-      game.over = "won";
-      const k = bestKey(game);
-      if (!best[k] || game.rows.length < best[k]) best[k] = game.rows.length;
-    }
+    if (r.win) game.over = "won";
     save();
     render();
   }
@@ -92,7 +79,7 @@
 
   function giveUp() {
     if (!playing() || !game.rows.length) return;
-    game.secret = HW.reveal(game.pool, game.rows);
+    game.secret = HW.reveal(game.rows);
     if (!game.secret) return;
     game.over = "gave-up";
     typed = "";
@@ -102,12 +89,11 @@
   }
 
   function newGame() {
-    game = HW.normalizeGame({ pool: next.pool, hard: next.hard });
+    game = HW.normalizeGame(null);
     typed = "";
     message = "";
     fresh = -1;
-    left = HW.candidates(game.pool, game.rows).length;
-    els.setup.open = false;
+    left = HW.candidates(game.rows).length;
     save();
     render();
   }
@@ -165,9 +151,7 @@
     els.status.textContent = game.over === "won" ? "You found it!" : game.over === "gave-up" ? "Game over" : `Guess ${n + 1}`;
     els.status.classList.toggle("is-over", !!game.over);
     const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
-    els.facts.innerHTML = fact("Words that fit", game.over === "won" ? 1 : left.toLocaleString("en"))
-      + fact("Best", best[bestKey(game)] || "–")
-      + (game.hard ? fact("Mode", "Hard") : "");
+    els.facts.innerHTML = fact("Words that fit", game.over === "won" ? 1 : left.toLocaleString("en"));
 
     renderBoard();
     renderKeyboard();
@@ -182,8 +166,7 @@
     els.over.hidden = !game.over;
     if (game.over === "won") {
       els.overTitle.textContent = `Solved in ${n} ${n === 1 ? "guess" : "guesses"}`;
-      const k = bestKey(game);
-      els.overText.textContent = best[k] === n ? "That's your best yet." : `Your best is ${best[k]}.`;
+      els.overText.textContent = "Play again when you're ready.";
     } else if (game.over === "gave-up") {
       els.overTitle.innerHTML = `The word was <b>${game.secret.toUpperCase()}</b>`;
       els.overText.textContent = left > 1 ? `It could have been any of ${left.toLocaleString("en")} words.` : "Better luck next time.";
@@ -192,10 +175,6 @@
     els.giveUp.disabled = !n;
     els.again.hidden = !game.over;
 
-    els.hard.checked = next.hard;
-    els.poolHint.textContent = next.pool === "wordle"
-      ? "The 2,309 words Wordle picks its answers from."
-      : "All 14,855 words Wordle takes, rare ones too.";
     window.HardestWordleApp.left = left;
   }
 
@@ -220,29 +199,15 @@
 
   HLGames.confirm(els.giveUp, { again: "Tap again to give up", onConfirm: giveUp });
   els.again.addEventListener("click", newGame);
-  HLGames.confirm(els.newGame, {
-    again: "Tap again to give up this game",
-    when: () => playing() && game.rows.length > 0,
-    onConfirm: newGame,
-  });
-  const poolChoice = HLGames.choice(els.pool, {
-    label: "Answers",
-    options: [{ id: "wordle", name: "Wordle's" }, { id: "any", name: "Any word" }],
-    value: next.pool,
-    onPick(id) { next.pool = id; save(); render(); },
-  });
-  els.hard.addEventListener("change", () => { next.hard = els.hard.checked; save(); render(); });
 
   window.HardestWordleApp = {
     STORAGE_KEY,
     get game() { return game; },
     get typed() { return typed; },
-    get best() { return { ...best }; },
     left: 0,
     newGame,
   };
   load();
-  left = HW.candidates(game.pool, game.rows).length;
-  poolChoice.set(next.pool); // it was drawn before the save was read
+  left = HW.candidates(game.rows).length;
   render();
 })();

@@ -24,8 +24,8 @@ HLSmoke.run({ key: KEY, note: "The answers have their own suite: node tests/rule
     tap('enter');
     await tick(20);
   }
-  const fitting = () => HW().candidates(app().game.pool, rows());
-  const save = (game, extra = {}) => ({ game, next: { pool: game.pool || 'wordle', hard: !!game.hard }, best: {}, ...extra });
+  const fitting = () => HW().candidates(rows());
+  const save = (game) => ({ game });
 
   /* ------------------------------------------------------------------ */
 
@@ -36,7 +36,8 @@ HLSmoke.run({ key: KEY, note: "The answers have their own suite: node tests/rule
     check('six rows of five, like Wordle', $$('#board .row').length === 6 && $$('#board .hl-tile').length === 30);
     check('a QWERTY keyboard with Enter and erase', $$('.key').length === 28 && $$('.keys')[0].textContent.trim().startsWith('Q'));
     check('says how to start', /five-letter word/.test($('#hint').textContent));
-    check('the count of words that fit', /Wordsthatfit[\d,]+/.test($('#facts').textContent.replace(/\s/g, '')), $('#facts').textContent);
+    check('the count of words that fit, and nothing else', /^Wordsthatfit2,309$/.test($('#facts').textContent.replace(/\s/g, '')), $('#facts').textContent);
+    check('no game options to set', !$('details') && !$('#hard') && !$('#pool'));
     check('nothing to give up yet', $('#give-up').disabled && $('#again').hidden);
     check('Enter waits for five letters', $('.key[data-key="enter"]').disabled);
   });
@@ -96,11 +97,9 @@ HLSmoke.run({ key: KEY, note: "The answers have their own suite: node tests/rule
     }
     check('it gives in once one word is left', app().game.over === 'won' && rows()[rows().length - 1].colors === 'ggggg');
     check('says so', $('#over-title').textContent === `Solved in ${n} guesses` && !$('#over').hidden, $('#over-title').textContent);
-    check('a best score is kept', app().best.wordle === n && /best yet/.test($('#over-text').textContent));
     check('the keyboard goes, Play again comes', $('#keyboard').hidden && !$('#again').hidden && $('#give-up').hidden);
     click($('#again'));
     check('Play again starts over', rows().length === 0 && !app().game.over && !$('#keyboard').hidden);
-    check('and the best shows', /Best\s*\d/.test($('#facts').textContent));
   });
 
   await section('Giving up', async () => {
@@ -110,33 +109,8 @@ HLSmoke.run({ key: KEY, note: "The answers have their own suite: node tests/rule
     click($('#give-up'));
     const secret = app().game.secret;
     check('the second tap shows a word', app().game.over === 'gave-up' && /^[a-z]{5}$/.test(secret), secret);
-    check('one that fits every color', HW().candidates(app().game.pool, rows()).includes(secret));
+    check('one that fits every color', HW().candidates(rows()).includes(secret));
     check('in the panel', $('#over-title').textContent === `The word was ${secret.toUpperCase()}`);
-  });
-
-  await section('New game settings', async () => {
-    $('#setup').open = true;
-    click($('#pool [role="radio"]:nth-child(2)'));
-    $('#hard').checked = true;
-    $('#hard').dispatchEvent(new win.Event('change', { bubbles: true }));
-    check('the settings wait for a new game', app().game.pool === 'wordle' && /14,855/.test($('#pool-hint').textContent));
-    click($('#new'));
-    check('a finished game starts over at once', rows().length === 0 && app().game.pool === 'any' && app().game.hard);
-    check('hard mode shows', /ModeHard/.test($('#facts').textContent.replace(/\s/g, '')));
-    await guess('crate');
-    const c = rows()[0].colors;
-    check('any word: more words fit', app().left > 1000, app().left);
-    // A guess that ignores a shown letter is turned down in hard mode.
-    if (c !== '-----') {
-      await guess('fuzzy');
-      check('hard mode turns down a guess that ignores the colors', rows().length === 1 && /must/.test($('#hint').textContent));
-    } else check('hard mode: all gray leaves any guess open', HW().problem('fuzzy', rows(), true) === '');
-    for (let i = 0; i < 5; i++) key('Backspace');
-    $('#setup').open = true;
-    click($('#new'));
-    check('mid-game, New game asks first', rows().length === 1 && /Tap again/.test($('#new').textContent));
-    click($('#new'));
-    check('and then starts over', rows().length === 0);
   });
 
   await section('Quick taps', async () => {

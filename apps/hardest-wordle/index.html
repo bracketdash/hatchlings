@@ -35,19 +35,6 @@
             <button type="button" id="give-up">Give up</button>
             <button type="button" id="again" class="hl-btn--primary">Play again</button>
           </div>
-          <details class="hl-details" id="setup">
-            <summary>New game</summary>
-            <div class="hl-field">
-              <span class="hl-field__label">Answers</span>
-              <div id="pool" class="hl-segmented--block"></div>
-              <p class="hl-hint" id="pool-hint"></p>
-            </div>
-            <div class="hl-options">
-              <label>Hard mode <span class="hl-switch"><input type="checkbox" id="hard" /></span></label>
-            </div>
-            <p class="hl-hint" id="hard-hint">Every green must stay put, and every yellow letter must be used.</p>
-            <div><button type="button" id="new" class="hl-btn--block">Start a new game</button></div>
-          </details>
         </div>
       </div>
     </main>
@@ -64,7 +51,7 @@
       <p>Keep guessing until every letter is green. There's no limit on guesses: the score is how many you take.</p>
       <h3>The twist</h3>
       <p>There's no secret word. After each guess, the game looks at every word that still fits all the colors so far, and gives the colors that leave the most of them. It never lies: every color you see is true for at least one real word, and it never contradicts itself. But you only win once a single word is left, and you guess it.</p>
-      <p>The answers come from the same list of 2,309 words Wordle itself picks from, though any word Wordle takes can be a guess. In <b>Hard mode</b>, every green must stay where it is and every yellow letter must be used in your next guess.</p>
+      <p>The answers come from the same list of 2,309 words Wordle itself picks from, though any word Wordle takes can be a guess.</p>
       <h3>Tips</h3>
       <ul>
         <li>The game keeps the biggest group of words, so a guess that splits the words that fit into many small groups leaves it the least room.</li>
