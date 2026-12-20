@@ -7,68 +7,24 @@ One look for the Hatchlings directory and every app it links to. This folder hol
 | `hatchlings.css` | The shared stylesheet. Every app loads this one file from `../../design/`. |
 | `hatchlings.js` | The light / dark switch in each header, and the How to play button and window. Also loaded from here by every app. |
 | `index.html` | The specimen page: principles, sample screens, foundations and every component with its markup, in light and dark. |
-| `README.md` | This guide: where the apps started, the rules, the tokens and components, and what changed in each app. |
+| `README.md` | This guide: the principles, the tokens and components, what each app uses, thumbnails and a checklist. |
 
 No build step, no npm. `hatchlings.css` is plain CSS with custom properties, and it works when you open a page straight from disk.
 
 ---
 
-## 1. Where things started
+## 1. What the apps are like
 
-Before this design system, each app lived in its own repository. Every one was a single page of plain HTML, CSS and JS built from the same starting point:
-
-- A **blue header bar** (`#369`), with the app's name centered in 24px white type.
-- A **narrow centered column**, 352px wide. Some used 347, 350, 354 or 360. Some shrank on phones, others didn't.
-- The **Helvetica / Arial** font stack, usually at 14px, 16px, 18px, 20px or 24px.
-- **Gray buttons** (`#e5e5e5` with a `#bbb` border, 3–6px corners), sometimes with a blue main button.
-- **Boards and tiles** that made up most of each screen: letter boxes, number grids, pegs, dice and pieces.
-
-What the apps were going for was clear and worth keeping:
+Every app is one page of plain HTML, CSS and JS, and they share a few habits worth keeping:
 
 1. **One job per screen.** Type in or tap out what's in front of you; the app tells you what to do next.
 2. **Little chrome.** No menus, settings pages, accounts or onboarding. The board is the interface.
 3. **Phone-first.** The column fits a phone held upright, so the app sits beside a real game on the table.
 4. **Hidden depth.** Several apps run serious solvers (search trees, word-frequency models, game-tree AI), but none of that shows. You see one suggestion, a few odds, or a "Solved!".
 
-What had drifted:
-
-- **Blue everywhere.** The header, main buttons, link text, selection, suggestions, focus rings, thinking orbs and thumbnail borders were all the same `#369` family. Nothing stood out because everything did.
-- **Buttons didn't match.** Heights ran from 24 to 40px, corners from 3 to 6px, and some buttons were `<div>`s with no keyboard support.
-- **Three greens for "good"** (`#0b0`, `#080`, Wordle's `#538d4e`) and several reds (`#911`, `#c33`, `#e74c3c`).
-- **Piece colors straight from a flat-UI palette** (`#e74c3c`, `#3498db`, `#2ecc71`, `#f1c40f` ...), which fought each other on white.
-- **Labels were styled differently in each app:** italic gray in some, bold blue in others, plain `<h2>` in the rest.
-- **Some layouts broke on phones,** because only some containers had `max-width: calc(100% - 16px)`.
-
-## What changed in v2, and why
-
-v1 standardized what was already there. v2 is a finishing pass, aimed at making the apps feel complete and ready for people who've never seen them, without changing how anything works.
-
-| Area | v1 | v2 | Why |
-| --- | --- | --- | --- |
-| Grays | Mixed cool grays | One slate scale, ink to page | Every gray belongs to the same family, so borders, hints and panels never look slightly off. |
-| Buttons | Gray face | White face, hairline border, faint shadow, medium weight | Gray buttons look disabled next to white boards; white ones look clickable and quieter. |
-| Main button | Accent with a darker border | Solid accent, semibold; hover darkens | Clearer as "the" action, with no outline fighting the fill. |
-| Control height | 32px | 34px (small 28px); rows and keys 44px | Easier to hit with a thumb, and still fits the 352px column. |
-| Corners | 4 / 6 / 10 / 18 | 5 / 8 / 12 | One family: tiles, then controls and thumbnails, then panels. Slightly softer than v1 without going bubbly. |
-| Header | 48px, title 24 / regular | 52px, title 22 / medium, darker slate | A smaller, firmer title looks deliberate rather than default. |
-| Group labels | 13px gray semibold | 12px gray caps, letter-spaced | Clearly a label rather than body text, and takes less room. |
-| Focus | Outline only | Outline on buttons; soft accent ring on fields | Typing fields show focus the way people expect from good forms. |
-| Selects | Each browser's own arrow | One flat chevron | Looks the same on every phone and computer. |
-| Segmented | Bordered box | Sunken track with a raised white thumb | The familiar phone-settings look, so it reads as a switch between options. |
-| Chips | Color only when chosen | Color plus a small tick | The chosen state doesn't rely on color alone. |
-| Status | Plain text states | Spinner while busy, tick when done | State is visible at a glance, again not by color alone. |
-| Panels | Border and shadow | Border only; the advice panel is a soft accent fill | Flatter and calmer; the suggestion stands out by tint, not by shadow. |
-| Notices | Colored edge | Colored edge on a matching soft fill | Easier to spot in a busy screen. |
-| Disclosures | ▸ triangle at left | Chevron at right, 44px tap row | Matches what people know from phone settings screens. |
-| Home link | "‹" character | CSS-drawn chevron, 36px target | Crisp at any size, and identical on every device. |
-| Dark mode | none | Opt-in with `data-hl-theme` | Many people browse in dark mode, especially beside a game at night. Opt-in, so an app turns it on only once its own board colors have been checked. |
-| Motion | Fixed | Every transition respects "reduce motion" | Accessibility. |
-
-New pieces: `.hl-btn-group`, `.hl-options`, `.hl-meter`, `.hl-answer`, `.hl-badge`, `.hl-kbd`, `.hl-lead`, `.hl-tiles`, `.hl-header-end` and `.hl-sr-only`. A plain `<button aria-pressed="true">` now shows as "on".
-
 ## 2. Principles
 
-1. **Familiar first.** Keep each app's layout, controls and wording. This is a fresh coat of paint, so nobody has to learn an app again.
+1. **Familiar first.** Apps that do the same thing look and work the same way, so learning one teaches the rest.
 2. **Neutral frame, colorful game.** The page is grays. Color goes on the pieces and on the one thing the app wants you to do.
 3. **One accent, used sparingly.** A calm steel blue (`--hl-accent`), used only for:
    - the main action;
@@ -295,7 +251,7 @@ Symbols in small square buttons (− + ×) are drawn as a small SVG with a 2px s
 | Class | Use |
 | --- | --- |
 | `.hl-stepper` | − value +, for counts: Code Breaker's and Code Maker's code length, Minesweeper's mines, Katamino's pieces in a random set, the stones in a pit while editing Mancala. (Terraforming Mars draws its own, with production and negative values.) |
-| `.hl-stepper--vertical` | ▲ value ▼, stacked, the more button on top; its chevrons are drawn like the − and +. No app uses it at the moment (MinnieMax's old "Think N moves ahead" control was drawn this way). |
+| `.hl-stepper--vertical` | ▲ value ▼, stacked, the more button on top; its chevrons are drawn like the − and +. No app uses it at the moment. |
 | `.hl-plusminus` | The small green + and red − beside rows. No app uses it at the moment. |
 | `<input type="number">` | Already styled |
 
@@ -397,25 +353,7 @@ The page sets fixed column counts so the rows line up: 2 on phones, 4 from 720px
 - **Pointing at a tile** darkens its frame and tints its name. Nothing moves.
 - **Names** are dark, and turn accent on hover.
 
-## 6. How each app was moved over
-
-Every app has been moved over. The steps record what changed, and are the pattern for a new app; the table says what each app uses now.
-
-**Every app:**
-
-1. Add `hatchlings.css` and load it first.
-2. Set the `theme-color` meta to `#28343f`.
-3. Delete the frame rules the shared file now covers from the app's stylesheet: `html, body`, `.app-container`, `.header`, `.header > h1`, `.container` and `[hidden]`.
-4. Add the home link.
-5. Re-run the app's tests, and its 375px phone check if it has one.
-6. Retake its directory thumbnail afterwards (see section 7).
-
-**Shared changes:**
-
-- Replace `#369`, `#47a` and `#258` with the accent tokens wherever they mean "main action" or "suggested". Where they're just decoration, use a neutral.
-- Replace `#0b0`, `#080` and `#538d4e` with `--hl-success`; `#911`, `#c33` and `#e74c3c` with `--hl-danger`.
-- Replace hand-made gray buttons with plain `<button>`s, or add `.hl-btn` to `<div>` buttons.
-- Use `.hl-label` for italic gray or blue section labels.
+## 6. What each app uses
 
 | App | Folder | Notes |
 | --- | --- | --- |
@@ -465,11 +403,11 @@ Every app has been moved over. The steps record what changed, and are the patter
 | Word Ladder Solver | `word-ladder` | Built on the system from the start: the two words → `.hl-field` + `.hl-input-puzzle` with an `.hl-btn--icon` swap; the ladder → rows of `.hl-tile`s (the ends `.is-filled`, each changed letter `.is-suggested`); other ladders → `.hl-btn-group` (◀ 1 of 6 ▶); messages → `.hl-status` |
 | Wordle Helper | `wordle` | Two panes; green, yellow and gray pickers → `.hl-plain` in `--hl-success` / `--hl-warning`; the row buttons' − and + drawn as SVG; its own suggestion box in accent soft |
 | Yhatzee Companion | `yhatzee` | Two panes of `<h2>` sections: the roll, the combos already used, and the suggestion, each drawn with the tokens |
-| Hatchlings directory | `hatchlings` | Done: loads `design/hatchlings.css` directly; one `.hl-apps` grid with search and `.hl-chip` tag filters |
+| Hatchlings directory | `hatchlings` | Loads `design/hatchlings.css` directly; one `.hl-apps` grid with search and `.hl-chip` tag filters |
 
 ### Tests
 
-Every app with game or puzzle logic checks it against the game's rules, or against a plain brute-force search, with Node tests in its `tests/` folder (no npm needed); only Dice Sandbox has none, as its rolling is the shared `HLDice.roll`. Every app also has browser tests at `tests/run.html`, which drive the real page at phone width: tapping, typing, saving and reloading, undo, and the big-screen layout. Every one keeps its rules in a separate rules file that the tests load on their own: Boop, Checkers, Connect Four, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro and Tic-Tac-Toe. Either way, the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
+Every app with game or puzzle logic checks it against the game's rules, or against a plain brute-force search, with Node tests in its `tests/` folder (no npm needed); only Dice Sandbox has none, as its rolling is the shared `HLDice.roll`. Every app also has browser tests at `tests/run.html`, which drive the real page at phone width: tapping, typing, saving and reloading, undo, and the big-screen layout. The MinnieMax games each keep their rules in a separate file that both the page and the tests load, so the tests check the same rules the page plays by. Both kinds of test use the shared kits in the top-level `tests/` folder (see its README).
 
 ### MinnieMax apps (Boop, Checkers, Connect Four, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe)
 
@@ -501,7 +439,7 @@ For each app it:
 2. Hides the header (the tile already shows the app's name).
 3. Saves `images/<name>.png` in light mode and `images/<name>-dark.png` in dark mode.
 
-The new `.hl-app` frame shows them at the same 444:550 ratio.
+The `.hl-app` tile shows them at the same 444:550 ratio.
 
 ### Centering
 
@@ -512,17 +450,16 @@ Most screens are a centered column, so a few pixels off shows. The rules the app
 - **Hold space only while it's needed.** Bananagrams keeps room for the growing board only while it searches, so "Solved!" sits right under the finished board.
 - **Check it.** A quick script in the browser that compares each control's content box with its text or icon catches anything 1.5px or more off; every app passes.
 
-## 8. Checklist for a restyled app
+## 8. Checklist for an app
 
-- [ ] `hatchlings.css` loaded from `../../design/`, before the app's own stylesheet
-- [ ] Frame rules removed from the app's stylesheet; header is slate; home link added
-- [ ] No `#369` family left except where it's deliberately a piece color
+- [ ] `hatchlings.css` loaded from `../../design/`, before the app's own stylesheet; home link in the header
+- [ ] No hard-coded colors the tokens cover, except deliberate piece colors in a picture of the game
 - [ ] One primary button at most; every control a real button or input, or given a role and `tabindex`
 - [ ] Success, danger and warning use the shared tokens
 - [ ] Nothing spills past a 375px screen
 - [ ] Checked on a laptop (1440×820) and a big desktop (1920×970); if the app has a board and a panel, they use `.hl-panes`
-- [ ] If dark mode is turned on, the board checked in dark too
+- [ ] The board checked in dark mode too
 - [ ] One `.hl-lead` line under the header if the app needs an introduction; board help as `.hl-hint` under the board
 - [ ] Symbols in small buttons drawn, not typed; nothing 1.5px or more off center
 - [ ] App tests pass, including the rules tests in `tests/` (run with `node tests/<name>.test.js`)
-- [ ] Thumbnail retaken
+- [ ] Both thumbnails retaken, light and dark
