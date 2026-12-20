@@ -22,7 +22,7 @@ const TAGS = [
   { id: "codes", label: "Codes", hint: "Crack a secret code, or keep one hidden.", words: "logic puzzle solvers secret" },
   { id: "two-player", label: "Two-Player", hint: 'Games for two, most with AI suggestions from <a href="https://bracketdash.github.io/minnie-max/">MinnieMax</a>.', words: "two player trainers ai" },
   { id: "tabletop", label: "Tabletop", hint: "Trackers, dice and planners to keep beside a board game.", words: "tabletop companions board game" },
-  { id: "games", label: "Games", hint: "Games of my own, each with its own site: play against the computer or friends.", words: "original originalish games play hatch" },
+  { id: "games", label: "Games", hint: "Games of my own: play against the computer or friends.", words: "original originalish games play hatch" },
   { id: "libraries", label: "Libraries", hint: "The engine and the design systems these apps and games are built on.", words: "library libraries code engine developers hatch" },
 ];
 

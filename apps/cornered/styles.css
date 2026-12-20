@@ -1,0 +1,254 @@
+/* Cornered!: the battlefield. The frame, buttons, players, scores and log come from
+   design/hatchlings.css and design/hatchlings-games.css; this file draws the tiles. */
+
+:root {
+  /* The two armies: the blue and orange pieces, a shade deeper so a white number reads on them. */
+  --army-0: color-mix(in srgb, var(--hl-piece-blue) 88%, #000);
+  --army-1: color-mix(in srgb, var(--hl-piece-orange) 80%, #000);
+  --army-text: #fff;
+}
+
+/* The tray holds the board, and the troops that march across it. */
+.tray {
+  background: var(--hl-surface-3);
+  border-radius: var(--hl-radius-lg);
+  padding: 5px;
+  position: relative;
+}
+
+.board {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(var(--cols, 9), 1fr);
+}
+
+/* ---------------------------------------------------------------- tiles */
+
+.tile {
+  align-items: center;
+  aspect-ratio: 1;
+  background: var(--hl-surface);
+  border-radius: var(--hl-radius-sm);
+  box-shadow: var(--hl-shadow-sm);
+  color: var(--hl-muted);
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  transition: transform var(--hl-ease), box-shadow var(--hl-ease);
+}
+
+.tile .ter {
+  display: flex;
+  inset: 22%;
+  position: absolute;
+}
+
+.tile .icon {
+  fill: currentColor;
+  height: 100%;
+  width: 100%;
+}
+
+.tile .num {
+  color: var(--army-text);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-bold);
+  line-height: 1;
+  position: relative;
+}
+
+.tile .fort {
+  color: var(--hl-piece-yellow);
+  display: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+  height: 32%;
+  position: absolute;
+  right: 5%;
+  top: 5%;
+  width: 32%;
+}
+
+.tile.is-fort .fort { display: flex; }
+
+.tile .name {
+  bottom: 3%;
+  color: var(--hl-faint);
+  display: none;
+  font-size: 9px;
+  left: 6%;
+  position: absolute;
+}
+
+.tile-names .tile.empty .name { display: block; }
+
+/* Terrain, while nobody holds it. */
+.tile.t-hill { background: color-mix(in srgb, var(--hl-piece-green) 14%, var(--hl-surface)); color: var(--hl-piece-green); }
+.tile.t-village { background: color-mix(in srgb, var(--hl-piece-purple) 14%, var(--hl-surface)); color: var(--hl-piece-purple); }
+.tile.t-crown { background: color-mix(in srgb, var(--hl-piece-yellow) 26%, var(--hl-surface)); color: var(--hl-warning); }
+.tile.t-crown .ter { inset: 18%; }
+.tile.t-keep { color: var(--hl-muted); }
+.tile.t-rock { background: var(--hl-surface-4); box-shadow: none; color: var(--hl-faint); }
+.tile.t-rock .ter { inset: 16%; }
+
+/* Held by an army: its color, the troops in the middle, the terrain small in a corner. */
+.tile.own-0 { background: var(--army-0); }
+.tile.own-1 { background: var(--army-1); }
+
+.tile.own-0 .ter,
+.tile.own-1 .ter {
+  color: var(--army-text);
+  height: 28%;
+  inset: auto;
+  left: 6%;
+  opacity: 0.8;
+  top: 6%;
+  width: 28%;
+}
+
+.tile.own-0.t-crown .ter,
+.tile.own-1.t-crown .ter { color: var(--hl-piece-yellow); opacity: 1; }
+
+/* A Keep held by its army wears a ring, so the target is plain to see. */
+.tile.t-keep.own-0,
+.tile.t-keep.own-1 { box-shadow: inset 0 0 0 2px var(--army-text), inset 0 0 0 4px rgb(0 0 0 / 0.18); }
+
+/* Patterns for anyone who finds the two colors hard to tell apart: dots for Azure, stripes for Ember. */
+.patterns .tile.own-0::before,
+.patterns .tile.own-1::before {
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.patterns .tile.own-0::before { background: radial-gradient(rgb(255 255 255 / 0.28) 1.2px, transparent 1.7px) 0 0 / 7px 7px; }
+.patterns .tile.own-1::before { background: repeating-linear-gradient(45deg, rgb(0 0 0 / 0.2) 0 3px, transparent 3px 8px); }
+
+/* Cut off from its Keep: faded, with a red warning in the corner. Only the fill fades,
+   so a ring drawn round the tile (an attack, say) keeps its color. */
+.tile.own-0.is-cut { background: color-mix(in srgb, var(--army-0) 55%, var(--hl-surface-4)); }
+.tile.own-1.is-cut { background: color-mix(in srgb, var(--army-1) 55%, var(--hl-surface-4)); }
+
+.tile .cut {
+  background: var(--hl-surface);
+  border-radius: 50%;
+  bottom: 5%;
+  color: var(--hl-danger);
+  display: none;
+  height: 30%;
+  padding: 2%;
+  position: absolute;
+  left: 5%;
+  width: 30%;
+}
+
+.tile.is-cut .cut { display: flex; }
+.tile.is-attack .cut { display: none; } /* the odds sit there */
+
+/* ---------------------------------------------------------------- what you can tap */
+
+.board.is-live .tile.own-0,
+.board.is-live .tile.own-1 { cursor: pointer; }
+
+/* Muster: the tiles that can take a troop. */
+.board .tile.is-placeable {
+  box-shadow: inset 0 0 0 2px var(--hl-surface), 0 0 0 2px var(--hl-accent);
+  cursor: pointer;
+}
+
+/* The tile picked to march from. */
+.board .tile.is-picked {
+  box-shadow: 0 0 0 2px var(--hl-surface), 0 0 0 5px var(--hl-accent), var(--hl-shadow-raised);
+  transform: translateY(-2px);
+  z-index: 2;
+}
+
+/* Where it can go: a dashed ring for a claim or a move, red for an attack. */
+.tile.is-target { cursor: pointer; }
+
+.tile.is-target:not(.is-attack)::after {
+  border: 2px dashed var(--hl-accent);
+  border-radius: 50%;
+  content: "";
+  inset: 20%;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* Joining up with your own tile: the dashes go round its edge instead. */
+.tile.is-target.own-0:not(.is-attack)::after,
+.tile.is-target.own-1:not(.is-attack)::after {
+  border-color: var(--army-text);
+  border-radius: calc(var(--hl-radius-sm) - 2px);
+  inset: 3px;
+}
+
+.board .tile.is-attack { box-shadow: inset 0 0 0 3px var(--hl-danger); }
+
+.tile .odds {
+  border-radius: var(--hl-radius-round);
+  bottom: 4%;
+  color: var(--hl-on-color);
+  display: none;
+  font-size: 9px;
+  font-weight: var(--hl-weight-bold);
+  left: 50%;
+  line-height: 1;
+  padding: 2px 4px;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.tile.is-attack .odds { display: block; }
+.tile.is-attack.is-win .odds { background: var(--hl-success); }
+.tile.is-attack.is-lose .odds { background: var(--hl-danger); }
+.no-odds .tile .odds { display: none !important; }
+.tile.is-attack .num { transform: translateY(-20%); }
+.no-odds .tile.is-attack .num { transform: none; }
+
+/* The tiles that would add support to the attack under the pointer. */
+.board .tile.is-support { box-shadow: 0 0 0 3px var(--hl-success); z-index: 1; }
+
+@media (hover: hover) {
+  .board.is-live .tile.is-target:hover,
+  .board.is-live .tile.is-placeable:hover { filter: brightness(1.08); }
+}
+
+/* Where something just happened. */
+.tile.is-flash { animation: flash 0.9s ease-out; }
+
+@keyframes flash {
+  0% { box-shadow: 0 0 0 3px var(--hl-ink); transform: scale(1.08); }
+  100% { box-shadow: 0 0 0 3px transparent; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .tile.is-flash { animation: none; }
+  .tile.is-picked { transform: none; }
+}
+
+/* ---------------------------------------------------------------- around the board */
+
+.hl-hint#hint {
+  margin: var(--hl-space-3) 0 0;
+  min-height: 38px; /* two lines, so the buttons under it don't jump */
+  text-align: center;
+}
+
+.hl-hint#hint.is-error { color: var(--hl-danger); }
+
+.actions { margin-top: var(--hl-space-2); }
+
+.hl-score .warn { color: var(--hl-danger); }
+
+.results td.best { color: var(--hl-success); font-weight: var(--hl-weight-bold); }
+
+/* On a big screen the board grows with the column; so do its numbers. */
+@media (min-width: 720px) {
+  .tile .num { font-size: 18px; }
+}

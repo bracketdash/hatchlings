@@ -1,0 +1,19 @@
+# Cornered!
+
+1. Go here: https://bracketdash.github.io/hatchlings/apps/cornered/
+2. A game starts at once: you play Azure (blue) against the computer as Ember (orange). Pick who plays each side in the rows beside the board: You, or the computer as a Recruit, Captain or Warlord. You can change them at any time, even mid-turn, so two people can share a screen, or you can watch the computer play itself.
+3. **Muster:** tap your ringed tiles to place this turn's troops, one per tap (Shift-click fills a tile), or tap Auto-place to let the computer place them as a Captain would. Done placing moves on to Orders with any left over unused.
+4. **Orders:** tap one of your tiles, then a ringed tile next to it: an empty one to claim, one of yours to join up, or a red one to attack. The red badge shows attack against defense, green when you'd win; point at it for the sums, and the tiles that would lend support light up. − and + choose how many troops march. Fortify gives the picked tile 1 more defense.
+5. Undo takes back anything this turn. End turn asks for a second tap while you still have orders or troops to place (turn that off in Options).
+6. **New game** picks the battlefield (the four maps, or a random one), the length and who moves first. **Options** has the speed (Normal, Fast or Instant: how long the computer takes and how fast troops march), sound, the battle odds on the board, patterns for anyone who finds the two colors hard to tell apart, and tile names. **Battle log** lists what happened, newest first.
+7. Keys: E ends the turn, F fortifies, A auto-places, D is done placing, Z or Ctrl+Z undoes, [ and ] change how many troops march, M turns the sound on or off, Esc lets a tile go, and the arrow keys move around the board.
+
+The game is saved as you go, with who plays each side and the options, so a reload carries on where you were.
+
+## How it works
+
+Cornered! is one of my own games. It started as its own site (https://bracketdash.github.io/cornered/, which carries on unchanged) and this is its Hatchlings version: the same rules and computer opponent, drawn with the Hatchlings design system and its games plugin (`design/hatchlings-games.css` and `.js`), which supplies the player rows, Glory meters, facts line, battle log, the two-tap buttons and the marching troops. The title screen, tutorial, turn banners, toasts, confetti and results charts of the original are left out; the results are a table under the scores.
+
+`engine.js` holds the rules, with no page: the maps, Muster, the four orders, battles, supply lines, Glory and the ways to win. Board neighbors and distances come from `HLGrid`, and random battlefields from `HLRandom.seeded`, so a seed always makes the same map. `ai.js` is the computer: it plans a whole turn on a copy of the game, scoring each position by Glory, income, supply, threats to its Keep and to yours, and the Crown. A Recruit adds a lot of noise to its choices, a Captain a little, and a Warlord none, looking at several orders together. `sound.js` makes the sound effects with the Web Audio API, so there are no sound files.
+
+Tests: `node tests/engine.test.js` checks the rules (maps and random maps, Muster, moves and claims, battles and support, Momentum and Glory, taking a Keep, fortifying, supply, upkeep and attrition, and random games played to the end), and `node tests/ai.test.js` checks the computer (legal plans that leave the game alone, spending its troops, taking a Keep it can capture, guarding its own, finishing a game on every map, and a Warlord beating a Recruit). Both are written with `describe` and `expect` in `tests/expect.js`, on top of the shared check kit. `tests/run.html` (served over http) drives the page: placing troops, orders and Undo, a battle and its odds, ending a turn, switching who plays each side mid-game, winning, a new game, the options, the keys, quick repeated taps, saving and broken saves, and the big-screen layout.

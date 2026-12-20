@@ -133,6 +133,20 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const c of [3, 3, 2, 4, 4, 2, 1]) { ConnectFourApp.play(ConnectFourApp.minnie, c); await wait(200); }
     await wait(2500); localStorage.clear();`],
+  ["cornered", "cornered", `
+    // A few rounds of the computer against itself, then your turn with a tile picked beside the enemy.
+    localStorage.removeItem('cornered');
+    const g = CorneredApp.game; Object.assign(g.options, { speed: 2, sound: false }); g.setup.first = 0; g.setup.map = 'classic';
+    document.querySelector('.hl-seat:nth-child(1) [data-id="normal"]').click(); CorneredApp.newGame();
+    for (let k = 0; k < 300 && g.state.round < 7; k++) await wait(50);
+    document.querySelector('.hl-seat:nth-child(1) [data-id="you"]').click();
+    for (let k = 0; k < 300 && (g.busy || g.state.current !== 0); k++) await wait(50);
+    if (g.state.phase === 'muster') document.getElementById('auto').click();
+    await wait(200);
+    const E = Cornered.Engine, s = g.state;
+    const from = s.tiles.findIndex((t, i) => t.owner === 0 && t.troops >= 3 && E.targetsFrom(s, i).some((j) => s.tiles[j].owner === 1));
+    if (from >= 0) CorneredApp.tap(from);
+    await wait(300); localStorage.removeItem('cornered');`],
   ["dots-and-boxes", "dotsandboxes", `
     localStorage.clear(); await wait(300);
     for (const l of [0, 12, 3, 13, 1, 16, 7, 20, 9, 22, 5]) { DotsBoxesApp.play(DotsBoxesApp.minnie, l); await wait(150); }

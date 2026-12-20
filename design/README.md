@@ -6,8 +6,9 @@ One look for the Hatchlings directory and every app it links to. This folder hol
 | --- | --- |
 | `hatchlings.css` | The shared stylesheet. Every app loads this one file from `../../design/`. |
 | `hatchlings.js` | The light / dark switch in each header, and the How to play button and window. Also loaded from here by every app. |
+| `hatchlings-games.css`, `hatchlings-games.js` | The games plugin: the extra parts a whole game needs (players, scores, a log, two-tap buttons, moving pieces). Only games load it; see section 9. |
 | `index.html` | The specimen page: principles, sample screens, foundations and every component with its markup, in light and dark. |
-| `README.md` | This guide: the principles, the tokens and components, what each app uses, thumbnails and a checklist. |
+| `README.md` | This guide: the principles, the tokens and components, what each app uses, thumbnails, a checklist and the games plugin. |
 
 No build step, no npm. `hatchlings.css` is plain CSS with custom properties, and it works when you open a page straight from disk.
 
@@ -193,7 +194,7 @@ Every app is designed for a phone first. Bigger screens get two things on top, a
 - **Watch structural selectors.** Wrapping changes which element is a `:first-child` or a sibling. A rule like `h2:first-child { margin-top: 0 }` would now catch the second pane's first heading on phones too. Spots, Yhatzee and Word Finder exclude it with `h2:first-child:not(.hl-pane + .hl-pane > *)`, and the shared `.hl-label:first-child` rule skips pane children.
 - A divider that opens the second pane (a `border-top` above the suggestion) isn't needed once the panes sit apart: drop it inside `@media (min-width: 960px)`.
 
-Apps that use panes: Bananagrams, Battleship, Boggle, Boop, Checkers, Code Breaker, Code Maker, Connect Four, Cryptogram, Dots and Boxes, Futoshiki, Gobblet Gobblers, Gomoku, Hashi, Hex, Hitori, Kakuro, Katamino, KenKen, Lights Out, Minesweeper, Nonogram, Pentago, Quarto, Quixo, Reversi, Skyscrapers, Slitherlink, Spelling Bee, Spots, Squadro, Sudoku, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, Word Finder, Word Ladder, Wordle and Yhatzee. The rest are one board and only scale.
+Apps that use panes: Bananagrams, Battleship, Boggle, Boop, Checkers, Code Breaker, Code Maker, Connect Four, Cornered!, Cryptogram, Dots and Boxes, Futoshiki, Gobblet Gobblers, Gomoku, Hashi, Hex, Hitori, Kakuro, Katamino, KenKen, Lights Out, Minesweeper, Nonogram, Pentago, Quarto, Quixo, Reversi, Skyscrapers, Slitherlink, Spelling Bee, Spots, Squadro, Sudoku, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, Word Finder, Word Ladder, Wordle and Yhatzee. The rest are one board and only scale.
 
 ### Layout
 
@@ -366,6 +367,7 @@ The page sets fixed column counts so the rows line up: 2 on phones, 4 from 720px
 | Code Breaker | `code-breaker` | Setup and Solver tabs → `.hl-segmented` with `role="tab"`; length → `.hl-stepper`; repeats → `.hl-switch` in `.hl-options`; fields → `.hl-field`; guesses → `.hl-input-puzzle` with `<select>`s for the feedback; next guess → `.hl-panel--advice` in a sticky pane; a setup that can't work → `.hl-notice--danger` |
 | Code Maker | `code-maker` | Rebuilt from Mastermind+ with Code Breaker's setup: digit tiles `.d0`–`.d9` → piece tokens; red/white key pins → `--hl-piece-red` and `--hl-piece-light`; color columns → a keypad of `<button>`s |
 | Connect Four Helper | `connect-four` | Built on the system from the start: `.hl-turn` above a tray of round holes (`.hl-dot`s), the suggestion an `.hl-dot--ghost.is-suggested` in an accent-soft column, the winning four `.is-won`; Done is `.hl-btn--primary` while editing |
+| Cornered! | `cornered` | A whole game, with the games plugin (section 9): `.hl-turn` and `.hl-facts` over a tray of 9 × 9 `.hl-plain` tiles; the armies in `--hl-piece-blue` and `--hl-piece-orange` (a shade deeper for a white number), terrain tinted from the piece tokens; where a tile can go ringed in the accent, attacks in `--hl-danger` with the odds in a `--hl-success` or `--hl-danger` badge; the result of each order in `.hl-hint`; the actions a `.hl-row` with `.hl-stepper` for the troops to send and End turn as `.hl-btn--primary`; in the second pane `.hl-seats`, `.hl-scores` (Glory), the results as `.hl-table`, and New game, Options (`.hl-segmented` speed, `.hl-switch`es in `.hl-options`) and the `.hl-log` in `.hl-details` |
 | Criss-Cross Solver | `criss-cross` | Its own grid of cells (blanks, operators, gray squares) drawn with the tokens; `.hl-status-bar`; the random puzzle → `.hl-btn--link` |
 | Cryptogram Solver | `cryptogram` | Two panes: the puzzle → `.hl-input-puzzle`, the board its own letter tiles; allow-self → `.hl-switch`; Solve → `.hl-btn--primary`, the other answers → `.hl-btn--icon.hl-btn--sm` arrows, copy → `.hl-btn--quiet`; clashes in `--hl-danger` / `-soft` |
 | Dice Sandbox | `dice-sandbox` | Dice colors (yellow, blue, pink, black) → piece tokens; the roll buttons and each die's up, down and remove controls → `.hl-plain`, drawn by the app, with their + − × as SVG |
@@ -463,3 +465,32 @@ Most screens are a centered column, so a few pixels off shows. The rules the app
 - [ ] Symbols in small buttons drawn, not typed; nothing 1.5px or more off center
 - [ ] App tests pass, including the rules tests in `tests/` (run with `node tests/<name>.test.js`)
 - [ ] Both thumbnails retaken, light and dark
+
+## 9. The games plugin
+
+The apps are helpers that sit beside a game played at the table. A whole game played on the page needs a few parts the helpers don't: who plays each side, a running score, a log, and facts such as the round. Those live in a plugin, so the helpers don't load them: `hatchlings-games.css`, loaded after `hatchlings.css`, and `hatchlings-games.js`, loaded before the app's own scripts. Cornered! is the first game built on it.
+
+```html
+<link rel="stylesheet" href="../../design/hatchlings.css" />
+<link rel="stylesheet" href="../../design/hatchlings-games.css" />
+<link rel="stylesheet" href="styles.css" />
+…
+<script src="../../design/hatchlings-games.js"></script>
+<script src="app.js"></script>
+```
+
+It follows every rule above: the tokens only, `hl-` names, light and dark, phone first. A player's color is a piece token set as `--hl-dot` on the part, so the dot, the bar and anything else in it take the color at once.
+
+| Part | Markup or call | Use |
+| --- | --- | --- |
+| Players | `HLGames.seats(el, { sides, levels, value, onPick })` → `.hl-seats` | A row per side: its `.hl-dot`, **You** as an outline, then the computer's levels in an `.hl-segmented` under a "Computer" label, and an `.hl-orb` that turns while that side thinks (`thinking(side)`). The same shape as the MinnieMax control bar, so the two kinds of game read alike. Either side can change at any time, which covers playing the computer, two people on one screen, and watching the computer play itself, with no setup screen. |
+| Scores | `.hl-scores` > `.hl-score` | The name and score on a line, a bar in the player's color, an optional striped `.is-next` piece for what they'll score next turn, and a `<small>` line of facts. `.is-turn` marks the side to move. |
+| Facts | `<dl class="hl-facts">` | A centered line of small labeled numbers under the `.hl-turn` line: round, orders left. `.is-used` crosses one out. |
+| Log | `<ol class="hl-log">` | What happened, newest first, each line with the player's dot and when; it scrolls past about ten lines. Usually inside an `.hl-details`. |
+| Choices | `HLGames.choice(el, { label, options, value, onPick })` | A row of `.hl-segmented` radio buttons with arrow keys: speed, length, who goes first. |
+| Two-tap buttons | `HLGames.confirm(button, { again, when, onConfirm })` | Asks for a second tap before something that throws work away (ending a turn with orders left, starting over mid-game): the button reads `again` in the danger color (`.hl-confirming`) for 4 seconds. `when()` says whether there's anything to lose; if not, one tap does it. No pop-up window. |
+| Speed | `HLGames.SPEEDS` | Every game offers the same three speeds, Normal, Fast and Instant, for how long the computer takes and how fast pieces move. Show them as an `.hl-segmented` in the game's options. |
+| Moving pieces | `HLGames.fly(layer, from, to, { text, dot, ms })` | A dot in the player's color (`.hl-flyer`) moves from one square to another over the board and resolves when it lands. It skips itself at Instant (`ms` 0) and for "reduce motion", which `HLGames.calm()` reports. |
+
+What a game leaves out, compared with a game site of its own: a title screen (it opens on the board, carrying on a saved game), setup and results windows (setup is a "New game" `.hl-details`; the results a `.hl-table` beside the scores), toasts (messages go in the `.hl-hint` under the board), turn banners and confetti. A game's own look stays on its board, drawn with the tokens; everything around the board is the system's.
+

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hatchlings Design System</title>
     <link rel="stylesheet" href="hatchlings.css" />
+    <link rel="stylesheet" href="hatchlings-games.css" />
     <meta name="theme-color" content="#28343f" />
     <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
     <script src="hatchlings.js" defer></script>
@@ -173,6 +174,8 @@
           <a href="#grids">Grids &amp; pieces</a>
           <a href="#thinking">Thinking</a>
           <a href="#directory">Directory</a>
+          <h4>Games plugin</h4>
+          <a href="#games">Whole games</a>
         </nav>
 
         <div class="sp-main">
@@ -716,6 +719,65 @@
               </div>
             </section>
 
+            <section class="sp-section" id="games">
+              <h2>Whole games</h2>
+              <p class="sp-desc">The games plugin, <code>hatchlings-games.css</code> and <code>hatchlings-games.js</code>, loaded after the base by a game played right on the page (Cornered!), not by the helpers. Who plays each side, shaped like the MinnieMax bar: You, or the computer at a level, changeable at any time; the orb turns while that side thinks. Then the facts under the turn line, a Glory meter per side with a striped piece for next turn, a two-tap button, and the log. Pick a level to see its orb, and tap Start over twice.</p>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <div id="sp-seats"></div>
+                </div>
+                <details class="sp-code sp-code--static"><summary>Markup</summary><pre>&lt;div id="seats"&gt;&lt;/div&gt;
+
+&lt;script src="../../design/hatchlings-games.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const seats = HLGames.seats(document.getElementById("seats"), {
+    sides: [{ name: "Azure", color: "blue" }, { name: "Ember", color: "orange" }],
+    levels: [{ id: "easy", name: "Recruit" }, { id: "normal", name: "Captain" }, { id: "hard", name: "Warlord" }],
+    value: ["you", "normal"],
+    onPick(side, id) { /* "you" or a level id */ },
+  });
+  seats.thinking(1);   // turn Ember's orb; thinking(-1) stops it
+&lt;/script&gt;</pre></details>
+              </div>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <p class="hl-turn"><span class="hl-dot hl-dot--blue"></span>Your turn</p>
+                  <dl class="hl-facts">
+                    <div><dt>Round</dt><dd>4 / 30</dd></div>
+                    <div><dt>Orders left</dt><dd>2</dd></div>
+                    <div class="is-used"><dt>Momentum</dt><dd>used</dd></div>
+                  </dl>
+                  <div class="hl-scores">
+                    <div class="hl-score is-turn" style="--hl-dot: var(--hl-piece-blue)">
+                      <span class="hl-dot"></span><b>Azure · You</b><span class="hl-score__value">9 / 20 Glory</span>
+                      <div class="hl-score__bar"><span style="width: 45%"></span><span class="is-next" style="width: 15%"></span></div>
+                      <small>11 tiles · 24 troops · +5 troops and +3 Glory next turn</small>
+                    </div>
+                    <div class="hl-score" style="--hl-dot: var(--hl-piece-orange)">
+                      <span class="hl-dot"></span><b>Ember · Captain</b><span class="hl-score__value">6 / 20 Glory</span>
+                      <div class="hl-score__bar"><span style="width: 30%"></span><span class="is-next" style="width: 5%"></span></div>
+                      <small>9 tiles · 19 troops · +4 troops and +1 Glory next turn</small>
+                    </div>
+                  </div>
+                  <div class="hl-row"><button type="button" data-demo="confirm">Start over</button></div>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+              <div class="sp-example">
+                <div class="sp-demo sp-demo--app">
+                  <details class="hl-details" open>
+                    <summary>Battle log</summary>
+                    <ol class="hl-log">
+                      <li style="--hl-dot: var(--hl-piece-orange)"><span class="hl-dot"></span><span class="hl-log__when">R4</span><span>Attack on D5 repelled (3 vs 4).</span></li>
+                      <li style="--hl-dot: var(--hl-piece-blue)"><span class="hl-dot"></span><span class="hl-log__when">R4</span><span>Momentum! +1 order.</span></li>
+                      <li style="--hl-dot: var(--hl-piece-blue)"><span class="hl-dot"></span><span class="hl-log__when">R4</span><span>Captured E4 (6 vs 4).</span></li>
+                    </ol>
+                  </details>
+                </div>
+                <details class="sp-code"><summary>Markup</summary><pre></pre></details>
+              </div>
+            </section>
+
             <section class="sp-section" id="directory">
               <h2>Directory</h2>
               <p class="sp-desc">The Hatchlings index: filter chips (All, then one per tag, each with a count) above one grid of app tiles. Each thumbnail sits in a thin frame that darkens when you point at it, with the app's name and its main tag below.</p>
@@ -753,6 +815,7 @@
       <p>It is a working example of the How to play window. In a game app it explains the game; in a tool like this page it says what the page is for, titled &ldquo;About&rdquo;, and the &ldquo;?&rdquo; button reads &ldquo;About this app&rdquo;. Esc, the &times; or a tap outside closes it.</p>
     </dialog>
 
+    <script src="hatchlings-games.js"></script>
     <script>
       // ---------- Specimen-only behavior ----------
       const root = document.documentElement;
@@ -790,6 +853,16 @@
         const demo = d.parentElement.querySelector(".sp-demo");
         d.querySelector("pre").innerHTML = escape(tidy(demo.innerHTML));
       });
+
+      // The games plugin: players, and a two-tap button.
+      const spSeats = HLGames.seats(document.getElementById("sp-seats"), {
+        sides: [{ name: "Azure", color: "blue" }, { name: "Ember", color: "orange" }],
+        levels: [{ id: "easy", name: "Recruit" }, { id: "normal", name: "Captain" }, { id: "hard", name: "Warlord" }],
+        value: ["you", "normal"],
+        onPick: () => spSeats.thinking([...document.querySelectorAll("#sp-seats .hl-seat")].findIndex((row) => row.querySelector('[aria-checked="true"]').dataset.id !== "you")),
+      });
+      spSeats.thinking(1);
+      HLGames.confirm(document.querySelector('[data-demo="confirm"]'), { again: "Tap again to start over", onConfirm: () => {} });
 
       // Little demos.
       document.querySelectorAll('[data-demo="segmented"], .sp-phone .hl-segmented').forEach((group) => {
