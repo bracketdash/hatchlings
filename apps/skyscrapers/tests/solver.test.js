@@ -9,6 +9,7 @@ const fake = () => ({ focus() {}, addEventListener() {}, value: "", dataset: {} 
 const sandbox = {
   document: { querySelectorAll: () => [fake()], querySelector: () => fake() },
   setTimeout,
+  HLStore: require("../../../logic/store.js"),
 };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);

@@ -1,302 +1,239 @@
-const board = document.querySelectorAll(".board .row");
-const pool = document.querySelectorAll(".pool .row");
+const Q = window.Quarto;
+const STORAGE_KEY = "quartohelper";
+const TRAITS = ["big", "circle", "empty", "hollow", "lime", "little", "orange", "solid", "square"];
 
-/** "Big lime hollow circle", for a piece's code. */
-const pieceName = (code) =>
-  `${code[0] === "l" ? "Little" : "Big"} ${code[1] === "l" ? "lime" : "orange"} ${code[2] === "s" ? "solid" : "hollow"} ${code[3] === "s" ? "square" : "circle"}`;
+const container = document.querySelector(".container");
+const statusEl = document.getElementById("status");
+const hintEl = document.getElementById("hint");
+const turnEl = document.getElementById("switch-turn");
+const editEl = document.getElementById("edit");
+const clearEl = document.getElementById("clear");
+const boardEl = document.querySelector(".board");
+const poolEl = document.querySelector(".pool");
+const squares = Array.from(document.querySelectorAll(".board .row"), (row) => Array.from(row.children));
+const poolCells = Array.from(document.querySelectorAll(".pool .row"), (row) => Array.from(row.children));
 
-const allPieces = [
-  ["llhs", "llsc", "lohs", "losc"],
-  ["llss", "llhc", "loss", "lohc"],
-  ["blhs", "blsc", "bohs", "bosc"],
-  ["blss", "blhc", "boss", "bohc"],
-];
+let scores = null;  // MinnieMax's scored moves for the board shown, once they're in
+let editing = null; // { board, held, flip, top, length } while the board is being edited
 
-// Four in a row, column or diagonal that share at least one trait.
-function hasQuarto(board) {
-  const numRows = board.length;
-  const numCols = board[0].length;
-  const groupSize = 4;
-  const checkPositions = (positions) => {
-    const cells = positions.map(([r, c]) => board[r][c]);
-    if (cells.some((cell) => cell === "e")) return false;
-    for (let pos = 0; pos < cells[0].length; pos++) {
-      const letter = cells[0][pos];
-      if (cells.every((cell) => cell[pos] === letter)) {
-        return true;
-      }
-    }
-    return false;
-  };
-  for (let i = 0; i < numRows; i++) {
-    for (let j = 0; j <= numCols - groupSize; j++) {
-      const positions = Array.from({ length: groupSize }, (_, k) => [
-        i,
-        j + k,
-      ]);
-      if (checkPositions(positions)) return true;
-    }
-  }
-  for (let j = 0; j < numCols; j++) {
-    for (let i = 0; i <= numRows - groupSize; i++) {
-      const positions = Array.from({ length: groupSize }, (_, k) => [
-        i + k,
-        j,
-      ]);
-      if (checkPositions(positions)) return true;
-    }
-  }
-  for (let i = 0; i <= numRows - groupSize; i++) {
-    for (let j = 0; j <= numCols - groupSize; j++) {
-      const positions = Array.from({ length: groupSize }, (_, k) => [
-        i + k,
-        j + k,
-      ]);
-      if (checkPositions(positions)) return true;
-    }
-  }
-  for (let i = 0; i <= numRows - groupSize; i++) {
-    for (let j = groupSize - 1; j < numCols; j++) {
-      const positions = Array.from({ length: groupSize }, (_, k) => [
-        i + k,
-        j - k,
-      ]);
-      if (checkPositions(positions)) return true;
-    }
-  }
-  return false;
+/* ---------- the position ---------- */
+
+/** What the board shows: the game, or the board being edited, with the player whose step it is. */
+function shown(minnie) {
+  if (!editing) return minnie.getState();
+  const state = { board: editing.board, selectedPiece: editing.held, flip: editing.flip };
+  return { state, player: Q.playerFor(state) };
 }
 
-// Who decides the next step: player one gives the first piece, player two places it and
-// gives the next, and so on. The board alone says whose step it is.
-function playerFor(state) {
-  const placed = state.board.flat().filter((cell) => cell !== "e").length;
-  const giver = placed % 2 === 0 ? 1 : 2;
-  return state.selectedPiece ? (giver === 1 ? 2 : 1) : giver;
+const sameSpot = (a, b) => (!a && !b) || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
+
+/* ---------- drawing ---------- */
+
+/** Show a piece's traits on a square or a pool spot, or an empty one. */
+function drawPiece(el, code) {
+  el.classList.remove(...TRAITS);
+  if (code === "e") el.classList.add("empty");
+  else el.classList.add(code[0] === "l" ? "little" : "big", code[1] === "l" ? "lime" : "orange", code[2] === "s" ? "solid" : "hollow", code[3] === "s" ? "square" : "circle");
 }
 
-/** A saved step that makes sense: a 4 × 4 board of real pieces, each used once, and a piece to place that isn't on it. */
-function validStep({ state: s }) {
-  if (!s || !Array.isArray(s.board) || s.board.length !== 4) return false;
-  if (!s.board.every((row) => Array.isArray(row) && row.length === 4)) return false;
-  const placed = s.board.flat().filter((c) => c !== "e");
-  if (!placed.every((c) => allPieces.flat().includes(c)) || new Set(placed).size !== placed.length) return false;
-  if (s.selectedPiece === null || s.selectedPiece === undefined) return true;
-  const [r, c] = Array.isArray(s.selectedPiece) ? s.selectedPiece : [];
-  return Number.isInteger(r) && Number.isInteger(c) && r >= 0 && r < 4 && c >= 0 && c < 4 && !placed.includes(allPieces[r][c]);
+function render(minnie) {
+  const { state, player } = shown(minnie);
+  const lines = Q.quartoLines(state.board);
+  const over = lines.length > 0 || Q.isFull(state.board);
+  const won = new Set(lines.flat().map(([r, c]) => r + "," + c));
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
+  const best = !editing && !over && scores && scores.length ? scores[0].move : null;
+  const used = state.board.flat();
+
+  squares.forEach((row, r) => row.forEach((el, c) => {
+    const code = state.board[r][c];
+    drawPiece(el, code);
+    el.classList.toggle("is-won", won.has(r + "," + c));
+    el.classList.toggle("dim", over && lines.length > 0 && code !== "e" && !won.has(r + "," + c));
+    el.classList.toggle("suggested", !!best && best[0] === "board" && best[1] === r && best[2] === c);
+    let label = `${code === "e" ? "Empty" : Q.pieceName(code)}, row ${r + 1}, column ${c + 1}`;
+    if (editing && code !== "e") label += ", tap to take it off";
+    el.setAttribute("aria-label", label);
+  }));
+
+  poolCells.forEach((row, r) => row.forEach((el, c) => {
+    const code = Q.PIECES[r][c];
+    const onBoard = used.includes(code);
+    const inHand = sameSpot(state.selectedPiece, [r, c]);
+    drawPiece(el, onBoard ? "e" : code);
+    el.classList.toggle("selected", inHand);
+    el.classList.toggle("suggested", !!best && best[0] === "pool" && best[1] === r && best[2] === c);
+    // A piece on the board leaves an empty spot that can't be picked; the keyboard skips it.
+    // Once the game is over, no piece can be picked, unless the board is being edited.
+    el.disabled = onBoard || (over && !editing);
+    el.setAttribute("aria-label", Q.pieceName(code));
+    el.setAttribute("aria-pressed", String(inHand));
+  }));
+
+  container.classList.toggle("mode-placing", !!state.selectedPiece);
+  container.classList.toggle("mode-selecting", !state.selectedPiece);
+  container.classList.toggle("mode-over", over);
+  container.classList.toggle("ai-turn", aiTurn);
+  container.classList.toggle("editing", !!editing);
+
+  statusEl.classList.toggle("is-over", over);
+  // The player who placed the last piece is the one to give next: they made the Quarto. (A piece picked while editing doesn't count.)
+  if (lines.length) statusEl.textContent = `Player ${Q.playerFor({ ...state, selectedPiece: null })} wins!`;
+  else if (over) statusEl.textContent = "It's a draw.";
+  else statusEl.textContent = `Player ${player} to ${state.selectedPiece ? "place the piece" : "give a piece"}`;
+
+  hintEl.textContent = hintText(minnie, state, over, aiTurn);
+  turnEl.textContent = `Player ${3 - player}'s turn instead`;
+  turnEl.disabled = aiTurn;
+  editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
+  editEl.classList.toggle("hl-btn--primary", !!editing);
+  clearEl.hidden = !editing;
+}
+
+function hintText(minnie, state, over, aiTurn) {
+  if (editing) return "Tap a piece, then a square to place it, or a placed piece to take it off. Leave the given piece picked, then tap Done.";
+  if (over) return "Undo a move, edit the board or start a new game.";
+  if (aiTurn) {
+    // Playing both sides, MinnieMax gives and places pieces for itself.
+    const watching = minnie.aiPlayer === 3;
+    return state.selectedPiece
+      ? (watching ? "MinnieMax is placing the piece it was given…" : "MinnieMax is placing the piece you gave it…")
+      : (watching ? "MinnieMax is choosing a piece to give…" : "MinnieMax is choosing a piece to give you…");
+  }
+  const advice = minnie.shouldShowBestMove(); // "Highlight best move" is on, and it's a person's step
+  return state.selectedPiece
+    ? "Now tap a square to place it." + (advice ? " The ringed square is the best spot." : "")
+    : "Tap the piece you've been given (or are giving)." + (advice ? " The ringed piece is the best one to hand over." : "");
+}
+
+/* ---------- thinking ---------- */
+
+function think(minnie) {
+  scores = null;
+  render(minnie);
+  if (editing || !minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
+  minnie.getScoredMoves().then((scored) => {
+    // null: the board changed while it was waiting to think. []: the game is over.
+    if (!scored || editing || !minnie.shouldShowBestMove()) return;
+    scores = scored;
+    render(minnie);
+  });
+}
+
+/* ---------- moves and tools ---------- */
+
+/** A tap on a board square while playing: place the piece in hand there. */
+function place(minnie, r, c) {
+  const { state, player } = minnie.getState();
+  if (!state.selectedPiece || state.board[r][c] !== "e" || Q.isGameOver({ state }) || minnie.isAiTurn()) return;
+  const next = Q.getNextState({ state, player, move: ["board", r, c] });
+  minnie.pushState(next.state, next.player); // onChange thinks about the new board
+}
+
+/** A tap on a pool piece while playing: give it, or change which piece is given. */
+function give(minnie, r, c) {
+  const { state, player } = minnie.getState();
+  if (state.board.flat().includes(Q.PIECES[r][c]) || Q.isGameOver({ state }) || minnie.isAiTurn()) return;
+  // Playing against MinnieMax, the piece it gave you is yours to place, not to swap.
+  if (state.selectedPiece && minnie.aiPlayer) return;
+  if (sameSpot(state.selectedPiece, [r, c])) return; // already this one
+  // A piece is already picked: this changes which one, and it's still the same player's turn.
+  const next = state.selectedPiece
+    ? { state: { ...state, selectedPiece: [r, c] }, player }
+    : Q.getNextState({ state, player, move: ["pool", r, c] });
+  minnie.pushState(next.state, next.player);
+}
+
+/** Editing: a tap on a square takes its piece off, or places the picked piece there. */
+function editSquare(minnie, r, c) {
+  if (editing.board[r][c] !== "e") editing.board[r][c] = "e";
+  else if (editing.held) {
+    editing.board[r][c] = Q.codeAt(editing.held);
+    editing.held = null;
+  } else return;
+  render(minnie);
+}
+
+/** Editing: a tap on a pool piece picks it, or puts it back. */
+function editPool(minnie, r, c) {
+  if (editing.board.flat().includes(Q.PIECES[r][c])) return;
+  editing.held = sameSpot(editing.held, [r, c]) ? null : [r, c];
+  render(minnie);
+}
+
+/** Hand the step to the other player without changing the board. */
+function switchTurn(minnie) {
+  if (editing) {
+    editing.flip = !editing.flip;
+    return render(minnie);
+  }
+  const { state, player } = minnie.getState();
+  const next = { board: state.board, selectedPiece: state.selectedPiece };
+  if (!state.flip) next.flip = true;
+  minnie.replaceState(next, 3 - player);
+}
+
+function startEditing(minnie) {
+  const { state } = minnie.getState();
+  editing = { board: state.board.map((row) => row.slice()), held: state.selectedPiece, flip: !!state.flip, top: minnie.getState(), length: minnie.history.length };
+  think(minnie);
+}
+
+/** Keep the edited board as a new step, so Undo brings back the old one. */
+function stopEditing(minnie) {
+  const { board, held, flip } = editing;
+  const { state } = minnie.getState();
+  editing = null;
+  // Once the game is over, no piece is waiting to be placed.
+  const next = { board, selectedPiece: held && !Q.isGameOver({ state: { board } }) ? held : null };
+  if (flip) next.flip = true;
+  const same = board.flat().join() === state.board.flat().join() && sameSpot(next.selectedPiece, state.selectedPiece);
+  if (!same) minnie.pushState(next, Q.playerFor(next));
+  else if (flip !== !!state.flip) minnie.replaceState(next, Q.playerFor(next));
+  else think(minnie); // nothing changed: just show the advice again
 }
 
 new MinnieMax({
   el: document.querySelector(".minniemax"),
-  localStorageKey: "quartohelper",
-  isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
-  initialState: {
-    board: [
-      ["e", "e", "e", "e"],
-      ["e", "e", "e", "e"],
-      ["e", "e", "e", "e"],
-      ["e", "e", "e", "e"],
-    ],
-    selectedPiece: null,
-  },
-  getMoves: ({ state }) => {
-    const boardMoves = [];
-    const usedPieces = [];
-    state.board.forEach((row, r) => {
-      row.forEach((cell, c) => {
-        if (cell === "e") {
-          boardMoves.push(["board", r, c]);
-        } else {
-          usedPieces.push(cell);
-        }
-      });
-    });
-    if (state.selectedPiece) {
-      return boardMoves;
-    }
-    const poolMoves = [];
-    allPieces.forEach((row, r) => {
-      row.forEach((cell, c) => {
-        if (!usedPieces.includes(cell)) {
-          poolMoves.push(["pool", r, c]);
-        }
-      });
-    });
-    return poolMoves;
-  },
-  getNextState: ({ state, player, move }) => {
-    const [type, r, c] = move;
-    const nextState = {
-      board: state.board.map((row) => row.slice()),
-      selectedPiece: type === "board" ? null : [r, c],
-    };
-    if (type === "board") {
-      nextState.board[r][c] =
-        allPieces[state.selectedPiece[0]][state.selectedPiece[1]];
-    }
-    // Whoever gives a piece hands the turn over: the other player places it, then gives one back.
-    return {
-      state: nextState,
-      player: type === "pool" ? (player === 1 ? 2 : 1) : player,
-    };
-  },
-  // The player who places the piece that makes a Quarto wins; sooner wins score higher.
-  getStateScore: ({ state, player, movesRemaining, lastPlayer }) => {
-    if (!hasQuarto(state.board)) return 0;
-    const score = 1 + movesRemaining;
-    return player === lastPlayer ? score : -score;
-  },
-  getStateKey: ({ state, player }) => state.board.flat().join("") + (state.selectedPiece || "") + player,
-  // Over when someone makes a line of four sharing a trait, or the board fills (a draw).
-  isGameOver: ({ state }) =>
-    hasQuarto(state.board) || state.board.every((row) => row.every((cell) => cell !== "e")),
+  localStorageKey: STORAGE_KEY,
+  ...Q.config, // the rules, and isValidState: a save from an older or broken copy keeps only the steps that make sense
   onChange: ({ minnie }) => {
-    const { state, player } = minnie.getState();
-    const usedPieces = [];
-    const over = minnie.isGameOver({ state });
-    const containerClassList = document.querySelector(".container").classList;
-    containerClassList.remove("mode-selecting", "mode-placing");
-    containerClassList.add(
-      `mode-${state.selectedPiece ? "placing" : "selecting"}`
-    );
-    containerClassList.toggle("mode-over", over);
-    // The player who placed the last piece is still the one to move: they made the Quarto.
-    document.querySelector(".step-over").textContent = !over ? "" : hasQuarto(state.board) ? `Player ${player} wins!` : "It's a draw.";
-    state.board.forEach((row, r) => {
-      const boardCells = Array.from(board[r].children);
-      row.forEach((cell, c) => {
-        const classList = boardCells[c].classList;
-        classList.remove(
-          "big",
-          "circle",
-          "empty",
-          "hollow",
-          "lime",
-          "little",
-          "orange",
-          "solid",
-          "square"
-        );
-        boardCells[c].setAttribute("aria-label", `${cell === "e" ? "Empty" : pieceName(cell)}, row ${r + 1}, column ${c + 1}`);
-        if (cell === "e") {
-          classList.add("empty");
-        } else {
-          classList.add(
-            cell[0] === "l" ? "little" : "big",
-            cell[1] === "l" ? "lime" : "orange",
-            cell[2] === "s" ? "solid" : "hollow",
-            cell[3] === "s" ? "square" : "circle"
-          );
-          usedPieces.push(cell);
-        }
-      });
-    });
-    pool.forEach((row, r) => {
-      Array.from(row.children).forEach((cell, c) => {
-        const classList = cell.classList;
-        classList.remove(
-          "big",
-          "circle",
-          "empty",
-          "hollow",
-          "lime",
-          "little",
-          "orange",
-          "selected",
-          "solid",
-          "square"
-        );
-        const pieceCode = allPieces[r][c];
-        // A piece on the board leaves an empty spot that can't be picked; the keyboard skips it.
-        // Once the game is over, no piece can be picked.
-        cell.disabled = usedPieces.includes(pieceCode) || over;
-        cell.setAttribute("aria-label", pieceName(pieceCode));
-        cell.setAttribute("aria-pressed", String(!!state.selectedPiece && state.selectedPiece[0] === r && state.selectedPiece[1] === c));
-        if (usedPieces.includes(pieceCode)) {
-          classList.add("empty");
-        } else {
-          classList.add(
-            pieceCode[0] === "l" ? "little" : "big",
-            pieceCode[1] === "l" ? "lime" : "orange",
-            pieceCode[2] === "s" ? "solid" : "hollow",
-            pieceCode[3] === "s" ? "square" : "circle"
-          );
-        }
-        if (
-          state.selectedPiece &&
-          state.selectedPiece[0] === r &&
-          state.selectedPiece[1] === c
-        ) {
-          classList.add("selected");
-        }
-      });
-    });
-    document
-      .querySelectorAll(".suggested")
-      .forEach((el) => el.classList.remove("suggested"));
-    containerClassList.toggle("no-advice", !minnie.shouldShowBestMove()); // "Highlight best move" is off, or MinnieMax is to move
-    containerClassList.toggle("ai-turn", minnie.isAiTurn());
-    // Playing both sides, MinnieMax gives and places pieces for itself.
-    const watching = minnie.aiPlayer === 3;
-    document.querySelector(".step-ai").textContent = state.selectedPiece
-      ? (watching ? "MinnieMax is placing the piece it was given…" : "MinnieMax is placing the piece you gave it…")
-      : (watching ? "MinnieMax is choosing a piece to give…" : "MinnieMax is choosing a piece to give you…");
-    if (!minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
-    minnie.getScoredMoves().then((scoredMoves) => {
-      // null: the board changed while it was waiting to think. []: the game is over.
-      if (!scoredMoves || !scoredMoves.length) {
-        return;
-      }
-      const [type, r, c] = scoredMoves[0].move;
-      if (type === "board") {
-        board[r].children[c].classList.add("suggested");
-      } else {
-        pool[r].children[c].classList.add("suggested");
-      }
-    });
+    // Undo and New Game drop an unfinished edit; a new choice in the control bar keeps it.
+    if (editing && (minnie.history.length !== editing.length || minnie.getState() !== editing.top)) editing = null;
+    think(minnie);
   },
   onReady: ({ minnie }) => {
     // Games saved by older versions named the giver for both steps of a turn: the board says who it is.
-    minnie.history = minnie.history.map(({ state }) => ({ state: { ...state, selectedPiece: state.selectedPiece || null }, player: playerFor(state) }));
-    board.forEach((row, r) => {
-      Array.from(row.children).forEach((cell, c) => {
-        cell.addEventListener("click", () => {
-          const { state, player } = minnie.getState();
-          if (
-            !state.selectedPiece ||
-            state.board[r][c] !== "e" ||
-            minnie.isGameOver({ state }) ||
-            minnie.isAiTurn() // MinnieMax is playing this step itself
-          ) {
-            return;
-          }
-          const { state: nextState, player: nextPlayer } = minnie.getNextState({
-            state,
-            player,
-            move: ["board", r, c],
-          });
-          minnie.pushState(nextState, nextPlayer); // redraws through onChange
-        });
-      });
+    minnie.history = minnie.history.map(({ state }) => ({ state: { ...state, selectedPiece: state.selectedPiece || null }, player: Q.playerFor(state) }));
+    boardEl.addEventListener("click", (e) => {
+      const el = e.target.closest(".row > button");
+      if (!el) return;
+      const r = squares.findIndex((row) => row.includes(el));
+      const c = squares[r].indexOf(el);
+      if (editing) editSquare(minnie, r, c);
+      else place(minnie, r, c);
     });
-    pool.forEach((row, r) => {
-      Array.from(row.children).forEach((cell, c) => {
-        cell.addEventListener("click", () => {
-          const { state, player } = minnie.getState();
-          const onBoard = state.board.some((row) => row.includes(allPieces[r][c]));
-          if (onBoard || minnie.isGameOver({ state }) || minnie.isAiTurn()) {
-            return;
-          }
-          // Playing against MinnieMax, the piece it gave you is yours to place, not to swap.
-          if (state.selectedPiece && minnie.aiPlayer) return;
-          if (state.selectedPiece && state.selectedPiece[0] === r && state.selectedPiece[1] === c) return; // already this one
-          // A piece is already picked: this changes which one, and it's still the same player's turn.
-          const { state: nextState, player: nextPlayer } = state.selectedPiece
-            ? { state: { ...state, selectedPiece: [r, c] }, player }
-            : minnie.getNextState({ state, player, move: ["pool", r, c] });
-          minnie.pushState(nextState, nextPlayer); // redraws through onChange
-        });
-      });
+    poolEl.addEventListener("click", (e) => {
+      const el = e.target.closest(".row > button");
+      if (!el) return;
+      const r = poolCells.findIndex((row) => row.includes(el));
+      const c = poolCells[r].indexOf(el);
+      if (editing) editPool(minnie, r, c);
+      else give(minnie, r, c);
     });
+    turnEl.addEventListener("click", () => switchTurn(minnie));
+    editEl.addEventListener("click", () => (editing ? stopEditing(minnie) : startEditing(minnie)));
+    clearEl.addEventListener("click", () => {
+      if (!editing) return;
+      editing.board = Q.emptyBoard();
+      editing.held = null;
+      render(minnie);
+    });
+    window.QuartoApp = {
+      minnie, place, give,
+      get scores() { return scores; },
+      get editing() { return !!editing; },
+    };
   },
 });

@@ -1,12 +1,13 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
-   Yhatzee Companion saves nothing, so there's no key to put back. */
-HLSmoke.run({ note: "The scoring and advice have their own suite: node tests/scoring.test.js." }, async (t) => {
+   The card saved in this browser is put back when the run ends. */
+HLSmoke.run({ key: 'yhatzee', note: "The scoring and advice have their own suite: node tests/scoring.test.js." }, async (t) => {
   const { check, eq, section, tick, $, $$ } = t;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: with nothing saved when called bare, or as t.load takes it (undefined keeps the save). */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
   }
 
@@ -135,6 +136,36 @@ HLSmoke.run({ note: "The scoring and advice have their own suite: node tests/sco
     box.click(); // what Space does on a focused checkbox
     await tick(20);
     eq('Space ticks it', ticked(), ['Threes']);
+    t.fitsPhone();
+  });
+
+  await section('Saving', async () => {
+    await load();
+    check('Start over waits until there\'s something to clear', $('#start-over').disabled);
+    await roll('2345');
+    await use('Fours', 'Chance');
+    check('and is on once there is', !$('#start-over').disabled);
+    await load(undefined);
+    eq('the dice and the used combos come back after a reload', [values(), ticked()], ['2345', ['Fours', 'Chance']]);
+    check('ready to type the last die', focused() === 4);
+    await press('6');
+    eq('with advice for the dice as they are', advice(), 'Take the Large Straight for 40 points.');
+    check('and the used combos out of the table', !table().some((r) => r.startsWith('Fours') || r.startsWith('Chance')));
+    await use('Chance');
+    await load(undefined);
+    eq('unticking a combo is saved too', [values(), ticked()], ['23456', ['Fours']]);
+    await t.click($('#start-over'));
+    eq('Start over clears the dice and the card', [values(), ticked(), focused()], ['', [], 0]);
+    check('and turns itself off', $('#start-over').disabled);
+    await load(undefined);
+    eq('and stays cleared after a reload', [values(), ticked()], ['', []]);
+    await load('{oops');
+    eq('a broken save starts a fresh card', [values(), ticked(), advice()], ['', [], 'Enter all five dice for a suggestion.']);
+    await load({ dice: [1, 9, 'x'], used: 'all' });
+    eq('a strange save starts fresh too', [values(), ticked()], ['', []]);
+    await load({ dice: [6, 6, 6, 6, 6], used: [false, false, false, false, false, true, false, false, false, false, false, true, false] });
+    eq('a good save from elsewhere is used as it is', [values(), ticked(), advice()], ['66666', ['Sixes', 'YAHTZEE'], 'Take the Large Straight for 40 points.']);
+    t.buttons('Start over is a real button', [$('#start-over')]);
     t.fitsPhone();
   });
 

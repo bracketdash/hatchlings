@@ -7,6 +7,7 @@ const boardBox = document.getElementById("board");
 const trayBox = document.getElementById("tray");
 const messageBox = document.getElementById("message");
 const output = document.getElementById("output");
+const STORAGE_KEY = "bananagrams";
 
 const dictionary = HLWords.compileTrie(HLWords.packed("bananagrams"), { parents: true });
 
@@ -62,6 +63,7 @@ function runSlice() {
   if (result !== STEP_CONTINUE) {
     current.stopped = true;
     current.result = result;
+    save();
   } else if (solver.steps < limit) {
     queueSlice(); // still allowed to run, just out of time this slice
   } else {
@@ -138,7 +140,11 @@ function setMessageState(state) {
   output.hidden = false;
 }
 
-function solveBoard() {
+/**
+ * Solve the tiles in the boxes. `quick` skips the slow start that lets the
+ * search be watched, for showing a saved board again.
+ */
+function solveBoard({ quick = false } = {}) {
   const currLetters = tilesInput.value.replace(/[^A-Z]/gi, "").toLowerCase();
   tilesInput.value = currLetters;
   // Words split at commas, spaces or anything else that isn't a letter.
@@ -157,6 +163,7 @@ function solveBoard() {
     messageBox.textContent = "Type your tiles first.";
     setMessageState("is-quiet");
     tilesInput.focus();
+    save();
     return;
   }
   messageBox.textContent = "Solving…";
@@ -165,8 +172,9 @@ function solveBoard() {
     solver: createSolver(dictionary, currLetters, currBlacklist.split(",")),
     result: STEP_CONTINUE,
     stopped: false,
-    startTime: performance.now(),
+    startTime: performance.now() - (quick ? 10000 : 0),
   };
+  save();
   queueSlice();
 }
 
@@ -178,7 +186,10 @@ function handleEnter(event) {
 
 tilesInput.addEventListener("keydown", handleEnter);
 blacklistInput.addEventListener("keydown", handleEnter);
-solveButton.addEventListener("click", solveBoard);
+solveButton.addEventListener("click", () => solveBoard());
+// A change to either box means the board showing no longer goes with them.
+tilesInput.addEventListener("input", () => save({ solved: false }));
+blacklistInput.addEventListener("input", () => save({ solved: false }));
 
 // Escape stops a long search (unless it's closing the How to play window).
 window.addEventListener("keydown", (ev) => {
@@ -189,3 +200,31 @@ window.addEventListener("keydown", (ev) => {
     queueRender();
   }
 });
+
+/* ---------- saving: the two boxes, and whether they were solved ---------- */
+
+let boardMatches = false; // the board showing is the solved board for the boxes
+
+/**
+ * Save what's in the boxes. A solved board isn't saved, just that the boxes
+ * were solved: the solver finds the same board again in a moment.
+ */
+function save({ solved } = {}) {
+  if (solved !== undefined) boardMatches = solved;
+  else boardMatches = !!job && job.result === STEP_SOLVED;
+  HLStore.write(STORAGE_KEY, { tiles: tilesInput.value, blacklist: blacklistInput.value, solved: boardMatches }); // private mode: carry on
+}
+
+/** A save made safe: two boxes of text, and whether they were solved. */
+function normalize(saved) {
+  const s = saved && typeof saved === "object" ? saved : {};
+  const text = (v) => (typeof v === "string" ? v.slice(0, 500) : "");
+  return { tiles: text(s.tiles), blacklist: text(s.blacklist), solved: s.solved === true };
+}
+
+{
+  const saved = normalize(HLStore.read(STORAGE_KEY)); // a broken save starts fresh
+  tilesInput.value = saved.tiles;
+  blacklistInput.value = saved.blacklist;
+  if (saved.solved && /[a-z]/i.test(saved.tiles)) solveBoard({ quick: true });
+}

@@ -164,16 +164,21 @@ function solve(clues) {
   return solveAll(clues, 1)[0] || null;
 }
 
-/** Keep only the last digit typed, and only 1 to 5. */
-function handleInput({ target }) {
-  let value = target.value.replace(/[^1-5]/g, "");
-  value = parseInt(value[value.length - 1], 10);
-  if (isNaN(value)) {
-    value = "";
-  }
-  target.value = value;
-  update();
+/* ---------- the page: the clues are saved, with an undo history ---------- */
+
+const STORAGE_KEY = "skyscrapers";
+const HISTORY_LIMIT = 200;
+const undoButton = document.querySelector("#undo");
+
+/** Saved clues, or none: top (left to right), left (top to bottom), right, bottom, with 0 for no clue. */
+function normalize(s) {
+  const ok = s && Array.isArray(s.clues) && s.clues.length === 20 &&
+    s.clues.every((v) => Number.isInteger(v) && v >= 0 && v <= 5);
+  return { clues: ok ? s.clues.slice() : new Array(20).fill(0) };
 }
+
+let state = normalize(null);
+let history = HLStore.history(HISTORY_LIMIT);
 
 function clearCity() {
   buildings.forEach((building) => {
@@ -192,15 +197,22 @@ function show(how, words) {
   said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words : "";
 }
 
-/** Solve from the clues in the boxes and show the answer, or that there's none. */
+/** Put the clues in their boxes. */
+function draw() {
+  inputs.forEach((input, i) => {
+    input.value = state.clues[i] || "";
+  });
+}
+
+/** After each change: the buttons and the save, then solve from the clues and show the answer, or that there's none. */
 function update(delay = 50) {
   const mine = ++pending;
-  const clues = inputs.map(({ value }) => {
-    const parsed = parseInt(value, 10);
-    return isNaN(parsed) ? false : parsed;
-  });
-  clearButton.disabled = clues.every((clue) => !clue);
-  if (clues.every((clue) => !clue)) {
+  const { clues } = state;
+  const blank = clues.every((clue) => !clue);
+  clearButton.disabled = blank;
+  undoButton.disabled = !history.canUndo();
+  HLStore.write(STORAGE_KEY, { state, history: history.list }, { shrink: () => history.halve() }); // private mode: carry on
+  if (blank) {
     show("");
     clearCity();
     return;
@@ -208,7 +220,7 @@ function update(delay = 50) {
   show("is-busy");
   setTimeout(() => {
     if (mine !== pending) return;
-    const found = solveAll(clues, 2);
+    const found = solveAll(clues.map((clue) => clue || false), 2);
     if (found.length) {
       buildings.forEach((building, index) => {
         building.innerHTML = found[0][index];
@@ -222,19 +234,37 @@ function update(delay = 50) {
   }, delay);
 }
 
+/** Replace the clues, keeping the old ones for Undo. False if nothing changed. */
+function change(clues, delay) {
+  if (clues.every((clue, i) => clue === state.clues[i])) return false;
+  history.push(state);
+  state = normalize({ clues });
+  update(delay);
+  return true;
+}
+
+/** Keep only the last digit typed, and only 1 to 5. */
+function handleInput({ target }) {
+  let value = target.value.replace(/[^1-5]/g, "");
+  value = parseInt(value[value.length - 1], 10);
+  if (isNaN(value)) {
+    value = "";
+  }
+  target.value = value;
+  const clues = state.clues.slice();
+  clues[inputs.indexOf(target)] = value || 0;
+  change(clues);
+}
+
 let lastPuzzle = null;
 
 /** Fill the clue boxes with one of the puzzles in puzzles.js and solve it. */
 function fillRandom() {
-  const puzzles = SkyscrapersPuzzles;
-  const puzzle = HLRandom.another(puzzles, lastPuzzle);
+  const puzzle = HLRandom.another(SkyscrapersPuzzles, lastPuzzle);
   lastPuzzle = puzzle;
-  inputs.forEach((input, i) => {
-    input.value = puzzle[i] || "";
-  });
   // The last answer goes at once; the new one shows a moment later.
-  clearCity();
-  update(500);
+  if (change(puzzle.map((clue) => clue || 0), 500)) clearCity();
+  draw();
 }
 
 // "input" covers typing on any keyboard, pasting and autofill alike.
@@ -242,13 +272,24 @@ inputs.forEach((input) => {
   input.addEventListener("input", handleInput);
 });
 document.querySelector("#random").addEventListener("click", fillRandom);
-clearButton.addEventListener("click", () => {
-  inputs.forEach((input) => {
-    input.value = "";
-  });
+undoButton.addEventListener("click", () => {
+  if (!history.canUndo()) return;
+  state = normalize(history.undo());
+  draw();
   update();
+});
+clearButton.addEventListener("click", () => {
+  change(new Array(20).fill(0));
+  draw();
   inputs[0].focus();
 });
-clearButton.disabled = true;
+
+const saved = HLStore.read(STORAGE_KEY);
+if (saved && typeof saved === "object") {
+  state = normalize(saved.state);
+  history = HLStore.history(HISTORY_LIMIT, saved.history, normalize);
+}
+draw();
+update();
 
 inputs[0].focus();

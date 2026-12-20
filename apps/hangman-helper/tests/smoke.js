@@ -1,12 +1,13 @@
 "use strict";
 
 /* End-to-end tests: drive the real page in an iframe. */
-HLSmoke.run({ fresh: ["../index.html", "../app.js", "../solver.js", "../puzzles.js", "../styles.css"], note: "The solver has its own suite: node tests/solver.test.js." }, async (t) => {
+HLSmoke.run({ key: "hangman", fresh: ["../index.html", "../app.js", "../solver.js", "../puzzles.js", "../styles.css"], note: "The solver has its own suite: node tests/solver.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   const frame = t.frame;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: with nothing saved, or with `saved` (undefined keeps what's there). */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
     for (let i = 0; i < 500 && !(win.HangmanApp && win.HangmanApp.dict); i++) await tick(20);
   }
@@ -92,7 +93,7 @@ HLSmoke.run({ fresh: ["../index.html", "../app.js", "../solver.js", "../puzzles.
   await section("Random puzzle", async () => {
     await load();
     const link = $(".hl-hint #random");
-    check("the help text offers a random puzzle", !!link && /fill with a random puzzle\.$/.test(link.parentElement.textContent));
+    check("the help text offers a random puzzle", !!link && /fill with a random puzzle, or start over\.$/.test(link.parentElement.textContent));
     click(link);
     const board = $("textarea").value;
     const P = win.HangmanPuzzles;
@@ -106,6 +107,35 @@ HLSmoke.run({ fresh: ["../index.html", "../app.js", "../solver.js", "../puzzles.
     click(link);
     check("another click gives another puzzle", $("textarea").value !== board && P.PUZZLES.some((p) => P.board(p) === $("textarea").value));
     type("");
+  });
+
+  await section("Saving", async () => {
+    await load();
+    type("?A?");
+    click(box("e"));
+    click(box("t"));
+    await load(undefined);
+    eq("the board comes back after a reload", $("textarea").value, "?A?");
+    eq("with the letters crossed off", $$(".letterbox.crossed-off").map((b) => b.querySelector(".letter").textContent), ["e", "t"]);
+    check("and the advice for them", box("a").classList.contains("on-board") && suggested().length === 1 && !["a", "e", "t"].includes(suggested()[0]));
+    await load("{ broken");
+    check("a broken save starts fresh", $("textarea").value === "" && $$(".letterbox.crossed-off").length === 0);
+    await load({ board: "h_llo ?" + "?".repeat(80), crossed: "HzA!" });
+    eq("a bad save is cleaned up", [$("textarea").value.length, $("textarea").value.slice(0, 7)], [60, "H?LLO ?"]);
+    eq("a letter on the board isn't crossed off", $$(".letterbox.crossed-off").map((b) => b.querySelector(".letter").textContent), ["a", "z"]);
+    await load({ board: 42, crossed: ["e"] });
+    check("a save of the wrong shape starts fresh", $("textarea").value === "" && $$(".letterbox.crossed-off").length === 0);
+  });
+
+  await section("Start over", async () => {
+    await load({ board: "?A?", crossed: "ET" });
+    const link = $(".hl-hint #clear");
+    check("the help text offers to start over", !!link && link.tagName === "BUTTON" && link.textContent === "start over");
+    click(link);
+    check("it empties the board and uncrosses every letter", $("textarea").value === "" && $$(".letterbox.crossed-off, .letterbox.on-board").length === 0 && suggested().length === 0);
+    check("ready to type", doc.activeElement === $("textarea"));
+    await load(undefined);
+    check("and stays that way after a reload", $("textarea").value === "" && $$(".letterbox.crossed-off").length === 0);
   });
 
   await section("Phone layout", async () => {

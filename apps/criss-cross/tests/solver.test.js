@@ -6,7 +6,8 @@ const path = require("path");
 const vm = require("vm");
 
 const fake = () => ({ focus() {}, addEventListener() {}, setAttribute() {}, value: "", className: "", innerHTML: "" });
-const sandbox = { document: { querySelectorAll: () => [fake()], querySelector: () => fake() }, setTimeout };
+const HLStore = require("../../../logic/store.js"); // no localStorage in Node: nothing is read or saved
+const sandbox = { document: { querySelectorAll: () => [fake()], querySelector: () => fake() }, setTimeout, HLStore };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
 const { solve, fitsAllClues, handleKeyupOperator } = sandbox;

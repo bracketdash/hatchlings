@@ -34,6 +34,10 @@
           <button type="button" class="hl-plain add-button" title="Roll a black die" aria-label="Roll a black die"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
           <div class="dice"></div>
         </div>
+        <div class="tools">
+          <button type="button" id="undo">Undo</button>
+          <button type="button" id="clear">Clear</button>
+        </div>
       </div>
     </main>
     <dialog class="hl-help">
@@ -45,8 +49,10 @@
       <ul>
         <li>Tap a colored <b>+</b> die to roll a new die of that color.</li>
         <li>Use the controls on a die to raise it or lower it by one, or remove it.</li>
+        <li><b>Undo</b> takes back the last change, and <b>Clear</b> empties the tray. The dice are kept between visits.</li>
       </ul>
     </dialog>
+    <script src="../../logic/store.js"></script>
     <script src="../../logic/dice.js"></script>
     <script src="app.js"></script>
   </body>

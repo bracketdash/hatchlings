@@ -169,3 +169,42 @@
   margin: 2px;
   width: 5px;
 }
+
+/* ---------- editing the board ---------- */
+
+.board.editing {
+  outline: 2px dashed var(--hl-accent);
+  outline-offset: 5px;
+}
+
+/* The picked piece, and the empty squares of its lane it can go to. */
+.row > .is-picked {
+  background: color-mix(in srgb, var(--hl-accent) 55%, var(--hl-wood));
+}
+
+.row > .target::after {
+  background: color-mix(in srgb, var(--hl-accent) 55%, var(--hl-wood));
+  border-radius: 50%;
+  content: "";
+  height: 12px;
+  left: 50%;
+  margin: -6px 0 0 -6px;
+  position: absolute;
+  top: 50%;
+  width: 12px;
+}
+
+/* ---------- tools ---------- */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin-top: var(--hl-space-4);
+}
+
+/* Larger screens: the tools sit beside the board, so they start at the top of their pane. */
+@media (min-width: 960px) {
+  .hl-pane > .tools { margin-top: 0; }
+}

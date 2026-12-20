@@ -13,6 +13,8 @@ const trayType = Array.from(
 const results = document.querySelector(".results");
 const moreButton = document.getElementById("more");
 
+const STORAGE_KEY = "wordfinder";
+
 let trie = null; // the word list as a flat trie (HLWords.compileTrie)
 
 const PAGE = 100; // words shown at a time; more on request
@@ -50,6 +52,7 @@ function displayWords() {
 
 /** Something changed: start the list again from the top. */
 function displayFirstWords() {
+  save();
   shown = PAGE;
   displayWords();
 }
@@ -107,6 +110,47 @@ tray.addEventListener("input", handleChangeTray);
 trayType.forEach((input) => {
   input.addEventListener("change", displayFirstWords);
 });
+
+/* ---------- saving: the three boxes and the options under them ---------- */
+
+const checkedValue = (radios) => radios.find(({ checked }) => checked).value;
+
+function save() {
+  HLStore.write(STORAGE_KEY, {
+    clues: template.value,
+    length: length.value,
+    lengthType: checkedValue(lengthType),
+    letters: tray.value,
+    lettersType: checkedValue(trayType),
+  }); // private mode: carry on
+}
+
+/** A save made safe: each box cleaned as typing cleans it, and options the page has. */
+function normalize(saved) {
+  const s = saved && typeof saved === "object" ? saved : {};
+  const text = (v) => (typeof v === "string" ? v.slice(0, 50) : "");
+  const pick = (radios, v) => (radios.some((r) => r.value === v) ? v : radios[0].value);
+  return {
+    clues: text(s.clues).toLowerCase().replace(/[^a-z]/g, "?"),
+    length: text(typeof s.length === "number" ? String(s.length) : s.length).replace(/[^0-9]/g, "").slice(0, 3),
+    lengthType: pick(lengthType, s.lengthType),
+    letters: text(s.letters).toLowerCase().replace(/[^a-z]/g, ""),
+    lettersType: pick(trayType, s.lettersType),
+  };
+}
+
+function restore() {
+  const saved = normalize(HLStore.read(STORAGE_KEY)); // a broken save starts fresh
+  template.value = saved.clues;
+  length.value = saved.length;
+  tray.value = saved.letters;
+  lengthType.forEach((r) => (r.checked = r.value === saved.lengthType));
+  trayType.forEach((r) => (r.checked = r.value === saved.lettersType));
+  lengthfieldset.className = saved.length ? "open" : "closed";
+  trayfieldset.className = saved.letters ? "open" : "closed";
+}
+
+restore();
 
 // Read the word list once the page has shown, and list words for anything typed before it was ready.
 setTimeout(() => {

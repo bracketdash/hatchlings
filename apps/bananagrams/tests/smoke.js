@@ -1,12 +1,12 @@
 'use strict';
 
-/* End-to-end feature tests: drive the app in an iframe through its real controls.
-   Bananagrams saves nothing, so there's no key to put back. */
-HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }, async (t) => {
+/* End-to-end feature tests: drive the app in an iframe through its real controls. */
+HLSmoke.run({ key: 'bananagrams', note: "The solver has its own suite: node tests/solver.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: with nothing saved, or with `saved` (undefined keeps what's there). */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
   }
 
@@ -111,6 +111,36 @@ HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }
     await solveWith('bananagrams');
     await settled();
     eq('a new solve starts fresh', [message(), problems('bananagrams')], ['Solved!', '']);
+  });
+
+  await section('Saving', async () => {
+    await load();
+    await solveWith('hatchlingsarefun', 'hat, fun');
+    await settled();
+    const solved = board().join('|');
+    await load(undefined);
+    eq('the boxes come back after a reload', [$('#tiles').value, $('#blacklist').value], ['hatchlingsarefun', 'hat,fun']);
+    await settled();
+    eq('and a solved board comes back too, the same one', [message(), board().join('|')], ['Solved!', solved]);
+    await t.type($('#tiles'), 'catdog');
+    await load(undefined);
+    check('tiles changed since the solve: they come back, but no board until Solve', $('#tiles').value === 'catdog' && $('#output').hidden && board().length === 0);
+    await solveWith('rtoqwoxreaednnaea');
+    await tick(100);
+    await load(undefined);
+    await tick(100);
+    check('a search still running isn\'t started again', $('#tiles').value === 'rtoqwoxreaednnaea' && $('#output').hidden);
+    await solveWith('qqqq');
+    await settled();
+    await load(undefined);
+    check('nor is one that found no grid', $('#tiles').value === 'qqqq' && $('#output').hidden);
+    await load('{ broken');
+    check('a broken save starts fresh', $('#tiles').value === '' && $('#blacklist').value === '' && $('#output').hidden);
+    await load({ tiles: 42, blacklist: ['cat'], solved: 'yes' });
+    check('a bad save is cleaned up', $('#tiles').value === '' && $('#blacklist').value === '' && $('#output').hidden);
+    await load({ tiles: 'dog', blacklist: '', solved: true });
+    await settled();
+    eq('a save marked solved is solved on loading', [message(), problems('dog')], ['Solved!', '']);
   });
 
   await section('A big screen', async () => {

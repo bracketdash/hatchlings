@@ -1,388 +1,219 @@
-function findTriplets(board, pieces) {
-  const rows = board.length;
-  const cols = board[0].length;
-  const matches = [];
-  const directions = [
-    [0, 1],
-    [1, 0],
-    [1, 1],
-    [-1, 1],
-  ];
-  const isMatch = (cell) => pieces.includes(cell);
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (!isMatch(board[r][c])) {
-        continue;
-      }
-      for (let [dr, dc] of directions) {
-        const sequence = [[r, c, board[r][c]]];
-        for (let i = 1; i < 3; i++) {
-          const nr = r + dr * i;
-          const nc = c + dc * i;
-          if (
-            nr >= 0 &&
-            nr < rows &&
-            nc >= 0 &&
-            nc < cols &&
-            isMatch(board[nr][nc])
-          ) {
-            sequence.push([nr, nc, board[nr][nc]]);
-          } else {
-            break;
-          }
-        }
-        if (sequence.length === 3) {
-          matches.push(sequence);
-        }
-      }
-    }
-  }
-  return matches;
-}
-
-const PIECE_NAMES = { e: "Empty", o: "Lime kitten", O: "Lime cat", t: "Orange kitten", T: "Orange cat" };
-const NAMES = { 1: "Lime", 2: "Orange" };
+const B = window.Boop;
+const STORAGE_KEY = "boophelper";
 const DOTS = { 1: "hl-dot--lime", 2: "hl-dot--orange" };
-const WIN = 10000; // getStateScore adds this for a win, so a score past it is a win MinnieMax can force
-let selectedPiece = false; // the piece picked up from the pile, waiting for a square
-let scores = null; // MinnieMax's scored moves for the board shown, once they're in
 
-/** Who won: three cats in a row, or all eight cats on the bed. A boop that makes both wins for the mover. */
-function winnerOf(board, player) {
-  const has = (cat) => board.flat().filter((c) => c === cat).length === 8 || findTriplets(board, [cat]).length > 0;
-  const lime = has("O");
-  const orange = has("T");
-  return lime && orange ? 3 - player : lime ? 1 : 2;
+const containerEl = document.querySelector(".container");
+const statusEl = document.getElementById("status");
+const hintEl = document.getElementById("hint");
+const turnEl = document.getElementById("switch-turn");
+const editEl = document.getElementById("edit");
+const clearEl = document.getElementById("clear");
+const rows = [...document.querySelectorAll(".board .row")];
+const hands = [...document.querySelectorAll(".pieces > div")];
+
+let selectedPiece = false; // the piece picked up from the hand, waiting for a square
+let selectedAt = -1;       // which place in the hand it was picked from
+let scores = null;         // MinnieMax's scored moves for the board shown, once they're in
+let editing = null;        // { board, cats: [lime, orange], player, top, length } while the bed is being edited
+
+/* ---------- the position ---------- */
+
+/** What the bed shows: the game, or the board being edited (with the hands that go with it). */
+function shown(minnie) {
+  if (!editing) return minnie.getState();
+  return { state: { board: editing.board, pieces: B.handsFor(editing.board, editing.cats) }, player: editing.player };
 }
 
-/** Whose turn it is (or who won), and the hint under the bed. */
-function drawText(minnie) {
-  const { state, player } = minnie.getState();
-  const drawn = minnie.isDrawByRepetition(); // the same position came up a third time
-  const over = minnie.isGameOver({ state }) || drawn;
-  const status = document.querySelector("#status");
-  status.classList.toggle("is-over", over);
-  if (drawn) status.textContent = "A draw: the same position came up three times.";
-  else if (over) status.textContent = `${NAMES[winnerOf(state.board, player)]} wins!`;
-  else status.innerHTML = `<span class="hl-dot ${DOTS[player]}"></span>${NAMES[player]} to move`;
-  document.querySelector("#hint").textContent = hintText(minnie, player, over);
+/* ---------- drawing ---------- */
+
+function render(minnie) {
+  const { state, player } = shown(minnie);
+  const drawn = !editing && minnie.isDrawByRepetition(); // the same position came up a third time
+  const over = B.isOver(state) || drawn;
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
+  const best = !editing && !over && scores && scores.length ? scores[0].move : null;
+
+  state.board.forEach((row, r) => row.forEach((cell, c) => {
+    const square = rows[r].children[c];
+    const classes = square.classList;
+    classes.remove("empty", "little", "big", "one", "two", "suggested");
+    if (cell === "e") classes.add("empty");
+    else classes.add(cell === "o" || cell === "t" ? "little" : "big", B.ownerOf(cell) === 1 ? "one" : "two");
+    if (best && best[0] === r && best[1] === c) classes.add("suggested");
+    square.setAttribute("aria-label", `${B.PIECE_NAMES[cell]}, row ${r + 1}, column ${c + 1}` + (editing ? ", tap to change" : ""));
+  }));
+
+  hands.forEach((hand, index) => {
+    const p = index + 1;
+    const kittens = state.pieces[2 * index];
+    const cats = state.pieces[2 * index + 1];
+    const suggest = best && p === player ? (best[2] === "O" || best[2] === "T" ? "big" : "little") : "";
+    let suggested = false;
+    [...hand.children].forEach((piece, k) => {
+      const classes = piece.classList;
+      classes.remove("little", "big", "selected", "suggested");
+      const kind = k < kittens ? "little" : k < kittens + cats ? "big" : "";
+      if (kind) classes.add(kind);
+      // The first piece of the suggested kind is ringed.
+      if (kind && kind === suggest && !suggested) { classes.add("suggested"); suggested = true; }
+      // An empty place in the hand: nothing to pick, so the keyboard skips it.
+      piece.disabled = !kind;
+      const name = kind ? B.PIECE_NAMES[(p === 1 ? "o" : "t")[kind === "big" ? "toUpperCase" : "toLowerCase"]()] : "";
+      piece.setAttribute("aria-label", !kind ? "" : editing ? `${name} in hand, tap to make it a ${kind === "big" ? "kitten" : "cat"}` : name);
+    });
+  });
+  if (selectedPiece) {
+    const index = selectedPiece === "o" || selectedPiece === "O" ? 0 : 1;
+    const kind = selectedPiece === "O" || selectedPiece === "T" ? "big" : "little";
+    const at = hands[index].children[selectedAt];
+    const piece = at && at.classList.contains(kind) ? at : hands[index].querySelector("." + kind);
+    if (piece) piece.classList.add("selected");
+  }
+  containerEl.classList.toggle("piece-selected", !!selectedPiece);
+  containerEl.classList.toggle("ai-turn", aiTurn);
+  containerEl.classList.toggle("editing", !!editing);
+
+  statusEl.classList.toggle("is-over", over);
+  if (drawn) statusEl.textContent = "A draw: the same position came up three times.";
+  else if (over) statusEl.textContent = `${B.NAMES[B.winnerOf(state.board, player)]} wins!`;
+  else statusEl.innerHTML = `<span class="hl-dot ${DOTS[player]}"></span>${B.NAMES[player]} to move`;
+
+  hintEl.textContent = hintText(minnie, player, over, aiTurn);
+  turnEl.textContent = B.NAMES[B.other(player)] + "'s turn instead";
+  turnEl.disabled = aiTurn;
+  editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
+  editEl.classList.toggle("hl-btn--primary", !!editing);
+  clearEl.hidden = !editing;
 }
 
-function hintText(minnie, player, over) {
-  if (over) return "Undo a move or start a new game.";
-  if (minnie.isAiTurn()) return `MinnieMax is choosing ${NAMES[player]}'s move…`;
+function hintText(minnie, player, over, aiTurn) {
+  if (editing) return "Tap a square to change it: lime kitten, lime cat, orange kitten, orange cat, empty. Tap a piece in hand to swap kitten and cat. Tap Done when the bed matches yours.";
+  if (over) return "Undo a move, edit the board or start a new game.";
+  if (aiTurn) return `MinnieMax is choosing ${B.NAMES[player]}'s move…`;
   if (selectedPiece) return "Now tap an empty square to put it there.";
   if (!minnie.shouldShowBestMove()) return "Your move: tap a kitten or cat in your hand, then a square.";
   if (!scores) return "Thinking…";
   if (!scores.length) return "";
   const { score, depth } = scores[0];
-  if (score >= WIN) return `${NAMES[player]} can force a win: the ringed piece on the ringed square.`;
-  if (score <= -WIN) return `${NAMES[3 - player]} can force a win from here. The ringed move holds out longest.`;
+  if (score >= B.WIN) return `${B.NAMES[player]} can force a win: the ringed piece on the ringed square.`;
+  if (score <= -B.WIN) return `${B.NAMES[B.other(player)]} can force a win from here. The ringed move holds out longest.`;
   return `Best move, looking ${depth} moves ahead: the ringed piece on the ringed square.`;
 }
 
-/** A saved step that makes sense: a 6 × 6 board of known pieces, and four piece counts. */
-const validStep = ({ state }) =>
-  !!state && Array.isArray(state.board) && state.board.length === 6 &&
-  state.board.every((row) => Array.isArray(row) && row.length === 6 && row.every((c) => ["e", "o", "O", "t", "T"].includes(c))) &&
-  Array.isArray(state.pieces) && state.pieces.length === 4 && state.pieces.every((n) => Number.isInteger(n) && n >= 0 && n <= 8);
+/* ---------- thinking ---------- */
+
+function think(minnie) {
+  scores = null;
+  render(minnie);
+  if (editing || !minnie.shouldShowBestMove() || minnie.isDrawByRepetition()) return; // "Highlight best move" is off, or MinnieMax is to move
+  if (B.isOver(minnie.getState().state)) return;
+  minnie.getScoredMoves().then((scored) => {
+    // null: the board changed while it was waiting to think. []: the game is over.
+    if (!scored || editing || !minnie.shouldShowBestMove()) return;
+    scores = scored;
+    render(minnie);
+  });
+}
+
+/* ---------- moves and tools ---------- */
+
+/** Pick up a piece from the hand of the player to move (or swap kitten and cat while editing). */
+function pickPiece(minnie, index, piece) {
+  const kind = piece.classList.contains("big") ? "big" : piece.classList.contains("little") ? "little" : "";
+  if (!kind) return;
+  if (editing) {
+    // Start from the cats the hand shows, which may be fewer than asked for once the bed filled up.
+    const cats = B.handsFor(editing.board, editing.cats)[2 * index + 1];
+    editing.cats[index] = cats + (kind === "little" ? 1 : -1);
+    return render(minnie);
+  }
+  // Only the player whose turn it is can pick up a piece, not while MinnieMax plays its own,
+  // and not once the game is over.
+  const { state, player } = minnie.getState();
+  if (index !== player - 1 || minnie.isAiTurn() || minnie.isDrawByRepetition() || B.isOver(state)) return;
+  selectedPiece = (index ? "t" : "o")[kind === "big" ? "toUpperCase" : "toLowerCase"]();
+  selectedAt = [...hands[index].children].indexOf(piece);
+  render(minnie);
+}
+
+/** Tap a square: change it while editing, or put the picked-up piece there. */
+function tapSquare(minnie, r, c) {
+  if (editing) {
+    editing.board[r][c] = B.nextPiece(editing.board, r, c);
+    return render(minnie);
+  }
+  const { state, player } = minnie.getState();
+  if (!selectedPiece || state.board[r][c] !== "e" || minnie.isAiTurn()) return;
+  if (B.isOver(state) || minnie.isDrawByRepetition()) return;
+  const next = B.getNextState(state, player, [r, c, selectedPiece]);
+  minnie.pushState(next.state, next.player); // redraws through onChange
+}
+
+const catsOf = (state) => [state.pieces[1], state.pieces[3]];
+
+/** Hand the turn to the other player without moving anything. */
+function switchTurn(minnie) {
+  if (minnie.isAiTurn() && !editing) return;
+  if (editing) {
+    editing.player = B.other(editing.player);
+    return render(minnie);
+  }
+  const { state, player } = minnie.getState();
+  const to = B.other(player);
+  minnie.replaceState(B.stateFor(state.board, catsOf(state), to), to);
+}
+
+function startEditing(minnie) {
+  if (minnie.isAiTurn()) return;
+  const { state, player } = minnie.getState();
+  selectedPiece = false;
+  editing = { board: state.board.map((row) => row.slice()), cats: catsOf(state), player, top: minnie.getState(), length: minnie.history.length };
+  think(minnie);
+}
+
+/** Keep the edited board as a new step, so Undo brings back the old one. */
+function stopEditing(minnie) {
+  const { board, cats, player } = editing;
+  const { state, player: was } = minnie.getState();
+  editing = null;
+  const next = B.stateFor(board, cats, player);
+  if (JSON.stringify(next) !== JSON.stringify(state)) minnie.pushState(next, player);
+  else if (player !== was) minnie.replaceState(next, player);
+  else think(minnie); // nothing changed: just show the advice again
+}
 
 new MinnieMax({
   el: document.querySelector(".minniemax"),
-  localStorageKey: "boophelper",
-  isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
+  localStorageKey: STORAGE_KEY,
+  isValidState: ({ state }) => B.isValid(state), // a save from an older or broken copy: keep the steps that make sense
   getStateKey: ({ state, player }) => state.board.flat().join("") + state.pieces.join() + player,
-  initialState: {
-    board: [
-      ["e", "e", "e", "e", "e", "e"],
-      ["e", "e", "e", "e", "e", "e"],
-      ["e", "e", "e", "e", "e", "e"],
-      ["e", "e", "e", "e", "e", "e"],
-      ["e", "e", "e", "e", "e", "e"],
-      ["e", "e", "e", "e", "e", "e"],
-    ],
-    pieces: [8, 0, 8, 0],
-  },
-  getMoves: ({ state, player }) => {
-    const moves = [];
-    const pieces = [];
-    const isPlayerOne = player === 1;
-    if (state.pieces[isPlayerOne ? 0 : 2] > 0) {
-      pieces.push(isPlayerOne ? "o" : "t");
-    }
-    if (state.pieces[isPlayerOne ? 1 : 3] > 0) {
-      pieces.push(isPlayerOne ? "O" : "T");
-    }
-    if (pieces.length) {
-      pieces.forEach((piece) => {
-        state.board.forEach((row, rowIndex) => {
-          row.forEach((cell, cellIndex) => {
-            if (cell === "e") {
-              moves.push([rowIndex, cellIndex, piece]);
-            }
-          });
-        });
-      });
-    }
-    return moves;
-  },
-  getNextState: ({ state, player, move }) => {
-    const next = {
-      board: state.board.map((row) => row.slice()),
-      pieces: state.pieces.slice(),
-    };
-    const pieceMap = ["o", "O", "t", "T"];
-    next.pieces[pieceMap.indexOf(move[2])]--;
-    next.board[move[0]][move[1]] = move[2];
-    const pushedCells = [
-      [-1, -1],
-      [-1, 0],
-      [-1, 1],
-      [0, -1],
-      [0, 1],
-      [1, -1],
-      [1, 0],
-      [1, 1],
-    ];
-    pushedCells.forEach(([rowDelta, cellDelta]) => {
-      const startingRow = move[0] + rowDelta;
-      const startingCell = move[1] + cellDelta;
-      if (
-        startingRow < 0 ||
-        startingRow > 5 ||
-        startingCell < 0 ||
-        startingCell > 5
-      ) {
-        return;
-      }
-      const targetCell = next.board[startingRow][startingCell];
-      if (
-        targetCell === "e" ||
-        !(
-          move[2] === "O" ||
-          move[2] === "T" ||
-          targetCell === "o" ||
-          targetCell === "t"
-        )
-      ) {
-        return;
-      }
-      const endingRow = startingRow + rowDelta;
-      const endingCell = startingCell + cellDelta;
-      if (endingRow < 0 || endingRow > 5 || endingCell < 0 || endingCell > 5) {
-        next.board[startingRow][startingCell] = "e";
-        next.pieces[pieceMap.indexOf(targetCell)]++;
-      } else if (next.board[endingRow][endingCell] === "e") {
-        next.board[startingRow][startingCell] = "e";
-        next.board[endingRow][endingCell] = targetCell;
-      }
-    });
-    const nextPlayer = player === 1 ? 2 : 1;
-    // Three cats in a row wins, so nothing graduates; isGameOver ends the game.
-    if (findTriplets(next.board, ["O"]).length || findTriplets(next.board, ["T"]).length) {
-      return { state: next, player: nextPlayer };
-    }
-    // Any other line of three graduates: kittens come back as cats, cats come
-    // back as cats. Each player's line graduates, even one an opponent's boop made.
-    // (With more than one line to pick from, the helper takes the first.)
-    [
-      ["o", "O"],
-      ["t", "T"],
-    ].forEach((mine) => {
-      const triplets = findTriplets(next.board, mine);
-      if (triplets.length) {
-        triplets[0].forEach(([r, c, p]) => {
-          next.board[r][c] = "e";
-          next.pieces[pieceMap.indexOf(p.toUpperCase())]++;
-        });
-      }
-    });
-    // All eight pieces on the bed and none in hand: at the start of their
-    // turn, the player graduates one kitten (the first one found).
-    const handIndex = nextPlayer === 1 ? 0 : 2;
-    if (next.pieces[handIndex] + next.pieces[handIndex + 1] === 0) {
-      const kitten = nextPlayer === 1 ? "o" : "t";
-      const row = next.board.findIndex((cells) => cells.includes(kitten));
-      if (row > -1) {
-        next.board[row][next.board[row].indexOf(kitten)] = "e";
-        next.pieces[handIndex + 1]++;
-      }
-    }
-    return { state: next, player: nextPlayer };
-  },
-  getStateScore: ({ state, player, movesRemaining }) => {
-    const isPlayerOne = player === 1;
-    const myLittle = isPlayerOne ? "o" : "t";
-    const myBig = isPlayerOne ? "O" : "T";
-    let numLittlesOnBoard = 0;
-    let numBigsOnBoard = 0;
-    state.board.forEach((row) => {
-      row.forEach((cell) => {
-        if (cell === myLittle) {
-          numLittlesOnBoard++;
-        } else if (cell === myBig) {
-          numBigsOnBoard++;
-        }
-      });
-    });
-    let points =
-      state.pieces[isPlayerOne ? 1 : 3] * 2 +
-      numLittlesOnBoard +
-      numBigsOnBoard * 3;
-    if (
-      numBigsOnBoard === 8 ||
-      (numBigsOnBoard > 2 && findTriplets(state.board, [myBig]).length)
-    ) {
-      points += 10000 + movesRemaining;
-    }
-    if (findTriplets(state.board, [myBig === "O" ? "T" : "O"]).length) {
-      points -= 10000 + movesRemaining;
-    }
-    return points;
-  },
-  isGameOver: ({ state }) => {
-    let numOs = 0;
-    let numTs = 0;
-    state.board.forEach((row) => {
-      row.forEach((cell) => {
-        if (cell === "O") {
-          numOs++;
-        } else if (cell === "T") {
-          numTs++;
-        }
-      });
-    });
-    if (numOs === 8 || numTs === 8) {
-      return true;
-    } else if (
-      (numOs > 2 && findTriplets(state.board, ["O"]).length) ||
-      (numTs > 2 && findTriplets(state.board, ["T"]).length)
-    ) {
-      return true;
-    }
-    return false;
-  },
+  initialState: B.initialState(),
+  getMoves: ({ state, player }) => B.getMoves(state, player),
+  getNextState: ({ state, player, move }) => B.getNextState(state, player, move),
+  getStateScore: ({ state, player, movesRemaining }) => B.getStateScore(state, player, movesRemaining),
+  isGameOver: ({ state }) => B.isOver(state),
   onChange: ({ minnie }) => {
-    const { state, player } = minnie.getState();
-    selectedPiece = false; // the pile is redrawn, so a picked-up piece goes back
-    document.querySelector(".container").classList.remove("piece-selected");
-    const rows = document.querySelectorAll(".row");
-    state.board.forEach((row, rowIndex) => {
-      row.forEach((cell, cellIndex) => {
-        const square = rows[rowIndex].children[cellIndex];
-        square.setAttribute("aria-label", `${PIECE_NAMES[cell]}, row ${rowIndex + 1}, column ${cellIndex + 1}`);
-        const classes = square.classList;
-        classes.remove("empty", "little", "big", "one", "two", "suggested");
-        switch (cell) {
-          case "e":
-            classes.add("empty");
-            break;
-          case "o":
-            classes.add("little", "one");
-            break;
-          case "t":
-            classes.add("little", "two");
-            break;
-          case "O":
-            classes.add("big", "one");
-            break;
-          case "T":
-            classes.add("big", "two");
-            break;
-        }
-      });
-    });
-    const pieces = document.querySelector(".pieces");
-    [0, 1].forEach((playerIndex) => {
-      Array.from(pieces.children[playerIndex].children).forEach(
-        (piece, pieceIndex) => {
-          const classes = piece.classList;
-          classes.remove("little", "big", "selected", "suggested");
-          const littles = state.pieces[2 * playerIndex];
-          if (littles > pieceIndex) {
-            classes.add("little");
-          } else if (littles + state.pieces[2 * playerIndex + 1] > pieceIndex) {
-            classes.add("big");
-          }
-          // An empty place in the pile: nothing to pick, so the keyboard skips it.
-          piece.disabled = !classes.contains("little") && !classes.contains("big");
-          piece.setAttribute("aria-label", piece.disabled ? "" : PIECE_NAMES[(playerIndex ? "t" : "o")[classes.contains("big") ? "toUpperCase" : "toLowerCase"]()]);
-        }
-      );
-    });
-    document.querySelector(".container").classList.toggle("ai-turn", minnie.isAiTurn());
-    scores = null;
-    drawText(minnie);
-    if (!minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
-    minnie.getScoredMoves().then((scoredMoves) => {
-      // null: the board changed while it was waiting to think. []: the game is over.
-      if (!scoredMoves) {
-        return;
-      }
-      scores = scoredMoves;
-      drawText(minnie);
-      if (!scoredMoves.length) {
-        return;
-      }
-      const [ri, ci, piece] = scoredMoves[0].move;
-      rows[ri].children[ci].classList.add("suggested");
-      document
-        .querySelector(
-          `.pieces > div:nth-child(${player}) .${
-            piece === "O" || piece === "T" ? "big" : "little"
-          }`
-        )
-        .classList.add("suggested");
-    });
+    // Undo and New Game drop an unfinished edit; changing how hard to think keeps it.
+    if (editing && (minnie.history.length !== editing.length || minnie.getState() !== editing.top)) editing = null;
+    selectedPiece = false; // the hand is redrawn, so a picked-up piece goes back
+    think(minnie);
   },
   onReady: ({ minnie }) => {
-    document.querySelectorAll(".row").forEach((row, ri) => {
-      Array.from(row.children).forEach((cell, ci) => {
-        cell.addEventListener("click", () => {
-          if (!selectedPiece || !cell.classList.contains("empty")) {
-            return;
-          }
-          const { state, player } = minnie.getState();
-          if (minnie.isGameOver({ state }) || minnie.isDrawByRepetition()) {
-            return;
-          }
-          const { state: nextState, player: nextPlayer } = minnie.getNextState({
-            state,
-            player,
-            move: [ri, ci, selectedPiece],
-          });
-          minnie.pushState(nextState, nextPlayer); // redraws through onChange
-        });
-      });
+    rows.forEach((row, r) => [...row.children].forEach((square, c) => square.addEventListener("click", () => tapSquare(minnie, r, c))));
+    hands.forEach((hand, index) => [...hand.children].forEach((piece) => piece.addEventListener("click", () => pickPiece(minnie, index, piece))));
+    turnEl.addEventListener("click", () => switchTurn(minnie));
+    editEl.addEventListener("click", () => (editing ? stopEditing(minnie) : startEditing(minnie)));
+    clearEl.addEventListener("click", () => {
+      if (!editing) return;
+      editing.board = B.initialState().board;
+      editing.cats = [0, 0];
+      render(minnie);
     });
-    document.querySelectorAll(".pieces > div").forEach((hand, playerIndex) => {
-      hand.querySelectorAll("button").forEach((piece) => {
-        piece.addEventListener("click", ({ target }) => {
-          const classes = target.classList;
-          if (!classes.contains("big") && !classes.contains("little")) {
-            return;
-          }
-          // Only the player whose turn it is can pick up a piece, not while MinnieMax plays its own,
-          // and not once the game is a draw.
-          if (playerIndex !== minnie.getState().player - 1 || minnie.isAiTurn() || minnie.isDrawByRepetition()) {
-            return;
-          }
-          if (selectedPiece) {
-            document.querySelector(".selected").classList.remove("selected");
-          } else {
-            document
-              .querySelector(".container")
-              .classList.add("piece-selected");
-          }
-          if (classes.contains("little")) {
-            selectedPiece = playerIndex ? "t" : "o";
-          } else {
-            selectedPiece = playerIndex ? "T" : "O";
-          }
-          target.classList.add("selected");
-          drawText(minnie);
-        });
-      });
-    });
+    window.BoopApp = {
+      minnie, switchTurn,
+      get scores() { return scores; },
+      get editing() { return !!editing; },
+    };
   },
 });

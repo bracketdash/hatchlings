@@ -1,12 +1,13 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
-   Dice Sandbox saves nothing, so there's no key to put back. */
-HLSmoke.run({ note: "The dice come from logic/dice.js, which has its own checks in tests/logic/helpers.test.js." }, async (t) => {
+   The tray saved in this browser is put back when the run ends. */
+HLSmoke.run({ key: 'dicesandbox', note: "The dice come from logic/dice.js, which has its own checks in tests/logic/helpers.test.js." }, async (t) => {
   const { check, eq, section, tick, $, $$ } = t;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: with nothing saved when called bare, or as t.load takes it (undefined keeps the save). */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
   }
 
@@ -101,6 +102,54 @@ HLSmoke.run({ note: "The dice come from logic/dice.js, which has its own checks 
     await tick(450);
     eq('rolling while one fades out doesn\'t bring it back', dice('blue').map(face), [5, 6]);
     check('and the new die still works', (await press(dice('blue')[1], 'decrease'), face(dice('blue')[1]) === 5));
+  });
+
+  await section('Undo and Clear', async () => {
+    await load();
+    check('Undo and Clear wait for a die', $('#undo').disabled && $('#clear').disabled);
+    await roll('yellow', 3);
+    await roll('pink', 5);
+    check('a roll turns them on', !$('#undo').disabled && !$('#clear').disabled);
+    await press(dice('yellow')[0], 'increase');
+    await t.click($('#undo'));
+    eq('Undo takes back a nudge', dice('yellow').map(face), [3]);
+    await press(dice('pink')[0], 'remove');
+    await t.click($('#undo'));
+    eq('and brings back a die taken away', dice('pink').map(face), [5]);
+    await press(dice('pink')[0], 'increase');
+    check('which still works', face(dice('pink')[0]) === 6 && hidden(dice('pink')[0], 'increase'));
+    await t.click($('#undo'));
+    await t.click($('#undo'));
+    eq('and takes back a roll', [dice('yellow').length, dice('pink').length], [1, 0]);
+    await t.click($('#clear'));
+    check('Clear empties the tray', $$('.dice > div').length === 0 && $('#clear').disabled);
+    await t.click($('#undo'));
+    eq('and Undo puts it back', dice('yellow').map(face), [3]);
+    await t.click($('#undo'));
+    check('Undo turns off with nothing left to take back', $$('.dice > div').length === 0 && $('#undo').disabled);
+    t.buttons('Undo and Clear are real buttons', [$('#undo'), $('#clear')]);
+    t.fitsPhone();
+  });
+
+  await section('Saving', async () => {
+    await load();
+    await roll('yellow', 2);
+    await roll('yellow', 6);
+    await roll('black', 1);
+    await press(dice('yellow')[0], 'increase');
+    await press(dice('black')[0], 'remove');
+    await load(undefined);
+    eq('the tray comes back after a reload, without the die taken away', [dice('yellow').map(face), dice('black').length], [[3, 6], 0]);
+    check('each die goes up and down only as far as its face allows', hidden(dice('yellow')[1], 'increase') && !hidden(dice('yellow')[0], 'decrease'));
+    await press(dice('yellow')[1], 'decrease');
+    eq('and works as before', dice('yellow').map(face), [3, 5]);
+    await t.click($('#undo'));
+    await t.click($('#undo'));
+    eq('Undo is kept too', [dice('yellow').map(face), dice('black').map(face)], [[3, 6], [1]]);
+    await load('{oops');
+    check('a broken save starts with an empty tray', $$('.dice > div').length === 0 && $('#undo').disabled);
+    await load({ tray: { yellow: [4, 9, 'x', 2.5, 1], blue: 'lots', green: [3] }, history: 'none' });
+    eq('a strange save keeps only real dice', [dice('yellow').map(face), $$('.dice > div').length, $('#undo').disabled], [[4, 1], 2, true]);
   });
 
   await section('Keyboard', async () => {

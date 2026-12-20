@@ -1,16 +1,23 @@
 'use strict';
 
-/* End-to-end feature tests: drive the app in an iframe through its real controls.
-   Word Finder saves nothing, so there's no key to put back. */
-HLSmoke.run({ note: "The search has its own suite: node tests/finder.test.js." }, async (t) => {
+/* End-to-end feature tests: drive the app in an iframe through its real controls. */
+HLSmoke.run({ key: 'wordfinder', note: "The search has its own suite: node tests/finder.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
+  /** A fresh page, with nothing saved, once the word list is read. */
   async function load() {
-    await t.load(undefined);
+    await t.load(null);
     ({ win, doc } = t);
     // The word list is read just after the page loads.
     await until(() => { type('clues', 'xylophon'); return results().length > 0; });
     type('clues', '');
+  }
+
+  /** Reload with `saved` (undefined keeps what's saved), once the words for it show. */
+  async function reload(saved) {
+    await t.load(saved);
+    ({ win, doc } = t);
+    await until(() => results().length > 0 || note() !== '');
   }
 
   const field = (name) => $(`input[name="${name === 'clues' ? 'template' : name}"]`);
@@ -105,6 +112,27 @@ HLSmoke.run({ note: "The search has its own suite: node tests/finder.test.js." }
     eq('only letters stay in the box', field('tray').value, '');
     check('and an empty box tucks the options away', !open('trayfieldset'));
     t.fitsPhone();
+  });
+
+  await section('Saving', async () => {
+    await load();
+    type('clues', 'w?rd');
+    type('length', '5');
+    await pick('lengthtype', 'max');
+    type('tray', 'aeiou');
+    await pick('traytype', 'none');
+    const before = results();
+    await reload(undefined);
+    eq('the boxes come back after a reload', [field('clues').value, field('length').value, field('tray').value], ['w?rd', '5', 'aeiou']);
+    eq('with their options', [$('input[name="lengthtype"]:checked').value, $('input[name="traytype"]:checked').value], ['max', 'none']);
+    check('open, as they were', open('lengthfieldset') && open('trayfieldset'));
+    eq('and the same words', results(), before);
+    await reload('{ broken');
+    check('a broken save starts fresh', field('clues').value === '' && field('tray').value === '' && $('input[name="traytype"]:checked').value === 'somere' && /Type a clue/.test(note()));
+    await reload({ clues: 'XYL P', length: 'a9b', lengthType: 'sideways', letters: 7, lettersType: 'allno' });
+    eq('a bad save is cleaned up', [field('clues').value, field('length').value, field('tray').value, $('input[name="lengthtype"]:checked').value, $('input[name="traytype"]:checked').value], ['xyl?p', '9', '', 'exact', 'allno']);
+    check('and lists its words', results().length > 0 && results().every((w) => w.length === 9 && /xyl.p/.test(w)), results().join());
+    check('with only the length options open', open('lengthfieldset') && !open('trayfieldset'));
   });
 
   await section('A big screen', async () => {

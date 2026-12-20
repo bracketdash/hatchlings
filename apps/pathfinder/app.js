@@ -214,67 +214,137 @@ function solve(grid) {
   return null;
 }
 
-function handleClick() {
-  const inputs = [...document.querySelectorAll("input")];
-  // Numbers the solver filled in last time aren't clues: the person may have changed one.
-  const clues = inputs.map((input) => (input.classList.contains("solved") ? NaN : parseInt(input.value, 10)));
-  if (clues.every((clue) => isNaN(clue))) {
-    show("");
-    return;
-  }
-  show("is-busy");
-  setTimeout(() => {
-    const solution = solve(clues);
-    if (!solution) {
-      show("is-error");
-      return;
-    }
-    inputs.forEach((input, index) => {
-      // Numbers the solver found are shown in the accent color.
-      input.classList.toggle("solved", isNaN(clues[index]));
-      input.value = solution[index];
-    });
-    show("is-done");
-    updateClear();
-  }, 50);
+/* ---------- the page: the clues are saved, with an undo history ---------- */
+
+const STORAGE_KEY = "pathfinder";
+const HISTORY_LIMIT = 200;
+const undoButton = document.querySelector("#undo");
+
+/** A saved grid, or an empty one: the clues typed in (0 for a blank square), and whether it was completed. */
+function normalize(s) {
+  const ok = s && Array.isArray(s.cells) && s.cells.length === 36 &&
+    s.cells.every((v) => Number.isInteger(v) && v >= 0 && v <= 999);
+  return { cells: ok ? s.cells.slice() : new Array(36).fill(0), solved: !!(ok && s.solved) };
 }
+
+let state = normalize(null);
+let history = HLStore.history(HISTORY_LIMIT);
+let pending = 0;   // so an answer for clues since changed is never shown
+let editing = -1;  // the square being typed in: a run of typing in one square is one Undo step
 
 container.innerHTML = Array.from({ length: 36 }, (_, i) =>
   `<input type="number" inputmode="numeric" aria-label="Row ${Math.floor(i / 6) + 1}, column ${(i % 6) + 1}" />`).join("");
-container.addEventListener("input", (event) => {
-  event.target.classList.remove("solved");
-  updateClear();
-});
+const inputs = [...document.querySelectorAll(".grid input")];
 
-button.addEventListener("click", handleClick);
+const toClue = (text) => {
+  const n = parseInt(text, 10);
+  return Number.isInteger(n) && n >= 1 && n <= 999 ? n : 0;
+};
+// Numbers the solver filled in last time aren't clues: the person may have changed one.
+const cluesOnPage = () => inputs.map((input) => (input.classList.contains("solved") ? 0 : toClue(input.value)));
+const same = (a, b) => a.every((v, i) => v === b[i]);
+
+/** Put the clues on the page, and the numbers an answer adds to them, shown in the accent color. */
+function draw(answer) {
+  inputs.forEach((input, i) => {
+    const found = !state.cells[i] && answer ? answer[i] : 0;
+    input.value = state.cells[i] || found || "";
+    input.classList.toggle("solved", !!found);
+  });
+}
+
+/** After each change: the buttons, and the save. */
+function update() {
+  updateClear();
+  undoButton.disabled = !history.canUndo();
+  HLStore.write(STORAGE_KEY, { state, history: history.list }, { shrink: () => history.halve() }); // private mode: carry on
+}
+
+/** Replace the clues, keeping the old ones for Undo. */
+function change(cells) {
+  history.push(state);
+  state = normalize({ cells });
+  editing = -1;
+  pending++;
+  draw(null);
+  show("");
+  update();
+}
+
+function complete() {
+  editing = -1;
+  if (!state.cells.some(Boolean)) {
+    show("");
+    return;
+  }
+  const mine = ++pending;
+  show("is-busy");
+  setTimeout(() => {
+    if (mine !== pending) return;
+    const solution = solve(state.cells.map((v) => v || NaN));
+    state.solved = !!solution;
+    draw(solution);
+    show(solution ? "is-done" : "is-error");
+    update();
+  }, 50);
+}
+
+container.addEventListener("input", (event) => {
+  const i = inputs.indexOf(event.target);
+  event.target.classList.remove("solved");
+  const cells = cluesOnPage();
+  if (same(cells, state.cells)) {
+    // Only a found number changed: the clues are the same, but the answer shown isn't whole any more.
+    state.solved = false;
+    update();
+    return;
+  }
+  if (i !== editing) {
+    history.push(state);
+    editing = i;
+  }
+  state = { cells, solved: false };
+  pending++;
+  update();
+});
+// Coming back to a square later is a new Undo step.
+container.addEventListener("focusout", () => { editing = -1; });
+
+button.addEventListener("click", complete);
 
 let lastPuzzle = null;
 
 /** Fill the grid with one of the puzzles in puzzles.js, ready to complete. */
-function fillRandom() {
-  const puzzles = PathfinderPuzzles;
-  const puzzle = HLRandom.another(puzzles, lastPuzzle);
+document.querySelector("#random").addEventListener("click", () => {
+  const puzzle = HLRandom.another(PathfinderPuzzles, lastPuzzle);
   lastPuzzle = puzzle;
-  document.querySelectorAll(".grid input").forEach((input, i) => {
-    input.value = puzzle[i] || "";
-    input.classList.remove("solved");
-  });
-  show("");
-  updateClear();
-}
+  change(puzzle.map((v) => v || 0));
+});
 
-document.querySelector("#random").addEventListener("click", fillRandom);
+undoButton.addEventListener("click", () => {
+  if (!history.canUndo()) return;
+  state = normalize({ ...history.undo(), solved: false });
+  editing = -1;
+  pending++;
+  draw(null);
+  show("");
+  update();
+});
 
 clearButton.addEventListener("click", () => {
-  document.querySelectorAll(".grid input").forEach((input) => {
-    input.value = "";
-    input.classList.remove("solved");
-  });
-  show("");
-  updateClear();
+  if (clearButton.disabled) return;
+  change(new Array(36).fill(0));
   container.querySelector("input").focus();
 });
-updateClear();
+
+const saved = HLStore.read(STORAGE_KEY);
+if (saved && typeof saved === "object") {
+  state = normalize(saved.state);
+  history = HLStore.history(HISTORY_LIMIT, saved.history, normalize);
+}
+draw(null);
+update();
+if (state.solved) complete();
 
 if (typeof module !== "undefined") {
   module.exports = { solve, areAdjacent };

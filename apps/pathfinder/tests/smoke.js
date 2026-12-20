@@ -1,12 +1,13 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
-   Pathfinder saves nothing, so there's no key to put back. */
-HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node tests/solver.test.js.' }, async (t) => {
+   The grid saved in this browser is put back when the run ends. */
+HLSmoke.run({ key: 'pathfinder', note: 'The solver and the puzzle list have their own suite: node tests/solver.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: with nothing saved when called bare, or as t.load takes it (undefined keeps the save). */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
   }
 
@@ -129,6 +130,55 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
     await complete();
     eq('a red bar says why', $('#said').textContent, 'No path fits these numbers.');
     t.fitsPhone();
+  });
+
+  await section('Undo', async () => {
+    await load();
+    check('Undo waits for a change', $('#undo').disabled);
+    await type(0, '1');
+    await type(0, '12');
+    await type(7, '5');
+    await t.click($('#undo'));
+    eq('Undo takes back the last square typed in', [values()[0], values()[7]], ['12', '']);
+    await t.click($('#undo'));
+    eq('typing 12 in one go is one step', values()[0], '');
+    check('then there\'s nothing left to undo', $('#undo').disabled);
+    await type(0, '3');
+    squares()[0].dispatchEvent(new win.FocusEvent('focusout', { bubbles: true })); // moving on, as a blur does
+    await type(0, '4');
+    await t.click($('#undo'));
+    eq('coming back to a square is a new step', values()[0], '3');
+    await t.click($('#random'));
+    await complete();
+    await t.click($('#undo'));
+    eq('Undo takes back a random puzzle, answer and all', [values().filter(Boolean), solvedOnes(), bar()], [['3'], 0, 'waiting']);
+    await t.click($('#clear'));
+    await t.click($('#undo'));
+    eq('and a Clear', values()[0], '3');
+    t.buttons('Undo is a real button', [$('#undo')]);
+  });
+
+  await section('Saving', async () => {
+    await load();
+    await enter(CLUES);
+    await load(undefined);
+    check('the clues come back after a reload', keeps(CLUES) && solvedOnes() === 0 && bar() === 'waiting');
+    check('with Undo', !$('#undo').disabled);
+    await complete();
+    const answer = values().join();
+    await load(undefined);
+    await until(() => bar() !== 'is-busy' && bar() !== 'waiting', { max: 10000 });
+    eq('a completed grid is completed again after a reload', [bar(), values().join(), solvedOnes()], ['is-done', answer, 30]);
+    await type(squares().findIndex((i) => i.classList.contains('solved')), '');
+    await load(undefined);
+    check('once a clue changes, a reload shows just the clues', keeps(CLUES) && solvedOnes() === 0 && bar() === 'waiting');
+    await t.click($('#clear'));
+    await load(undefined);
+    check('a cleared grid stays clear, with its Undo', values().every((v) => v === '') && !$('#undo').disabled);
+    await load('{oops');
+    check('a broken save starts with an empty grid', values().every((v) => v === '') && $('#undo').disabled && bar() === 'waiting');
+    await load({ state: { cells: [1, 2, 'x'], solved: true }, history: 'none' });
+    check('a strange save starts empty too', values().every((v) => v === '') && $('#undo').disabled && bar() === 'waiting');
   });
 
   await section('A big screen', async () => {

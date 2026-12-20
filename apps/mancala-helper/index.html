@@ -19,7 +19,7 @@
       <div class="container one">
         <p class="hl-turn" id="status" aria-live="polite"></p>
         <div class="board">
-          <div class="big-pocket">0</div>
+          <button type="button" class="hl-plain big-pocket" disabled>0</button>
           <div class="smol-pockets">
             <div class="row">
               <button type="button" class="hl-plain cell">4</button>
@@ -38,9 +38,22 @@
               <button type="button" class="hl-plain cell">4</button>
             </div>
           </div>
-          <div class="big-pocket">0</div>
+          <button type="button" class="hl-plain big-pocket" disabled>0</button>
+        </div>
+        <div class="stones" id="stones" hidden>
+          <span id="stones-label">Bottom pit 1</span>
+          <div class="hl-stepper" role="group" aria-labelledby="stones-label">
+            <button type="button" id="fewer" aria-label="One stone fewer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+            <output id="stones-count">4</output>
+            <button type="button" id="more" aria-label="One stone more"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+          </div>
         </div>
         <p class="hint hl-hint" id="hint"></p>
+        <div class="tools">
+          <button type="button" id="switch-turn"></button>
+          <button type="button" id="edit">Edit board</button>
+          <button type="button" id="clear" hidden>Clear board</button>
+        </div>
         <div class="minniemax"></div>
       </div>
     </main>
@@ -66,6 +79,7 @@
       </ul>
     </dialog>
     <script src="../../logic/minnie-max.js"></script>
+    <script src="mancala.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

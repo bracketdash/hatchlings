@@ -2,6 +2,7 @@ const blankCells = document.querySelectorAll(".blank");
 const operatorInputs = document.querySelectorAll(".operator > input");
 const solutionInputs = document.querySelectorAll(".solution > input");
 const statusBar = document.querySelector(".hl-status-bar");
+const STORAGE_KEY = "crisscross";
 
 const ops = {
   "+": (a, b) => a + b,
@@ -77,6 +78,7 @@ function resetBlanks() {
 let pending = 0; // so an answer for clues since changed is never shown
 
 function checkBoard() {
+  save();
   const mine = ++pending;
   const allFilledIn = [...operatorInputs, ...solutionInputs].every(
     ({ value }) => value.length
@@ -145,7 +147,51 @@ function fillRandom() {
   checkBoard();
 }
 
+/** Empty every sign and total. */
+function clearGrid() {
+  showClues({ signs: [], totals: [] });
+  if (operatorInputs[0]) operatorInputs[0].focus();
+}
+
+/* ---------- saving: the signs and totals typed in ---------- */
+
+function save() {
+  HLStore.write(STORAGE_KEY, {
+    signs: [...operatorInputs].map(({ value }) => OP[value] || ""),
+    totals: [...solutionInputs].map(({ value }) => value),
+  }); // private mode: carry on
+}
+
+/** A save made safe: 12 signs (+ - X / or "") and 6 totals (whole numbers up to 504, or ""). */
+function normalizeClues(saved) {
+  const s = saved && typeof saved === "object" ? saved : {};
+  const signs = Array.isArray(s.signs) ? s.signs : [];
+  const totals = Array.isArray(s.totals) ? s.totals : [];
+  return {
+    signs: Array.from({ length: 12 }, (_, i) => (Object.hasOwn(SIGN, signs[i]) ? signs[i] : "")),
+    totals: Array.from({ length: 6 }, (_, i) => {
+      const n = Number(totals[i]);
+      return totals[i] !== "" && totals[i] !== null && Number.isInteger(n) && n >= -504 && n <= 504 ? String(n) : "";
+    }),
+  };
+}
+
+/** Put signs and totals in the boxes, then solve if they're all there. */
+function showClues(saved) {
+  const { signs, totals } = normalizeClues(saved);
+  operatorInputs.forEach((input, i) => {
+    input.value = signs[i] ? SIGN[signs[i]] : "";
+    input.className = inputClass[input.value] || "";
+  });
+  solutionInputs.forEach((input, i) => {
+    input.value = totals[i];
+  });
+  resetBlanks();
+  checkBoard();
+}
+
 document.querySelector("#random").addEventListener("click", fillRandom);
+document.querySelector("#clear").addEventListener("click", clearGrid);
 
 // "input" covers typing on any keyboard, pasting and autofill alike.
 operatorInputs.forEach((el) => {
@@ -167,6 +213,8 @@ const SIGN_NAMES = [
 const TOTAL_NAMES = ["Row 1 total", "Row 2 total", "Row 3 total", "Column 1 total", "Column 2 total", "Column 3 total"];
 operatorInputs.forEach((el, i) => el.setAttribute("aria-label", SIGN_NAMES[i] || "Sign"));
 solutionInputs.forEach((el, i) => el.setAttribute("aria-label", TOTAL_NAMES[i] || "Total"));
+
+showClues(HLStore.read(STORAGE_KEY)); // a broken save starts fresh
 
 if (operatorInputs[0]) {
   operatorInputs[0].focus();

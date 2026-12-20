@@ -1,12 +1,12 @@
 'use strict';
 
-/* End-to-end feature tests: drive the app in an iframe through its real controls.
-   Criss-Cross saves nothing, so there's no key to put back. */
-HLSmoke.run({ note: "The solver and the puzzle list have their own suite: node tests/solver.test.js." }, async (t) => {
+/* End-to-end feature tests: drive the app in an iframe through its real controls. */
+HLSmoke.run({ key: 'crisscross', note: "The solver and the puzzle list have their own suite: node tests/solver.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: with nothing saved, or with `saved` (undefined keeps what's there). */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
   }
 
@@ -98,6 +98,38 @@ HLSmoke.run({ note: "The solver and the puzzle list have their own suite: node t
     await settled();
     check('tapped twice quickly: only the newest answer shows', fits());
     t.fitsPhone();
+  });
+
+  await section('Saving', async () => {
+    await load();
+    await fill('+-XX-+/+++++', [7, 5, 18, 14, 32]);
+    await load(undefined);
+    eq('the clues come back after a reload', [ops().map((o) => o.value).join(''), totals().map((s) => s.value).join()], ['+−××−+÷+++++', '7,5,18,14,32,']);
+    eq('with their colors', [ops()[2].className, ops()[6].className], ['multiply', 'divide']);
+    check('one total short: no numbers yet', blanks().every((b) => b === '') && bar() === 'waiting');
+    await type(totals()[5], '9');
+    await settled();
+    await load(undefined);
+    await settled();
+    check('a whole puzzle comes back solved', bar() === 'is-done' && fits(), blanks().join(''));
+    await load('{ broken');
+    check('a broken save starts fresh', ops().every((o) => o.value === '') && totals().every((s) => s.value === '') && bar() === 'waiting');
+    await load({ signs: ['X', '*', 7, '/', '-'], totals: [12, '30', 999, 'abc', 2.5, null] });
+    eq('a bad save is cleaned up', [ops().map((o) => o.value || '?').join(''), totals().map((s) => s.value).join()], ['×??÷−???????', '12,30,,,,']);
+    await load({ signs: 'nope' });
+    check('a save of the wrong shape starts fresh', ops().every((o) => o.value === '') && totals().every((s) => s.value === ''));
+  });
+
+  await section('Clear', async () => {
+    await load({ signs: [...'+-XX-+/+++++'], totals: [7, 5, 18, 14, 32, 9] });
+    await settled();
+    const link = $('.legend #clear');
+    check('the hint offers to clear the grid', !!link && link.tagName === 'BUTTON' && /random puzzle, or clear the grid\.$/.test(link.parentElement.textContent));
+    await t.click(link);
+    check('it empties every sign, total and number', ops().every((o) => o.value === '' && o.className === '') && totals().every((s) => s.value === '') && blanks().every((b) => b === '') && bar() === 'waiting');
+    check('ready to type', doc.activeElement === ops()[0]);
+    await load(undefined);
+    check('and stays empty after a reload', ops().every((o) => o.value === '') && totals().every((s) => s.value === ''));
   });
 
   await section('A big screen', async () => {

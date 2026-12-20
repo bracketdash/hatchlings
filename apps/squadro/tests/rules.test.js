@@ -1,21 +1,9 @@
 // Squadro Helper rule checks. Run with: node tests/rules.test.js
-// app.js is loaded with a stand-in MinnieMax that just keeps the game's rules.
 const HLRandom = require("../../../logic/random.js");
-const fs = require("fs");
-const path = require("path");
-const vm = require("vm");
+const S = require("../squadro.js");
+const game = S.config;
 
-let game;
-const sandbox = {
-  MinnieMax: function (config) {
-    game = config;
-  },
-  document: { querySelector: () => null, querySelectorAll: () => [] },
-};
-vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
-
-const { check, done } = require("../../../tests/check.js").suite();
+const { check, eq, done } = require("../../../tests/check.js").suite();
 const show = (s) => s.map((r) => r.join("")).join("\n");
 const play = (s, player, ri, ci) => game.getNextState({ state: s, player, move: { ri, ci } });
 const clone = (s) => s.map((r) => r.slice());
@@ -103,11 +91,67 @@ const findInCol = (s, c, p) => s.findIndex((row) => row[c] === p);
       const ones = flat.filter((c) => c === ">" || c === "<").length;
       const twos = flat.filter((c) => c === "v" || c === "^").length;
       if (ones !== 5 || twos !== 5) ok = false;
+      if (!game.isValidState({ state: s })) ok = false;
     }
     if (game.isGameOver({ state: s })) finished++;
   }
-  check("random games keep five pieces each", ok);
+  check("random games keep five pieces each, and every board reads as one a game can have", ok);
   check("random games finish", finished === 30, finished);
+}
+
+/* ---------- boards a game can have, and editing ---------- */
+{
+  eq("the start: every piece waiting on its own edge", S.placesOf(start()), { 1: [0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0] });
+  eq("and every piece back on its edge draws the start", show(S.boardOf(S.startPlaces())), show(start()));
+  const bad = (name, edit) => {
+    const s = start();
+    edit(s);
+    check(name, !game.isValidState({ state: s }), show(s));
+  };
+  bad("a piece off its lane is no board", (s) => { s[1][0] = "-"; s[0][0] = ">"; });
+  bad("nor a lane with two pieces", (s) => { s[1][3] = ">"; });
+  bad("nor a lane with none", (s) => { s[2][0] = "-"; });
+  bad("nor a piece going out at the far edge: it has turned there", (s) => { s[0][2] = "|"; s[6][2] = "v"; });
+  bad("nor a piece of the wrong color in a lane", (s) => { s[3][0] = "v"; });
+  bad("nor a stray mark on an empty square", (s) => { s[4][4] = "x"; });
+  check("nor something that isn't a board at all", !game.isValidState({ state: [["v"]] }) && !game.isValidState({ state: null }));
+}
+{
+  // Lime's top lane is row 1; orange's middle lane is column 3.
+  let places = S.startPlaces();
+  const row1 = () => S.boardOf(places)[1].join("");
+  places = S.placePiece(places, 1, 0, 1, 3);
+  eq("a piece put on a crossing of its lane goes there, still heading out", row1(), "-++>++-");
+  places = S.placePiece(places, 1, 0, 1, 3);
+  eq("put on its own square again, it turns around", row1(), "-++<++-");
+  places = S.placePiece(places, 1, 0, 1, 1);
+  eq("moved again, it keeps coming back", row1(), "-<++++-");
+  places = S.placePiece(places, 1, 0, 1, 0);
+  eq("coming back onto its own edge, it's home", [row1(), places[1][0]], ["<+++++-", S.HOME]);
+  places = S.placePiece(places, 1, 0, 1, 0);
+  eq("home turned around is waiting to go again", [row1(), places[1][0]], [">+++++-", 0]);
+  places = S.placePiece(places, 1, 0, 1, 6);
+  eq("on the far edge it has turned", row1(), "-+++++<");
+  eq("a square off its lane can't be used", S.placePiece(places, 1, 0, 2, 3), null);
+  places = S.placePiece(places, 2, 2, 1, 3);
+  eq("orange's middle piece goes on row 1", S.boardOf(places)[1].join(""), "-++v++<");
+  eq("a square with another piece on it can't be used", S.placePiece(places, 1, 0, 1, 3), null);
+  eq("whose piece is on a square", [S.pieceAt(places, 1, 3), S.pieceAt(places, 1, 6), S.pieceAt(places, 3, 3)], [{ player: 2, k: 2 }, { player: 1, k: 0 }, null]);
+  eq("each lane runs from its own edge to the far one", [S.laneOf(1, 4)[0], S.laneOf(1, 4)[6], S.laneOf(2, 0)[6]], [[5, 0], [5, 6], [6, 1]]);
+  check("every edited board is one a game can have", game.isValidState({ state: S.boardOf(places) }));
+  eq("and reads back as the same places", S.placesOf(S.boardOf(places)), places);
+  // Places p and 12 - p are the same square, facing the other way, for every lane.
+  let same = true;
+  for (const player of [1, 2]) for (let k = 0; k < 5; k++) for (let p = 0; p <= 12; p++) {
+    if (S.cellOf(player, k, p).join() !== S.cellOf(player, k, 12 - p).join()) same = false;
+  }
+  check("going out and coming back pass the same squares", same);
+}
+{
+  const done4 = S.boardOf({ 1: [12, 12, 12, 12, 3], 2: [0, 6, 8, 0, 0] });
+  check("four pieces home is a finished game", game.isGameOver({ state: done4 }) && S.winnerOf(done4) === 1);
+  const orange4 = S.boardOf({ 1: [0, 3, 0, 0, 0], 2: [12, 12, 12, 0, 12] });
+  check("for either player", game.isGameOver({ state: orange4 }) && S.winnerOf(orange4) === 2);
 }
 
 done();

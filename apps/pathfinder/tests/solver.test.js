@@ -7,7 +7,7 @@ const path = require("path");
 const vm = require("vm");
 
 const fake = () => ({ addEventListener() {}, innerHTML: "", className: "" });
-const sandbox = { document: { querySelector: () => fake(), querySelectorAll: () => [] }, setTimeout };
+const sandbox = { document: { querySelector: () => fake(), querySelectorAll: () => [] }, setTimeout, HLStore: require("../../../logic/store.js") };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
 const { solve, areAdjacent } = sandbox;

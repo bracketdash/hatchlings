@@ -1,24 +1,12 @@
 // Boop Helper rule checks. Run with: node tests/rules.test.js
-// app.js is loaded with a stand-in MinnieMax that just keeps the game's rules.
-const fs = require("fs");
-const path = require("path");
-const vm = require("vm");
-
-let game;
-const sandbox = {
-  MinnieMax: function (config) {
-    game = config;
-  },
-  document: { querySelector: () => null, querySelectorAll: () => [] },
-};
-vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
+// boop.js holds the rules the page plays by.
+const game = require("../boop.js");
 
 const { check, done } = require("../../../tests/check.js").suite();
 // Boards are written as six strings of six; "." is empty.
 const board = (...rows) => rows.map((r) => r.replace(/\./g, "e").split(""));
 const show = (b) => b.map((r) => r.join("").replace(/e/g, ".")).join("/");
-const play = (state, player, move) => game.getNextState({ state, player, move });
+const play = (state, player, move) => game.getNextState(state, player, move);
 
 // Placing boops neighbors one space away.
 {
@@ -72,7 +60,7 @@ const play = (state, player, move) => game.getNextState({ state, player, move })
   const state = { board: board("......", "......", "OO....", "......", "......", "......"), pieces: [6, 0, 8, 0] };
   const { state: s } = play(state, 1, [2, 2, "O"]);
   check("three cats in a row stay on the bed", s.board[2][0] === "O" && s.board[2][2] === "O");
-  check("and the game is over", game.isGameOver({ state: s }));
+  check("and the game is over", game.isOver(s));
 }
 {
   // Player 1 boops a kitten of player 2's into line: player 2's line graduates.
@@ -84,7 +72,7 @@ const play = (state, player, move) => game.getNextState({ state, player, move })
   // Before the fix, a line of three cats was cleared off the bed and the win was missed.
   const state = { board: board("......", "......", "TT....", "......", "......", "......"), pieces: [8, 0, 5, 1] };
   const { state: s } = play(state, 2, [2, 2, "T"]);
-  check("player two's cat line wins", game.isGameOver({ state: s }));
+  check("player two's cat line wins", game.isOver(s));
 }
 
 // All eight on the bed with nothing in hand: one kitten graduates.
@@ -109,14 +97,64 @@ const play = (state, player, move) => game.getNextState({ state, player, move })
     board: board("O.O.O.", "......", "O.O.O.", "......", "O.O...", "......"),
     pieces: [0, 0, 8, 0],
   };
-  check("all eight cats on the bed wins", game.isGameOver({ state }));
+  check("all eight cats on the bed wins", game.isOver(state));
 }
 
 // Moves: every empty square, for each kind of piece in hand.
 {
   const state = { board: board("......", "......", "......", "......", "......", "......"), pieces: [8, 2, 8, 0] };
-  check("36 squares × 2 kinds", game.getMoves({ state, player: 1 }).length === 72);
-  check("player two only has kittens", game.getMoves({ state, player: 2 }).length === 36);
+  check("36 squares × 2 kinds", game.getMoves(state, 1).length === 72);
+  check("player two only has kittens", game.getMoves(state, 2).length === 36);
+}
+
+// Saved steps: each player's eight pieces are on the bed or in hand.
+{
+  check("a new game is a valid step", game.isValid(game.initialState()));
+  const state = { board: board("o.....", "......", "......", "......", "......", ".T...."), pieces: [6, 1, 7, 0] };
+  check("pieces on the bed plus in hand make eight each", game.isValid(state));
+  check("a hand that's one short is not", !game.isValid({ ...state, pieces: [6, 0, 7, 0] }));
+  check("nor a hand with a piece too many", !game.isValid({ ...state, pieces: [7, 1, 7, 0] }));
+  check("nor an unknown piece", !game.isValid({ ...state, board: board("x.....", "......", "......", "......", "......", ".T....") }));
+  check("nor a broken shape", !game.isValid({ board: "nope", pieces: [8, 0, 8, 0] }) && !game.isValid(null));
+  // Every state a random game reaches is valid, so a real save is never thrown away.
+  const HLRandom = require("../../../logic/random.js");
+  const rand = HLRandom.seeded(5);
+  let s = game.initialState(), player = 1, ok = true, turns = 0;
+  for (; turns < 200 && !game.isOver(s); turns++) {
+    const moves = game.getMoves(s, player);
+    if (!moves.length) { ok = false; break; }
+    ({ state: s, player } = play(s, player, moves[Math.floor(rand() * moves.length)]));
+    if (!game.isValid(s)) { ok = false; break; }
+  }
+  check("every step of a random game is valid", ok, turns);
+}
+
+// Editing the bed by hand.
+{
+  const b = board("......", "......", "......", "......", "......", "......");
+  const seen = [];
+  for (let k = 0; k < 5; k++) { b[2][2] = game.nextPiece(b, 2, 2); seen.push(b[2][2]); }
+  check("a tap goes lime kitten, lime cat, orange kitten, orange cat, empty", seen.join("") === "oOtTe", seen.join(""));
+  const full = board("oooo..", "oooo..", "......", "......", "......", "......");
+  check("with all eight lime pieces on the bed, an empty square skips lime", game.nextPiece(full, 3, 3) === "t");
+  check("but a lime kitten there can still become a lime cat", game.nextPiece(full, 0, 0) === "O");
+  const both = board("oooo..", "oooo..", "tttt..", "tttt..", "......", "......");
+  check("with all sixteen on the bed, an empty square stays empty", game.nextPiece(both, 5, 5) === "e");
+  check("and a lime cat goes to empty, not orange", game.nextPiece(both.map((r, i) => (i === 0 ? ["O", ...r.slice(1)] : r)), 0, 0) === "e");
+
+  check("the hands hold what isn't on the bed, cats first as asked", game.handsFor(board("oO....", "......", "t.....", "......", "......", "......"), [2, 9]).join() === "4,2,0,7");
+  check("cats in hand never go below none", game.handsFor(board("......", "......", "......", "......", "......", "......"), [-1, 0]).join() === "8,0,8,0");
+
+  const s = game.stateFor(board("o.....", "......", "......", "......", "......", "......"), [3, 0], 2);
+  check("a hand-set board is ready to play", game.isValid(s) && s.pieces.join() === "4,3,8,0" && game.getMoves(s, 2).length === 35);
+  const eight = board("o.o.o.", "......", "o.o.o.", "......", "o.o...", "......");
+  const ready = game.stateFor(eight, [0, 0], 1);
+  check("a player with all eight on the bed graduates a kitten before moving", ready.pieces.join() === "0,1,8,0" && game.onBed(ready.board, 1) === 7 && game.getMoves(ready, 1).length > 0);
+  check("but not when it's the other player's turn", game.stateFor(eight, [0, 0], 2).pieces.join() === "0,0,8,0");
+  const won = game.stateFor(board("OOO...", "......", "......", "......", "......", "......"), [0, 0], 2);
+  check("three cats in a row set by hand is a finished game", game.isOver(won) && game.winnerOf(won.board, 2) === 1);
+  check("so is all eight cats on the bed", game.isOver(game.stateFor(board("O.O.O.", "......", "O.O.O.", "......", "O.O...", "......"), [0, 0], 1)));
+  check("the board given is left as it was", eight[0][0] === "o");
 }
 
 done();

@@ -13,7 +13,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await settle();
   }
   /** Wait until a pit is ringed (or the game is over). */
-  const settle = () => until(() => $$('.suggested').length > 0 || $$('.row .cell').every((c) => c.textContent === '0') || (playing() && !t.thinking()), { max: 15000 });
+  const settle = () => until(() => $$('.suggested').length > 0 || (win.MancalaApp && win.MancalaApp.editing) || $$('.row .cell').every((c) => c.textContent === '0') || (playing() && !t.thinking()), { max: 15000 });
   /** No suggestion to wait for: playing against MinnieMax, or Highlight best move unticked? */
   const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null || !$('.minniemax').shadowRoot.querySelector('.highlight input').checked;
 
@@ -90,7 +90,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     check('and nothing more can be played or ringed', ringed().length === 0);
     const [top, bottom] = stores();
     check('the game says who won, and by how much', over() && result().textContent === `Bottom player wins, ${bottom} to ${top}!`, result().textContent);
-    eq('and the hint what to do next', hint(), 'Undo a move or start a new game.');
+    eq('and the hint what to do next', hint(), 'Undo a move, edit the board or start a new game.');
     await t.click(shadow('.undo'));
     await settle();
     check('Undo takes the game back, and the result away', !over() && result().textContent === 'Bottom player to move' && ringed().length === 1);
@@ -98,6 +98,77 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('the top player can win too', result().textContent, 'Top player wins, 30 to 18!');
     await load(saved([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [24, 24]));
     eq('and a game can end level', result().textContent, 'It\'s a draw, 24 each.');
+  });
+
+  await section('Switching turns', async () => {
+    await load(null);
+    eq('the button names the other player', $('#switch-turn').textContent, 'Top\'s turn instead');
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('the other player moves instead', [turn(), result().textContent], [2, 'Top player to move']);
+    check('with a pit ringed on their side', ringed().length === 1 && ringed()[0] < 6, ringed().join());
+    eq('the button flips', $('#switch-turn').textContent, 'Bottom\'s turn instead');
+    const steps = JSON.parse(localStorage.getItem(KEY));
+    eq('and it\'s saved, without a new step to undo', [steps.length, steps[0].player], [1, 2]);
+  });
+
+  await section('Editing the board', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    await tick(20);
+    check('Edit board turns into Done, and Clear shows', $('#edit').textContent === 'Done' && !$('#clear').hidden);
+    check('Done is the main button while editing', $('#edit').classList.contains('hl-btn--primary'));
+    eq('the hint says how', hint(), 'Tap a pit or store, then set its stones with − and +. Tap Done when the board matches yours.');
+    check('nothing is suggested while editing', ringed().length === 0);
+    const picked = () => $$('.board .picked');
+    check('the first pit of the player to move is picked, with its stones under the board', picked().length === 1 && picked()[0] === pits(1)[0] && !$('#stones').hidden && $('#stones-label').textContent === 'Bottom pit 1' && $('#stones-count').textContent === '4');
+    await t.click($('#more'));
+    await t.click($('#more'));
+    eq('+ adds a stone to it', counts(1)[0], 6);
+    await t.click(pits(0)[3]);
+    eq('tapping another pit picks it', [picked()[0] === pits(0)[3], $('#stones-label').textContent], [true, 'Top pit 4']);
+    for (let k = 0; k < 5; k++) await t.click($('#fewer'));
+    eq('− takes stones away, down to none', [counts(0)[3], $('#fewer').disabled], [0, true]);
+    await t.click($$('.big-pocket')[1]);
+    eq('a store can be set too', $('#stones-label').textContent, 'Bottom store');
+    for (let k = 0; k < 30; k++) await t.click($('#more'));
+    eq('up to 72 stones on the board in all', [total(), stores()[1], $('#more').disabled], [72, 26, true]);
+    await t.click($('#clear'));
+    eq('Clear empties every pit and store', [counts(0), counts(1), stores()], [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0]]);
+    const set = async (el, n) => { await t.click(el); for (let k = 0; k < n; k++) await t.click($('#more')); };
+    await set(pits(1)[4], 2);
+    await set(pits(0)[0], 1);
+    await set(pits(0)[2], 5);
+    await set($$('.big-pocket')[0], 20);
+    await set($$('.big-pocket')[1], 20);
+    await t.click($('#switch-turn'));
+    eq('the turn can be switched while editing', result().textContent, 'Top player to move');
+    await t.click($('#switch-turn'));
+    await t.click($('#edit'));
+    await settle();
+    eq('Done plays from the edited board', [counts(0), counts(1), stores(), turn()], [[1, 0, 5, 0, 0, 0], [0, 0, 0, 0, 2, 0], [20, 20], 1]);
+    check('and suggests a move for it: the only one, which goes again', ringed().join() === '10' && /you go again/.test(hint()), hint());
+    check('the stores can\'t be tapped now, and the stones row is gone', $$('.big-pocket').every((b) => b.disabled) && $('#stones').hidden);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo brings back the board before the edit', [counts(0), counts(1), stores()], [[4, 4, 4, 4, 4, 4], [4, 4, 4, 4, 4, 4], [0, 0]]);
+    const steps = () => JSON.parse(localStorage.getItem(KEY)).length;
+    const before = steps();
+    await t.click($('#edit'));
+    await t.click($('#more')); await t.click($('#fewer'));
+    await t.click($('#edit'));
+    await settle();
+    eq('Done with nothing changed adds no step', steps(), before);
+    await t.click($('#edit'));
+    for (const p of pits(1)) { await t.click(p); for (let k = 0; k < 4; k++) await t.click($('#fewer')); }
+    await t.click($('#edit'));
+    await tick(200);
+    eq('a side set empty is a finished game: the rest go to the top store', [counts(0), stores(), result().textContent, over()], [[0, 0, 0, 0, 0, 0], [24, 0], 'Top player wins, 24 to 0!', true]);
+    await t.click($('#edit'));
+    await t.click($('#more'));
+    await t.click(shadow('.undo'));
+    await settle();
+    check('Undo while editing drops the unfinished edit', !win.MancalaApp.editing && $('#edit').textContent === 'Edit board' && $('#stones').hidden);
   });
 
   await section('Undo, New Game and thinking', async () => {
@@ -133,6 +204,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('and the hint says it\'s choosing', hint(), 'MinnieMax is choosing the top player\'s move…');
     await t.click(pits(0)[0]);
     eq('so tapping one of its pits does nothing', counts(0), [4, 4, 4, 4, 4, 4]);
+    check('Edit board and the turn button wait for it', $('#edit').disabled && $('#switch-turn').disabled);
     check('MinnieMax sows for the top by itself, extra turns and all', await until(() => turn() === 1 && !t.thinking() && counts(0).join() !== '4,4,4,4,4,4', { max: 20000 }), counts(0));
     check('then it\'s your turn, with no pit ringed', !$('.container').classList.contains('ai-turn') && !ringed().length);
     eq('every stone is still on the board', total(), 48);
@@ -185,6 +257,8 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
   await section('Keyboard', async () => {
     await load(null);
     t.buttons('every pit is a button with a name', $$('.row > *'));
+    t.buttons('and every store', $$('.big-pocket'));
+    eq('a store says whose it is and how many stones', $$('.big-pocket')[1].getAttribute('aria-label'), 'Bottom store: 0 stones');
     eq('a pit says its side and how many stones', pits(1)[2].getAttribute('aria-label'), 'Bottom pit 3: 4 stones');
     await sow(1, 2);
     eq('and keeps count', [pits(1)[2].getAttribute('aria-label'), pits(1)[3].getAttribute('aria-label')], ['Bottom pit 3: 0 stones', 'Bottom pit 4: 5 stones']);

@@ -1,13 +1,15 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
-   BoxOff Automator plays a new random board each time and saves nothing, so these
-   checks hold for any board: every move it makes must follow the rules. */
-HLSmoke.run({ note: "The move rules have their own suite: node tests/rules.test.js." }, async (t) => {
+   BoxOff Automator plays a new random board each time, so these
+   checks hold for any board: every move it makes must follow the rules. Only the
+   speed is saved; the one saved in this browser is put back when the run ends. */
+HLSmoke.run({ key: 'boxoff', note: "The move rules have their own suite: node tests/rules.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: with nothing saved when called bare, or as t.load takes it (undefined keeps the save). */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
   }
 
@@ -100,6 +102,23 @@ HLSmoke.run({ note: "The move rules have their own suite: node tests/rules.test.
     const seen = await watch(500);
     check('Slow waits more than half a second between moves', seen.length <= 2, `${seen.length - 1} moves`);
     t.fitsPhone();
+  });
+
+  await section('Saving the speed', async () => {
+    await load();
+    await t.choose($('.speed select'), '0');
+    const dealt = board();
+    await load(undefined);
+    eq('the speed picked is kept after a reload', $('.speed select').selectedOptions[0].textContent, 'Plaid');
+    const seen = await watch(1000);
+    check('and the game runs at it', seen.length > 15, `${seen.length - 1} moves`);
+    check('on a new board: a run in progress isn\'t kept', seen[0].join() !== dealt.join());
+    await load('{oops');
+    eq('a broken save plays at Fast', $('.speed select').selectedOptions[0].textContent, 'Fast');
+    await load({ speed: 12345 });
+    eq('so does a speed the list doesn\'t have', $('.speed select').selectedOptions[0].textContent, 'Fast');
+    const slow = await watch(700);
+    check('and really plays at Fast', slow.length >= 2 && slow.length <= 4, `${slow.length - 1} moves`);
   });
 
   await section('A big screen', async () => {

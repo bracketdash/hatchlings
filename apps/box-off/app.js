@@ -52,14 +52,24 @@ function newBoard(random = Math.random) {
   return new Array(8).fill(null).map((_, r) => pegs.slice(r * 8, r * 8 + 8));
 }
 
+// Only the speed is saved. A run can't be picked up again: it's the board plus
+// every move still untried on the way back to the deal, and a new deal is the point.
+const STORAGE_KEY = "boxoff";
+
 function init() {
+  const speed = document.querySelector(".speed select");
+  const saved = HLStore.read(STORAGE_KEY);
+  // A speed the list no longer has is left as it is (Fast).
+  if (saved && [...speed.options].some((o) => o.value === String(saved.speed))) {
+    speed.value = String(saved.speed);
+  }
+  moveDelay = Number(speed.value);
+  speed.addEventListener("change", (event) => {
+    moveDelay = Number(event.target.value);
+    HLStore.write(STORAGE_KEY, { speed: moveDelay }); // private mode: carry on
+  });
   const board = newBoard();
   loop(board, { board, score: 0 }, []);
-  document
-    .querySelector(".speed select")
-    .addEventListener("change", (event) => {
-      moveDelay = Number(event.target.value);
-    });
 }
 
 function loop(board, best, history) {

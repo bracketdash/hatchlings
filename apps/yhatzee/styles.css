@@ -166,3 +166,10 @@ h2 + .hl-hint { margin-top: -4px; }
 .your-combos tr:not(:last-of-type) td {
   border-bottom: 1px solid var(--hl-line);
 }
+
+/* Start over sits under the combos. */
+.tools {
+  display: flex;
+  justify-content: center;
+  margin: var(--hl-space-5) 0 0;
+}

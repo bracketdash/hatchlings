@@ -118,10 +118,22 @@
   background: var(--hl-muted);
 }
 
-/* Add or remove a guess. */
+/* Add or remove a guess, centered, with Clear off to the right. */
 .minus-plus {
+  align-items: center;
+  display: grid;
   gap: var(--hl-space-2);
+  grid-template-columns: 1fr auto auto 1fr;
   margin-top: var(--hl-space-5);
+}
+
+.minus-plus > #btn-minus {
+  grid-column: 2;
+}
+
+.minus-plus > .clear {
+  justify-self: end;
+  min-height: 0;
 }
 
 .minus-plus > .button {

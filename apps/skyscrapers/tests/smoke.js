@@ -1,13 +1,14 @@
 'use strict';
 
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
-   Skyscrapers saves nothing, so there's no key to put back. Clue boxes come in
+   The clues saved in this browser are put back when the run ends. Clue boxes come in
    the order top (left to right), left (top to bottom), right, bottom. */
-HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node tests/solver.test.js.' }, async (t) => {
+HLSmoke.run({ key: 'skyscrapers', note: 'The solver and the puzzle list have their own suite: node tests/solver.test.js.' }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: with nothing saved when called bare, or as t.load takes it (undefined keeps the save). */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
   }
 
@@ -122,6 +123,50 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
     await settled();
     check('tapped twice quickly: only the newest answer shows', fits());
     t.fitsPhone();
+  });
+
+  await section('Undo', async () => {
+    await load();
+    check('Undo waits for a change', $('#undo').disabled);
+    await enter(PUZZLE);
+    const answer = city().join('');
+    await type(15, '4');
+    await settled();
+    eq('a clue that breaks it', bar(), 'is-error');
+    await t.click($('#undo'));
+    await settled();
+    eq('Undo takes it back, and solves again', [clues()[15].value, bar(), city().join('')], ['', 'is-done', answer]);
+    await type(0, '7');
+    await t.click($('#undo'));
+    await settled();
+    eq('a digit that can\'t go in empties the box, and Undo brings the clue back', clues()[0].value, '4');
+    await t.click($('#random'));
+    await settled();
+    await t.click($('#undo'));
+    await settled();
+    eq('Undo takes back a random puzzle', [clues().map((c) => Number(c.value) || 0).join(), city().join('')], [PUZZLE.join(), answer]);
+    await t.click($('#clear'));
+    await t.click($('#undo'));
+    await settled();
+    check('and a Clear', clues()[3].value === '2' && bar() === 'is-done');
+    t.buttons('Undo is a real button', [$('#undo')]);
+  });
+
+  await section('Saving', async () => {
+    await load();
+    await enter(PUZZLE);
+    const answer = city().join('');
+    await load(undefined);
+    await settled();
+    eq('the clues come back after a reload, solved again', [clues().map((c) => Number(c.value) || 0).join(), bar(), city().join('')], [PUZZLE.join(), 'is-done', answer]);
+    check('with Undo', !$('#undo').disabled);
+    await t.click($('#clear'));
+    await load(undefined);
+    check('a cleared board stays clear, with its Undo', clues().every((c) => c.value === '') && bar() === 'waiting' && !$('#undo').disabled);
+    await load('{oops');
+    check('a broken save starts with no clues', clues().every((c) => c.value === '') && bar() === 'waiting' && $('#undo').disabled);
+    await load({ state: { clues: [4, 9, 'x'] }, history: 7 });
+    check('a strange save starts with no clues too', clues().every((c) => c.value === '') && city().every((b) => b === '') && $('#undo').disabled);
   });
 
   await section('A big screen', async () => {

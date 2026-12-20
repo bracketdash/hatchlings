@@ -2,8 +2,41 @@ const dice = Array.from(document.querySelectorAll(".dice > input"));
 const used = document.querySelector(".used");
 const suggestion = document.querySelector(".suggestion");
 const yourCombos = document.querySelector(".your-combos");
+const startOver = document.querySelector("#start-over");
+const STORAGE_KEY = "yhatzee";
+
+/** A saved card, or a fresh one: the five dice (0 for an empty one) and which combos are used. */
+function normalize(s) {
+  const ok = (list, length, good) => s && Array.isArray(list) && list.length === length && list.every(good);
+  return {
+    dice: ok(s && s.dice, 5, (v) => Number.isInteger(v) && v >= 0 && v <= 6) ? s.dice.slice() : [0, 0, 0, 0, 0],
+    used: ok(s && s.used, pointCombos.length, (v) => typeof v === "boolean") ? s.used.slice() : new Array(pointCombos.length).fill(false),
+  };
+}
+
+/** What's on the page now, to save. */
+function current() {
+  return {
+    dice: dice.map(({ value }) => Number(value) || 0),
+    used: [...used.querySelectorAll("label > input")].map((box) => box.checked),
+  };
+}
+
+function save() {
+  HLStore.write(STORAGE_KEY, current()); // private mode: carry on
+}
+
+/** Put a card on the page. */
+function show(card) {
+  dice.forEach((input, i) => { input.value = card.dice[i] || ""; });
+  used.querySelectorAll("label > input").forEach((box, i) => { box.checked = card.used[i]; });
+  checkBoard();
+}
 
 function checkBoard() {
+  save();
+  const state = current();
+  startOver.disabled = !state.dice.some(Boolean) && !state.used.some(Boolean);
   const diceArr = [];
   dice.forEach(({ value }) => {
     if (value) {
@@ -41,9 +74,7 @@ function generateUsedOptions() {
         `<label><input type="checkbox" id="combo-used-${index}" /> ${name}</label>`
     )
     .join("");
-  used.querySelectorAll("label").forEach((usedCombo) => {
-    usedCombo.addEventListener("click", checkBoard);
-  });
+  used.addEventListener("change", checkBoard);
 }
 
 function handleKeydown(event) {
@@ -122,4 +153,11 @@ dice.forEach((input) => {
   input.addEventListener("input", handleInput);
 });
 
-dice[0].focus();
+startOver.addEventListener("click", () => {
+  show(normalize(null));
+  dice[0].focus();
+});
+
+show(normalize(HLStore.read(STORAGE_KEY)));
+// Ready for the next die: the first empty one, or the first if all five are in.
+(dice.find((input) => !input.value) || dice[0]).focus();

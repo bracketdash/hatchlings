@@ -18,10 +18,7 @@
       </div>
       <div class="container hl-panes mode-selecting">
         <div class="hl-pane">
-          <p class="hl-lead step step-selecting">Tap the piece you've been given (or are giving).<span class="advice"> The ringed piece is the best one to hand over.</span></p>
-          <p class="hl-lead step step-placing">Now tap a square to place it.<span class="advice"> The ringed square is the best spot.</span></p>
-          <p class="hl-lead step step-ai" aria-live="polite"></p>
-          <p class="hl-turn is-over step step-over" aria-live="polite"></p>
+          <p class="hl-turn" id="status" aria-live="polite"></p>
           <div class="board">
             <div class="row">
               <button type="button" class="hl-plain empty"></button>
@@ -48,6 +45,7 @@
               <button type="button" class="hl-plain empty"></button>
             </div>
           </div>
+          <p class="hint hl-hint" id="hint"></p>
         </div>
         <div class="hl-pane hl-pane--middle">
           <span class="hl-label pool-label">Pieces left</span>
@@ -77,6 +75,11 @@
               <button type="button" class="hl-plain big orange hollow circle"></button>
             </div>
           </div>
+          <div class="tools">
+            <button type="button" id="switch-turn"></button>
+            <button type="button" id="edit">Edit board</button>
+            <button type="button" id="clear" hidden>Clear board</button>
+          </div>
           <div class="minniemax"></div>
         </div>
       </div>
@@ -103,6 +106,7 @@
       </ul>
     </dialog>
     <script src="../../logic/minnie-max.js"></script>
+    <script src="quarto.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

@@ -1,12 +1,12 @@
 'use strict';
 
-/* End-to-end feature tests: drive the app in an iframe through its real controls.
-   Wordle Helper saves nothing, so there's no key to put back. */
-HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }, async (t) => {
+/* End-to-end feature tests: drive the app in an iframe through its real controls. */
+HLSmoke.run({ key: 'wordle', note: "The solver has its own suite: node tests/solver.test.js." }, async (t) => {
   const { check, eq, section, tick, $, $$ } = t;
   let win, doc;
-  async function load() {
-    await t.load(undefined);
+  /** Reload the page: null (the default) with nothing saved, undefined to keep the save, or a save to start from. */
+  async function load(...saved) {
+    await t.load(saved.length ? saved[0] : null);
     ({ win, doc } = t);
   }
 
@@ -105,6 +105,37 @@ HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }
     await load();
     await t.click($('#btn-copy'));
     eq('on an empty first row it fills that row', [rows().length, word(0)], [1, 'CRATE']);
+  });
+
+  await section('Saving', async () => {
+    await load();
+    await typeWord(0, 'crate');
+    await paint(0, 'xyxxy');
+    await t.click($('#btn-plus'));
+    await typeWord(1, 'wo');
+    await load(undefined);
+    eq('the guesses come back after a reload', [rows().length, word(0), word(1)], [2, 'CRATE', 'WO???']);
+    eq('with their colors', [colors(0), colors(1)], ['xyxxy', 'xxxxx']);
+    check('and − is on again', minusOn());
+    await load({ rows: [{ letters: [...'CRATE'], colors: ['', 'yellow', '', '', 'yellow'] }, { letters: [...'BUILD'], colors: [] }] });
+    eq('a saved game gets its suggestion', [word(1), suggestion()], ['BUILD', t.win.nextBestGuess([['crate', ['gray', 'yellow', 'gray', 'gray', 'yellow']], ['build', ['gray', 'gray', 'gray', 'gray', 'gray']]]).toUpperCase()]);
+    await load('{ broken');
+    check('a broken save starts fresh', rows().length === 1 && word(0) === '?????' && suggestion() === 'CRATE');
+    await load({ rows: [{ letters: ['c', 7, 'AB', 'T', 'e'], colors: ['green', 'blue', null, 'yellow'] }, 'nonsense'] });
+    eq('a bad save is cleaned up', [rows().length, word(0), colors(0), word(1)], [2, 'C??TE', 'gxxyx', '?????']);
+    await load({ rows: 'crate' });
+    check('a save of the wrong shape starts fresh', rows().length === 1 && word(0) === '?????');
+  });
+
+  await section('Clear', async () => {
+    await load({ rows: [{ letters: [...'CRATE'], colors: ['green', '', '', '', ''] }, { letters: [...'CHILD'], colors: [] }] });
+    await t.click($('#btn-clear'));
+    check('Clear leaves one empty row', rows().length === 1 && word(0) === '?????' && colors(0) === 'xxxxx' && !minusOn());
+    check('suggests CRATE again, and is ready to type', suggestion() === 'CRATE' && at() === '0:0');
+    await load(undefined);
+    check('and stays cleared after a reload', rows().length === 1 && word(0) === '?????');
+    t.buttons('Clear is a named button', [$('#btn-clear')]);
+    t.fitsPhone();
   });
 
   await section('Keyboard between rows', async () => {

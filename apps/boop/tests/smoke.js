@@ -13,7 +13,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await settle();
   }
   /** Wait for the suggestion, or when playing against MinnieMax (which suggests nothing), for it to finish thinking. */
-  const settle = () => until(() => $$('.board .suggested').length > 0 || (playing() && !t.thinking()), { max: 15000 });
+  const settle = () => until(() => $$('.board .suggested').length > 0 || (win.BoopApp && win.BoopApp.editing) || $('#status').classList.contains('is-over') || (playing() && !t.thinking()), { max: 15000 });
   const playing = () => $('.minniemax').shadowRoot.querySelector('.player [aria-pressed="true"]:not([data-side="manual"])') !== null || !$('.minniemax').shadowRoot.querySelector('.highlight input').checked;
 
   const cell = (r, c) => $$('.board .row')[r].children[c];
@@ -77,7 +77,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await load(saved(rows([0, 'oeeeee']), [7, 0, 8, 0], 2));
     await place(1, 'little', 1, 1);
     eq('booped off the bed: back to its owner\'s hand', [board(), pieces(0)], [rows([1, 'eteeee']), [8, 0]]);
-    await load(saved(rows([2, 'eeOeee']), [7, 1, 8, 0], 2));
+    await load(saved(rows([2, 'eeOeee']), [7, 0, 8, 0], 2));
     await place(1, 'little', 2, 3);
     eq('a kitten can\'t boop a cat', board(), rows([2, 'eeOtee']));
     await load(saved(rows([3, 'ooeeee']), [6, 0, 8, 0]));
@@ -90,19 +90,86 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
   });
 
   await section('Winning', async () => {
-    await load(saved(rows([3, 'OOeeee']), [0, 1, 8, 0]));
+    await load(saved(rows([3, 'OOeeee']), [5, 1, 8, 0]));
     eq('a win in one: the hint says so', hint(), 'Lime can force a win: the ringed piece on the ringed square.');
-    await load(saved(rows([1, 'OOeeee'], [4, 'OOeeee']), [0, 1, 8, 0], 2)); // two lines to finish: orange can only block one
+    await load(saved(rows([1, 'OOeeee'], [4, 'OOeeee']), [3, 1, 8, 0], 2)); // two lines to finish: orange can only block one
     eq('and when the other player has one, which move holds out longest', hint(), 'Lime can force a win from here. The ringed move holds out longest.');
-    await load(saved(rows([3, 'OOeeee']), [0, 1, 8, 0]));
+    await load(saved(rows([3, 'OOeeee']), [5, 1, 8, 0]));
     await place(0, 'big', 3, 2, false); // a won game has no suggestion to wait for
     await tick(300);
     eq('three cats in a row', board(), rows([3, 'OOOeee']));
     check('ends the game: nothing is suggested', $$('.board .suggested').length === 0);
-    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move or start a new game.']);
+    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move, edit the board or start a new game.']);
     await t.click(hand(1)[0]);
     await t.click(cell(0, 0));
     eq('and nothing more can be played', board()[0], E);
+  });
+
+  await section('Switching turns', async () => {
+    await load(null);
+    eq('the button names the other player', $('#switch-turn').textContent, 'Orange\'s turn instead');
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('the other player moves instead', [status(), suggestedHand().join()], ['Orange to move', '1']);
+    eq('the button flips', $('#switch-turn').textContent, 'Lime\'s turn instead');
+    eq('and it\'s saved', JSON.parse(localStorage.getItem(KEY)).slice(-1)[0].player, 2);
+    eq('without a new step to undo', JSON.parse(localStorage.getItem(KEY)).length, 1);
+    await load(saved(rows([0, 'oeoeoe'], [2, 'oeoeoe'], [4, 'oeoeee']), [0, 0, 8, 0], 2));
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('handing the turn to a player with nothing in hand: a kitten graduates first, as at the start of any turn', [status(), pieces(0), board().join('').split('o').length - 1], ['Lime to move', [0, 1], 7]);
+  });
+
+  await section('Editing the board', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    await tick(20);
+    check('Edit board turns into Done, and Clear shows', $('#edit').textContent === 'Done' && !$('#clear').hidden);
+    check('Done is the main button while editing', $('#edit').classList.contains('hl-btn--primary'));
+    eq('the hint says how', hint(), 'Tap a square to change it: lime kitten, lime cat, orange kitten, orange cat, empty. Tap a piece in hand to swap kitten and cat. Tap Done when the bed matches yours.');
+    check('nothing is suggested while editing', !$$('.suggested').length);
+    const seen = [];
+    for (let k = 0; k < 5; k++) { await t.click(cell(0, 0)); seen.push(board()[0][0]); }
+    eq('a tap goes through lime kitten, lime cat, orange kitten, orange cat, empty', seen, ['o', 'O', 't', 'T', 'e']);
+    await t.click(cell(0, 0)); await t.click(cell(0, 0)); await t.click(cell(5, 5));
+    eq('the hands hold what isn\'t on the bed', [pieces(0), pieces(1)], [[6, 0], [8, 0]]);
+    await t.click(hand(0).find((e) => e.classList.contains('little')));
+    eq('a tap on a kitten in hand makes it a cat', pieces(0), [5, 1]);
+    await t.click(hand(0).find((e) => e.classList.contains('big')));
+    eq('and a tap on a cat makes it a kitten', pieces(0), [6, 0]);
+    await t.click($('#clear'));
+    eq('Clear empties the bed and fills the hands', [board(), pieces(0), pieces(1)], [rows(), [8, 0], [8, 0]]);
+    for (const c of [0, 1]) { await t.click(cell(3, c)); await t.click(cell(3, c)); }
+    await t.click(hand(0).find((e) => e.classList.contains('little')));
+    eq('set up a position', [board()[3], pieces(0)], ['OOeeee', [5, 1]]);
+    await t.click($('#switch-turn'));
+    eq('the turn can be switched while editing', status(), 'Orange to move');
+    await t.click($('#switch-turn'));
+    await t.click($('#edit'));
+    await settle();
+    eq('Done plays from the edited board', [board()[3], pieces(0), status()], ['OOeeee', [5, 1], 'Lime to move']);
+    eq('and sees the win', hint(), 'Lime can force a win: the ringed piece on the ringed square.');
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo brings back the board before the edit', [board(), pieces(0)], [rows(), [8, 0]]);
+    const steps = () => JSON.parse(localStorage.getItem(KEY)).length;
+    const before = steps();
+    await t.click($('#edit'));
+    await t.click(cell(1, 1));
+    await t.click(cell(1, 1)); await t.click(cell(1, 1)); await t.click(cell(1, 1)); await t.click(cell(1, 1));
+    await t.click($('#edit'));
+    await settle();
+    eq('Done with nothing changed adds no step', steps(), before);
+    await t.click($('#edit'));
+    for (const c of [0, 1, 2]) { await t.click(cell(0, c)); await t.click(cell(0, c)); }
+    await t.click($('#edit'));
+    await tick(200);
+    eq('three cats in a row set by hand is a finished game', [status(), $('#status').classList.contains('is-over'), $$('.board .suggested').length], ['Lime wins!', true, 0]);
+    await t.click($('#edit'));
+    await t.click(cell(4, 4));
+    await t.click(shadow('.undo'));
+    await settle();
+    check('Undo while editing drops the unfinished edit', !win.BoopApp.editing && $('#edit').textContent === 'Edit board' && board()[4][4] === 'e');
   });
 
   await section('Undo, New Game and thinking', async () => {
@@ -144,6 +211,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await t.click(hand(1).find((e) => e.classList.contains('little')));
     check('on its turn, its pieces can\'t be picked up', !$$('.selected').length && $('.container').classList.contains('ai-turn'));
     eq('and the hint says it\'s choosing', hint(), 'MinnieMax is choosing Orange\'s move…');
+    check('Edit board and the turn button wait for it', $('#edit').disabled && $('#switch-turn').disabled);
     check('MinnieMax moves for orange by itself', await until(() => pieces(1)[0] === 7 && !t.thinking(), { max: 15000 }), pieces(1));
     check('then it\'s your turn again, still with no suggestions', !$('.container').classList.contains('ai-turn') && !$$('.suggested').length);
     await t.click(shadow('.undo'));
@@ -217,6 +285,8 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('a broken save starts fresh', board(), rows());
     await load([{ state: { board: 'nope' }, player: 1 }]);
     eq('a save from something else starts fresh too', [board(), pieces(0), $$('.board .suggested').length], [rows(), [8, 0], 1]);
+    await load(saved(rows([0, 'Oeeeee']), [8, 1, 8, 0]));
+    eq('and so does one whose hands don\'t add up to eight pieces each', [board(), pieces(0)], [rows(), [8, 0]]);
   });
 
   await section('Keyboard', async () => {

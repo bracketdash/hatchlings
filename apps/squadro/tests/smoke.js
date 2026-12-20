@@ -66,7 +66,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await tick(300);
     eq('four pieces home', board().slice(1, 5), ['<......', '<......', '<......', '<......']);
     check('wins: nothing is ringed', ringed().length === 0);
-    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move or start a new game.']);
+    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move, edit the board or start a new game.']);
     await t.click(square(0, 1));
     eq('and nothing more can be played', board()[0], '.vvvvv.');
   });
@@ -88,6 +88,73 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     check('quick moves never leave an old suggestion ringed', ringed().length === 1 && /^[1-5],/.test(ringed()[0]), ringed().join());
   });
 
+  await section('Switching turns', async () => {
+    await load(null);
+    eq('the button names the other player', $('#switch-turn').textContent, 'Orange\'s turn instead');
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('the other player moves instead', [status(), !!$('#status .hl-dot--orange')], ['Orange to move', true]);
+    check('with one of their pieces ringed', ringed().length === 1 && /^0,[1-5]$/.test(ringed()[0]), ringed().join());
+    eq('and it\'s saved, as the same step', JSON.parse(localStorage.getItem(KEY)).map((s) => s.player), [2]);
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('and back again', status(), 'Lime to move');
+  });
+
+  await section('Editing the board', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    await tick(20);
+    check('Edit board turns into Done, and Clear board shows', $('#edit').textContent === 'Done' && $('#edit').classList.contains('hl-btn--primary') && !$('#clear').hidden);
+    eq('the hint says how', hint(), 'Tap a piece, then a square on its lane to move it there. Tap Done when the board matches yours.');
+    check('nothing is ringed while editing', ringed().length === 0);
+    await t.click(square(2, 0));
+    check('a tap picks a piece and marks its lane', square(2, 0).classList.contains('is-picked') && $$('.board .target').length === 6);
+    await t.click(square(2, 4));
+    eq('a tap on its lane moves it there, still going out', board()[2], '....>..');
+    await t.click(square(2, 4));
+    eq('a tap on the piece again turns it around', board()[2], '....<..');
+    await t.click(square(2, 0));
+    eq('coming back onto its own edge, it\'s home', board()[2], '<......');
+    await t.click(square(3, 3));
+    eq('a square off its lane does nothing', board()[3], '>......');
+    await t.click(square(0, 3));
+    await t.click(square(2, 3));
+    eq('an orange piece moves down its column the same way', [board()[0], board()[2]], ['.vv.vv.', '<..v...']);
+    await t.click(square(2, 0));
+    await t.click(square(2, 3));
+    eq('two pieces can\'t share a square: the tap picks the other piece', [board()[2], square(2, 3).classList.contains('is-picked')], ['<..v...', true]);
+    await t.click($('#clear'));
+    eq('Clear board puts every piece back on its edge', board(), START);
+    await t.click(square(1, 0)); await t.click(square(1, 3));
+    await t.click(square(0, 5)); await t.click(square(3, 5));
+    await t.click($('#switch-turn'));
+    eq('the turn can change while editing', status(), 'Orange to move');
+    await t.click($('#edit'));
+    await settle();
+    eq('Done plays from the edited board', [board()[1], board()[3], status()], ['...>...', '>....v.', 'Orange to move']);
+    check('with the best move ringed again', ringed().length === 1 && /^[0-6],[1-5]$/.test(ringed()[0]), ringed().join());
+    eq('as one new step', JSON.parse(localStorage.getItem(KEY)).length, 2);
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo brings back the board before the edit', [board(), status()], [START, 'Lime to move']);
+    await t.click($('#edit'));
+    await t.click(square(1, 0)); await t.click(square(1, 2));
+    await t.click(shadow('.reset'));
+    await settle();
+    eq('New Game drops an unfinished edit', [board(), $('#edit').textContent, $('#clear').hidden], [START, 'Edit board', true]);
+  });
+
+  await section('Editing a finished game', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    for (const r of [1, 2, 3, 4]) { await t.click(square(r, 0)); await t.click(square(r, 6)); await t.click(square(r, 0)); }
+    eq('four lime pieces brought home', board().slice(1, 5), ['<......', '<......', '<......', '<......']);
+    await t.click($('#edit'));
+    await tick(300);
+    eq('make a finished game', [status(), hint()], ['Lime wins!', 'Undo a move, edit the board or start a new game.']);
+  });
+
   await section('Playing against MinnieMax', async () => {
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
@@ -100,6 +167,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await t.click(square(1, 0));
     check('your piece moves, and it\'s MinnieMax\'s turn', board()[1] !== START[1] && aiTurn(), board());
     eq('and the hint says it\'s choosing', hint(), 'MinnieMax is choosing Orange\'s move…');
+    check('switching turns and editing wait for it', $('#switch-turn').disabled && $('#edit').disabled);
     const before = board().join();
     await t.click(square(0, 1));
     eq('so its pieces don\'t move for you', board().join(), before);
@@ -156,6 +224,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     const squares = $$('.board .row > *').filter((el) => !el.classList.contains('empty'));
     eq('45 squares a piece can stand on', squares.length, 45);
     t.buttons('each is a button with a name', squares);
+    t.buttons('and the tools too', [$('#switch-turn'), $('#edit')]);
     eq('pieces say which way they\'re going', [square(0, 1).getAttribute('aria-label'), square(1, 0).getAttribute('aria-label')], ['Orange piece going down, row 1, column 2', 'Lime piece going right, row 2, column 1']);
   });
 

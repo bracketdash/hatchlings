@@ -129,3 +129,28 @@
   background: var(--hl-accent-soft);
   box-shadow: inset 0 0 0 2px var(--hl-accent);
 }
+
+/* ---------- editing the bed ---------- */
+
+.editing .board {
+  outline: 2px dashed var(--hl-accent);
+  outline-offset: 3px;
+}
+
+.editing .row > button {
+  cursor: pointer;
+}
+
+.editing .row > button:hover {
+  background: var(--hl-accent-soft);
+}
+
+/* ---------- tools ---------- */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin-top: var(--hl-space-4);
+}

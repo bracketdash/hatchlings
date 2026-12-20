@@ -4,6 +4,7 @@ const boardTextarea = document.querySelector("textarea");
 const lettersBox = document.querySelector(".letters");
 
 const alphabet = H.LETTERS.split("");
+const STORAGE_KEY = "hangman";
 
 const CROSSED = "crossed-off";
 const ONBOARD = "on-board";
@@ -13,9 +14,11 @@ let dict = null;
 let advice = null; // the solver's last answer, for the tests
 
 renderLetters();
+restore();
 
 boardTextarea.addEventListener("input", handleBoardChange);
 document.getElementById("random").addEventListener("click", fillRandom);
+document.getElementById("clear").addEventListener("click", startOver);
 
 // Unpacking the word lists takes a moment: let the page show first.
 setTimeout(() => {
@@ -29,6 +32,7 @@ setTimeout(() => {
 
 /** Show each open letter's chance of being somewhere on the board, and suggest the best guess. */
 function checkBoard() {
+  save();
   const letterBoxes = Array.from(lettersBox.children);
   const crossed = [];
   letterBoxes.forEach((letterbox, index) => {
@@ -112,6 +116,40 @@ function fillRandom(event) {
     letterbox.classList.toggle(CROSSED, puzzle.missed.includes(alphabet[index].toUpperCase()));
   });
   handleBoardChange();
+}
+
+/** Start over: an empty board, nothing crossed off. */
+function startOver(event) {
+  if (event) event.preventDefault(); // the link sits inside the board's label
+  boardTextarea.value = "";
+  Array.from(lettersBox.children).forEach((letterbox) => letterbox.classList.remove(CROSSED));
+  handleBoardChange();
+  boardTextarea.focus();
+}
+
+/* ---------- saving: the board and the letters crossed off ---------- */
+
+function save() {
+  const crossed = alphabet.filter((letter, index) => lettersBox.children[index].classList.contains(CROSSED));
+  HLStore.write(STORAGE_KEY, { board: boardTextarea.value, crossed: crossed.join("").toUpperCase() }); // private mode: carry on
+}
+
+/** A save made safe: a board of at most 60 characters, and the letters crossed off. */
+function normalize(saved) {
+  const s = saved && typeof saved === "object" ? saved : {};
+  return {
+    board: typeof s.board === "string" ? s.board.toUpperCase().replace(/_/g, "?").slice(0, 60) : "",
+    crossed: typeof s.crossed === "string" ? s.crossed.toLowerCase() : "",
+  };
+}
+
+function restore() {
+  const { board, crossed } = normalize(HLStore.read(STORAGE_KEY)); // a broken save starts fresh
+  boardTextarea.value = board;
+  Array.from(lettersBox.children).forEach((letterbox, index) => {
+    letterbox.classList.toggle(CROSSED, crossed.includes(alphabet[index]));
+  });
+  handleBoardChange(); // letters on the board can't be crossed off
 }
 
 window.HangmanApp = {

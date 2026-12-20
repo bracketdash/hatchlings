@@ -5,32 +5,11 @@
   user-select: none;
 }
 
-/* One line of help, matching the step you're on. */
-.step {
+/* What to do next, or the best move: two lines kept free so the page doesn't jump. */
+.hint {
+  margin: var(--hl-space-3) 6px 0;
   min-height: 2.8em;
-}
-
-.mode-selecting .step-placing,
-.mode-placing .step-selecting,
-.step-ai,
-.step-over,
-.ai-turn .step-selecting,
-.ai-turn .step-placing,
-.mode-over .step-selecting,
-.mode-over .step-placing,
-.no-advice .advice {
-  display: none;
-}
-
-/* Once the game is over: who won, or a draw, in place of the step line. */
-.mode-over .step-over {
-  display: flex;
-  min-height: calc(2.8 * var(--hl-text-md));
-}
-
-/* Playing against MinnieMax: on its turn, a line saying what it's doing instead. */
-.ai-turn .step-ai {
-  display: block;
+  text-align: center;
 }
 
 /* ---------- board and pool ---------- */
@@ -174,4 +153,34 @@
 
 .mode-placing .board .row .empty.suggested {
   background: color-mix(in srgb, var(--hl-accent) 22%, var(--hl-wood));
+}
+
+/* The winning four: a green ring, with the other pieces faded. */
+.board .row .is-won {
+  box-shadow: inset 0 0 0 3px var(--hl-success);
+}
+
+.board .row .dim::after {
+  opacity: 0.45;
+}
+
+/* ---------- editing the board ---------- */
+
+.editing .board {
+  outline: 2px dashed var(--hl-accent);
+  outline-offset: 5px;
+}
+
+.editing .board .row button {
+  cursor: pointer;
+}
+
+/* ---------- tools ---------- */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin-top: var(--hl-space-4);
 }

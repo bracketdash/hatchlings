@@ -23,6 +23,7 @@
         <div class="hl-status-bar"></div>
         <p class="hl-sr-only" id="said" aria-live="polite"></p>
         <div class="tools">
+          <button type="button" id="undo">Undo</button>
           <button type="button" id="clear">Clear</button>
         </div>
       </div>
@@ -46,6 +47,7 @@
         <li>Watch corners and dead ends. A square with only one empty neighbor left has to be the end of the path, 1 or 36, unless a given number beside it can link up with it.</li>
       </ul>
     </dialog>
+    <script src="../../logic/store.js"></script>
     <script src="../../logic/random.js"></script>
     <script src="puzzles.js"></script>
     <script src="app.js"></script>

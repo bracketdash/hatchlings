@@ -31,7 +31,9 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
   const board = () => $$('.board .row').map((row) => [...row.children].map(code).join(' '));
   const poolLeft = () => $$('.pool .row > *').filter((el) => !el.classList.contains('empty')).length;
   const step = () => ($('.container').classList.contains('mode-placing') ? 'placing' : 'selecting');
-  const shown = () => $$('.step').find((p) => win.getComputedStyle(p).display !== 'none').innerText; // as shown: without the advice when it's hidden
+  const shown = () => $('#hint').textContent;
+  const status = () => $('#status').textContent;
+  const won = () => $$('.board .row > *').filter((el) => el.classList.contains('is-won')).map((el) => $$('.board .row').indexOf(el.parentNode) + ',' + [...el.parentNode.children].indexOf(el));
   const suggested = () => $$('.suggested').map((el) => (el.closest('.board') ? 'board' : 'pool'));
   const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
   const saved = (rows, selectedPiece = null) => [{ state: { board: rows.map((r) => r.split(' ')), selectedPiece }, player: 1 }];
@@ -48,7 +50,8 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('all 16 pieces in the pool', poolLeft(), 16);
     check('and each is different', new Set($$('.pool .row > *').map(code)).size === 16);
     eq('first, a piece is given', step(), 'selecting');
-    eq('the lead line says so', shown(), 'Tap the piece you\'ve been given (or are giving). The ringed piece is the best one to hand over.');
+    eq('the line over the board says whose step it is', status(), 'Player 1 to give a piece');
+    eq('and the hint under it says what to do', shown(), 'Tap the piece you\'ve been given (or are giving). The ringed piece is the best one to hand over.');
     eq('a piece is ringed to give', suggested(), ['pool']);
     eq('both rows on Manual to start', await t.players(), ['Manual', 'Manual']);
     t.fitsPhone();
@@ -59,7 +62,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('the board waits until a piece is given', board(), [E, E, E, E]);
     await give(0, 0);
     check('a tapped piece is picked', poolPiece(0, 0).classList.contains('selected'));
-    eq('then it\'s placing', [step(), shown()], ['placing', 'Now tap a square to place it. The ringed square is the best spot.']);
+    eq('then it\'s placing, by the other player', [step(), status(), shown()], ['placing', 'Player 2 to place the piece', 'Now tap a square to place it. The ringed square is the best spot.']);
     eq('and a square is ringed', suggested(), ['board']);
     await give(3, 3);
     check('tapping another piece changes which one', poolPiece(3, 3).classList.contains('selected') && !poolPiece(0, 0).classList.contains('selected'));
@@ -83,15 +86,16 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await tick(300);
     eq('four in a row sharing a trait', board()[0], 'llhs llsc lohs losc');
     check('ends the game: nothing is ringed', $$('.suggested').length === 0);
-    eq('the line over the board says who won, in place of the step', [shown(), $('.step-over').classList.contains('is-over')], ['Player 1 wins!', true]);
+    eq('the line over the board says who won', [status(), $('#status').classList.contains('is-over'), shown()], ['Player 1 wins!', true, 'Undo a move, edit the board or start a new game.']);
+    eq('and the winning four are ringed', won(), ['0,0', '0,1', '0,2', '0,3']);
     await t.click(poolPiece(2, 2));
     eq('and no more pieces can be given', step(), 'selecting');
     check('the pool is off for the keyboard too', $$('.pool .row > *').every((el) => el.disabled));
     await t.click(shadow('.undo'));
     await settle();
-    eq('Undo takes the winning piece back, and the step line returns', [step(), shown()], ['placing', 'Now tap a square to place it. The ringed square is the best spot.']);
+    eq('Undo takes the winning piece back, and the rings go', [step(), won(), shown()], ['placing', [], 'Now tap a square to place it. The ringed square is the best spot.']);
     await load([{ state: { board: ['blss losc lohc blhc', 'llsc blhs blsc boss', 'bosc loss llhc lohs', 'bohs llhs llss bohc'].map((r) => r.split(' ')), selectedPiece: null }, player: 1 }]);
-    eq('a full board with no Quarto is a draw', shown(), 'It\'s a draw.');
+    eq('a full board with no Quarto is a draw', [status(), won()], ['It\'s a draw.', []]);
   });
 
   await section('Undo, New Game and thinking', async () => {
@@ -115,6 +119,84 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('quick moves never leave an old suggestion ringed', suggested(), ['pool']);
   });
 
+  await section('Switching turns', async () => {
+    await load(null);
+    eq('the button names the other player', $('#switch-turn').textContent, 'Player 2\'s turn instead');
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('the other player gives the first piece instead', [status(), step(), suggested()], ['Player 2 to give a piece', 'selecting', ['pool']]);
+    eq('and it\'s saved, as the same step', JSON.parse(localStorage.getItem(KEY)).map((s) => [s.player, s.state.flip]), [[2, true]]);
+    await give(1, 1);
+    eq('then the other player places it', status(), 'Player 1 to place the piece');
+    await t.click($('#switch-turn'));
+    await settle();
+    eq('while placing, the giver can place it instead', [status(), step(), suggested()], ['Player 2 to place the piece', 'placing', ['board']]);
+    await put(0, 0);
+    eq('and gives the next', status(), 'Player 2 to give a piece');
+    await load(undefined);
+    eq('a handed-over turn is still there after a reload', status(), 'Player 2 to give a piece');
+  });
+
+  await section('Editing the board', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    await tick(20);
+    check('Edit board turns into Done, and Clear board shows', $('#edit').textContent === 'Done' && $('#edit').classList.contains('hl-btn--primary') && !$('#clear').hidden);
+    eq('the hint says how', shown(), 'Tap a piece, then a square to place it, or a placed piece to take it off. Leave the given piece picked, then tap Done.');
+    eq('nothing is ringed while editing', suggested(), []);
+    await t.click(poolPiece(0, 0));
+    check('a tap picks a piece', poolPiece(0, 0).classList.contains('selected'));
+    await t.click(square(1, 1));
+    eq('a tap on a square places it', [board()[1], poolLeft()], ['e llhs e e', 15]);
+    check('and nothing is picked now', !$$('.pool .selected').length);
+    await t.click(square(2, 2));
+    eq('a tap on an empty square with nothing picked does nothing', board()[2], E);
+    await t.click(poolPiece(3, 3)); await t.click(square(0, 3));
+    await t.click(poolPiece(2, 1)); await t.click(square(3, 0));
+    eq('three pieces placed: player 2 gives next', status(), 'Player 2 to give a piece');
+    await t.click(square(3, 0));
+    eq('a tap on a placed piece takes it off', [board()[3], poolLeft()], [E, 14]);
+    await t.click(poolPiece(1, 2));
+    eq('the piece left picked is the one given: player 2 places it', [status(), step()], ['Player 2 to place the piece', 'placing']);
+    await t.click(poolPiece(1, 2));
+    eq('a tap on it again puts it back', [status(), step()], ['Player 1 to give a piece', 'selecting']);
+    await t.click(poolPiece(1, 2));
+    await t.click($('#switch-turn'));
+    eq('the turn can change while editing', status(), 'Player 1 to place the piece');
+    await t.click($('#edit'));
+    await settle();
+    eq('Done plays from the edited board', [board(), status(), poolPiece(1, 2).classList.contains('selected')], [['e e e bohc', 'e llhs e e', E, E], 'Player 1 to place the piece', true]);
+    eq('with a square ringed for the piece in hand', suggested(), ['board']);
+    eq('as one new step', JSON.parse(localStorage.getItem(KEY)).length, 2);
+    await put(0, 0);
+    eq('and play goes on from there', [board()[0], status()], ['loss e e bohc', 'Player 1 to give a piece']);
+    await t.click(shadow('.undo'));
+    await settle();
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo brings back the board before the edit', [board(), status()], [[E, E, E, E], 'Player 1 to give a piece']);
+    await t.click($('#edit'));
+    await t.click(poolPiece(0, 0)); await t.click(square(0, 0));
+    await t.click($('#clear'));
+    eq('Clear board empties it', [board(), poolLeft()], [[E, E, E, E], 16]);
+    await t.click(poolPiece(0, 0)); await t.click(square(0, 0));
+    await t.click(shadow('.reset'));
+    await settle();
+    eq('New Game drops an unfinished edit', [board(), $('#edit').textContent, $('#clear').hidden], [[E, E, E, E], 'Edit board', true]);
+  });
+
+  await section('Editing a finished game', async () => {
+    await load(null);
+    await t.click($('#edit'));
+    for (const [r, c] of [[0, 0], [0, 1], [0, 2], [0, 3]]) { await t.click(poolPiece(r, c)); await t.click(square(1, c)); }
+    eq('four little pieces in a row make a Quarto: ringed while editing too', won(), ['1,0', '1,1', '1,2', '1,3']);
+    await t.click(poolPiece(3, 3));
+    eq('it names who made it, whatever piece is picked', status(), 'Player 1 wins!');
+    await t.click($('#edit'));
+    await tick(300);
+    eq('Done keeps the finished game, with no piece in hand', [status(), step(), $$('.pool .selected').length], ['Player 1 wins!', 'selecting', 0]);
+  });
+
   await section('Playing against MinnieMax', async () => {
     await load(null);
     eq('the control bar has a row for each player', [...shadow('.players').querySelectorAll('.player')].map((row) => [...row.querySelectorAll('button')].map((b) => b.textContent).join()), ['Manual,Low,Mid,High', 'Manual,Low,Mid,High']);
@@ -125,6 +207,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('playing it, nothing is ringed, and the help leaves out the advice', [suggested(), shown()], [[], 'Tap the piece you\'ve been given (or are giving).']);
     await t.click(poolPiece(0, 0));
     eq('you give MinnieMax a piece, and it says what it\'s doing', [aiTurn(), shown()], [true, 'MinnieMax is placing the piece you gave it…']);
+    check('switching turns and editing wait for it', $('#switch-turn').disabled && $('#edit').disabled);
     await t.click(poolPiece(1, 1));
     check('the pool is its to use on its turn', poolPiece(0, 0).classList.contains('selected') && !poolPiece(1, 1).classList.contains('selected'));
     check('MinnieMax places it, then gives you one, both steps by itself', await until(() => placed() === 1 && step() === 'placing' && !aiTurn() && !t.thinking(), { max: 20000 }), board());
@@ -162,7 +245,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await t.players('Low', 'Low');
     eq('Highlight best move is grayed out: there\'s no one on Manual to show it to', await t.highlight(), { on: true, grayed: true });
     check('Undo Move waits: it would only play the same move again', bar('.undo').disabled);
-    check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is (choosing a piece to give|placing the piece it was given)…$/.test($('.step-ai').textContent), { max: 5000 }));
+    check('and the board waits for it', await until(() => $('.container').classList.contains('ai-turn') && /^MinnieMax is (choosing a piece to give|placing the piece it was given)…$/.test($('#hint').textContent), { max: 5000 }));
     const moved = () => steps().length - 1;
     check('MinnieMax makes the first move by itself', await until(() => moved() >= 1, { max: 15000 }), moved());
     check('and keeps playing, for both sides', await until(() => moved() >= 2 && new Set(steps().slice(0, -1).map((s) => s.player)).size === 2, { max: 20000 }), steps().map((s) => s.player));
@@ -191,6 +274,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await load(null);
     t.buttons('every square is a button with a name', $$('.board .row > *'));
     t.buttons('and every piece in the pool', $$('.pool .row > *'));
+    t.buttons('and the tools', [$('#switch-turn'), $('#edit')]);
     eq('a piece says what it is', poolPiece(3, 3).getAttribute('aria-label'), 'Big orange hollow circle');
     await give(3, 3);
     eq('the piece in hand is pressed', poolPiece(3, 3).getAttribute('aria-pressed'), 'true');

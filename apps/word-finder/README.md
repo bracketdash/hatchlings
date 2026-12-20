@@ -8,7 +8,7 @@ Lists every word that fits what you know: letters in order, a length, and letter
 4. Under **Letters**, type your tiles (or the letters to rule out), then pick how the word uses them: some or all of them, with or without repeats; all of them, with or without repeats; or none of them. Letters already in the clues don't count against these: with clues `Q` and letters `UIT`, QUIT fits.
 5. The words that fit show up as you type, A to Z, 100 at a time; **Show 100 more** lists the next ones.
 
-Nothing is saved; the boxes start empty each time.
+The boxes and the options under them are saved in your browser.
 
 ## Words
 
@@ -18,4 +18,4 @@ Words come from the `all` list in [`words/`](../../words/README.md), about 349,0
 
 The word list is read into a compact letter tree once, just after the page loads. The search walks it from A to Z, checking each word against the clues, the length and the letters, and stops as soon as it has enough, so a list shows up at once even when thousands of words fit. A word longer than an exact or largest length cuts off the whole branch below it.
 
-Tests: `node tests/finder.test.js` checks the search against a plain filter over the whole word list; `tests/run.html` (served over http) drives the page: the empty start, clues, Show more, each length and letter option, and the big-screen layout.
+Tests: `node tests/finder.test.js` checks the search against a plain filter over the whole word list; `tests/run.html` (served over http) drives the page: the empty start, clues, Show more, each length and letter option, saving, and the big-screen layout.

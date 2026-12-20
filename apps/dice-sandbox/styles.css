@@ -16,7 +16,7 @@
   padding: 14px 0;
 }
 
-.row:last-child {
+.row:nth-last-child(2) { /* the last row: Undo and Clear come after it */
   border-bottom: 0;
 }
 
@@ -153,4 +153,12 @@
 
 .dice > div > button.decrease {
   bottom: -6px;
+}
+
+/* Undo and Clear, under the rows. */
+.tools {
+  display: flex;
+  gap: var(--hl-space-2);
+  justify-content: center;
+  margin: var(--hl-space-4) 0 var(--hl-space-2);
 }

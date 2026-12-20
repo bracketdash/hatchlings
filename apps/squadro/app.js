@@ -1,328 +1,184 @@
-const backwardBase = [0, 6, 3, 2];
-const backwardDiv = [0, 3, 2, 1];
-const homewardPipMap = [null, 3, 2, 1];
-const horPips = [3, 1, 2, 1, 3];
-const verPips = [1, 3, 2, 3, 1];
-
-function getFallbackCell(row, col) {
-  if ((row === 0 || row === 6) && col >= 1 && col <= 5) {
-    return "|";
-  }
-  if ((col === 0 || col === 6) && row >= 1 && row <= 5) {
-    return "-";
-  }
-  return "+";
-}
-
-function getPieceProgress(piece, r, c) {
-  let pip;
-  switch (piece) {
-    case "v":
-      return Math.floor(r / verPips[c - 1]);
-    case ">":
-      return Math.floor(c / horPips[r - 1]);
-    case "^":
-      pip = verPips[c - 1];
-      return backwardBase[pip] + Math.floor((6 - r) / backwardDiv[pip]);
-    case "<":
-      pip = horPips[r - 1];
-      return backwardBase[pip] + Math.floor((6 - c) / backwardDiv[pip]);
-    default:
-      return 0;
-  }
-}
-
-function isPiece(candidate) {
-  return ["v", "^", ">", "<"].includes(candidate);
-}
-
-/** A saved step that makes sense: a 7 × 7 board of known marks with five pieces a side. */
-function validStep({ state: s }) {
-  if (!Array.isArray(s) || s.length !== 7) return false;
-  if (!s.every((row) => Array.isArray(row) && row.length === 7 && row.every((c) => [" ", "v", "^", ">", "<", "+", "-", "|"].includes(c)))) return false;
-  const flat = s.flat().join("");
-  return flat.replace(/[^v^]/g, "").length === 5 && flat.replace(/[^<>]/g, "").length === 5;
-}
-
-const NAMES = { 1: "Lime", 2: "Orange" };
+const S = window.Squadro;
+const STORAGE_KEY = "squadrohelper";
 const DOTS = { 1: "hl-dot--lime", 2: "hl-dot--orange" };
-// A win adds 1000 to a score and nothing else adds up to 500, so a score past 500 means a win MinnieMax can force.
-const WIN = 500;
-let scores = null; // MinnieMax's scored moves for the board shown, once they're in
+const MARK_NAME = { v: "Orange piece going down", "^": "Orange piece coming back up", ">": "Lime piece going right", "<": "Lime piece coming back left" };
+const MARK_CLASSES = { v: ["orange", "down"], "^": ["orange", "up"], ">": ["lime", "rightward"], "<": ["lime", "leftward"] };
 
-/** Who won: the first to bring four pieces home. */
-function winnerOf(state) {
-  const home = (piece, at) => state.flat().filter((cell, i) => cell === piece && at(Math.floor(i / 7), i % 7)).length;
-  return home("<", (r, c) => c === 0) >= 4 ? 1 : 2;
+const container = document.querySelector(".container");
+const statusEl = document.getElementById("status");
+const hintEl = document.getElementById("hint");
+const turnEl = document.getElementById("switch-turn");
+const editEl = document.getElementById("edit");
+const clearEl = document.getElementById("clear");
+const boardEl = document.querySelector(".board");
+const cells = Array.from(document.querySelectorAll(".board .row"), (row) => Array.from(row.children));
+
+let scores = null;  // MinnieMax's scored moves for the board shown, once they're in
+let editing = null; // { places, player, picked, top, length } while the board is being edited
+
+/* ---------- the position ---------- */
+
+/** What the board shows: the game, or the board being edited. */
+const shown = (minnie) => (editing ? { state: S.boardOf(editing.places), player: editing.player } : minnie.getState());
+
+/* ---------- drawing ---------- */
+
+function render(minnie) {
+  const { state, player } = shown(minnie);
+  const drawn = !editing && minnie.isDrawByRepetition(); // the same position came up a third time
+  const over = S.isGameOver({ state }) || drawn;
+  const aiTurn = !editing && minnie.isAiTurn(); // MinnieMax is choosing its own move
+  const best = !editing && !over && scores && scores.length ? scores[0].move : null;
+  // Editing: the picked piece, and the squares of its lane it could go to.
+  const picked = editing && editing.picked;
+  const pickedAt = picked ? S.cellOf(picked.player, picked.k, editing.places[picked.player][picked.k]) : null;
+  const lane = new Set(picked ? S.laneOf(picked.player, picked.k).map(([r, c]) => r + "," + c) : []);
+
+  cells.forEach((row, r) => row.forEach((el, c) => {
+    if (el.tagName !== "BUTTON") return; // a corner, where nothing goes
+    const mark = state[r][c];
+    el.classList.remove("orange", "lime", "up", "down", "leftward", "rightward");
+    if (MARK_CLASSES[mark]) el.classList.add(...MARK_CLASSES[mark]);
+    const isPicked = !!pickedAt && pickedAt[0] === r && pickedAt[1] === c;
+    el.classList.toggle("suggested", !!best && best.ri === r && best.ci === c);
+    el.classList.toggle("is-picked", isPicked);
+    el.classList.toggle("target", lane.has(r + "," + c) && !isPicked && !MARK_CLASSES[mark]);
+    let label = `${MARK_NAME[mark] || "Empty"}, row ${r + 1}, column ${c + 1}`;
+    if (isPicked) label += ", picked: tap to turn it around";
+    else if (editing && lane.has(r + "," + c) && !MARK_CLASSES[mark]) label += ", move it here";
+    el.setAttribute("aria-label", label);
+  }));
+
+  container.classList.toggle("ai-turn", aiTurn);
+  boardEl.classList.toggle("editing", !!editing);
+
+  statusEl.classList.toggle("is-over", over);
+  if (drawn) statusEl.textContent = "A draw: the same position came up three times.";
+  else if (over) statusEl.textContent = `${S.NAMES[S.winnerOf(state)]} wins!`;
+  else statusEl.innerHTML = `<span class="hl-dot ${DOTS[player]}"></span>${S.NAMES[player]} to move`;
+
+  hintEl.textContent = hintText(minnie, player, over, aiTurn);
+  turnEl.textContent = S.NAMES[3 - player] + "'s turn instead";
+  turnEl.disabled = aiTurn;
+  editEl.textContent = editing ? "Done" : "Edit board";
+  editEl.disabled = aiTurn;
+  editEl.classList.toggle("hl-btn--primary", !!editing);
+  clearEl.hidden = !editing;
 }
 
-/** Whose turn it is (or who won), and the hint under the board. */
-function drawText(minnie) {
-  const { state, player } = minnie.getState();
-  const drawn = minnie.isDrawByRepetition(); // the same position came up a third time
-  const over = minnie.isGameOver({ state }) || drawn;
-  const status = document.querySelector("#status");
-  status.classList.toggle("is-over", over);
-  if (drawn) status.textContent = "A draw: the same position came up three times.";
-  else if (over) status.textContent = `${NAMES[winnerOf(state)]} wins!`;
-  else status.innerHTML = `<span class="hl-dot ${DOTS[player]}"></span>${NAMES[player]} to move`;
-  document.querySelector("#hint").textContent = hintText(minnie, player, over);
-}
-
-function hintText(minnie, player, over) {
-  if (over) return "Undo a move or start a new game.";
-  if (minnie.isAiTurn()) return `MinnieMax is choosing ${NAMES[player]}'s move…`;
+function hintText(minnie, player, over, aiTurn) {
+  if (editing) {
+    return editing.picked
+      ? "Tap a square on its lane to move it there, or the piece again to turn it around. Tap Done when the board matches yours."
+      : "Tap a piece, then a square on its lane to move it there. Tap Done when the board matches yours.";
+  }
+  if (over) return "Undo a move, edit the board or start a new game.";
+  if (aiTurn) return `MinnieMax is choosing ${S.NAMES[player]}'s move…`;
   if (!minnie.shouldShowBestMove()) return "Your move: tap one of your pieces to move it.";
   if (!scores) return "Thinking…";
   if (!scores.length) return "";
   const { score, depth } = scores[0];
-  if (score >= WIN) return `${NAMES[player]} can force a win: move the highlighted piece.`;
-  if (score <= -WIN) return `${NAMES[3 - player]} can force a win from here. The highlighted piece holds out longest.`;
+  if (score >= S.WIN) return `${S.NAMES[player]} can force a win: move the highlighted piece.`;
+  if (score <= -S.WIN) return `${S.NAMES[3 - player]} can force a win from here. The highlighted piece holds out longest.`;
   return `Best move, looking ${depth} moves ahead: the highlighted piece.`;
+}
+
+/* ---------- thinking ---------- */
+
+function think(minnie) {
+  scores = null;
+  render(minnie);
+  if (editing || !minnie.shouldShowBestMove() || minnie.isDrawByRepetition()) return; // "Highlight best move" is off, or MinnieMax is to move
+  minnie.getScoredMoves().then((scored) => {
+    // null: the board changed while it was waiting to think. []: the game is over.
+    if (!scored || editing || !minnie.shouldShowBestMove()) return;
+    scores = scored;
+    render(minnie);
+  });
+}
+
+/* ---------- moves and tools ---------- */
+
+/** A tap while playing: move that piece, if it's one of the pieces of the player to move. */
+function tap(minnie, ri, ci) {
+  const { state, player } = minnie.getState();
+  if (S.isGameOver({ state }) || minnie.isDrawByRepetition() || minnie.isAiTurn()) return;
+  if (!S.getMoves({ state, player }).some((m) => m.ri === ri && m.ci === ci)) return; // not a piece of theirs, or one already home
+  const next = S.getNextState({ state, player, move: { ri, ci } });
+  minnie.pushState(next.state, next.player); // onChange thinks about the new board
+}
+
+/** A tap while editing: pick a piece, then put it on a square of its lane. */
+function editTap(minnie, r, c) {
+  const { picked, places } = editing;
+  if (picked) {
+    const next = S.placePiece(places, picked.player, picked.k, r, c);
+    if (next) {
+      editing.places = next;
+      return render(minnie);
+    }
+  }
+  editing.picked = S.pieceAt(places, r, c);
+  render(minnie);
+}
+
+/** Hand the turn to the other player without moving anything. */
+function switchTurn(minnie) {
+  if (editing) {
+    editing.player = 3 - editing.player;
+    return render(minnie);
+  }
+  const { state, player } = minnie.getState();
+  minnie.replaceState(state, 3 - player);
+}
+
+function startEditing(minnie) {
+  const { state, player } = minnie.getState();
+  editing = { places: S.placesOf(state) || S.startPlaces(), player, picked: null, top: minnie.getState(), length: minnie.history.length };
+  think(minnie);
+}
+
+/** Keep the edited board as a new step, so Undo brings back the old one. */
+function stopEditing(minnie) {
+  const { places, player } = editing;
+  const { state, player: was } = minnie.getState();
+  editing = null;
+  const next = S.boardOf(places);
+  if (next.flat().join("") !== state.flat().join("")) minnie.pushState(next, player);
+  else if (player !== was) minnie.replaceState(state, player);
+  else think(minnie); // nothing changed: just show the advice again
 }
 
 new MinnieMax({
   el: document.querySelector(".minniemax"),
-  localStorageKey: "squadrohelper",
-  isValidState: validStep, // a save from an older or broken copy: keep the steps that make sense
-  getStateKey: ({ state, player }) => state.flat().join("") + player,
-  initialState: [
-    [" ", "v", "v", "v", "v", "v", " "],
-    [">", "+", "+", "+", "+", "+", "-"],
-    [">", "+", "+", "+", "+", "+", "-"],
-    [">", "+", "+", "+", "+", "+", "-"],
-    [">", "+", "+", "+", "+", "+", "-"],
-    [">", "+", "+", "+", "+", "+", "-"],
-    [" ", "|", "|", "|", "|", "|", " "],
-  ],
-  getMoves: ({ state, player }) => {
-    const moves = [];
-    const isPlayer1 = player === 1;
-    const isPlayer2 = player === 2;
-    for (let ri = 0; ri < state.length; ri++) {
-      const row = state[ri];
-      for (let ci = 0; ci < row.length; ci++) {
-        const cell = row[ci];
-        if (
-          (isPlayer1 && ((cell === "<" && ci !== 0) || cell === ">")) ||
-          (isPlayer2 && ((cell === "^" && ri !== 0) || cell === "v"))
-        ) {
-          moves.push({ ri, ci });
-        }
-      }
-    }
-    return moves;
-  },
-  getNextState: ({ state, player, move }) => {
-    const { ri, ci } = move;
-    const next = Array(7);
-    for (let i = 0; i < 7; i++) {
-      next[i] = state[i].slice();
-    }
-    const piece = state[ri][ci];
-    // Not a piece, or one already home: nothing moves.
-    if (!isPiece(piece) || (piece === "^" && ri === 0) || (piece === "<" && ci === 0)) {
-      return { state, player };
-    }
-    const isVertical = piece === "v" || piece === "^";
-    const index = isVertical ? ci - 1 : ri - 1;
-    let dr = 0;
-    let dc = 0;
-    let speed = 0;
-    switch (piece) {
-      case "v":
-        dr = 1;
-        speed = verPips[index];
-        break;
-      case "^":
-        dr = -1;
-        speed = homewardPipMap[verPips[index]];
-        break;
-      case ">":
-        dc = 1;
-        speed = horPips[index];
-        break;
-      case "<":
-        dc = -1;
-        speed = homewardPipMap[horPips[index]];
-        break;
-    }
-    next[ri][ci] = getFallbackCell(ri, ci);
-    const jumped = [];
-    let r = ri;
-    let c = ci;
-    let distanceRemaining = speed;
-    let jumpedMode = false;
-    while (distanceRemaining > 0 || jumpedMode) {
-      const nr = r + dr;
-      const nc = c + dc;
-      if (nr < 0 || nr >= 7 || nc < 0 || nc >= 7) {
-        break;
-      }
-      const target = next[nr][nc];
-      if (isPiece(target)) {
-        jumped.push({ r: nr, c: nc, p: target });
-        r = nr;
-        c = nc;
-        jumpedMode = true;
-      } else {
-        r = nr;
-        c = nc;
-        if (jumpedMode) {
-          break;
-        }
-        distanceRemaining--;
-      }
-    }
-    next[r][c] = piece;
-    if (
-      (piece === "v" && r === 6 && ri !== 6) ||
-      (piece === "^" && r === 0 && ri !== 0)
-    ) {
-      next[r][c] = "^";
-    } else if (
-      (piece === ">" && c === 6 && ci !== 6) ||
-      (piece === "<" && c === 0 && ci !== 0)
-    ) {
-      next[r][c] = "<";
-    }
-    for (const { r: jr, c: jc, p } of jumped) {
-      next[jr][jc] = getFallbackCell(jr, jc);
-      const homeRow = p === "v" ? 0 : p === "^" ? 6 : jr;
-      const homeCol = p === ">" ? 0 : p === "<" ? 6 : jc;
-      next[homeRow][homeCol] = p;
-    }
-    return { state: next, player: player === 1 ? 2 : 1 };
-  },
-  getStateScore: ({ state, player, movesRemaining }) => {
-    const advances = [];
-    const isPlayer1 = player === 1;
-    const isPlayer2 = player === 2;
-    let completedJourneys = 0;
-    for (let ri = 0; ri < state.length; ri++) {
-      const row = state[ri];
-      for (let ci = 0; ci < row.length; ci++) {
-        const cell = row[ci];
-        if (
-          (isPlayer1 && (cell === ">" || cell === "<")) ||
-          (isPlayer2 && (cell === "v" || cell === "^"))
-        ) {
-          const pieceProgress = getPieceProgress(cell, ri, ci);
-          if (
-            (((ri === 0 && ci === 3) || (ri === 3 && ci === 0)) &&
-              pieceProgress > 5) ||
-            ((ri === 0 || ci === 0) && pieceProgress > 7)
-          ) {
-            advances.push(50);
-            completedJourneys++;
-          } else {
-            advances.push(pieceProgress);
-          }
-        }
-      }
-    }
-    const score = advances
-      .sort((a, b) => b - a)
-      .slice(0, 4)
-      .reduce((a, b) => a + b, 0);
-    return completedJourneys > 3 ? score + 1000 + movesRemaining : score;
-  },
-  isGameOver: ({ state }) => {
-    const playerScores = [0, 0];
-    for (let r = 0; r < state.length; r++) {
-      for (let c = 0; c < state[r].length; c++) {
-        const cell = state[r][c];
-        if (cell === "<" && c === 0) {
-          playerScores[0]++;
-        }
-        if (cell === "^" && r === 0) {
-          playerScores[1]++;
-        }
-      }
-    }
-    return playerScores[0] >= 4 || playerScores[1] >= 4;
-  },
+  localStorageKey: STORAGE_KEY,
+  ...S.config, // the rules, and isValidState: a save from an older or broken copy keeps only the steps that make sense
   onChange: ({ minnie }) => {
-    const { state } = minnie.getState();
-    state.forEach((row, r) => {
-      const domCells = Array.from(
-        Array.from(document.querySelectorAll(".row"))[r].children
-      );
-      row.forEach((cell, c) => {
-        if (domCells[c].tagName === "BUTTON") {
-          const what = { v: "Orange piece going down", "^": "Orange piece coming back up", ">": "Lime piece going right", "<": "Lime piece coming back left" }[cell] || "Empty";
-          domCells[c].setAttribute("aria-label", `${what}, row ${r + 1}, column ${c + 1}`);
-        }
-        const classList = domCells[c].classList;
-        classList.remove(
-          "orange",
-          "lime",
-          "up",
-          "down",
-          "leftward",
-          "rightward"
-        );
-        switch (cell) {
-          case "v":
-            classList.add("orange", "down");
-            break;
-          case "^":
-            classList.add("orange", "up");
-            break;
-          case ">":
-            classList.add("lime", "rightward");
-            break;
-          case "<":
-            classList.add("lime", "leftward");
-            break;
-          default:
-            break;
-        }
-      });
-    });
-    document
-      .querySelectorAll(".suggested")
-      .forEach((el) => el.classList.remove("suggested"));
-    document.querySelector(".container").classList.toggle("ai-turn", minnie.isAiTurn());
-    scores = null;
-    drawText(minnie);
-    if (!minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
-    minnie.getScoredMoves().then((scoredMoves) => {
-      // null: the board changed while it was waiting to think. []: the game is over.
-      if (!scoredMoves) {
-        return;
-      }
-      scores = scoredMoves;
-      drawText(minnie);
-      if (!scoredMoves.length) {
-        return;
-      }
-      const { ri, ci } = scoredMoves[0].move;
-      document
-        .querySelectorAll(".row")
-        [ri].children[ci].classList.add("suggested");
-    });
+    // Undo and New Game drop an unfinished edit; a new choice in the control bar keeps it.
+    if (editing && (minnie.history.length !== editing.length || minnie.getState() !== editing.top)) editing = null;
+    think(minnie);
   },
   onReady: ({ minnie }) => {
-    document.querySelectorAll(".row").forEach((row, ri) => {
-      Array.from(row.children).forEach((cell, ci) => {
-        cell.addEventListener("click", () => {
-          const { state, player } = minnie.getState();
-          // Only a piece of the player whose turn it is, and not one already home.
-          const canMove = minnie
-            .getMoves({ state, player })
-            .some((move) => move.ri === ri && move.ci === ci);
-          if (!canMove || minnie.isGameOver({ state }) || minnie.isDrawByRepetition() || minnie.isAiTurn()) {
-            return;
-          }
-          const { state: nextState, player: nextPlayer } = minnie.getNextState({
-            state,
-            player,
-            move: { ri, ci },
-          });
-          minnie.pushState(nextState, nextPlayer); // redraws through onChange
-        });
-      });
+    boardEl.addEventListener("click", (e) => {
+      const el = e.target.closest(".row > button");
+      if (!el) return;
+      const r = cells.findIndex((row) => row.includes(el));
+      const c = cells[r].indexOf(el);
+      if (editing) editTap(minnie, r, c);
+      else tap(minnie, r, c);
     });
+    turnEl.addEventListener("click", () => switchTurn(minnie));
+    editEl.addEventListener("click", () => (editing ? stopEditing(minnie) : startEditing(minnie)));
+    clearEl.addEventListener("click", () => {
+      if (!editing) return;
+      editing.places = S.startPlaces();
+      editing.picked = null;
+      render(minnie);
+    });
+    window.SquadroApp = {
+      minnie, tap,
+      get scores() { return scores; },
+      get editing() { return !!editing; },
+    };
   },
 });
