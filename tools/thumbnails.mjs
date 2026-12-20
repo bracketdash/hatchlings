@@ -21,6 +21,10 @@ const PORT = 9333;
 // Each app: folder in apps/, image name, and a setup script run in the page (may be async).
 const APPS = [
   ["box-off", "boxoff", ``],
+  ["checkers", "checkers", `
+    localStorage.clear(); await wait(300);
+    for (const m of [[42,33],[19,26],[33,19],[10,28],[44,35],[28,37]]) { CheckersApp.play(CheckersApp.minnie, m); await wait(250); }
+    await wait(2500); localStorage.clear();`],
   ["code-breaker", "codebreaker", `
     localStorage.removeItem('codebreaker'); document.getElementById('new-game').click();
     document.getElementById('start').click(); await wait(500);

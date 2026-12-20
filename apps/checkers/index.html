@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkers Helper</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Checkers Helper</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane">
+          <p class="hl-turn" id="status" aria-live="polite"></p>
+          <div class="board" id="board" role="grid" aria-label="Board"></div>
+          <p class="hint hl-hint" id="hint"></p>
+        </div>
+        <div class="hl-pane hl-pane--middle">
+          <div class="tools">
+            <button type="button" id="switch-turn"></button>
+            <button type="button" id="edit">Edit board</button>
+            <button type="button" id="clear" hidden>Clear board</button>
+          </div>
+          <div class="minniemax"></div>
+        </div>
+      </div>
+    </main>
+    <dialog class="hl-help">
+      <h2>How to play Checkers</h2>
+      <p>Checkers is a game of jumping and capturing for two players. Each of you tries to take all of the other's pieces, or leave them with no move at all.</p>
+      <h3>The board</h3>
+      <p>Play is on the dark squares of an 8 by 8 board. Each player starts with 12 pieces on the three rows nearest them. Black goes first.</p>
+      <h3>How a turn works</h3>
+      <ul>
+        <li>A piece moves one square diagonally forward, onto an empty square.</li>
+        <li>To <b>jump</b>, hop diagonally over an enemy piece right next to you onto the empty square beyond it. The piece you jump is taken off the board.</li>
+        <li>If you can jump, you must. If you have more than one jump, you may pick any of them.</li>
+        <li>After a jump, if the same piece can jump again, it keeps going, all in one turn.</li>
+      </ul>
+      <h3>Kings</h3>
+      <p>A piece that reaches the far row is <b>crowned</b> and becomes a king, which ends that turn. A king moves and jumps diagonally both forward and backward, one square at a time.</p>
+      <h3>Winning</h3>
+      <p>You win when your opponent has no move left: every piece taken, or every piece blocked. The game is a draw if the same position comes up three times, or after 40 moves each with no jump and no ordinary piece moving.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>Keep your back row filled as long as you can. It stops the other side from getting a king.</li>
+        <li>Pieces that stick together are hard to jump. A lone piece is easy prey.</li>
+        <li>Because jumps are forced, you can offer one piece to lure an enemy piece into a spot where you jump two back.</li>
+      </ul>
+    </dialog>
+    <script src="../../logic/minnie-max.js"></script>
+    <script src="../../logic/grid.js"></script>
+    <script src="checkers.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
