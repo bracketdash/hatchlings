@@ -64,13 +64,13 @@ The tags are:
 
 | Tag | Chip | What goes there | Apps |
 | --- | --- | --- | --- |
+| `puzzles` | Puzzles | Solo puzzles with one right answer: grids, pieces and word puzzles | BoxOff, Criss-Cross, Cryptogram, Futoshiki, Hashi, Hitori, Kakuro, Katamino, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Puzzle Calendar, Skyscrapers, Slitherlink, Spelling Bee, Sudoku, Word Ladder, Wordle |
 | `numbers` | Numbers | Grids filled with digits | Criss-Cross, Futoshiki, Kakuro, KenKen, Pathfinder, Skyscrapers, Sudoku |
-| `grids` | Grids | Logic puzzles on a grid, where you fill, shade, link or switch squares | Criss-Cross, Futoshiki, Hashi, Hitori, Kakuro, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Skyscrapers, Slitherlink, Sudoku, Tiwanaku |
-| `pieces` | Pieces | Fitting pieces into a board, or clearing them off | BoxOff, Katamino, Puzzle Calendar |
-| `words` | Words | Games played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Spelling Bee, Word Finder, Word Ladder, Wordle |
+| `grids` | Grids | Puzzles on a grid, where you fill, shade, link or switch squares | Criss-Cross, Futoshiki, Hashi, Hitori, Kakuro, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Skyscrapers, Slitherlink, Sudoku, Tiwanaku |
+| `words` | Word Games | Games and puzzles played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Spelling Bee, Word Finder, Word Ladder, Wordle |
 | `deduction` | Deduction | Working out what's hidden from the clues you're given: a secret code or word, a mine, a fleet, a crop | Battleship, Code Breaker, Code Maker, Cryptogram, Hangman, Minesweeper, Tiwanaku, Wordle |
+| `board-games` | Board Games | Board and dice games: the MinnieMax games, my Cornered, and helpers to keep beside a game on the table | Battleship, Boop, Checkers, Connect Four, Cornered, Dice Sandbox, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Spots, Squadro, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, Yhatzee |
 | `minniemax` | MinnieMax | The games for two that use [MinnieMax](https://github.com/bracketdash/minnie-max) to suggest the best move or play against you | Boop, Checkers, Connect Four, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
-| `tabletop` | Tabletop | Trackers, dice, planners and solvers to keep beside a game on the table (not the MinnieMax games) | Bananagrams, Battleship, Boggle, Dice Sandbox, Spots, Terraforming Mars, Tiwanaku, Yhatzee |
 | `games` | Original Games | My own games, played here as Hatchlings apps (each also has its own repository and site) | Cornered, RPG Battle Card Game, Shardkeepers |
 | `libraries` | Libraries | What the apps and games are built on: the MinnieMax engine and the Hatchlings design system | Hatchlings Design System, MinnieMax |
 
@@ -82,7 +82,7 @@ People pick any number of chips; the grid shows apps with any of them, and **All
 
 A game of mine can also become a Hatchlings app, as Cornered, RPG Battle Card Game and Shardkeepers have: it lives in `apps/` like any other, is tagged `games`, and has a light and dark thumbnail pair. Its standalone repository stays as it was.
 
-Give each tile every tag it qualifies for, its main one first: a digit grid such as Sudoku is `numbers grids`. MinnieMax itself is only `libraries`: the `minniemax` tag is for the apps that use it. Old links and saved choices with the retired `codes` and `two-player` tags are read as `deduction` and `minniemax` (`RENAMED` in `search.js`).
+Give each tile every tag it qualifies for, its main one first: a digit grid such as Sudoku is `puzzles numbers grids`. MinnieMax itself is only `libraries`: the `minniemax` tag is for the apps that use it. Old links and saved choices with retired tags are read as their new ones (`codes` as `deduction`, `two-player` as `minniemax`, `pieces` as `puzzles`, `tabletop` as `board-games`: `RENAMED` in `search.js`).
 
 Search reads everything in each tile, plus its keywords and its tags' names and search words, so a new app is searchable without any further changes.
 

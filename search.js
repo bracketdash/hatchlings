@@ -14,13 +14,13 @@
 
 const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
+  { id: "puzzles", label: "Puzzles", words: "logic puzzle solvers solo one answer" },
   { id: "numbers", label: "Numbers", words: "logic puzzle solvers digits" },
   { id: "grids", label: "Grids", words: "logic puzzle solvers squares" },
-  { id: "pieces", label: "Pieces", words: "logic puzzle solvers shapes" },
-  { id: "words", label: "Words", words: "word puzzle solvers letters" },
+  { id: "words", label: "Word Games", words: "word puzzle solvers letters" },
   { id: "deduction", label: "Deduction", words: "logic puzzle solvers secret codes hidden clues guess" },
+  { id: "board-games", label: "Board Games", words: "board game tabletop dice companions trackers" },
   { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move" },
-  { id: "tabletop", label: "Tabletop", words: "tabletop companions board game" },
   { id: "games", label: "Original Games", words: "original originalish games play hatch" },
   { id: "libraries", label: "Libraries", words: "library libraries code engine developers hatch" },
 ];
@@ -71,7 +71,7 @@ if (typeof document !== "undefined") (() => {
 
   const STORAGE_KEY = "hl-filters";
   // Tags that were renamed, so old links and saved choices still work.
-  const RENAMED = { codes: "deduction", "two-player": "minniemax" };
+  const RENAMED = { codes: "deduction", "two-player": "minniemax", pieces: "puzzles", tabletop: "board-games" };
   const clean = (list) => [...new Set(list.map((id) => RENAMED[id] || id))].filter((id) => byId.has(id));
   let chosen = [];
   const params = new URLSearchParams(location.search);
