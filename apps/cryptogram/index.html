@@ -28,7 +28,7 @@
           </label>
 
           <div class="row">
-            <button type="button" id="example">Random Puzzle</button>
+            <button type="button" id="example">Random puzzle</button>
             <button type="button" id="clear-puzzle" class="hl-btn--quiet">Clear</button>
             <button type="button" id="solve" class="hl-btn--primary">Solve</button>
           </div>
@@ -39,9 +39,13 @@
             <div class="board" id="board" aria-label="Puzzle letters"></div>
             <p class="status" id="status" aria-live="polite"></p>
             <div class="answers" id="answers" hidden>
-              <button type="button" id="prev" class="hl-btn--icon hl-btn--sm" aria-label="Previous answer">◀</button>
+              <button type="button" id="prev" class="hl-btn--icon hl-btn--sm" aria-label="Previous answer">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
               <span id="answer-label"></span>
-              <button type="button" id="next" class="hl-btn--icon hl-btn--sm" aria-label="Next answer">▶</button>
+              <button type="button" id="next" class="hl-btn--icon hl-btn--sm" aria-label="Next answer">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -50,6 +54,8 @@
     <dialog class="hl-help">
       <h2>How to play Cryptograms</h2>
       <p>A cryptogram is a short saying or quote written in a simple secret code. Every letter has been swapped for a different letter, and your job is to crack the code and read the message.</p>
+      <h3>The goal</h3>
+      <p>Work out which real letter each code letter stands for, until the whole message reads clearly. Make a guess, write it in everywhere that code letter appears, and see whether the half-filled words still make sense. If they can't be real words, undo the guess and try another.</p>
       <h3>The rules</h3>
       <ul>
         <li>Each letter in the puzzle always stands for the same real letter. If X means E once, it means E everywhere.</li>
@@ -57,8 +63,6 @@
         <li>Usually no letter stands for itself, so an A in the puzzle is never really an A. Some puzzles drop this rule.</li>
         <li>Spaces and punctuation stay as they are, so you can see where words begin and end.</li>
       </ul>
-      <h3>The goal</h3>
-      <p>Work out which real letter each code letter stands for, until the whole message reads clearly. Make a guess, write it in everywhere that code letter appears, and see whether the half-filled words still make sense. If they can't be real words, undo the guess and try another.</p>
       <h3>Tips</h3>
       <ul>
         <li>One-letter words are almost always A or I.</li>

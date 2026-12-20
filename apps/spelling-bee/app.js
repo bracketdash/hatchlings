@@ -127,7 +127,11 @@
 
   el.random.addEventListener("click", () => {
     const letters = B.randomPuzzle(Math.random, state.cells.join(""));
-    if (letters) setCells([...letters]);
+    if (!letters) return;
+    // A new puzzle: the words found for the last one don't count here.
+    state = { ...state, found: "" };
+    el.found.value = "";
+    setCells([...letters]);
   });
 
   el.clear.addEventListener("click", () => {

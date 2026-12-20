@@ -66,7 +66,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await tick(300);
     eq('four pieces home', board().slice(1, 5), ['<......', '<......', '<......', '<......']);
     check('wins: nothing is ringed', ringed().length === 0);
-    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move or start a new game below.']);
+    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move or start a new game.']);
     await t.click(square(0, 1));
     eq('and nothing more can be played', board()[0], '.vvvvv.');
   });

@@ -124,6 +124,7 @@
     clueIn.classList.toggle("is-invalid", line < n ? bad.rows.includes(line) : bad.cols.includes(line - n));
     $("undo").disabled = !history.canUndo();
     $("clear").disabled = !state.rows.some((l) => l.length) && !state.cols.some((l) => l.length);
+    $("solve").disabled = $("clear").disabled;
   }
 
   function update() {
@@ -159,7 +160,8 @@
         state.solved = !!answer && !found.gaveUp;
         if (!answer && found.gaveUp) show("is-error", "This one was taking too long, so it stopped. Check the clues.");
         else if (!answer) show("is-error", "No picture fits these clues.");
-        else if (found.length > 1 || found.gaveUp) show("is-done", "More than one picture fits these clues. Here's one.");
+        else if (found.length > 1) show("is-done", "More than one picture fits these clues. Here's one.");
+        else if (found.gaveUp) show("is-done", "Here's one answer. It ran out of time to check for a second.");
         else show("is-done");
       }
       update();

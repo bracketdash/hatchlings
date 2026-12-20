@@ -17,7 +17,7 @@ Everything is plain HTML, CSS and JavaScript with no build step. Open `index.htm
 | [`logic/`](logic/README.md) | Code shared by the puzzle and strategy apps: the MinnieMax engine, code-breaking scores, shuffling, boards, dice, saving and undo |
 | `images/` | Tile thumbnails, light and dark (one image for a tile with only one look) |
 | [`tests/`](tests/README.md) | The test runner, the test kits every app's tests use, the tests for `words/` and `logic/`, and the directory check |
-| `tools/` | `thumbnails.mjs` makes the thumbnails, for the apps and for MinnieMax and the design systems |
+| `tools/` | `thumbnails.mjs` makes the thumbnails, for the apps and for MinnieMax and the design systems; `suites.mjs` runs every app's browser suite in headless Chrome |
 
 Apps reach the shared folders with relative paths, such as `../../design/hatchlings.css` and `../../words/data/all.js`. Each folder's README lists who uses what.
 
@@ -32,10 +32,13 @@ No packages to install. Each app's tests also run on their own from its folder, 
 
 ## Adding an app
 
-1. Make `apps/<name>/` with an `index.html` that loads the shared design, before the app's own stylesheet:
+1. Make `apps/<name>/` with an `index.html` that loads the shared design before the app's own stylesheet, then the line that applies the saved light or dark choice before the page paints (copy the block from an app such as Boggle):
    ```html
    <link rel="stylesheet" href="../../design/hatchlings.css" />
+   <link rel="stylesheet" href="styles.css" />
+   <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
    <script src="../../design/hatchlings.js" defer></script>
+   <meta name="theme-color" content="#28343f" />
    ```
    and a home button in the header: `<a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>`. The [design guide](design/README.md) covers the rest.
 

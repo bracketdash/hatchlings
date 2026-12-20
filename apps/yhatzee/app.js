@@ -11,7 +11,7 @@ function checkBoard() {
     }
   });
   if (diceArr.length !== 5) {
-    suggestion.innerHTML = "Enter your dice above for an AI suggestion.";
+    suggestion.innerHTML = "Enter all five dice for a suggestion.";
     suggestion.classList.add("no-suggestion");
     yourCombos.classList.add("hidden");
     return;

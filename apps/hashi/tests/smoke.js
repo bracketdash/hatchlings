@@ -70,9 +70,23 @@ HLSmoke.run({ key: 'hashi', note: 'The solver and the puzzle list have their own
     await solve();
     eq('a 2 and a 1 can\'t be joined: the bar turns red', bar(), 'is-error');
     check('screen readers hear why', $('#said').textContent.includes('No answer'));
+    check('and it says so under the bar', !$('#note').hidden && $('#note').textContent.includes('No answer'));
     await t.click(key(0));
     eq('erase turns it back to water', board()[2], 0);
     check('an island that sees no other is marked', squares()[0].classList.contains('is-error'));
+  });
+
+  await section('More than one answer', async () => {
+    await t.click($('#clear'));
+    // Four 3s on the corners of a square: doubled across and single down, or the other way.
+    for (const i of [0, 2, 14, 16]) await place(i, 3);
+    await solve();
+    eq('it shows one answer', bar(), 'is-done');
+    check('one that keeps every rule', fits());
+    check('and says there are others', !$('#note').hidden && $('#note').textContent.includes('more than one answer'), $('#note').textContent);
+    await place(14, 2);
+    check('changing an island takes the words away', $('#note').hidden);
+    await t.click($('#clear'));
   });
 
   await section('The keyboard', async () => {

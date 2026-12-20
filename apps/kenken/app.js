@@ -159,6 +159,7 @@
     $("undo").disabled = !history.canUndo();
     const f = fresh(n);
     $("clear").disabled = cage.every((k, i) => k === f.cage[i]) && !state.target.some(Boolean);
+    $("solve").disabled = $("clear").disabled;
   }
 
   /** The clue fields, for the selected square's cage. */
@@ -174,7 +175,7 @@
     });
     targetIn.classList.toggle("is-invalid", S.clashes(state.size, state.cage, state.target, state.op).includes(k));
     $("clue-hint").textContent = one ? "A cage of one square: its target is the number it holds."
-      : `A cage of ${size} squares. Pick Any if the puzzle doesn't show the operation.`;
+      : `A cage of ${size} squares. Pick Any if no operation is shown.`;
   }
 
   function update() {
@@ -201,10 +202,11 @@
       state.solved = !!answer && !found.gaveUp;
       if (!answer && found.gaveUp) show("is-error", "This one was taking too long, so it stopped. Check the clues, and give any operations you know.");
       else if (!answer) show("is-error", "No answer fits these cages.");
-      else if (found.length > 1 || found.gaveUp) {
+      else if (found.length > 1) {
         show("is-done", missing ? `${missing === 1 ? "A cage has" : `${missing} cages have`} no clue, so there's more than one answer. Here's one.`
           : "This puzzle has more than one answer. Here's one.");
-      } else show("is-done");
+      } else if (found.gaveUp) show("is-done", "Here's one answer. It ran out of time to check for a second.");
+      else show("is-done");
       update();
     }, 30);
   }

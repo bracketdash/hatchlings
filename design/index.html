@@ -48,6 +48,14 @@
       .sp-demo .hl-chip .count { color: var(--hl-muted); font-size: var(--hl-text-xs); font-variant-numeric: tabular-nums; font-weight: 400; }
       .sp-demo .hl-chip[aria-pressed="true"] .count { color: inherit; opacity: 0.75; }
       .sp-dir-grid { margin-top: var(--hl-space-5); }
+      /* And its thumbnails: the light one or the dark one, to match the theme. */
+      .sp-dir-grid .thumb-dark { display: none; }
+      :root[data-hl-theme="dark"] .sp-dir-grid .thumb-light { display: none; }
+      :root[data-hl-theme="dark"] .sp-dir-grid .thumb-dark { display: block; }
+      @media (prefers-color-scheme: dark) {
+        :root[data-hl-theme="auto"] .sp-dir-grid .thumb-light { display: none; }
+        :root[data-hl-theme="auto"] .sp-dir-grid .thumb-dark { display: block; }
+      }
       .sp-help-demo { max-width: 375px; margin: 0 auto; }
       .sp-demo--dots { background-color: var(--hl-surface); background-image: radial-gradient(var(--hl-line) 1px, transparent 1px); background-size: 16px 16px; }
       .sp-caption { border-top: 1px solid var(--hl-line); color: var(--hl-muted); font-size: 13px; margin: 0; padding: 10px 16px; }
@@ -127,7 +135,8 @@
 
       @media (max-width: 900px) {
         .sp-layout { display: block; padding: 0 12px 64px; }
-        .sp-nav { background: var(--hl-surface); border-bottom: 1px solid var(--hl-line); display: flex; gap: 4px; margin: 0 -12px 24px; overflow-x: auto; padding: 8px 12px; position: sticky; top: 0; z-index: 5; }
+        .sp-nav { background: var(--hl-surface); border-bottom: 1px solid var(--hl-line); display: flex; gap: 4px; margin: 0 -12px 24px; overflow-x: auto; padding: 8px 12px; position: sticky; scrollbar-width: none; top: 0; z-index: 5; }
+        .sp-nav::-webkit-scrollbar { display: none; }
         .sp-nav h4 { display: none; }
         .sp-nav a { flex: none; }
         .sp-demo { padding: 16px; }
@@ -171,7 +180,7 @@
           <section class="sp-intro sp-section" id="principles">
             <h1>Hatchlings design system <span class="hl-badge hl-badge--accent sp-version">v2</span></h1>
             <p>One quiet, consistent look for the Hatchlings directory and every helper app it links to. The frame stays neutral so each game's board and pieces carry the color.</p>
-            <p>Every app loads <code>hatchlings.css</code> from this folder, before its own stylesheet, and reaches for the pieces below. <a href="README.md">The guide</a> covers the details and each app's move.</p>
+            <p>Every app loads <code>hatchlings.css</code> from this folder, before its own stylesheet, and reaches for the pieces below. <a href="README.md">The guide</a> covers the details, and what each app uses.</p>
             <div class="sp-principles">
               <div class="sp-principle"><b>Familiar first</b><span>Fresh paint, same rooms. Layouts, controls and words stay where people expect them.</span></div>
               <div class="sp-principle"><b>Neutral frame, colorful game</b><span>Grays for the page; color for pieces and the one thing the app wants you to do.</span></div>
@@ -234,7 +243,7 @@
                     </div>
                     <div class="hl-status is-done">Solved in 12 ms</div>
                     <div class="hl-row"><button class="hl-btn--primary">Solve</button><button>Step</button><button class="hl-btn--quiet">Reset</button></div>
-                    <p class="hl-footer">Numbers in blue were filled in by the solver.</p>
+                    <p class="hl-hint hl-center">Numbers in blue were filled in by the solver.</p>
                   </div>
                 </div>
                 <p class="sp-phone-caption">A grid solver</p>
@@ -316,11 +325,11 @@
 
             <section class="sp-section" id="frame">
               <h2>Page frame</h2>
-              <p class="sp-desc">The slate header with the app's name, an optional way home, and the centered 352px column. Same class names as today. An app that needs an introduction gives it one <code>.hl-lead</code> line at the top of the column; help about a board goes under the board as <code>.hl-hint</code>.</p>
+              <p class="sp-desc">The slate header with the app's name and the way home, and the centered 352px column. An app that needs an introduction gives it one <code>.hl-lead</code> line at the top of the column; help about a board goes under the board as <code>.hl-hint</code>.</p>
               <div class="sp-example">
                 <div class="sp-demo" style="padding: 0">
                   <div class="header"><a class="hl-home" href="#frame" aria-label="All Hatchlings"></a><h1>Quixo Helper</h1></div>
-                  <div class="container" style="padding-bottom: 16px"><p class="hl-lead">X to move. Tap a cube on the edge, then where to push it.</p><p class="hl-footer">Word list: FrequencyWords (CC BY-SA 4.0)</p></div>
+                  <div class="container" style="padding-bottom: 16px"><p class="hl-lead">Tap a cube on the edge, then where to push it.</p><p class="hl-footer">Quixo is a game by Thierry Chapeau.</p></div>
                 </div>
                 <details class="sp-code"><summary>Markup</summary><pre data-code="frame"></pre></details>
               </div>
@@ -356,7 +365,7 @@
                     <div class="sp-desk-bar"></div>
                     <div class="sp-desk-panes">
                       <div class="sp-desk-pane is-board">Board</div>
-                      <div class="sp-desk-pane">Pieces, Effort, New Game</div>
+                      <div class="sp-desk-pane">Pieces, the control bar, New Game</div>
                     </div>
                   </div>
                 </div>
@@ -467,11 +476,12 @@
 
             <section class="sp-section" id="numbers">
               <h2>Numbers</h2>
-              <p class="sp-desc">Steppers for small counts, the vertical stepper (▲ 3 ▼) for a number that's changed one at a time, and a small green-plus red-minus pair for adding and removing rows. Their − and + are drawn in CSS rather than typed, so they sit exactly in the middle of the button; keep a text symbol in the markup for screen readers.</p>
+              <p class="sp-desc">Steppers for small counts, the vertical stepper (▲ 3 ▼) for a number that's changed one at a time, and a small green-plus red-minus pair for adding and removing rows. Their − and + (and ▲ ▼) are drawn in CSS rather than typed, so they sit exactly in the middle of the button; keep a text symbol in the markup for screen readers.</p>
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
                   <div class="hl-row hl-row--start" style="gap: 12px">
                     <div class="hl-stepper" data-demo="stepper"><button aria-label="Fewer">−</button><output>3</output><button aria-label="More">+</button></div>
+                    <div class="hl-stepper hl-stepper--vertical" data-demo="stepper"><button aria-label="More">▲</button><output>3</output><button aria-label="Fewer">▼</button></div>
                     <div class="hl-plusminus"><button class="hl-minus" aria-label="Remove a row">−</button><button class="hl-plus" aria-label="Add a row">+</button></div>
                     <input type="number" value="7" min="1" max="15" style="width: 72px" aria-label="Length" />
                   </div>
@@ -712,13 +722,13 @@
               <div class="sp-example">
                 <div class="sp-demo sp-demo--app">
                   <div class="hl-chips" role="group" aria-label="Show apps by kind">
-                    <button type="button" class="hl-chip" aria-pressed="true">All <span class="count">43</span></button>
-                    <button type="button" class="hl-chip" aria-pressed="false">Words <span class="count">8</span></button>
-                    <button type="button" class="hl-chip" aria-pressed="false">Two-Player <span class="count">11</span></button>
+                    <button type="button" class="hl-chip" aria-pressed="true"><span>All</span><span class="count">52</span></button>
+                    <button type="button" class="hl-chip" aria-pressed="false"><span>Words</span><span class="count">8</span></button>
+                    <button type="button" class="hl-chip" aria-pressed="false"><span>Two-Player</span><span class="count">16</span></button>
                   </div>
                   <div class="hl-apps sp-dir-grid">
-                    <a class="hl-app" href="../apps/cryptogram/index.html" data-tags="words codes"><img src="../images/cryptogram.png" alt="" /><span>Cryptogram Solver</span><small>Words</small></a>
-                    <a class="hl-app" href="../apps/quixo/index.html" data-tags="two-player"><img src="../images/quixo.png" alt="" /><span>Quixo Helper</span><small>Two-Player</small></a>
+                    <a class="hl-app" href="../apps/cryptogram/index.html" data-tags="words codes"><img class="thumb-light" src="../images/cryptogram.png" alt="" /><img class="thumb-dark" src="../images/cryptogram-dark.png" alt="" /><span>Cryptogram Solver</span><small>Words</small></a>
+                    <a class="hl-app" href="../apps/quixo/index.html" data-tags="two-player"><img class="thumb-light" src="../images/quixo.png" alt="" /><img class="thumb-dark" src="../images/quixo-dark.png" alt="" /><span>Quixo Helper</span><small>Two-Player</small></a>
                   </div>
                 </div>
                 <details class="sp-code"><summary>Markup</summary><pre></pre></details>
@@ -838,6 +848,9 @@
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
           links.forEach((a) => a.classList.toggle("is-current", a.hash === "#" + en.target.id));
+          // On a phone the links are one row that scrolls sideways: keep the current one in it.
+          const nav = links[0].parentElement, on = links.find((a) => a.hash === "#" + en.target.id);
+          if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
         });
       }, { rootMargin: "-20% 0px -70% 0px" });
       document.querySelectorAll(".sp-section[id]").forEach((s) => seen.observe(s));

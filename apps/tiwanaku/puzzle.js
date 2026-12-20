@@ -25,8 +25,8 @@ const TERRAINS = [
 ];
 /* Crops by level: a crop's level is the number the puzzle logic works with. */
 const CROPS = [
-  { name: 'Sweet Potato', color: '#8b5a2b', icon: 'i-potato' },
-  { name: 'Coca Leaf',    color: '#3b8a37', icon: 'i-coca' },
+  { name: 'Sweet potato', color: '#8b5a2b', icon: 'i-potato' },
+  { name: 'Coca leaf',    color: '#3b8a37', icon: 'i-coca' },
   { name: 'Chili',        color: '#d1392d', icon: 'i-chili' },
   { name: 'Corn',         color: '#d49400', icon: 'i-corn' },
   { name: 'Quinoa',       color: '#8a46b0', icon: 'i-quinoa' },

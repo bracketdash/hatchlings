@@ -110,6 +110,7 @@ function render(minnie) {
 
   hintEl.textContent = hintText(state, player, over, !minnie.shouldShowBestMove(), aiTurn);
   turnEl.textContent = D.NAMES[D.symbolOf(D.other(player))] + "'s turn instead";
+  turnEl.disabled = aiTurn;
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
   editEl.classList.toggle("hl-btn--primary", !!editing);
@@ -118,7 +119,7 @@ function render(minnie) {
 
 function hintText(state, player, over, playing, aiTurn) {
   if (editing) return "Tap a line to draw or erase it, and tap a finished box to change whose it is. Tap Done when the board matches yours.";
-  if (over) return "Undo a move, edit the board or start a new game below.";
+  if (over) return "Undo a move, edit the board or start a new game.";
   const me = D.NAMES[D.symbolOf(player)];
   const them = D.NAMES[D.symbolOf(D.other(player))];
   if (aiTurn) return `MinnieMax is choosing ${me}'s move…`;
@@ -145,7 +146,7 @@ function think(minnie) {
   const { state, player } = current(minnie);
   if (D.isOver(state)) return;
   minnie.getScoredMoves(state, player).then((scored) => {
-    if (!scored || editing) return; // the board changed while it was waiting to think
+    if (!scored || editing || !minnie.shouldShowBestMove()) return; // the board changed while it was waiting to think
     scores = scored;
     render(minnie);
   });

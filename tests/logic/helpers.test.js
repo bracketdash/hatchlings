@@ -1,4 +1,4 @@
-// Checks for the shared grid, dice, combos, store and check helpers. Run with: node tests/logic/helpers.test.js
+// Checks for the shared grid, dice, combos, store and check helpers, and the runner's file picking. Run with: node tests/logic/helpers.test.js
 "use strict";
 const assert = require("assert");
 const HLCheck = require("../check.js");
@@ -25,6 +25,18 @@ section("check", () => {
   check("failures name their section", t.results.failures.some((f) => f.startsWith("inside: named by section")));
   eq("the summary line", t.done("extra").line, "3 passed, 3 failed (extra)");
   process.exitCode = 0; // that suite failed on purpose
+});
+
+section("run.js picks files by their path in the repo", () => {
+  const path = require("path");
+  const { pick, nameOf } = require("../run.js");
+  const root = path.join(__dirname, "..", "..");
+  const files = ["apps/wordle/tests/solver.test.js", "apps/quixo/tests/quixo.test.js", "tests/shared.test.js"].map((f) => path.join(root, f));
+  eq("named from the top of the repo, with forward slashes", nameOf(files[0]), "apps/wordle/tests/solver.test.js");
+  eq("no words: every file", pick(files, []).length, 3);
+  eq("a word picks the files with it in their path", pick(files, ["wordle", "shared"]).map(nameOf), ["apps/wordle/tests/solver.test.js", "tests/shared.test.js"]);
+  // The repo's own folder (hatchlings) is in every full path on disk, but not in these.
+  eq("a word from the folders above the repo picks nothing", pick(files, [path.basename(root)]), []);
 });
 
 section("grid", () => {

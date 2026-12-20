@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -16,24 +16,29 @@
         <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
         <h1>Bananagrams Solver</h1>
       </div>
-      <div class="container">
-        <label class="hl-field">
-          <span class="hl-field__label">Your tiles</span>
-          <input id="tiles" class="hl-input-puzzle" type="text" placeholder="YOURTILESHERE" autocomplete="off" spellcheck="false" />
-        </label>
-        <label class="hl-field">
-          <span class="hl-field__label">Word blacklist</span>
-          <input id="blacklist" class="hl-input-puzzle" type="text" autocomplete="off" spellcheck="false" />
-          <span class="hl-hint">Comma-separated</span>
-        </label>
-        <button id="solve" class="hl-btn--primary hl-btn--block" type="button">Solve</button>
-      </div>
-      <div class="boardbox">
-        <div id="board"></div>
-      </div>
-      <div class="container results">
-        <div id="tray" class="tray"></div>
-        <div id="message" class="message hl-status is-quiet" aria-live="polite"></div>
+      <div class="container hl-panes">
+        <div class="hl-pane hl-pane--sticky">
+          <p class="hl-lead">Type your tiles to see a grid that uses every one.</p>
+          <label class="hl-field">
+            <span class="hl-field__label">Your tiles</span>
+            <input id="tiles" class="hl-input-puzzle" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+          </label>
+          <label class="hl-field">
+            <span class="hl-field__label">Words not allowed</span>
+            <input id="blacklist" class="hl-input-puzzle" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+            <span class="hl-hint">Separate them with commas or spaces.</span>
+          </label>
+          <button id="solve" class="hl-btn--primary hl-btn--block" type="button">Solve</button>
+        </div>
+        <div class="hl-pane">
+          <div id="output" class="output" hidden>
+            <div class="boardbox">
+              <div id="board"></div>
+            </div>
+            <div id="tray" class="tray"></div>
+            <div id="message" class="message hl-status is-quiet" aria-live="polite"></div>
+          </div>
+        </div>
       </div>
     </main>
     <dialog class="hl-help">
@@ -49,7 +54,7 @@
         <li>You can pull your grid apart and rebuild it whenever you like.</li>
         <li>When someone uses all their tiles, they call <b>Peel</b> and every player takes one more tile from the pile.</li>
         <li>Stuck with a hard letter? Call <b>Dump</b>: put it back in the pile and take three in its place.</li>
-        <li>When there aren't enough tiles left for everyone to peel, the first player to use all their tiles wins, as long as all their words are good.</li>
+        <li>When there aren't enough tiles left for everyone to peel, the first player to use all their tiles calls <b>Bananas</b> and wins, as long as all their words are good.</li>
       </ul>
       <p>Groups often agree on words they won't allow, such as names or slang.</p>
       <h3>Tips</h3>

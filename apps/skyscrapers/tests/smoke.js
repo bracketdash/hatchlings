@@ -82,6 +82,30 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
     check('and it still fits', fits());
   });
 
+  await section('More than one answer, and Clear', async () => {
+    await load();
+    check('Clear starts off, with nothing to clear', $('#clear').disabled);
+    await type(0, '1');
+    await settled();
+    eq('one clue fits many cities: it shows one', bar(), 'is-done');
+    check('and it fits', fits());
+    check('and says there are others', !$('#note').hidden && /more than one answer/.test($('#note').textContent), $('#note').textContent);
+    await enter(PUZZLE);
+    check('with only one answer, nothing more to say', $('#note').hidden);
+    await type(0, '1');
+    await type(15, '1');
+    await settled();
+    check('no answer: it says so in words too', !$('#note').hidden && /No answer/.test($('#note').textContent));
+    check('and a screen reader hears it', /No answer/.test($('#said').textContent));
+    check('Clear is on once there are clues', !$('#clear').disabled);
+    await t.click($('#clear'));
+    await settled();
+    check('Clear empties every clue box', clues().every((c) => c.value === ''));
+    check('and the city', city().every((b) => b === ''));
+    eq('and sets the bar back', [bar(), $('#note').hidden, $('#clear').disabled], ['waiting', true, true]);
+    t.fitsPhone();
+  });
+
   await section('Random puzzles', async () => {
     await load();
     const puzzles = new Set();
@@ -104,8 +128,8 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
     await t.wide(1440, async () => {
       const c = $('.city').getBoundingClientRect();
       check('the city is square', Math.abs(c.width - c.height) < 3, `${c.width} × ${c.height}`);
-      const b = $('.board').getBoundingClientRect();
-      check('and the board is in the middle', Math.abs((b.left + b.right) / 2 - 720) < 40, `${b.left} ${b.right}`);
+      const b = $('.board').getBoundingClientRect(), k = $('#clear').getBoundingClientRect();
+      check('the hint and Clear sit beside the board', k.left > b.right, `${b.right} ${k.left}`);
     });
   });
 });

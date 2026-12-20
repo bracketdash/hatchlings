@@ -3,7 +3,7 @@
 A nonogram (also called Picross, Griddlers or paint by numbers) hides a picture in a grid. Each row and column has a clue: the lengths of its runs of filled squares, in order, with at least one empty square between runs.
 
 1. Go here: https://bracketdash.github.io/hatchlings/apps/nonogram/
-2. Pick the board size: 5, 10, 15 or 20 squares a side.
+2. Pick the board size: 5 × 5, 10 × 10, 15 × 15 or 20 × 20.
 3. Type each line's clue in the box: numbers in order, split by spaces, dots or commas (`3 1 2`). Enter (or the arrow beside the box) goes on to the next line: the rows top to bottom, then the columns left to right. Tap a clue beside the board to jump to it. Leave a line blank, or type 0, if nothing in it is filled.
 4. A clue too long for its line turns red.
 5. Tap Solve. If the rows and columns fill different numbers of squares, it says so (one of the clues was typed wrong). If no picture fits, the bar turns red. If more than one fits, it shows one and says so.

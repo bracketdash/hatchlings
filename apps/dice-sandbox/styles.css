@@ -23,7 +23,11 @@
 .yellow { --die: var(--hl-piece-yellow); --pip: #3d2f00; }
 .blue { --die: var(--hl-piece-blue); }
 .pink { --die: var(--hl-piece-pink); }
-.black { --die: var(--hl-piece-dark); }
+.black {
+  --die: var(--hl-piece-dark);
+  /* The dark piece is close to the dark page, so its + is drawn a little lighter there. */
+  --outline: color-mix(in srgb, var(--hl-piece-dark), var(--hl-text) 35%);
+}
 
 .add-button,
 .dice > div {
@@ -41,8 +45,8 @@
 
 /* The + die: an outline in the row's color. */
 .add-button {
-  border: 2px dashed var(--die);
-  color: var(--die);
+  border: 2px dashed var(--outline, var(--die));
+  color: var(--outline, var(--die));
   cursor: pointer;
   font-weight: 400;
   transition: background-color var(--hl-ease);

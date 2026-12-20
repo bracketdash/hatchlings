@@ -53,7 +53,7 @@ HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../cryptogram.js"
     check("the word lists load", !!app().dict);
     check("Solve waits for a puzzle", $("#solve").disabled);
     check("nothing shows below the buttons", $("#results").hidden);
-    eq("the buttons", $$(".row button").map((b) => b.textContent), ["Random Puzzle", "Clear", "Solve"]);
+    eq("the buttons", $$(".row button").map((b) => b.textContent), ["Random puzzle", "Clear", "Solve"]);
     check("the rules switch sits between the puzzle and the buttons",
       !!($("#puzzle").compareDocumentPosition($("#allow-self")) & 4) && !!($("#allow-self").compareDocumentPosition($(".row")) & 4));
     check("no length menu, hint, check or key", !$("#length") && !$("#hint") && !$("#check") && !$("#key"));

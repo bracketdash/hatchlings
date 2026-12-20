@@ -106,9 +106,17 @@
     close.focus();
   });
   close.addEventListener("click", () => help.close());
-  // A tap on the dimmed page around the window lands on the dialog itself.
+  // A tap on the dimmed page around the window lands on the dialog itself. Only a
+  // press that starts there too counts, so selecting text and letting go outside
+  // the window doesn't close it.
+  let downOutside = false;
+  help.addEventListener("pointerdown", (e) => { downOutside = e.target === help; });
   help.addEventListener("click", (e) => {
-    if (e.target === help) help.close();
+    if (e.target === help && downOutside) help.close();
+    downOutside = false;
   });
   help.addEventListener("close", () => button.focus());
+  // Keys typed in the window stay in it, so they never reach the board behind it. Escape
+  // still closes it, and Tab still moves around in it: those are the browser's own.
+  help.addEventListener("keydown", (e) => e.stopPropagation());
 })();

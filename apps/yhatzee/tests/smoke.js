@@ -54,7 +54,7 @@ HLSmoke.run({ note: "The scoring and advice have their own suite: node tests/sco
     check('the first die is ready to type in', focused() === 0);
     eq('all 13 combos to tick off', $$('.used label').map((l) => l.textContent.trim()),
       ['Aces', 'Twos', 'Threes', 'Fours', 'Fives', 'Sixes', '3 of a Kind', '4 of a Kind', 'Full House', 'Small Straight', 'Large Straight', 'YAHTZEE', 'Chance']);
-    eq('it asks for the dice', advice(), 'Enter your dice above for an AI suggestion.');
+    eq('it asks for the dice', advice(), 'Enter all five dice for a suggestion.');
     check('no combos table yet', !showing());
     t.fitsPhone();
   });
@@ -66,7 +66,7 @@ HLSmoke.run({ note: "The scoring and advice have their own suite: node tests/sco
     await press('0');
     await press('x');
     check('only 1 to 6 go in', values() === '3' && focused() === 1);
-    eq('four dice aren\'t enough for advice', advice(), 'Enter your dice above for an AI suggestion.');
+    eq('four dice aren\'t enough for advice', advice(), 'Enter all five dice for a suggestion.');
     for (const f of '3456') await press(f);
     eq('five dice: advice', advice(), 'Take the Small Straight for 30 points.');
     check('and the combos they score, best first', showing() && table()[0] === 'Small Straight 30 30' && table()[1] === 'Chance 21 30', table().slice(0, 2).join(' / '));
@@ -80,7 +80,7 @@ HLSmoke.run({ note: "The scoring and advice have their own suite: node tests/sco
     check('Backspace clears a die', dice()[3].value === '' && values() === '3366' && focused() === 3, values());
     await press('Backspace');
     check('on an empty die it clears the one before', values() === '336' && focused() === 2, values() + ' ' + focused());
-    eq('and the advice waits for five dice again', [advice(), showing()], ['Enter your dice above for an AI suggestion.', false]);
+    eq('and the advice waits for five dice again', [advice(), showing()], ['Enter all five dice for a suggestion.', false]);
     dice()[0].focus();
     await press('Delete');
     check('Delete clears a die and moves on', dice()[0].value === '' && focused() === 1);
@@ -123,6 +123,18 @@ HLSmoke.run({ note: "The scoring and advice have their own suite: node tests/sco
     eq('and the table shows just it', table(), ['Aces 1 5']);
     await use('Aces');
     eq('every combo used: the game is over', advice(), 'Every combo is used: the game is over.');
+    t.fitsPhone();
+  });
+
+  await section('Ticking combos from the keyboard', async () => {
+    await load();
+    const box = $$('.used input')[2];
+    check('each combo\'s checkbox is there for the keyboard, not hidden away', $$('.used input').every((i) => win.getComputedStyle(i).display !== 'none' && i.tabIndex === 0));
+    box.focus();
+    check('Tab can reach a combo', doc.activeElement === box);
+    box.click(); // what Space does on a focused checkbox
+    await tick(20);
+    eq('Space ticks it', ticked(), ['Threes']);
     t.fitsPhone();
   });
 

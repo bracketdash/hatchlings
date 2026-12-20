@@ -1,6 +1,9 @@
-const inputs = [...document.querySelectorAll("input")];
+const inputs = [...document.querySelectorAll(".board input")];
 const buildings = document.querySelectorAll(".city div");
 const statusBar = document.querySelector(".hl-status-bar");
+const said = document.querySelector("#said");
+const note = document.querySelector("#note");
+const clearButton = document.querySelector("#clear");
 
 function isMissingClue(clue) {
   return clue === 0 || clue === false || clue === null || clue === undefined;
@@ -52,6 +55,21 @@ function validateSolution(grid, clues) {
   return true;
 }
 
+/**
+ * Can the start of a line (`prefix`, from the clue's side) still be seen as
+ * `clue` buildings, once the rest is filled with the heights it hasn't used?
+ */
+function couldSee(prefix, clue, size) {
+  if (isMissingClue(clue)) return true;
+  const seen = countVisible(prefix);
+  const top = Math.max(...prefix);
+  // Each height taller than any so far, not yet used, could still come into view.
+  let more = 0;
+  for (let h = top + 1; h <= size; h++) if (!prefix.includes(h)) more++;
+  more = Math.min(more, size - prefix.length);
+  return seen <= clue && seen + more >= clue;
+}
+
 function isValid(grid, row, col, value, clues) {
   const SIZE = grid.length;
   const EMPTY = 0;
@@ -63,6 +81,14 @@ function isValid(grid, row, col, value, clues) {
   }
   const originalValue = grid[row][col];
   grid[row][col] = value;
+  // Rows fill from the left and columns from the top, so the left and top clues
+  // can be checked on the part filled so far.
+  const rowPrefix = grid[row].slice(0, col + 1);
+  const colPrefix = grid.slice(0, row + 1).map((r) => r[col]);
+  if (!couldSee(rowPrefix, clues[5 + row], SIZE) || !couldSee(colPrefix, clues[col], SIZE)) {
+    grid[row][col] = originalValue;
+    return false;
+  }
   const rowFilled = grid[row].every((cell) => cell !== EMPTY);
   if (rowFilled) {
     const leftClue = clues[5 + row];
@@ -102,43 +128,46 @@ function isValid(grid, row, col, value, clues) {
   return true;
 }
 
-function solveLoop(grid, row, col, clues) {
+/** Fill the grid square by square from (row, col), adding each answer found to `answers`, up to `limit`. */
+function solveLoop(grid, row, col, clues, answers, limit) {
   const SIZE = grid.length;
   const EMPTY = 0;
   if (row === SIZE) {
-    return true;
+    if (validateSolution(grid, clues)) answers.push(grid.flat());
+    return;
   }
   const nextRow = col === SIZE - 1 ? row + 1 : row;
   const nextCol = col === SIZE - 1 ? 0 : col + 1;
-  for (let value = 1; value <= SIZE; value++) {
+  for (let value = 1; value <= SIZE && answers.length < limit; value++) {
     if (isValid(grid, row, col, value, clues)) {
       grid[row][col] = value;
-      if (solveLoop(grid, nextRow, nextCol, clues)) {
-        return true;
-      }
+      solveLoop(grid, nextRow, nextCol, clues, answers, limit);
       grid[row][col] = EMPTY;
     }
   }
-  return false;
 }
 
-function solve(clues) {
+/** Up to `limit` answers, each the 25 heights row by row. Stop at 2 to learn whether the answer is the only one. */
+function solveAll(clues, limit = 2) {
   const SIZE = 5;
   const EMPTY = 0;
   const grid = Array(SIZE)
     .fill()
     .map(() => Array(SIZE).fill(EMPTY));
-  const solved = solveLoop(grid, 0, 0, clues);
-  if (solved && validateSolution(grid, clues)) {
-    return grid.flat();
-  } else {
-    return null;
-  }
+  const answers = [];
+  solveLoop(grid, 0, 0, clues, answers, limit);
+  return answers;
 }
 
-function handleKeyup({ target }) {
+/** One answer, the 25 heights row by row, or null if none fits. */
+function solve(clues) {
+  return solveAll(clues, 1)[0] || null;
+}
+
+/** Keep only the last digit typed, and only 1 to 5. */
+function handleInput({ target }) {
   let value = target.value.replace(/[^1-5]/g, "");
-  value = parseInt(value[value.length - 1], 0);
+  value = parseInt(value[value.length - 1], 10);
   if (isNaN(value)) {
     value = "";
   }
@@ -155,6 +184,14 @@ function clearCity() {
 
 let pending = 0; // so an answer for clues since changed is never shown
 
+/** The bar: "" (waiting), "is-busy", "is-done" or "is-error", and any words to go with it. */
+function show(how, words) {
+  statusBar.className = "hl-status-bar" + (how ? " " + how : "");
+  note.hidden = !words;
+  note.textContent = words || "";
+  said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words : "";
+}
+
 /** Solve from the clues in the boxes and show the answer, or that there's none. */
 function update(delay = 50) {
   const mine = ++pending;
@@ -162,23 +199,25 @@ function update(delay = 50) {
     const parsed = parseInt(value, 10);
     return isNaN(parsed) ? false : parsed;
   });
+  clearButton.disabled = clues.every((clue) => !clue);
   if (clues.every((clue) => !clue)) {
-    statusBar.className = "hl-status-bar";
+    show("");
+    clearCity();
     return;
   }
-  statusBar.className = "hl-status-bar is-busy";
+  show("is-busy");
   setTimeout(() => {
     if (mine !== pending) return;
-    const solution = solve(clues);
-    if (solution) {
-      statusBar.className = "hl-status-bar is-done";
+    const found = solveAll(clues, 2);
+    if (found.length) {
       buildings.forEach((building, index) => {
-        building.innerHTML = solution[index];
-        building.dataset.height = solution[index];
+        building.innerHTML = found[0][index];
+        building.dataset.height = found[0][index];
       });
+      show("is-done", found.length > 1 ? "This puzzle has more than one answer. Here's one." : "");
     } else {
-      statusBar.className = "hl-status-bar is-error";
       clearCity();
+      show("is-error", "No answer fits these clues.");
     }
   }, delay);
 }
@@ -200,8 +239,16 @@ function fillRandom() {
 
 // "input" covers typing on any keyboard, pasting and autofill alike.
 inputs.forEach((input) => {
-  input.addEventListener("input", handleKeyup);
+  input.addEventListener("input", handleInput);
 });
 document.querySelector("#random").addEventListener("click", fillRandom);
+clearButton.addEventListener("click", () => {
+  inputs.forEach((input) => {
+    input.value = "";
+  });
+  update();
+  inputs[0].focus();
+});
+clearButton.disabled = true;
 
 inputs[0].focus();

@@ -51,11 +51,14 @@
   }
   function range(lo, hi, step) { var a = []; for (var v = lo; v <= hi; v += step || 1) a.push(v); return a; }
 
+  // The − and + are drawn, so they sit dead center (typed ones sit on the baseline).
+  var MINUS = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>';
+  var PLUS = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>';
   function stepper(holder, key, label) {
     holder.innerHTML =
-      '<button type="button" class="step" data-step="-1" aria-label="Less ' + label + '">−</button>' +
+      '<button type="button" class="step" data-step="-1" aria-label="Less ' + label + '">' + MINUS + '</button>' +
       '<input type="number" inputmode="numeric" id="' + key.replace('.', '-') + '" data-key="' + key + '" aria-label="' + label + '">' +
-      '<button type="button" class="step" data-step="1" aria-label="More ' + label + '">+</button>';
+      '<button type="button" class="step" data-step="1" aria-label="More ' + label + '">' + PLUS + '</button>';
     holder.dataset.key = key;
   }
 

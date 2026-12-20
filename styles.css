@@ -39,6 +39,13 @@
   display: none;
 }
 
+/* The / shortcut needs a keyboard: a touch screen doesn't show it. */
+@media (hover: none) and (pointer: coarse) {
+  .search .hl-kbd {
+    display: none;
+  }
+}
+
 /* ---------- tag filters ---------- */
 
 /* Chips are made by search.js from its TAGS list: All, then one per tag,
@@ -207,6 +214,15 @@
 @media (min-width: 1140px) {
   .hl-apps {
     grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* Wide enough for every chip on one line once the search gives up a little
+   width (down to 240px), so a laptop doesn't leave one chip alone on a second line. */
+@media (min-width: 1240px) {
+  .top > .search {
+    flex: 1 0 240px;
+    max-width: 340px;
   }
 }
 

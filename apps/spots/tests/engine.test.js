@@ -277,6 +277,25 @@ check('no Score move without a complete dog', !move(run({ dogs: [dog([3])], tric
 }
 check('No tricks and no complete dogs: nothing to suggest', run({ dogs: [dog([2])], tricks: [] }).moves.length === 0);
 
+// ---------- big positions stay quick ----------
+// Six real dogs and every trick that can roll again used to take minutes, and the
+// page froze while it thought. Now a search that runs long is cut short.
+{
+  const dogs = S.DOGS.slice(0, 6).map((c, i) => c.spaces.map((v, j) => ({ v, filled: (i + j) % 3 === 0 })));
+  const t0 = Date.now();
+  const r = run({ dogs, deck: S.DOGS.slice(6).map(c => c.spaces), tricks: ['bolt', 'chase', 'dogpile', 'run', 'sprint', 'walk'], yard: 3, buried: 1, treats: 8, paws: 3 });
+  const ms = Date.now() - t0;
+  check('six dogs and every repeating trick: answered in under 8 s', ms < 8000, ms + ' ms');
+  check('the cut-short moves say they are a rough guide', r.moves.some(m => m.rough) && r.moves.filter(m => m.rough).every(m => /rough guide/.test(m.tips[m.tips.length - 1])));
+  check('and still give sane numbers', r.moves.every(m => [m.v, m.fill, m.bust, m.score, m.treats].every(Number.isFinite) && m.bust >= 0 && m.bust <= 1 + 1e-9));
+  console.log(`  (six dogs, every repeating trick: ${ms} ms)`);
+}
+{
+  // The cut is only for big positions: a usual one is searched in full, as before.
+  const small = { dogs: [dog([3, 5]), dog([1, 6], [2])], tricks: S.FIRST_GAME, yard: 4, buried: 2, treats: 1, paws: 1, scored: 1 };
+  check('a small position is searched in full', run(small).moves.every(m => !m.rough));
+}
+
 // ---------- fuzz: random positions never break the engine ----------
 {
   let seed = 7;

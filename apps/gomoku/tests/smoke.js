@@ -80,7 +80,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight'], note: 'T
     eq('five in a row wins', status(), 'Black wins!');
     eq('the five are marked', points().filter((p) => p.firstChild.classList.contains('is-won')).length, 5);
     check('and nothing more can be played', points().every((p) => p.disabled));
-    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game.');
   });
 
   await section('Only exactly five', async () => {

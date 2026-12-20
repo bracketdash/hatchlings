@@ -46,8 +46,8 @@ function drawText(minnie) {
     const [top, bottom] = state.bigPockets;
     status.textContent =
       bottom === top ? `It's a draw, ${bottom} each.`
-        : bottom > top ? `Bottom player wins, ${bottom} to ${top}.`
-          : `Top player wins, ${top} to ${bottom}.`;
+        : bottom > top ? `Bottom player wins, ${bottom} to ${top}!`
+          : `Top player wins, ${top} to ${bottom}!`;
   } else {
     status.textContent = `${NAMES[player]} player to move`;
   }
@@ -55,7 +55,7 @@ function drawText(minnie) {
 }
 
 function hintText(minnie, state, player, over) {
-  if (over) return "Undo a move or start a new game below.";
+  if (over) return "Undo a move or start a new game.";
   if (minnie.isAiTurn()) return `MinnieMax is choosing the ${NAMES[player].toLowerCase()} player's move…`;
   if (!minnie.shouldShowBestMove()) return "Your move: tap one of your pits to sow its stones.";
   if (!scores) return "Thinking…";

@@ -87,9 +87,12 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await move('h8');
     eq('when neither can move, most discs wins', status(), 'Black wins, 14 to 1!');
     check('and nothing more can be played', squares().every((s) => s.disabled) && $('#pass').hidden);
-    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game.');
     await load(saved(['bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb', 'wwwwwwww', 'wwwwwwww', 'wwwwwwww', 'wwwwwwww']));
     eq('a tie is a draw', status(), 'It\'s a draw, 32 to 32.');
+    // Two squares left: either black move wins once white fills the last one.
+    await load(saved(['bwbwbwbb', 'wbwbbbww', 'bbbbbwbb', 'wb.bbbww', 'bwbbb.bb', 'bbbbbbbb', 'bbbwbbbb', 'bbbbwbbb']));
+    eq('a win after the other player\'s reply is one move away, not "1 moves"', hint(), 'Best move: the ringed square. Black can force a win in 1 move.');
   });
 
   await section('Keyboard', async () => {
@@ -156,7 +159,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('playing it, nothing is ringed, but the dots still show where you can play', [ghostAt(), legal().length, hint()], [-1, 4, 'Your move: the small dots show where you can play.']);
     await t.click(squares()[sq('d3')]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing White\'s move…');
-    check('the board and Edit board wait for it, with no dots', squares().every((s) => s.disabled) && !legal().length && $('#edit').disabled);
+    check('the board, Edit board and the turn button wait for it, with no dots', squares().every((s) => s.disabled) && !legal().length && $('#edit').disabled && $('#switch-turn').disabled);
     check('MinnieMax plays white by itself', await until(() => discs() === 6 && yourTurn(), { max: 15000 }), board());
     eq('then it\'s your move again', [status(), ghostAt()], ['Black to move', -1]);
     await t.click(shadow('.undo'));

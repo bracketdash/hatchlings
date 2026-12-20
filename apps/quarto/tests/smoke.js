@@ -31,7 +31,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
   const board = () => $$('.board .row').map((row) => [...row.children].map(code).join(' '));
   const poolLeft = () => $$('.pool .row > *').filter((el) => !el.classList.contains('empty')).length;
   const step = () => ($('.container').classList.contains('mode-placing') ? 'placing' : 'selecting');
-  const shown = () => $$('.hl-lead.step').find((p) => win.getComputedStyle(p).display !== 'none').innerText; // as shown: without the advice when it's hidden
+  const shown = () => $$('.step').find((p) => win.getComputedStyle(p).display !== 'none').innerText; // as shown: without the advice when it's hidden
   const suggested = () => $$('.suggested').map((el) => (el.closest('.board') ? 'board' : 'pool'));
   const shadow = (sel) => $('.minniemax').shadowRoot.querySelector(sel);
   const saved = (rows, selectedPiece = null) => [{ state: { board: rows.map((r) => r.split(' ')), selectedPiece }, player: 1 }];
@@ -83,8 +83,15 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await tick(300);
     eq('four in a row sharing a trait', board()[0], 'llhs llsc lohs losc');
     check('ends the game: nothing is ringed', $$('.suggested').length === 0);
+    eq('the line over the board says who won, in place of the step', [shown(), $('.step-over').classList.contains('is-over')], ['Player 1 wins!', true]);
     await t.click(poolPiece(2, 2));
     eq('and no more pieces can be given', step(), 'selecting');
+    check('the pool is off for the keyboard too', $$('.pool .row > *').every((el) => el.disabled));
+    await t.click(shadow('.undo'));
+    await settle();
+    eq('Undo takes the winning piece back, and the step line returns', [step(), shown()], ['placing', 'Now tap a square to place it. The ringed square is the best spot.']);
+    await load([{ state: { board: ['blss losc lohc blhc', 'llsc blhs blsc boss', 'bosc loss llhc lohs', 'bohs llhs llss bohc'].map((r) => r.split(' ')), selectedPiece: null }, player: 1 }]);
+    eq('a full board with no Quarto is a draw', shown(), 'It\'s a draw.');
   });
 
   await section('Undo, New Game and thinking', async () => {

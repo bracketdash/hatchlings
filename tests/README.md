@@ -10,13 +10,13 @@ Everything for testing that more than one app shares: the runner, the two test k
 | `check.js` | `HLCheck`, the test helpers every Node test file uses: `check`, `eq`, `same`, `section`, and `done` for the "N passed, M failed" line. |
 | `smoke.js` | `HLSmoke`, the browser test kit: draws the test page, loads the app in a 375px frame like a phone, and drives it through its real controls. Needs `check.js` loaded first. |
 | `words/` | Tests for `words/words.js` and the packed lists |
-| `logic/` | Tests for `logic/`: codes and random, MinnieMax, and grid, dice, combos, store (plus `check.js` itself) |
+| `logic/` | Tests for `logic/`: codes and random, MinnieMax, and grid, dice, combos, store (plus `check.js` itself, and how `run.js` picks files) |
 
 ## Running them
 
 ```
 npm test                  every Node test file
-npm test -- wordle quixo  only paths containing these words
+npm test -- wordle quixo  only files whose path in the repo contains these words
 ```
 
 No packages to install. Each file also runs on its own from its folder, such as `node tests/solver.test.js` in an app's folder. `run.js` runs each file from the folder above its `tests/`, prints the file's last line, and fails if any file fails.
@@ -48,6 +48,7 @@ When something moves into `logic/` or `words/` because apps were each writing it
 ## A Node test file
 
 ```js
+const assert = require("assert");
 const { check, eq, section, done } = require("../../../tests/check.js").suite();
 const B = require("../solver.js");
 

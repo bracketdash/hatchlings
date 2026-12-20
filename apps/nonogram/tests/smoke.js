@@ -43,6 +43,7 @@ HLSmoke.run({ key: 'nonogram', note: 'The solver and the puzzle list have their 
     check('row 1 is marked', $$('.line')[10].classList.contains('is-current') || $('.line--row').classList.contains('is-current'));
     eq('the bar waits', bar(), 'waiting');
     check('Undo and Clear have nothing to do yet', $('#undo').disabled && $('#clear').disabled);
+    check('Solve waits for a puzzle too', $('#solve').disabled);
     t.buttons('every clue is a button with a name', $$('.line'));
     t.buttons('and the steps', [$('#prev'), $('#next')]);
     t.fitsPhone();
@@ -115,6 +116,21 @@ HLSmoke.run({ key: 'nonogram', note: 'The solver and the puzzle list have their 
     const first = rowClues().join('|');
     await t.click($('#random'));
     check('another tap, another puzzle', rowClues().join('|') !== first);
+  });
+
+  await section('Running out of time', async () => {
+    await t.load(null);
+    await t.click($('#random'));
+    // A solver that stops on its time limit, with or without an answer by then.
+    const S = t.win.NonogramSolver, real = S.solveAll;
+    try {
+      S.solveAll = () => Object.assign([], { gaveUp: true });
+      await solve();
+      check('out of time with nothing: red, and it says it stopped', bar() === 'is-error' && /taking too long/.test($('#note').textContent), $('#note').textContent);
+      S.solveAll = (...args) => Object.assign([real(...args)[0]], { gaveUp: true });
+      await solve();
+      check('out of time after one answer: shown, without claiming there are more', bar() === 'is-done' && !/more than one/i.test($('#note').textContent) && /ran out of time/.test($('#note').textContent), $('#note').textContent);
+    } finally { S.solveAll = real; }
   });
 
   await section('Saving', async () => {

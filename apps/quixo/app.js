@@ -13,6 +13,7 @@ const clearEl = document.getElementById("clear");
 
 let selected = null;      // index of the cube picked up, if any
 let suggestion = null;    // best move for the player to move
+let scored = null;        // its score and how far MinnieMax looked, when the full search found it
 let note = "";            // why the suggestion is missing or rougher than usual
 let editing = null;       // { b, player, top, length } while the board is being edited
 
@@ -100,7 +101,7 @@ function render(minnie) {
 
   boardEl.classList.toggle("over", over);
   boardEl.classList.toggle("editing", !!editing);
-  statusEl.className = "status" + (over ? " done" : "");
+  statusEl.className = "hl-turn" + (over ? " is-over" : "");
   if (drawn) {
     statusEl.textContent = "A draw: the same position came up three times.";
   } else if (over) {
@@ -113,23 +114,34 @@ function render(minnie) {
   }
 
   if (editing) hintEl.textContent = "Tap a cube to change it: blank, X, O. Tap Done when the board matches yours.";
-  else if (over) hintEl.textContent = "Undo a move, edit the board or start a new game below.";
+  else if (over) hintEl.textContent = "Undo a move, edit the board or start a new game.";
   else if (selected !== null) hintEl.textContent = "Tap an arrow to push the cube back in, or tap the cube again to put it down.";
   else if (note) hintEl.textContent = note;
   else if (aiTurn) hintEl.textContent = `MinnieMax is choosing ${NAMES[symbol]}'s move…`;
   else if (!minnie.shouldShowBestMove()) hintEl.textContent = "Your move: take a cube from the edge, then push it back in.";
-  else if (suggestion) hintEl.textContent = "Best move: take the highlighted cube and push it in at the blue arrow.";
+  else if (suggestion) hintEl.textContent = adviceText(player);
   else hintEl.textContent = "Thinking…";
 
   turnEl.textContent = NAMES[Q.symbolOf(Q.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
-  editEl.classList.toggle("primary", !!editing);
+  turnEl.disabled = aiTurn;
+  editEl.classList.toggle("hl-btn--primary", !!editing);
   clearEl.hidden = !editing;
+}
+
+/** The suggestion in words, with a forced win or loss when MinnieMax can see one. */
+function adviceText(player) {
+  const how = "take the highlighted cube and push it in at the blue arrow";
+  if (!scored) return `Best move: ${how}.`;
+  if (scored.score >= Q.WIN) return `${NAMES[Q.symbolOf(player)]} can force a win: ${how}.`;
+  if (scored.score <= -Q.WIN) return `${NAMES[Q.symbolOf(Q.other(player))]} can force a win from here. The highlighted move holds out longest.`;
+  return `Best move, looking ${scored.depth} moves ahead: ${how}.`;
 }
 
 function think(minnie) {
   suggestion = null;
+  scored = null;
   note = "";
   render(minnie);
   if (editing) return;
@@ -141,9 +153,10 @@ function think(minnie) {
   }
   if (!minnie.shouldShowBestMove()) return; // "Highlight best move" is off, or MinnieMax is to move
   minnie.getScoredMoves(state, player).then(
-    (scored) => {
-      if (!scored || editing) return; // the board changed while it was waiting to think
-      suggestion = scored[0].move;
+    (moves) => {
+      if (!moves || editing || !minnie.shouldShowBestMove()) return; // the board changed while it was waiting to think
+      scored = moves[0];
+      suggestion = scored.move;
       render(minnie);
     },
     () => {

@@ -110,7 +110,7 @@ function render(minnie) {
 
 function hintText(player, over, playing, aiTurn) {
   if (editing) return "Tap a point to change it: black, white, empty. Tap Done when the board matches yours.";
-  if (over) return "Undo a move, edit the board or start a new game below.";
+  if (over) return "Undo a move, edit the board or start a new game.";
   if (aiTurn) return `MinnieMax is choosing ${G.NAMES[G.symbolOf(player)]}'s move…`;
   if (playing) return "Your move: tap a point to place a stone.";
   if (!scores) return "Thinking…";

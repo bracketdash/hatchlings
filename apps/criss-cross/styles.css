@@ -84,17 +84,13 @@
   font-weight: 400;
 }
 
-.cell input.add {
-  font-size: 30px;
-}
-
-.cell input.subtract {
-  font-size: 34px;
-  padding-bottom: 4px;
-}
-
+/* The four signs, all the same size. */
+.cell input.add,
+.cell input.subtract,
+.cell input.multiply,
 .cell input.divide {
-  font-size: 26px;
+  font-size: 30px;
+  font-weight: 500;
 }
 
 /* Still to fill in: a dashed amber edge. */

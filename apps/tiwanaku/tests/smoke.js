@@ -59,13 +59,15 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
     check('long board, every tile hidden', $$('.cell').length === 45 && $$('.cell.hidden').length === 45);
     check('Long is the chosen size', size('classic').getAttribute('aria-checked') === 'true' && size('short').getAttribute('aria-checked') === 'false');
     check('Grass brush picked to start', brush('terrain', 0).getAttribute('aria-checked') === 'true');
-    check('Solve Puzzle is off', $('#solve-btn').disabled && !$('#solve-btn').classList.contains('ready'));
+    check('Solve puzzle is off', $('#solve-btn').disabled && !$('#solve-btn').classList.contains('ready'));
     check('undo, redo and clear are off', $('#undo-btn').disabled && $('#redo-btn').disabled && $('#clear-btn').disabled);
     check('message says how to start', /tap the tiles/.test(msg()));
-    check('Possible Terrains and Possible Crops start off', $('#terrains-btn').getAttribute('aria-pressed') === 'false'
+    check('Possible terrains and Possible crops start off', $('#terrains-btn').getAttribute('aria-pressed') === 'false'
       && $('#cands-btn').getAttribute('aria-pressed') === 'false' && !$('.tmarks') && !$('.pencil'));
     check('no How it works section any more', !$('details') && !$('#crop-legend'));
     check('no Play/Build modes or Hint left', !$('[data-action="hint"]') && !$('.mode-tab') && !$('[data-action="mode-build"]'));
+    t.buttons('the actions are real buttons', $$('.actions button, #solve-btn, .minor button'));
+    eq('their labels are in sentence case, like the other apps', $$('.actions button, #solve-btn').map(b => b.textContent), ['Possible terrains', 'Possible crops', 'Solve puzzle']);
   });
 
   await section('Official names and pictures', () => {
@@ -73,7 +75,7 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
     check('terrain brushes: Hidden, Grass, Rock, Dirt, Sand', names.join() === 'Hidden,Grass,Rock,Dirt,Sand', names.join());
     const crops = $$('#crop-brushes .brush').map(b => b.textContent.replace(/\d/g, '').replace('✕', '').trim());
     check('crop brushes: No crop and the five plants in level order',
-      crops.join() === 'No crop,Sweet Potato,Coca Leaf,Chili,Corn,Quinoa', crops.join());
+      crops.join() === 'No crop,Sweet potato,Coca leaf,Chili,Corn,Quinoa', crops.join());
     const tok = brush('crop', 3).querySelector('.token');
     check('a crop token shows its plant picture and level badge', !!tok.querySelector('use[href="#i-chili"]') && tok.querySelector('b').textContent === '3');
     check('crop tokens are round, not stretched', Math.abs(tok.offsetWidth - tok.offsetHeight) <= 1, `${tok.offsetWidth}×${tok.offsetHeight}`);
@@ -140,8 +142,8 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
     paint(0);
     paint(1);
     check('repeated crop circled', cell(0).classList.contains('conflict') && cell(1).classList.contains('conflict'));
-    check('status bar turns red with the reason', /invalid/.test(bar()) && /Sweet Potato/.test(msg()));
-    check('Solve Puzzle stays off', $('#solve-btn').disabled);
+    check('status bar turns red with the reason', /invalid/.test(bar()) && /Sweet potato/.test(msg()));
+    check('Solve puzzle stays off', $('#solve-btn').disabled);
     pick('crop', 2);
     paint(1);
     check('fixing it clears the warning', !$('.cell.conflict') && !/invalid/.test(bar()));
@@ -174,13 +176,13 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
     act('toggle-cands');
   });
 
-  await section('Solve Puzzle', () => {
+  await section('Solve puzzle', () => {
     act('example');
     const b = board();
     check('Example fills the land and some crops', b.terrain.every(t => t !== null) && b.crop.some(c => c !== null) && b.crop.some(c => c === null));
     const open = b.crop.filter(c => c === null).length;
     const btn = $('#solve-btn');
-    check('Solve Puzzle lights up', !btn.disabled && btn.classList.contains('ready'));
+    check('Solve puzzle lights up', !btn.disabled && btn.classList.contains('ready'));
     check('status bar turns green', /complete/.test(bar()) && /Enough clues/.test(msg()));
     const answer = P().analyze(b).solution;
     act('solve');
@@ -190,9 +192,9 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
       return c.querySelector('.token b').textContent === String(answer[i]);
     }));
     check('the board itself is unchanged', board().crop.filter(c => c === null).length === open);
-    check('button now says Hide Solution', btn.textContent === 'Hide Solution' && btn.classList.contains('showing'));
+    check('button now says Hide solution', btn.textContent === 'Hide solution' && btn.classList.contains('showing'));
     act('solve');
-    check('Hide Solution hides it again', !$('.cell.solved') && btn.textContent === 'Solve Puzzle');
+    check('Hide solution hides it again', !$('.cell.solved') && btn.textContent === 'Solve puzzle');
     key('Enter');
     check('Enter solves too', $$('.cell.solved').length === open);
     pick('crop', null);
@@ -210,12 +212,12 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
     pick('terrain', null);
     for (let i = 0; i < 45; i++) if (!keep.has(i) && i % 3) paint(i);
     const a = P().analyze(board());
-    check('Solve Puzzle waits while more than one answer fits', a.unique || $('#solve-btn').disabled);
+    check('Solve puzzle waits while more than one answer fits', a.unique || $('#solve-btn').disabled);
     check('the message says to add clues', a.unique || /clue|Uncover/.test(msg()), msg());
     act('toggle-cands');
     const open = board().terrain.filter((t, i) => t !== null && board().crop[i] === null).length;
-    check('Possible Crops pencils in the open tiles', $$('.cell .pencil').length === open, `${$$('.cell .pencil').length} of ${open}`);
-    check('Possible Crops button shows it is on', $('#cands-btn').getAttribute('aria-pressed') === 'true');
+    check('Possible crops pencils in the open tiles', $$('.cell .pencil').length === open, `${$$('.cell .pencil').length} of ${open}`);
+    check('Possible crops button shows it is on', $('#cands-btn').getAttribute('aria-pressed') === 'true');
     key('c');
     check('C turns it off', !$('.cell .pencil') && $('#cands-btn').getAttribute('aria-pressed') === 'false');
   });
@@ -317,7 +319,7 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
     check('picking the size already in use changes nothing', st().history.length === h && $$('.cell').length === 45);
   });
 
-  await section('Possible Terrains', () => {
+  await section('Possible terrains', () => {
     act('clear');
     act('toggle-terrains');
     check('the button shows it is on', $('#terrains-btn').getAttribute('aria-pressed') === 'true');
@@ -362,7 +364,7 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
     pick('crop', 1); paint(0); paint(1);
     const twoSentences = lines();
     check('splits fall between sentences when they can', twoSentences.length === 2
-      && twoSentences[0] === 'Sweet Potato (1) appears twice in one area.', twoSentences.join(' | '));
+      && twoSentences[0] === 'Sweet potato (1) appears twice in one area.', twoSentences.join(' | '));
     act('example');
     check('an 8-word message stays on one line', lines().length === 1 && /Enough clues/.test(msg()), lines().join(' | '));
     const answer = P().analyze(board()).solution;
@@ -428,7 +430,7 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The rules engine has its own suite: no
     check('a valid board loads even with odd extras', $$('.cell').length === 25 && board().terrain.every(t => t === 1));
     check('a bad brush falls back to Grass', st().brush.kind === 'terrain' && st().brush.value === 0);
     check('bad history entries are dropped', st().history.length === 0 && st().future.length === 0);
-    check('Possible Crops setting is remembered', $('#cands-btn').getAttribute('aria-pressed') === 'true');
+    check('Possible crops setting is remembered', $('#cands-btn').getAttribute('aria-pressed') === 'true');
     const big = { ...odd, board: { rows: 7, cols: 10, terrain: new Array(70).fill(null), crop: new Array(70).fill(null) } };
     localStorage.setItem(KEY, JSON.stringify(big));
     await load(false);

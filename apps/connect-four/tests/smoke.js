@@ -94,7 +94,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     check('the four is marked', spots().filter((s) => s.firstChild.classList.contains('is-won')).length === 4);
     eq('the rest fade', spots().filter((s) => s.classList.contains('dim')).length, 42 - 4);
     check('and nothing more can be played', spots().every((s) => s.disabled));
-    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game.');
   });
 
   await section('Keyboard', async () => {
@@ -159,7 +159,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('playing it, nothing is ringed, and the hint says how to move', [ringed(), hint()], [-1, 'Your move: tap a column to drop a piece in it.']);
     await t.click(spots()[3]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Yellow\'s move…');
-    check('the board and Edit board wait for it', spots().every((s) => s.disabled) && $('#edit').disabled);
+    check('the board, Edit board and the turn button wait for it', spots().every((s) => s.disabled) && $('#edit').disabled && $('#switch-turn').disabled);
     check('MinnieMax drops a yellow piece by itself', await until(() => pieces() === 2 && yourTurn(), { max: 15000 }), rows());
     eq('then it\'s your move again, with no advice', [status(), ringed()], ['Red to move', -1]);
     await t.click(shadow('.undo'));

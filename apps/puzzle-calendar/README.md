@@ -1,39 +1,25 @@
 # Puzzle Calendar Solver
 
-This is a tailored solver for a daily puzzle calendar.
+A solver for one kind of daily puzzle calendar: a board with a square for each month and each day from 1 to 31, and eight pieces (a 2 × 3 rectangle and seven shapes of five squares) to fit on it so only today's month and date are left showing.
 
-## Live UI
+1. Go here: https://bracketdash.github.io/hatchlings/apps/puzzle-calendar/
+2. It opens on today's date, with the pieces laid out.
+3. Tap a covered month or day to solve for another date. A month keeps the day where it can, and otherwise moves to its last day (February goes up to the 29th); a day the month doesn't have is ignored.
+4. Use the arrows to flip through the other solutions for that date. They wrap round at either end.
 
-https://bracketdash.github.io/hatchlings/apps/puzzle-calendar/
+Nothing is saved: it always opens on today.
 
-- Tap a month to change the month
-- Tap a day to change the day
-- Flip through different solutions for the same day with the arrow buttons
+## How it works
 
-## Command line usage
+Every solution for every date was found ahead of time, by trying each piece in each of its turns and flips in every place it fits, and stored in `ui/solutions.js`, so the page just looks them up. Some dates have about 10 solutions, others more than 200.
 
-### Setup
+## Command line
 
-```
-npm install
-```
+The scripts that made the solutions still run from this folder, after `npm install` (for colored output):
 
-### Find the first solution
+- `node solve mar 12` searches for the first solution for a date.
+- `node lookup mar 12` looks the date up in a "best path" through the year: a solution for each day chosen so that, on average, the fewest pieces move from one day to the next.
 
-Runs an algorithm that returns the first solution found for the target day.
-
-```
-node solve mar 12
-```
-
-### Look up the optimal solution
-
-Looks up the solution for the target day in a previously generated "best path" through the year.
-
-This "best path" requires the fewest average piece moves between days.
-
-```
-node lookup mar 12
-```
+`generators/` holds the scripts that wrote the files in `generated/`.
 
 Tests: `node tests/solutions.test.cjs` checks that every stored solution lays the eight pieces so only that day's month and date show; `tests/run.html` (served over http) drives the page.

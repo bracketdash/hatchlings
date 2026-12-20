@@ -17,6 +17,7 @@ const clearEl = document.getElementById("clear");
 let scores = null;    // every move with its score, best first, for the position shown
 let editing = null;   // { b, player, top, length } while the board is being edited
 let pending = -1;     // the square a marble has just gone on, waiting for its twist
+let pendingAt = null; // the step it went on in
 let squares = [];
 let blocks = [];
 let twistButtons = [];
@@ -148,13 +149,14 @@ function render(minnie) {
   turnEl.textContent = P.NAMES[P.symbolOf(P.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
+  turnEl.disabled = aiTurn;
   editEl.classList.toggle("hl-btn--primary", !!editing);
   clearEl.hidden = !editing;
 }
 
 function hintText(player, over, best, playing, aiTurn) {
   if (editing) return "Tap a square to change it: empty, black, white. Tap Done when the board matches yours.";
-  if (over) return "Undo a move, edit the board or start a new game below.";
+  if (over) return "Undo a move, edit the board or start a new game.";
   if (aiTurn) return `MinnieMax is choosing ${P.NAMES[P.symbolOf(player)]}'s move…`;
   if (playing) return pending >= 0 ? "Now twist a block with one of the arrows. Tap the marble again to take it back." : "Your move: tap a square for your marble.";
   if (!scores) return pending >= 0 ? "Now twist a block." : "Thinking…";
@@ -185,7 +187,7 @@ function think(minnie) {
   const { state, player } = current(minnie);
   if (P.isOver(state)) return;
   minnie.getScoredMoves(state, player).then((scored) => {
-    if (!scored || editing) return; // the board changed while it was waiting to think
+    if (!scored || editing || !minnie.shouldShowBestMove()) return; // the board changed while it was waiting to think
     scores = scored;
     render(minnie);
   });
@@ -214,6 +216,7 @@ function tapSquare(minnie, i) {
     // A marble that makes five wins at once, with no twist.
     if (P.makesFive(P.place(state.b, i, P.symbolOf(player)), i)) return play(minnie, { i, q: -1, d: 0 });
     pending = i;
+    pendingAt = minnie.getState();
   } else return;
   render(minnie);
 }
@@ -276,7 +279,9 @@ new MinnieMax({
   onChange: ({ minnie }) => {
     // Undo and New Game drop an unfinished edit; changing how far to think keeps it.
     if (editing && (minnie.history.length !== editing.length || minnie.getState() !== editing.top)) editing = null;
-    pending = -1; // the board was redrawn, so a marble waiting for its twist comes back off
+    // A new step (a move, Undo, New Game) takes back a marble waiting for its twist. Ticking
+    // Highlight best move or changing a row keeps it, unless MinnieMax now plays this side.
+    if (minnie.getState() !== pendingAt || minnie.isAiTurn()) pending = -1;
     think(minnie);
   },
   onReady: ({ minnie }) => {

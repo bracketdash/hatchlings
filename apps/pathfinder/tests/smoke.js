@@ -111,6 +111,26 @@ HLSmoke.run({ note: 'The solver and the puzzle list have their own suite: node t
     t.fitsPhone();
   });
 
+  await section('Clearing the grid', async () => {
+    await load();
+    check('Clear is off with nothing to clear', $('#clear').disabled);
+    eq('each square says where it is', [squares()[0].getAttribute('aria-label'), squares()[35].getAttribute('aria-label')], ['Row 1, column 1', 'Row 6, column 6']);
+    await type(3, '7');
+    check('typing a number turns Clear on', !$('#clear').disabled);
+    await enter(CLUES);
+    await complete();
+    eq('it says so for screen readers', $('#said').textContent, 'Solved.');
+    t.buttons('Complete and Clear are real buttons', [$('.button'), $('#clear')]);
+    await t.click($('#clear'));
+    eq('Clear empties every square and resets the bar', [values().every((v) => v === ''), solvedOnes(), bar(), $('#said').textContent], [true, 0, 'waiting', '']);
+    check('and turns itself off', $('#clear').disabled);
+    await type(0, '1');
+    await type(2, '2');
+    await complete();
+    eq('a red bar says why', $('#said').textContent, 'No path fits these numbers.');
+    t.fitsPhone();
+  });
+
   await section('A big screen', async () => {
     await t.wide(1440, async () => {
       const g = $('.grid').getBoundingClientRect();

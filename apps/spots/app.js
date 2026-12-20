@@ -11,6 +11,8 @@
   const STORE = 'spots-helper/v2', OLD_STORE = 'spots-helper/v1';
   const CUSTOM_SPACES = 4;               // space dropdowns for a custom dog
   const FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  // The remove button's × is drawn, so it sits dead center (a typed × sits on the baseline).
+  const CROSS = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>';
   const COLORS = ['red', 'green', 'blue', 'yellow', 'purple'];
   const COLOR_NAME = { red: 'Always in play', green: 'Green: treats', blue: 'Blue: choose dice', yellow: 'Yellow: few dice', purple: 'Purple: repeat' };
   const BY_NAME = [...DOGS].sort((a, b) => a.name.localeCompare(b.name));
@@ -137,7 +139,7 @@
           + `<select class="paws" data-dog="${i}" data-paws aria-label="Dog ${i + 1} paw prints">${[0, 1, 2].map(n => option(n, pawWords(n), n === d.paws)).join('')}</select></div>`
         : '';
       return `<div class="dog${complete ? ' complete' : ''}"><div class="row">${dogSelect(d, i)}${spaces}`
-        + `<button type="button" class="remove" data-action="remove-dog" data-dog="${i}" title="Remove this dog" aria-label="Remove dog ${i + 1}">×</button></div>${custom}</div>`;
+        + `<button type="button" class="remove" data-action="remove-dog" data-dog="${i}" title="Remove this dog" aria-label="Remove dog ${i + 1}">${CROSS}</button></div>${custom}</div>`;
     }).join('');
     el.addDog.disabled = state.dogs.length >= MAX_DOGS - state.scored;
     el.tricks.innerHTML = state.tricks.map(trickSelect).join('');

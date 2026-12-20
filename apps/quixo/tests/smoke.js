@@ -47,6 +47,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq("no arrows lit before picking a cube", active().length, 0);
     check("a move is suggested", !!win.QuixoApp.suggestion && $$(".cube.suggested").length === 1 && $$(".slot.suggested").length === 1);
     check("suggestion is legal", Q().isLegal(state().state, 1, win.QuixoApp.suggestion));
+    check("the hint says how far it looked, as in the other games", /^Best move, looking \d+ moves ahead: take the highlighted cube and push it in at the blue arrow\.$/.test($("#hint").textContent), $("#hint").textContent);
     eq("turn button offers O", $("#switch-turn").textContent, "O's turn instead");
     check("clear button hidden outside editing", $("#clear").hidden);
     eq("inner cubes can't be taken", cube(2, 2).classList.contains("takeable"), false);
@@ -257,6 +258,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await load([{ state: S(B(".....", "xxxx.", "oo...", "o....", ".....")), player: 1 }]);
     const sug = win.QuixoApp.suggestion;
     eq("the suggestion wins", Q().getNextState(state().state, 1, sug).state.w, "x");
+    eq("and the hint says so", $("#hint").textContent, "X can force a win: take the highlighted cube and push it in at the blue arrow.");
     click(cube(Q().rc(sug.from)[0], Q().rc(sug.from)[1]));
     click($(".slot.suggested"));
     await settle();
@@ -317,7 +319,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     click(slot("up", 1));
     await tick(20);
     eq("after your move, MinnieMax says it's choosing", $("#hint").textContent, "MinnieMax is choosing O's move…");
-    check("its cubes can't be taken for it, and Edit board waits", !$$(".cube.takeable").length && $("#edit").disabled);
+    check("its cubes can't be taken for it, and Edit board and the turn button wait", !$$(".cube.takeable").length && $("#edit").disabled && $("#switch-turn").disabled);
     click(cube(0, 0));
     check("tapping one does nothing", !$(".cube.selected"));
     check("MinnieMax plays O by itself", await until(() => (state().state.b.match(/o/g) || []).length === 1 && yourTurn(), { max: 15000 }), state().state.b);

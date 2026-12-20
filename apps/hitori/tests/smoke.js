@@ -51,6 +51,7 @@ HLSmoke.run({ key: 'hitori', note: 'The solver and the puzzle list have their ow
     eq('the first square is picked', selected(), 0);
     eq('the bar waits', bar(), 'waiting');
     check('Undo and Clear have nothing to do yet', $('#undo').disabled && $('#clear').disabled);
+    check('Solve waits for a puzzle too', $('#solve').disabled);
     t.buttons('every square is a button with a name', squares());
     t.buttons('and every key', $$('#pad .hl-key'));
     t.fitsPhone();
@@ -124,6 +125,21 @@ HLSmoke.run({ key: 'hitori', note: 'The solver and the puzzle list have their ow
     const first = numbers().join();
     await t.click($('#random'));
     check('another tap, another puzzle', numbers().join() !== first);
+  });
+
+  await section('Running out of time', async () => {
+    await t.load(null);
+    await t.click($('#random'));
+    // A solver that stops on its time limit, with or without an answer by then.
+    const S = t.win.HitoriSolver, real = S.solveAll;
+    try {
+      S.solveAll = () => Object.assign([], { gaveUp: true });
+      await solve();
+      check('out of time with nothing: red, and it says it stopped', bar() === 'is-error' && /taking too long/.test($('#note').textContent), $('#note').textContent);
+      S.solveAll = (...args) => Object.assign([real(...args)[0]], { gaveUp: true });
+      await solve();
+      check('out of time after one answer: shown, without claiming there are more', bar() === 'is-done' && !/more than one/i.test($('#note').textContent) && /ran out of time/.test($('#note').textContent), $('#note').textContent);
+    } finally { S.solveAll = real; }
   });
 
   await section('Saving', async () => {

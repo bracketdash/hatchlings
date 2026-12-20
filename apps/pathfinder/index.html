@@ -19,8 +19,12 @@
       <div class="container">
         <div class="grid"></div>
         <p class="hl-hint legend">Type the numbers you know, or fill with a <button type="button" class="hl-btn--link" id="random">random puzzle</button>.</p>
-        <button class="button hl-btn--primary hl-btn--block">Complete the grid</button>
+        <button type="button" class="button hl-btn--primary hl-btn--block">Complete the grid</button>
         <div class="hl-status-bar"></div>
+        <p class="hl-sr-only" id="said" aria-live="polite"></p>
+        <div class="tools">
+          <button type="button" id="clear">Clear</button>
+        </div>
       </div>
     </main>
     <dialog class="hl-help">

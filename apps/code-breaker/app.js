@@ -192,7 +192,7 @@
         <label class="f-cows">Cows <select data-f="cows"></select></label>
       </div>
       <p class="hl-hint row-note"></p>
-      <button type="button" class="hl-btn--icon remove">×</button>`;
+      <button type="button" class="hl-btn--icon remove"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>`;
     li.dataset.index = i;
     return li;
   }
@@ -313,7 +313,7 @@
     save();
     think();
     const li = el.rows.lastElementChild;
-    if (code) li.querySelector("select:not([hidden]), label:not([hidden]) select").focus();
+    if (code) li.querySelector("label:not([hidden]) > select").focus(); // the first menu shown
     else li.querySelector(".entry").focus();
   }
 

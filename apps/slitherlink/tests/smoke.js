@@ -71,8 +71,29 @@ HLSmoke.run({ key: 'slitherlink', note: 'The solver and the puzzle list have the
     await solve();
     eq('a 1 inside that ring can\'t be met: the bar turns red', bar(), 'is-error');
     check('screen readers hear why', $('#said').textContent.includes('No loop'));
+    check('and it says so under the bar', !$('#note').hidden && $('#note').textContent.includes('No loop'));
     await t.click(key(-1));
     eq('erase takes the clue away', board()[12], -1);
+  });
+
+  await section('More than one answer, and time running out', async () => {
+    await t.click($('#clear'));
+    await give(0, 3);
+    await solve();
+    eq('a lone 3 fits many loops: it shows one', bar(), 'is-done');
+    check('one that keeps every rule', fits());
+    check('and says there are others', !$('#note').hidden && $('#note').textContent.includes('more than one answer'), $('#note').textContent);
+    // A solver that runs out of time, with or without an answer by then.
+    const S = t.win.SlitherlinkSolver, real = S.solveAll;
+    try {
+      S.solveAll = () => Object.assign([], { gaveUp: true });
+      await solve();
+      check('out of time with nothing: red, and it says it stopped', bar() === 'is-error' && /taking too long/.test($('#note').textContent), $('#note').textContent);
+      S.solveAll = (size, cells) => Object.assign([real(size, cells, 1)[0]], { gaveUp: true });
+      await solve();
+      check('out of time after one answer: shown, without claiming there are more', bar() === 'is-done' && fits() && !/more than one/.test($('#note').textContent) && /ran out of time/.test($('#note').textContent), $('#note').textContent);
+    } finally { S.solveAll = real; }
+    await t.click($('#clear'));
   });
 
   await section('The keyboard', async () => {

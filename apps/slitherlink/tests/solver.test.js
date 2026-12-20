@@ -139,4 +139,15 @@ section("The random puzzles", () => {
   }
 });
 
+section("The time limit", () => {
+  // Seven 3s scattered on a 10 × 10: with no time limit the search runs on for minutes.
+  const sparse = new Array(100).fill(-1);
+  for (const i of [4, 33, 38, 52, 67, 76, 85]) sparse[i] = 3;
+  const t0 = Date.now();
+  const got = S.solveAll(10, sparse, 2, 500);
+  const ms = Date.now() - t0;
+  check("given a time limit, it stops and says so", got.gaveUp === true && ms < 1500, `${ms} ms`);
+  eq("a quick one finishes and says so", S.solveAll(5, board(PUZZLES[5][0]), 2, 2000).gaveUp, false);
+});
+
 done();

@@ -102,7 +102,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight'], note: 'T
     await move(sq(5, 2), sq(3, 4));
     eq('taking the last piece wins', status(), 'Black wins!');
     check('and nothing more can be played', squares().every((s) => s.disabled));
-    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game.');
     await load([{ state: { b: '.'.repeat(64).replace(/^(.{35})./, '$1B').replace(/^(.{1})./, '$1R'), q: 80, w: '', d: true }, player: 1 }]);
     eq('a drawn game says why', status(), 'A draw: 40 moves each with no jump and no man moving.');
   });

@@ -13,10 +13,19 @@
 .mode-selecting .step-placing,
 .mode-placing .step-selecting,
 .step-ai,
+.step-over,
 .ai-turn .step-selecting,
 .ai-turn .step-placing,
+.mode-over .step-selecting,
+.mode-over .step-placing,
 .no-advice .advice {
   display: none;
+}
+
+/* Once the game is over: who won, or a draw, in place of the step line. */
+.mode-over .step-over {
+  display: flex;
+  min-height: calc(2.8 * var(--hl-text-md));
 }
 
 /* Playing against MinnieMax: on its turn, a line saying what it's doing instead. */

@@ -6,12 +6,13 @@ const solveButton = document.getElementById("solve");
 const boardBox = document.getElementById("board");
 const trayBox = document.getElementById("tray");
 const messageBox = document.getElementById("message");
+const output = document.getElementById("output");
 
 const dictionary = HLWords.compileTrie(HLWords.packed("bananagrams"), { parents: true });
 
 const MESSAGES = {
   [STEP_SOLVED]: "Solved!",
-  [STEP_NO_SOLUTION]: "No possible solution. Wait for a pull.",
+  [STEP_NO_SOLUTION]: "No grid uses every tile. Wait for the next peel, or dump a hard letter.",
 };
 
 // How long the solver may run before letting the browser draw and handle
@@ -96,7 +97,7 @@ function renderBoard({ rows, cols, cells }) {
         const cell = cells[r * cols + c];
         html += `<div class="cell${cell === " " ? " empty" : ""}">${cell}</div>`;
       }
-      html += "\n        </div>";
+      html += "</div>";
     }
     boardBox.innerHTML = html;
     cellEls = Array.from(boardBox.getElementsByClassName("cell"));
@@ -122,7 +123,7 @@ function render() {
   const snap = job.solver.snapshot();
   renderBoard(snap);
   trayBox.textContent = snap.tray;
-  messageBox.textContent = MESSAGES[job.result] || (job.stopped ? "" : "Solving...");
+  messageBox.textContent = MESSAGES[job.result] || (job.stopped ? "Stopped." : "Solving…");
   setMessageState(
     job.result === STEP_SOLVED ? "is-done" : job.result === STEP_NO_SOLUTION ? "is-error" : job.stopped ? "is-quiet" : "is-busy"
   );
@@ -134,18 +135,32 @@ function setMessageState(state) {
   // Room is held for the growing board only while the search runs, so the
   // result sits right under the finished board.
   boardBox.parentElement.classList.toggle("is-solving", state === "is-busy");
+  output.hidden = false;
 }
 
 function solveBoard() {
   const currLetters = tilesInput.value.replace(/[^A-Z]/gi, "").toLowerCase();
   tilesInput.value = currLetters;
+  // Words split at commas, spaces or anything else that isn't a letter.
   const currBlacklist = blacklistInput.value
-    .replace(/[^,A-Z]/gi, "")
-    .toLowerCase();
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean)
+    .join(",");
   blacklistInput.value = currBlacklist;
-  messageBox.textContent = "Solving...";
-  setMessageState("is-busy");
   if (job) job.stopped = true;
+  if (!currLetters) {
+    // Nothing to play: clear the last board rather than call it unsolvable.
+    job = null;
+    renderBoard({ rows: 0, cols: 0, cells: [] });
+    trayBox.textContent = "";
+    messageBox.textContent = "Type your tiles first.";
+    setMessageState("is-quiet");
+    tilesInput.focus();
+    return;
+  }
+  messageBox.textContent = "Solving…";
+  setMessageState("is-busy");
   job = {
     solver: createSolver(dictionary, currLetters, currBlacklist.split(",")),
     result: STEP_CONTINUE,
@@ -165,10 +180,11 @@ tilesInput.addEventListener("keydown", handleEnter);
 blacklistInput.addEventListener("keydown", handleEnter);
 solveButton.addEventListener("click", solveBoard);
 
+// Escape stops a long search (unless it's closing the How to play window).
 window.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && job && !job.stopped) {
+  if (ev.key === "Escape" && job && !job.stopped && !document.querySelector("dialog[open]")) {
     job.stopped = true;
-    messageBox.textContent = "Canceling...";
+    messageBox.textContent = "Stopped.";
     setMessageState("is-quiet");
     queueRender();
   }

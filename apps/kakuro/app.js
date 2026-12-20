@@ -189,10 +189,11 @@
       state.solved = !!answer && !found.gaveUp;
       if (found.gaveUp && !answer) show("is-error", "This one was taking too long, so it stopped. Check the sums, or add any that are missing.");
       else if (!answer) show("is-error", "No answer fits these sums.");
-      else if (found.length > 1 || found.gaveUp) {
+      else if (found.length > 1) {
         show("is-done", missing ? `${missing === 1 ? "A run has" : `${missing} runs have`} no sum, so there's more than one answer. Here's one.`
           : "This puzzle has more than one answer. Here's one.");
-      } else show("is-done");
+      } else if (found.gaveUp) show("is-done", "Here's one answer. It ran out of time to check for a second.");
+      else show("is-done");
       update();
     }, 30);
   }

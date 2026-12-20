@@ -68,6 +68,11 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     check('and for a marble in the middle of a block, where every twist makes the same board', !!ringedTwist() && /\(ringed\)/.test(hint()), hint());
     await t.click(squares()[7]);
     await t.click(squares()[0]);
+    await t.highlight(false);
+    eq('unticking Highlight best move keeps the marble waiting for its twist', [marble(0), win.PentagoApp.pending, ringedTwist()], ['b', 0, undefined]);
+    await t.highlight(true);
+    await settle();
+    check('and ticking it again rings the best twist for it', marble(0) === 'b' && !!ringedTwist());
     await t.click(squares()[0]);
     eq('tapping it again takes it back', [marble(0), win.PentagoApp.pending], ['.', -1]);
     await move(0, 0, 1);
@@ -95,7 +100,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('five in a row wins', status(), 'Black wins!');
     check('the five are marked, the rest fade', squares().filter((s) => s.querySelector('.is-won')).length === 5 && squares().filter((s) => s.classList.contains('dim')).length === 31);
     check('and nothing more can be played', squares().every((s) => s.disabled) && twists().every((el) => el.disabled));
-    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game.');
     // White has three across the top; turning the top right block counterclockwise brings two more alongside.
     await load(saved(['www..w', '.....w', 'b.....', 'b.....', 'b.....', EMPTY]));
     check('black is not told to make that twist', !(ringedTwist() === twist(1, -1)));
@@ -171,7 +176,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('a marble down: the hint asks for a twist, with none ringed', [hint(), !!ringedTwist()], ['Now twist a block with one of the arrows. Tap the marble again to take it back.', false]);
     await t.click(twist(0, 1));
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing White\'s move…');
-    check('the board, the twists and Edit board wait for it', squares().every((s) => s.disabled) && twists().every((el) => el.disabled) && $('#edit').disabled);
+    check('the board, the twists, Edit board and the turn button wait for it', squares().every((s) => s.disabled) && twists().every((el) => el.disabled) && $('#edit').disabled && $('#switch-turn').disabled);
     check('MinnieMax places a white marble and twists, by itself', await until(() => count('w') === 1 && yourTurn(), { max: 15000 }), board());
     eq('then it\'s your move again, with no advice', [status(), ghostAt()], ['Black to move', -1]);
     await t.click(shadow('.undo'));

@@ -90,13 +90,14 @@ function render(minnie) {
   turnEl.textContent = R.NAMES[R.symbolOf(R.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
+  turnEl.disabled = aiTurn;
   editEl.classList.toggle("hl-btn--primary", !!editing);
   clearEl.hidden = !editing;
 }
 
 function hintText(state, player, over, mustPass, best, playing, aiTurn) {
   if (editing) return "Tap a square to change it: empty, black, white. Tap Done when the board matches yours.";
-  if (over) return "Undo a move, edit the board or start a new game below.";
+  if (over) return "Undo a move, edit the board or start a new game.";
   const me = R.NAMES[R.symbolOf(player)];
   const them = R.NAMES[R.symbolOf(R.other(player))];
   if (aiTurn) return R.hasMove(state.b, R.symbolOf(player)) ? `MinnieMax is choosing ${me}'s move…` : `${me} has nowhere to play, so MinnieMax passes.`;
@@ -107,7 +108,7 @@ function hintText(state, player, over, mustPass, best, playing, aiTurn) {
   const mine = Math.ceil(plies / 2);
   if (kind === "win") {
     if (R.getNextState(state, player, best.move).state.w === R.symbolOf(player)) return `${me} wins by playing the ringed square.`;
-    return `Best move: the ringed square. ${me} can force a win in ${mine} moves.`;
+    return `Best move: the ringed square. ${me} can force a win in ${mine === 1 ? "1 move" : `${mine} moves`}.`;
   }
   if (kind === "lose") return `${them} can force a win from here. The ringed square holds out longest.`;
   return `Best move, looking ${best.depth} moves ahead: the ringed square. The small dots show where else ${me.toLowerCase()} can play.`;
@@ -122,7 +123,7 @@ function think(minnie) {
   const { state, player } = current(minnie);
   if (R.isOver(state)) return;
   minnie.getScoredMoves(state, player).then((scored) => {
-    if (!scored || editing) return; // the board changed while it was waiting to think
+    if (!scored || editing || !minnie.shouldShowBestMove()) return; // the board changed while it was waiting to think
     scores = scored;
     render(minnie);
   });

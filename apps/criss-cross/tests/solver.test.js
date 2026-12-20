@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const fake = () => ({ focus() {}, addEventListener() {}, value: "", className: "", innerHTML: "" });
+const fake = () => ({ focus() {}, addEventListener() {}, setAttribute() {}, value: "", className: "", innerHTML: "" });
 const sandbox = { document: { querySelectorAll: () => [fake()], querySelector: () => fake() }, setTimeout };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
@@ -63,11 +63,13 @@ const typed = (v) => {
   }
   return target.value;
 };
-check("× becomes X", typed("×") === "X");
-check("x becomes X", typed("x") === "X");
-check("* becomes X", typed("*") === "X");
-check("− (minus sign) becomes -", typed("−") === "-");
-check("÷ becomes /", typed("÷") === "/");
+check("× stays ×", typed("×") === "×");
+check("x becomes ×", typed("x") === "×");
+check("* becomes ×", typed("*") === "×");
+check("− (minus sign) stays −", typed("−") === "−");
+check("- (hyphen) becomes −", typed("-") === "−");
+check("÷ stays ÷", typed("÷") === "÷");
+check("/ becomes ÷", typed("/") === "÷");
 check("+ stays", typed("+") === "+");
 check("letters are dropped", typed("a") === "");
 

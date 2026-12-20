@@ -38,19 +38,29 @@ HLSmoke.run({ note: "The search has its own suite: node tests/finder.test.js." }
     check('three boxes: clues, length, letters', field('clues') && field('length') && field('tray'));
     check('the length and letter options are tucked away', !open('lengthfieldset') && !open('trayfieldset'));
     eq('exact length and "some or all, repeats" are picked to start', [$('input[name="lengthtype"]:checked').value, $('input[name="traytype"]:checked').value], ['exact', 'somere']);
+    check('with everything blank, it asks for a clue rather than listing the dictionary', results().length === 0 && /Type a clue/.test(note()), note());
+    check('each box has a name a screen reader can say', ['clues', 'length', 'tray'].every((n) => field(n).labels.length || field(n).getAttribute('aria-labelledby')));
     t.fitsPhone();
   });
 
   await section('Clues', async () => {
     type('clues', 'xylophon');
     eq('words with the clues anywhere in them, A to Z', results(), ['xylophone', 'xylophones', 'xylophonic', 'xylophonist', 'xylophonists']);
-    check('a short list has no "showing the first" note', note() === '');
+    check('a short list has no "Show more"', note() === '' && $('#more').hidden);
     type('clues', 'W?RD');
     eq('capitals are made small', field('clues').value, 'w?rd');
     type('clues', 'w rd');
     eq('anything but a letter turns into ?', field('clues').value, 'w?rd');
     eq('a long list shows the first 100', results().length, 100);
-    eq('and says so', note(), 'Showing the first 100. Add clues to narrow the list.');
+    check('with a button for more', !$('#more').hidden && $('#more').textContent === 'Show 100 more');
+    const first = results();
+    await t.click($('#more'));
+    eq('which shows the next 100 after them', [results().length, results().slice(0, 100)], [200, first]);
+    type('clues', 'w?rd');
+    eq('a change starts the list again', results().length, 100);
+    type('clues', '');
+    check('clearing every box asks again, with no button', results().length === 0 && /Type a clue/.test(note()) && $('#more').hidden);
+    type('clues', 'w?rd');
     type('clues', 'qqq');
     eq('no match says so', note(), 'No words match.');
     check('with no words listed', results().length === 0);

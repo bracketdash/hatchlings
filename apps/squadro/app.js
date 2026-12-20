@@ -46,7 +46,7 @@ function validStep({ state: s }) {
 
 const NAMES = { 1: "Lime", 2: "Orange" };
 const DOTS = { 1: "hl-dot--lime", 2: "hl-dot--orange" };
-// getStateScore adds 1000 for a win, and nothing else comes near 500, so a score past it is a win MinnieMax can force.
+// A win adds 1000 to a score and nothing else adds up to 500, so a score past 500 means a win MinnieMax can force.
 const WIN = 500;
 let scores = null; // MinnieMax's scored moves for the board shown, once they're in
 
@@ -70,7 +70,7 @@ function drawText(minnie) {
 }
 
 function hintText(minnie, player, over) {
-  if (over) return "Undo a move or start a new game below.";
+  if (over) return "Undo a move or start a new game.";
   if (minnie.isAiTurn()) return `MinnieMax is choosing ${NAMES[player]}'s move…`;
   if (!minnie.shouldShowBestMove()) return "Your move: tap one of your pieces to move it.";
   if (!scores) return "Thinking…";

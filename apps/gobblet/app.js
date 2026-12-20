@@ -133,6 +133,7 @@ function render(minnie) {
   else statusEl.innerHTML = `<span class="hl-dot ${COLOR_CLASS[s]}"></span>${G.NAMES[s]} to move`;
 
   hintEl.textContent = hintText(state, player, over, !minnie.shouldShowBestMove(), aiTurn);
+  // Not disabled on MinnieMax's turn: a side with no move at all has to hand the turn over.
   turnEl.textContent = G.NAMES[G.symbolOf(G.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
@@ -146,7 +147,7 @@ function hintText(state, player, over, playing, aiTurn) {
       ? "Now tap a square to put it there."
       : "Tap a piece from either side, then a square to put it there. Tap a square with nothing picked up to take its top piece off. Tap Done when the board matches yours.";
   }
-  if (over) return "Undo a move, edit the board or start a new game below.";
+  if (over) return "Undo a move, edit the board or start a new game.";
   if (picked) return "Now tap a square for it. Tap it again to put it back.";
   const me = G.NAMES[G.symbolOf(player)];
   const them = G.NAMES[G.symbolOf(G.other(player))];
@@ -172,7 +173,7 @@ function think(minnie) {
   const { state, player } = current(minnie);
   if (G.isOver(state) || minnie.isDrawByRepetition()) return;
   minnie.getScoredMoves(state, player).then((scored) => {
-    if (!scored || editing) return; // the board changed while it was waiting to think
+    if (!scored || editing || !minnie.shouldShowBestMove()) return; // the board changed while it was waiting to think
     scores = scored;
     render(minnie);
   });

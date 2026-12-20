@@ -1,17 +1,14 @@
 /* Bananagrams Solver: only what's particular to this app.
    The frame, fields and buttons come from hatchlings.css. */
 
-.container {
-  padding-bottom: 0;
-}
-
-/* The board can grow past the column, so it gets the full width and scrolls if it must. */
+/* The board can grow wider than the column, so it scrolls sideways if it must. */
 .boardbox {
   align-items: center;
   display: flex;
   justify-content: center;
+  margin-top: var(--hl-space-4);
   overflow-x: auto;
-  padding: var(--hl-space-4) var(--hl-space-3);
+  padding: var(--hl-space-1) 0;
 }
 
 .boardbox.is-solving {
@@ -35,7 +32,7 @@
   border: 1px solid var(--hl-wood-edge);
   border-radius: var(--hl-radius-sm);
   box-shadow: 0 2px 0 var(--hl-wood-edge);
-  color: #2b2418;
+  color: var(--hl-wood-ink);
   display: flex;
   flex: none;
   font-size: 22px;
@@ -50,10 +47,6 @@
   background: transparent;
   border: 1px dashed var(--hl-line);
   box-shadow: none;
-}
-
-.results {
-  padding-top: 0;
 }
 
 /* Letters left over in your hand. */
@@ -71,7 +64,13 @@
   display: none;
 }
 
-/* Larger screens: the board scales with the column above it. */
-.app-container > .boardbox {
-  zoom: var(--hl-zoom);
+#message {
+  margin-top: var(--hl-space-3);
+}
+
+/* Larger screens: the board sits beside the tiles, with room to grow. */
+@media (min-width: 960px) {
+  .container.hl-panes { --hl-pane-2: 640px; }
+  .boardbox { margin-top: 0; }
+  .boardbox.is-solving { min-height: calc(100vh - 200px); }
 }

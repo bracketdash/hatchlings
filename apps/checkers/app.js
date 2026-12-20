@@ -117,7 +117,7 @@ function render(minnie) {
 
 function hintText(state, player, over, playing, aiTurn, moves) {
   if (editing) return "Tap a dark square to change it: black, black king, red, red king, empty. Tap Done when the board matches yours.";
-  if (over) return "Undo a move, edit the board or start a new game below.";
+  if (over) return "Undo a move, edit the board or start a new game.";
   if (aiTurn) return `MinnieMax is choosing ${C.NAMES[C.symbolOf(player)]}'s move…`;
   const mustJump = moves.length && C.captured(moves[0]).length > 0;
   if (picked) return picked.length > 1 ? "Keep jumping: tap where to land next." : "Tap where to move it, or another piece.";

@@ -107,3 +107,7 @@ label:has(input:checked) {
 @media (min-width: 960px) {
   .container.hl-panes { --hl-pane-2: 640px; }
 }
+
+.more {
+  margin-top: var(--hl-space-3);
+}

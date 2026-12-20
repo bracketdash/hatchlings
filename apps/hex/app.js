@@ -150,6 +150,7 @@ function render(minnie) {
   sizesEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(Number(b.dataset.size) === state.n)));
   swapRuleEl.checked = state.swap;
   turnEl.textContent = H.NAMES[H.symbolOf(H.other(player))] + "'s turn instead";
+  turnEl.disabled = aiTurn;
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
   editEl.classList.toggle("hl-btn--primary", !!editing);
@@ -158,7 +159,7 @@ function render(minnie) {
 
 function hintText(state, player, over, playing, aiTurn) {
   if (editing) return "Tap a hex to change it: red, blue, empty. Tap Done when the board matches yours.";
-  if (over) return "Undo a move, edit the board or start a new game below.";
+  if (over) return "Undo a move, edit the board or start a new game.";
   if (aiTurn) return `MinnieMax is choosing ${H.NAMES[H.symbolOf(player)]}'s move…`;
   const edges = player === 1 ? "top and bottom" : "left and right";
   if (playing) return `Your move: join the ${edges} edges.` + (H.canSwap(state, player) ? " Or swap." : "");

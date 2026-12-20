@@ -4,6 +4,7 @@
   const S = window.SlitherlinkSolver;
   const STORAGE_KEY = "slitherlink";
   const HISTORY_LIMIT = 200;
+  const MAX_MS = 4000; // past this, the solver gives up rather than freeze the page
 
   const $ = (id) => document.getElementById(id);
   const boardEl = $("board");
@@ -11,6 +12,7 @@
   const padEl = $("pad");
   const bar = $("bar");
   const said = $("said");
+  const note = $("note");
   const sizesEl = $("sizes");
 
   /** A saved puzzle, or a fresh 5 × 5 one: whatever comes in, a good state comes out. */
@@ -119,10 +121,12 @@
     save();
   }
 
-  /** The bar: "" (waiting), "is-busy", "is-done" or "is-error", with words for screen readers. */
-  function show(how) {
+  /** The bar: "" (waiting), "is-busy", "is-done" or "is-error", and any words to go with it. */
+  function show(how, words) {
     bar.className = "hl-status-bar" + (how ? " " + how : "");
-    said.textContent = how === "is-done" ? "Solved." : how === "is-error" ? "No loop fits these clues." : "";
+    note.hidden = !words;
+    note.textContent = words || "";
+    said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No loop fits these clues." : "";
   }
 
   function solve() {
@@ -131,9 +135,14 @@
     show("is-busy");
     setTimeout(() => {
       if (mine !== pending) return;
-      answer = S.solve(state.size, state.cells);
-      state.solved = !!answer;
-      show(answer ? "is-done" : "is-error");
+      const found = S.solveAll(state.size, state.cells, 2, MAX_MS);
+      answer = found[0] || null;
+      state.solved = !!answer && !found.gaveUp;
+      if (!answer && found.gaveUp) show("is-error", "This one was taking too long, so it stopped. Check the clues, or add more.");
+      else if (!answer) show("is-error", "No loop fits these clues.");
+      else if (found.length > 1) show("is-done", "This puzzle has more than one answer. Here's one.");
+      else if (found.gaveUp) show("is-done", "Here's one answer. It ran out of time to check for a second.");
+      else show("is-done");
       update();
     }, 30);
   }

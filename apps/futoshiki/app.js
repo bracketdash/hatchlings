@@ -171,12 +171,12 @@
     save();
   }
 
-  /** The bar: "" (waiting), "is-busy", "is-done" or "is-error", with words for screen readers. */
-  function show(how, more) {
+  /** The bar: "" (waiting), "is-busy", "is-done" or "is-error", and any words to go with it. */
+  function show(how, words) {
     bar.className = "hl-status-bar" + (how ? " " + how : "");
-    $("note").hidden = !more;
-    said.textContent = how === "is-done" ? (more ? "Solved. This puzzle has more than one answer; here's one." : "Solved.")
-      : how === "is-error" ? "No answer fits these numbers and signs." : "";
+    $("note").hidden = !words;
+    $("note").textContent = words || "";
+    said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No answer fits these numbers and signs." : "";
   }
 
   function solve() {
@@ -189,7 +189,9 @@
       const found = S.solveAll(size, cells, across, down, 2);
       answer = found[0] || null;
       state.solved = !!answer;
-      show(answer ? "is-done" : "is-error", found.length > 1);
+      if (!answer) show("is-error", "No answer fits these numbers and signs.");
+      else if (found.length > 1) show("is-done", "This puzzle has more than one answer. Here's one.");
+      else show("is-done");
       update();
     }, 30);
   }

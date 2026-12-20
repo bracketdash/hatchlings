@@ -45,6 +45,12 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('both rows on Manual to start', await t.players(), ['Manual', 'Manual']);
     eq('it says whose turn it is', [result().textContent, over()], ['Bottom player to move', false]);
     check('and what the highlighted pit is', /^Best move, looking \d+ moves ahead: the highlighted pit\./.test(hint()), hint());
+    const pit = $('.row .cell.suggested');
+    const textOn = () => win.getComputedStyle(pit).color === 'rgb(15, 24, 32)'; // --hl-accent-text in dark mode, not white
+    const theme = doc.documentElement.dataset.hlTheme;
+    doc.documentElement.dataset.hlTheme = 'dark';
+    check('the highlighted pit\'s count reads on the accent in dark mode too', textOn(), win.getComputedStyle(pit).color);
+    doc.documentElement.dataset.hlTheme = theme;
     t.fitsPhone();
   });
 
@@ -83,13 +89,13 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     check('when a side runs out, the rest go to their stores', counts(0).every((n) => n === 0) && counts(1).every((n) => n === 0) && total() === 48, `${stores()}`);
     check('and nothing more can be played or ringed', ringed().length === 0);
     const [top, bottom] = stores();
-    check('the game says who won, and by how much', over() && result().textContent === `Bottom player wins, ${bottom} to ${top}.`, result().textContent);
-    eq('and the hint what to do next', hint(), 'Undo a move or start a new game below.');
+    check('the game says who won, and by how much', over() && result().textContent === `Bottom player wins, ${bottom} to ${top}!`, result().textContent);
+    eq('and the hint what to do next', hint(), 'Undo a move or start a new game.');
     await t.click(shadow('.undo'));
     await settle();
     check('Undo takes the game back, and the result away', !over() && result().textContent === 'Bottom player to move' && ringed().length === 1);
     await load(saved([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [30, 18], 2));
-    eq('the top player can win too', result().textContent, 'Top player wins, 30 to 18.');
+    eq('the top player can win too', result().textContent, 'Top player wins, 30 to 18!');
     await load(saved([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [24, 24]));
     eq('and a game can end level', result().textContent, 'It\'s a draw, 24 each.');
   });

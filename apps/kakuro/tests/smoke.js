@@ -137,6 +137,21 @@ HLSmoke.run({ key: 'kakuro', note: 'The solver and the puzzle list have their ow
     eq('Undo brings back the 8 × 8', size(), 8);
   });
 
+  await section('Running out of time', async () => {
+    await t.load(null);
+    await t.click($('#random'));
+    // A solver that stops on its time limit, with or without an answer by then.
+    const S = t.win.KakuroSolver, real = S.solveAll;
+    try {
+      S.solveAll = () => Object.assign([], { gaveUp: true });
+      await solve();
+      check('out of time with nothing: red, and it says it stopped', bar() === 'is-error' && /taking too long/.test($('#note').textContent), $('#note').textContent);
+      S.solveAll = (...args) => Object.assign([real(...args)[0]], { gaveUp: true });
+      await solve();
+      check('out of time after one answer: shown, without claiming there are more', bar() === 'is-done' && !/more than one/i.test($('#note').textContent) && /ran out of time/.test($('#note').textContent), $('#note').textContent);
+    } finally { S.solveAll = real; }
+  });
+
   await section('Saving', async () => {
     await t.load(null);
     await t.click($('#random'));

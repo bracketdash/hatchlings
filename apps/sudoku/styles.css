@@ -141,7 +141,7 @@
 }
 
 .pad .hl-key {
-  min-height: 46px;
+  min-height: 44px;
 }
 
 .pad .hl-key > small {
@@ -150,8 +150,8 @@
 }
 
 .pad .erase > span {
-  font-size: var(--hl-text-lg);
-  font-weight: var(--hl-weight-medium);
+  display: flex;
+  justify-content: center;
 }
 
 /* ---------- the advice ---------- */

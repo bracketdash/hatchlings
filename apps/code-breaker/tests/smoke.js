@@ -102,6 +102,7 @@ HLSmoke.run({ key: KEY, note: "The solver has its own suite: node tests/solver.t
     check('and asks how it scored', /^How did .* score\?$/.test(answer()) && $('#use').hidden, answer());
     check('the row says it was the helper\'s pick', /you took it/.test(row(0).querySelector('.pick-note').textContent));
     check('and waits for its feedback', note(0) === 'How did it score?', note(0));
+    check('with the bulls menu ready to pick', doc.activeElement === row(0).querySelector('[data-f="bulls"]'));
   });
 
   await section('Giving feedback', async () => {
@@ -178,6 +179,7 @@ HLSmoke.run({ key: KEY, note: "The solver has its own suite: node tests/solver.t
     const best = app().analysis.best;
     click($('#use'));
     await settle();
+    check('Use this guess gets the cows menu ready, as the bulls one is hidden', doc.activeElement === row(1).querySelector('[data-f="cows"]'));
     await setFeedback(1, undefined, 'win');
     check('a just-cows game can still be cracked', answer() === 'Cracked in 2 guesses!' && app().rows[1].bulls === 4, answer());
     check('with the helper\'s guess', app().rows[1].code === CB().format(best));

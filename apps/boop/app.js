@@ -69,10 +69,10 @@ function drawText(minnie) {
 }
 
 function hintText(minnie, player, over) {
-  if (over) return "Undo a move or start a new game below.";
+  if (over) return "Undo a move or start a new game.";
   if (minnie.isAiTurn()) return `MinnieMax is choosing ${NAMES[player]}'s move…`;
   if (selectedPiece) return "Now tap an empty square to put it there.";
-  if (!minnie.shouldShowBestMove()) return "Your move: tap a kitten or cat from your pile, then a square.";
+  if (!minnie.shouldShowBestMove()) return "Your move: tap a kitten or cat in your hand, then a square.";
   if (!scores) return "Thinking…";
   if (!scores.length) return "";
   const { score, depth } = scores[0];

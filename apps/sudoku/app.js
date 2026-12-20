@@ -110,7 +110,8 @@
     erase.className = "hl-key erase";
     erase.dataset.digit = 0;
     erase.setAttribute("aria-label", "Erase");
-    erase.innerHTML = "<span>⌫</span><small>erase</small>";
+    erase.innerHTML = '<span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">' +
+      '<path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></span><small>erase</small>';
     padEl.appendChild(erase);
   }
 

@@ -106,6 +106,9 @@ HLSmoke.run({ key: 'spellingbee', note: 'The rules have their own suite: node te
     await t.click($('#random'));
     check('another one is different', hive() !== first);
     await t.type($('#found'), 'something');
+    await t.click($('#random'));
+    check('a new random puzzle starts with no words found', $('#found').value === '' && app().state.found === '');
+    await t.type($('#found'), 'something');
     await t.click($('#clear'));
     check('Clear empties the hive and the found words', hive() === '' && $('#found').value === '' && t.doc.activeElement === cells()[0]);
   });

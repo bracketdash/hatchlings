@@ -12,7 +12,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8"), sandbox);
-const { solve, countVisible, validateSolution } = sandbox;
+const { solve, solveAll, countVisible, validateSolution } = sandbox;
 
 const { check, done } = require("../../../tests/check.js").suite();
 
@@ -107,6 +107,34 @@ READY.forEach((clues, n) => {
   check(name + ": exactly one answer", answers === 1, answers);
 });
 check("plenty of random puzzles", READY.length >= 10, READY.length);
+
+// Counting answers, as the page does to say when there's more than one: against the brute force, on random clues.
+(function () {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let agree = 0, none = 0, one = 0, many = 0, slowest = 0;
+  for (let t = 0; t < 120; t++) {
+    // Clues read off a real city, some dropped, and now and then one changed so nothing fits.
+    const g = grids[Math.floor(rnd() * grids.length)];
+    const col = (k) => g.map((r) => r[k]);
+    const clues = [
+      ...[0, 1, 2, 3, 4].map((k) => countVisible(col(k))),
+      ...g.map((r) => countVisible(r)),
+      ...g.map((r) => countVisible([...r].reverse())),
+      ...[0, 1, 2, 3, 4].map((k) => countVisible([...col(k)].reverse())),
+    ].map((c) => (rnd() < 0.6 ? c : 0));
+    if (t % 4 === 0) clues[Math.floor(rnd() * 20)] = 1 + Math.floor(rnd() * 5);
+    const t0 = Date.now();
+    const mine = solveAll(clues, 2).length;
+    slowest = Math.max(slowest, Date.now() - t0);
+    const plain = Math.min(2, grids.filter((q) => validateSolution(q, clues)).length);
+    if (mine === plain) agree++;
+    if (plain === 0) none++; else if (plain === 1) one++; else many++;
+  }
+  check("solveAll finds none, one or two answers as the brute force does", agree === 120, agree);
+  check("with some of each", none > 3 && one > 3 && many > 3, `${none} ${one} ${many}`);
+  check("and quickly, even when it has to look everywhere", slowest < 1000, slowest);
+})();
 check("random puzzles are distinct", new Set(READY.map(String)).size === READY.length);
 
 done();

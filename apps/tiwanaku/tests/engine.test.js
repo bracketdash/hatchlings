@@ -77,7 +77,7 @@ function ruleBreaks(s) {
 
 section('Names and setup', () => {
   check('four terrains: Grass, Rock, Dirt, Sand', TERRAINS.map(t => t.name).join() === 'Grass,Rock,Dirt,Sand');
-  check('five crops in level order', CROPS.map(c => c.name).join() === 'Sweet Potato,Coca Leaf,Chili,Corn,Quinoa');
+  check('five crops in level order', CROPS.map(c => c.name).join() === 'Sweet potato,Coca leaf,Chili,Corn,Quinoa');
   check('crop levels go up to 5', MAX_CROP === 5);
   const b = P.makeBoard(5, 9);
   check('a new board is all hidden', b.terrain.length === 45 && b.terrain.every(t => t === null) && b.crop.every(c => c === null));
@@ -102,8 +102,8 @@ section('Rule: an area of N tiles grows crops 1 to N once each', () => {
 });
 
 section('Rule: matching crops never touch', () => {
-  check('side by side is flagged', has(board(['G1 R1', '. .']), /Two Sweet Potato \(1\) crops touch/));
-  check('corner to corner is flagged', has(board(['G2 .', '. R2']), /Two Coca Leaf \(2\) crops touch/));
+  check('side by side is flagged', has(board(['G1 R1', '. .']), /Two Sweet potato \(1\) crops touch/));
+  check('corner to corner is flagged', has(board(['G2 .', '. R2']), /Two Coca leaf \(2\) crops touch/));
   check('two apart is fine', valid(board(['G1 R . R1', '. . . .'])));
 });
 

@@ -9,7 +9,7 @@ Crack a secret code, Mastermind-style, against a code-maker that never actually 
    - **Secret code may have repeats** and **Guesses may have repeats**.
    - **Feedback after each guess**: bulls and cows (red and white pins), just bulls, or just cows.
 3. Tap **Start playing**. Tap or type a guess, then **Submit** it (or press Enter).
-4. Red pins are right digits in the right place; white pins are right digits in the wrong place. Keep guessing until every pin is red. Good luck.
+4. Red pins are right digits in the right place; white pins are right digits in the wrong place. Keep guessing until you crack it. Good luck.
 
 **Undo** takes back your last guess. **Give up** shows you a code that fits every answer. **New game** starts again. Changing the setup starts a new game too, and **Bring them back** restores the old one until you change something else. The game is saved in your browser.
 
@@ -23,7 +23,4 @@ If the secret may repeat digits but guesses may not, the last code left might be
 
 When far too many codes fit to list (an 8-digit code from 0 to 9 has 100 million), it weighs the answers on a spread-out sample of codes that fit, so each answer still comes from a real code. The rules and the search come from Code Breaker's `solver.js`.
 
-## Tests
-
-- `node tests/maker.test.js` checks the answers against a brute-force count in every kind of game: each one fits a real code, rules out as few codes as possible, and lets you win only with one code left.
-- `tests/run.html` drives the real page in a frame (serve the folder over http first).
+Tests: `node tests/maker.test.js` checks the answers against a brute-force count in every kind of game: each one fits a real code, rules out as few codes as possible, and lets you win only with one code left; `tests/run.html` (served over http) drives the page.

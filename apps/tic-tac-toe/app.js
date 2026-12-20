@@ -110,7 +110,7 @@ function render(minnie) {
   boardEl.classList.toggle("over", over);
   boardEl.classList.toggle("editing", !!editing);
 
-  statusEl.className = "status" + (over ? " done" : "");
+  statusEl.className = "hl-turn" + (over ? " is-over" : "");
   if (state.w) {
     const lineMaker = state.misere ? NAMES[state.w === "x" ? "o" : "x"] : NAMES[state.w];
     statusEl.textContent = state.misere
@@ -134,13 +134,14 @@ function render(minnie) {
   turnEl.textContent = NAMES[T.symbolOf(T.other(player))] + "'s turn instead";
   editEl.textContent = editing ? "Done" : "Edit board";
   editEl.disabled = aiTurn;
-  editEl.classList.toggle("primary", !!editing);
+  turnEl.disabled = aiTurn;
+  editEl.classList.toggle("hl-btn--primary", !!editing);
   clearEl.hidden = !editing;
 }
 
 function hintText(state, player, over, playing, aiTurn) {
   if (editing) return "Tap a square to change it: blank, X, O. Tap Done when the board matches yours.";
-  if (over) return "Undo a move, edit the board or start a new game below.";
+  if (over) return "Undo a move, edit the board or start a new game.";
   if (aiTurn) return `MinnieMax is choosing ${NAMES[T.symbolOf(player)]}'s move…`;
   if (playing) return "Your move.";
   if (!scores) return "Thinking…";

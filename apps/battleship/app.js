@@ -194,6 +194,8 @@
     const left = a.afloat.map((i) => B.FLEETS[game.fleet].ships[i].size);
     const smallest = Math.min(...left);
     if (!game.shots.length) return `${p}% chance of a hit, the best on the board. Ships cross the middle more often than the edges.`;
+    // A one-square ship fits any gap, so there's nothing to rule out.
+    if (smallest < 2) return `${p}% chance of a hit, the best on the board.`;
     return `${p}% chance of a hit, the best on the board. The smallest ship left is ${smallest} long, so gaps shorter than that are empty.`;
   }
 

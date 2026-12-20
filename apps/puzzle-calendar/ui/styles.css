@@ -43,7 +43,7 @@
   background-position: left top, right top, left bottom, right bottom;
   background-repeat: no-repeat;
   background-size: 2px 2px;
-  color: #4a3a22;
+  color: var(--hl-wood-ink);
   display: flex;
   font-size: 18px;
   font-variant-numeric: tabular-nums;
@@ -105,9 +105,8 @@
   margin-top: var(--hl-space-4);
 }
 
-.navigation button {
-  font-size: 22px;
-  line-height: 1;
+.navigation button svg {
+  display: block;
 }
 
 .navigation .showing {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tiwanaku Solver</title>
   <link rel="stylesheet" href="../../design/hatchlings.css" />
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="styles.css">
   <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
   <script src="../../design/hatchlings.js" defer></script>
   <meta name="theme-color" content="#28343f" />
@@ -84,18 +84,18 @@
         <div class="palette crops" id="crop-brushes" role="radiogroup" aria-label="Crop"></div>
 
         <div class="actions">
-          <button class="button toggle" id="terrains-btn" data-action="toggle-terrains" aria-pressed="false" title="Show which terrains could still be under each hidden tile (T)">Possible Terrains</button>
-          <button class="button toggle" id="cands-btn" data-action="toggle-cands" aria-pressed="false" title="Show which crops could still go on each tile (C)">Possible Crops</button>
+          <button type="button" class="button toggle" id="terrains-btn" data-action="toggle-terrains" aria-pressed="false" title="Show which terrains could still be under each hidden tile (T)">Possible terrains</button>
+          <button type="button" class="button toggle" id="cands-btn" data-action="toggle-cands" aria-pressed="false" title="Show which crops could still go on each tile (C)">Possible crops</button>
         </div>
-        <button class="button solve" id="solve-btn" data-action="solve" title="Fill in every crop the clues decide (Enter)">Solve Puzzle</button>
+        <button type="button" class="button solve" id="solve-btn" data-action="solve" title="Fill in every crop the clues decide (Enter)">Solve puzzle</button>
         <div class="status-bar" id="status-bar"></div>
         <p class="message" id="message" aria-live="polite"></p>
 
         <div class="minor">
-          <button data-action="undo" id="undo-btn">Undo</button>
-          <button data-action="redo" id="redo-btn">Redo</button>
-          <button data-action="example" id="example-btn" title="Fill the board with a random example">Example</button>
-          <button data-action="clear" id="clear-btn">Clear</button>
+          <button type="button" data-action="undo" id="undo-btn">Undo</button>
+          <button type="button" data-action="redo" id="redo-btn">Redo</button>
+          <button type="button" data-action="example" id="example-btn" title="Fill the board with a random example">Example</button>
+          <button type="button" data-action="clear" id="clear-btn">Clear</button>
         </div>
       </div>
     </div>

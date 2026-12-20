@@ -75,7 +75,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('the other way round, it says so', hint(), 'Red can force a win from here. The highlighted line holds out longest.');
     await draw(13);
     eq('the last line ends the game', [status(), $('#status').classList.contains('is-over'), tally()], ['Red wins, 5 to 4!', true, 'Red 5 · Blue 4']);
-    eq('nothing more to suggest, and the hint says what to do', [suggested(), hint()], [-1, 'Undo a move, edit the board or start a new game below.']);
+    eq('nothing more to suggest, and the hint says what to do', [suggested(), hint()], [-1, 'Undo a move, edit the board or start a new game.']);
     check('the loser\'s boxes step back', box(0).classList.contains('dim') && !box(2).classList.contains('dim'));
     check('and the lines wait', lines().every((el) => el.disabled));
   });
@@ -134,7 +134,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('playing it, nothing is highlighted, and the hint says how to move', [suggested(), hint()], [-1, 'Your move: tap the gap between two dots to draw a line. Finish a box to take it and go again.']);
     await t.click(line(0));
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing Blue\'s move…');
-    check('the lines and Edit board wait for it', lines().every((el) => el.disabled) && $('#edit').disabled);
+    check('the lines, Edit board and the turn button wait for it', lines().every((el) => el.disabled) && $('#edit').disabled && $('#switch-turn').disabled);
     check('MinnieMax draws a line by itself', await until(() => drawn().split('1').length - 1 === 2 && yourTurn(), { max: 15000 }), drawn());
     eq('then it\'s your move again, with no advice', [status(), suggested()], ['Red to move', -1]);
     await t.click(shadow('.undo'));

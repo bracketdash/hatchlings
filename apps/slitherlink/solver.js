@@ -66,7 +66,9 @@
 
   /**
    * Solve the puzzle. Returns up to `limit` answers, each a sorted list of line
-   * numbers. Stop at 2 to learn whether the answer is the only one.
+   * numbers, as a list with a `gaveUp` flag: true if it stopped after `maxMs`
+   * milliseconds without finishing, so the list may be short. Stop at 2 to
+   * learn whether the answer is the only one.
    *
    * The solver colors the squares instead of the lines: each square is inside
    * the loop or outside it, and so is everything off the board. A line is on
@@ -81,10 +83,12 @@
    * stay able to join up, and the outside able to reach the edge, or there'd be
    * more than one loop. Then the search colors one more square and narrows again.
    */
-  function solveAll(size, cells, limit = 1) {
+  function solveAll(size, cells, limit = 1, maxMs = Infinity) {
     const s = shape(size);
     const n = size, N = n * n, OUT = N;
-    const answers = [];
+    const answers = Object.assign([], { gaveUp: false });
+    const until = Date.now() + maxMs;
+    const late = () => answers.gaveUp || (Date.now() > until && (answers.gaveUp = true));
     if (!cells.some((v) => v >= 0)) return answers; // no clues: any loop would do
     const sq = (r, c) => (r < 0 || c < 0 || r >= n || c >= n ? OUT : r * n + c);
     const near = []; // each square's 4 neighbors, OUT off the board
@@ -215,6 +219,7 @@
           const r = find(g, i)[0];
           if (tried.has(r)) continue;
           tried.add(r);
+          if (late()) return false;
           for (const inside of [1, 0]) {
             const t = copy(g);
             if (join(t, OUT, r, inside) && narrow(t)) continue;
@@ -229,7 +234,7 @@
     }
 
     function search(g) {
-      if (answers.length >= limit || !narrow(g) || !probe(g)) return;
+      if (answers.length >= limit || late() || !narrow(g) || !probe(g)) return;
       const col = colors(g);
       // Color next the biggest group not known yet: one guess settles the most squares.
       const count = new Map();
@@ -250,7 +255,7 @@
         return;
       }
       for (const inside of [1, 0]) {
-        if (answers.length >= limit) return;
+        if (answers.length >= limit || answers.gaveUp) return;
         const next = copy(g);
         if (join(next, OUT, pick, inside)) search(next);
       }
@@ -261,7 +266,7 @@
     return answers;
   }
 
-  /** One answer as a list of line numbers, or null if none fits. */
+  /** One answer as a list of line numbers, or null if none fits (or it ran out of time). */
   function solve(size, cells) {
     return solveAll(size, cells, 1)[0] || null;
   }

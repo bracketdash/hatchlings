@@ -44,3 +44,9 @@
   -webkit-appearance: none;
   margin: 0;
 }
+
+.tools {
+  display: flex;
+  justify-content: center;
+  margin: var(--hl-space-4) 0 var(--hl-space-2);
+}

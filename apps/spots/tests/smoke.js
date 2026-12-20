@@ -111,6 +111,19 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The odds engine has its own suite: nod
     choose('[data-paws][data-dog="1"]', '2');
     check('custom paw prints count', $('#paw-count').textContent === 'Your dogs have 3 paw prints.');
     check('focus stays on the paw setting', doc.activeElement === $('[data-paws][data-dog="1"]'));
+    // Each menu's chosen words fit beside the chevron (which sits in the last 22px), on a phone.
+    const fits = sel => {
+      const s = win.getComputedStyle(sel), probe = doc.createElement('span');
+      probe.style.font = s.font;
+      probe.style.whiteSpace = 'pre';
+      probe.textContent = sel.selectedOptions[0].textContent.replace(' ✓', '');
+      doc.body.append(probe);
+      const w = probe.getBoundingClientRect().width;
+      probe.remove();
+      return parseFloat(s.paddingLeft) + w <= sel.clientWidth - 22;
+    };
+    const tooTight = $$('.dog .custom select').filter(sel => !fits(sel)).map(sel => sel.selectedOptions[0].textContent);
+    check('the custom dog\'s menus show their words clear of the chevron', !tooTight.length, tooTight.join(', '));
   });
 
   await section('Adding and removing dogs', async () => {
@@ -120,6 +133,7 @@ HLSmoke.run({ key: [KEY, OLD_KEY], note: "The odds engine has its own suite: nod
     check('focus moves to the new row', doc.activeElement === $(dogName(before)));
     click($(`[data-action="remove-dog"][data-dog="${before}"]`));
     check('× removes it', $$('.dog').length === before);
+    check('its × is drawn, not typed, so it sits centered', $$('.dog .remove').every(b => b.querySelector('svg') && b.textContent.trim() === ''));
     while ($$('.dog').length < 6) click($('#add-dog'));
     check('at most 6 dogs', $('#add-dog').disabled);
     choose('#scored', '2');

@@ -98,7 +98,6 @@ select { cursor: pointer; padding: 0 6px; }
   border-radius: 0;
   box-shadow: none;
   color: var(--hl-muted);
-  font-size: 18px;
   height: 100%;
   padding: 0;
   user-select: none;
@@ -106,6 +105,7 @@ select { cursor: pointer; padding: 0 6px; }
   width: 32px;
 }
 
+.step svg { display: block; margin: 0 auto; pointer-events: none; }
 .step:hover:not(:disabled) { background: var(--hl-surface-2); color: var(--hl-ink); }
 
 /* ---------- resources ---------- */

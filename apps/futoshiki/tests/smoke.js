@@ -88,6 +88,7 @@ HLSmoke.run({ key: 'futoshiki', note: 'The solver and the puzzle list have their
     check('a repeat in a row turns red', squares()[0].classList.contains('is-error') && squares()[1].classList.contains('is-error'));
     await solve();
     eq('and has no answer', bar(), 'is-error');
+    check('it says so under the bar', !$('#note').hidden && $('#note').textContent.includes('No answer'), $('#note').textContent);
     await t.click($('#undo'));
     check('Undo takes it back', !squares()[0].classList.contains('is-error'));
     // 5 can't be smaller than anything.

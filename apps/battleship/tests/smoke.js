@@ -145,6 +145,11 @@ HLSmoke.run({ key: KEY, note: "The odds engine has its own suite: node tests/eng
     await settle();
     check('sea battle: ten ships, none sunk, a new game', $$('#fleet li').length === 10 && shots().length === 0, shots().join());
     check('ships may not touch in sea battle', !$('#touch').checked && $('[data-fleet="seabattle"]').getAttribute('aria-checked') === 'true');
+    await tap('A1');
+    await report('miss');
+    check('with one-square ships afloat, no talk of gaps too short for the smallest', /chance of a hit, the best on the board\.$/.test(why()) && !/1 long/.test(why()), why());
+    click($('#undo'));
+    await settle();
     await tap('J10');
     await report('sunk');
     check('a lone shot can sink a one-square ship: it asks which', !$('#which').hidden && $$('#ships-to-pick button').length === 4);

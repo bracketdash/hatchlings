@@ -182,7 +182,7 @@
         : { kind: 'invalid', text: 'No answer fits these crops. Check them against your board.' };
     }
     if (a.unique) {
-      return { kind: 'complete', solvable: true, text: `Enough clues! Solve Puzzle fills in ${plural(open.length, 'crop')}.` };
+      return { kind: 'complete', solvable: true, text: `Enough clues! Solve puzzle fills in ${plural(open.length, 'crop')}.` };
     }
     const sure = open.filter(i => Puzzle.bitsOf(a.candidates[i]).length === 1).length;
     return {
@@ -346,7 +346,7 @@
     el.solve.disabled = !st.solvable;
     el.solve.classList.toggle('ready', !!st.solvable && !state.showSolution);
     el.solve.classList.toggle('showing', state.showSolution);
-    el.solve.textContent = state.showSolution ? 'Hide Solution' : 'Solve Puzzle';
+    el.solve.textContent = state.showSolution ? 'Hide solution' : 'Solve puzzle';
 
     let kind = st.kind, text = st.text;
     if (state.showSolution) {
@@ -451,7 +451,7 @@
       `<button role="radio" data-size="${k}">${s.label} (${s.rows} × ${s.cols})</button>`).join('');
 
     const brush = (kind, value, art, name, keyName) =>
-      `<button class="brush" role="radio" data-kind="${kind}" data-value="${value ?? ''}" title="${name} (${keyName})">${art}<span>${name}</span></button>`;
+      `<button type="button" class="brush" role="radio" data-kind="${kind}" data-value="${value ?? ''}" title="${name} (${keyName})">${art}<span>${name}</span></button>`;
 
     el.terrainBrushes.innerHTML =
       brush('terrain', null, '<span class="swatch hidden"><svg><use href="#i-hidden"/></svg></span>', 'Hidden', 'H')

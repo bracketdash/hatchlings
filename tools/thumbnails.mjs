@@ -111,8 +111,8 @@ const APPS = [
     document.querySelector('.button').click(); await wait(5000);`],
   ["puzzle-calendar", "calendar", `await wait(800);`],
   ["skyscrapers", "skyscrapers", `
-    const i = [...document.querySelectorAll('input')]; const set = (k, v) => { i[k].value = v; i[k].dispatchEvent(new Event('input', {bubbles:true})); };
-    set(0, 5); set(4, 1); await wait(3000);`],
+    localStorage.removeItem("skyscrapers");
+    document.querySelector(".hl-btn--link").click(); await wait(3000);`],
   ["slitherlink", "slitherlink", `
     localStorage.removeItem('slitherlink');
     document.querySelector('#sizes [data-size="7"]').click();

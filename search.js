@@ -217,5 +217,12 @@ if (typeof document !== "undefined") (() => {
   if (params.get("q")) input.value = params.get("q");
   update();
 
+  // On a phone the chips are one row that scrolls sideways: arriving with tags already
+  // chosen (remembered, or from a shared link), bring the first one into view.
+  const firstChosen = chips.find((chip) => chip.getAttribute("aria-pressed") === "true");
+  if (firstChosen && chipBox.scrollWidth > chipBox.clientWidth) {
+    chipBox.scrollLeft += firstChosen.getBoundingClientRect().left - chipBox.getBoundingClientRect().left - 12;
+  }
+
   window.HatchlingsSearch = { update, apps, get chosen() { return [...chosen]; }, setChosen };
 })();

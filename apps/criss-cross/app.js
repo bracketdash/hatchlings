@@ -10,11 +10,15 @@ const ops = {
   "/": (a, b) => a / b,
 };
 
+// The boxes show the real signs; the solver works with + - X /.
+const SIGN = { "+": "+", "-": "−", X: "×", "/": "÷" };
+const OP = { "+": "+", "−": "-", "×": "X", "÷": "/" };
+
 const inputClass = {
   "+": "add",
-  "-": "subtract",
-  X: "multiply",
-  "/": "divide",
+  "−": "subtract",
+  "×": "multiply",
+  "÷": "divide",
 };
 
 function fitsAllClues(o, s, p) {
@@ -83,7 +87,7 @@ function checkBoard() {
     statusBar.className = "hl-status-bar";
     return;
   }
-  const operators = [...operatorInputs].map(({ value }) => value);
+  const operators = [...operatorInputs].map(({ value }) => OP[value]);
   const solutions = [...solutionInputs].map(({ value }) => parseInt(value, 10));
   setTimeout(() => {
     if (mine !== pending) return;
@@ -103,13 +107,13 @@ function checkBoard() {
 function handleKeyupOperator({ target }) {
   const value = target.value
     .replace(/[^-+*xX×−–\\/%÷]/g, "")
-    .replace(/[*xX×]/, "X")
-    .replace(/[−–]/, "-")
-    .replace(/[\\/%÷]/, "/");
+    .replace(/[*xX×]/, "×")
+    .replace(/[-−–]/, "−")
+    .replace(/[\\/%÷]/, "÷");
   if (target.value !== value) {
     target.value = value;
   }
-  target.className = inputClass[value];
+  target.className = inputClass[value] || "";
   checkBoard();
 }
 
@@ -130,8 +134,8 @@ function fillRandom() {
   const puzzle = HLRandom.another(puzzles, lastPuzzle);
   lastPuzzle = puzzle;
   operatorInputs.forEach((input, i) => {
-    input.value = puzzle.ops[i];
-    input.className = inputClass[puzzle.ops[i]];
+    input.value = SIGN[puzzle.ops[i]];
+    input.className = inputClass[input.value];
   });
   solutionInputs.forEach((input, i) => {
     input.value = puzzle.totals[i];
@@ -151,6 +155,18 @@ operatorInputs.forEach((el) => {
 solutionInputs.forEach((el) => {
   el.addEventListener("input", handleKeyupSolution);
 });
+
+// Names a screen reader can say: which problem each sign or total belongs to.
+const SIGN_NAMES = [
+  "Row 1, first sign", "Row 1, second sign",
+  "Column 1, first sign", "Column 2, first sign", "Column 3, first sign",
+  "Row 2, first sign", "Row 2, second sign",
+  "Column 1, second sign", "Column 2, second sign", "Column 3, second sign",
+  "Row 3, first sign", "Row 3, second sign",
+];
+const TOTAL_NAMES = ["Row 1 total", "Row 2 total", "Row 3 total", "Column 1 total", "Column 2 total", "Column 3 total"];
+operatorInputs.forEach((el, i) => el.setAttribute("aria-label", SIGN_NAMES[i] || "Sign"));
+solutionInputs.forEach((el, i) => el.setAttribute("aria-label", TOTAL_NAMES[i] || "Total"));
 
 if (operatorInputs[0]) {
   operatorInputs[0].focus();

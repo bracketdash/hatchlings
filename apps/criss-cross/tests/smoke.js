@@ -32,7 +32,7 @@ HLSmoke.run({ note: "The solver and the puzzle list have their own suite: node t
   /** Do the numbers shown fit the clues, worked left to right and top to bottom? */
   function fits() {
     const p = blanks().map(Number), o = ops().map((i) => i.value), s = totals().map((i) => Number(i.value));
-    const f = { '+': (a, b) => a + b, '-': (a, b) => a - b, X: (a, b) => a * b, '/': (a, b) => a / b };
+    const f = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, '÷': (a, b) => a / b };
     const lines = [[p[0], o[0], p[1], o[1], p[2]], [p[3], o[5], p[4], o[6], p[5]], [p[6], o[10], p[7], o[11], p[8]],
       [p[0], o[2], p[3], o[7], p[6]], [p[1], o[3], p[4], o[8], p[7]], [p[2], o[4], p[5], o[9], p[8]]];
     return [...p].sort().join('') === '123456789' && lines.every((l, i) => Math.abs(f[l[3]](f[l[1]](l[0], l[2]), l[4]) - s[i]) < 1e-9);
@@ -62,10 +62,12 @@ HLSmoke.run({ note: "The solver and the puzzle list have their own suite: node t
   });
 
   await section('Operators', async () => {
-    const cases = [['*', 'X', 'multiply'], ['x', 'X', 'multiply'], ['×', 'X', 'multiply'], ['÷', '/', 'divide'], ['%', '/', 'divide'], ['−', '-', 'subtract'], ['+', '+', 'add']];
+    const cases = [['*', '×', 'multiply'], ['x', '×', 'multiply'], ['X', '×', 'multiply'], ['×', '×', 'multiply'], ['/', '÷', 'divide'], ['÷', '÷', 'divide'], ['%', '÷', 'divide'], ['-', '−', 'subtract'], ['−', '−', 'subtract'], ['+', '+', 'add']];
     const got = [];
     for (const [typed] of cases) { await type(ops()[0], typed); got.push([ops()[0].value, ops()[0].className]); }
-    eq('× * x all mean times, ÷ % mean divide, − means minus', got, cases.map(([, v, c]) => [v, c]));
+    eq('the boxes show the real signs: × * x X mean times, ÷ / % divide, − - minus', got, cases.map(([, v, c]) => [v, c]));
+    check('every box has a name a screen reader can say', [...ops(), ...totals()].every((i) => i.getAttribute('aria-label')));
+    eq('named for its problem', [ops()[2].getAttribute('aria-label'), totals()[3].getAttribute('aria-label')], ['Column 1, first sign', 'Column 1 total']);
     await type(ops()[0], 'q');
     check('anything else is left out', ops()[0].value === '' && bar() === 'waiting' && blanks().every((b) => b === ''));
   });

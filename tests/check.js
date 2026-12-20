@@ -1,6 +1,7 @@
 /* Hatchlings check: the small test helpers every test file used to write for itself.
 
    In Node (each app's tests/*.test.js, run by `npm test`):
+     const assert = require("assert");
      const { check, eq, section, done } = require("../../../tests/check.js").suite();
      eq("a corner has 3 neighbors", B.neighbors(4)[0].length, 3);
      check("solves the easy puzzle", solve(EASY) !== null);

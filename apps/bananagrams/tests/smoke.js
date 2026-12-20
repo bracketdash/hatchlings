@@ -43,6 +43,15 @@ HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }
     t.fitsPhone();
   });
 
+  await section('No tiles', async () => {
+    await solveWith('');
+    eq('Solve with no tiles asks for them, not "no solution"', [message(), state()], ['Type your tiles first.', 'is-quiet']);
+    await solveWith('cat');
+    await settled();
+    await solveWith(' 12 ');
+    eq('and clears the last board', [board().length, $('#tray').textContent, message()], [0, '', 'Type your tiles first.']);
+  });
+
   await section('Solving', async () => {
     await solveWith('Hatchlings are fun!');
     eq('the tiles are cleaned up: letters only, small', $('#tiles').value, 'hatchlingsarefun');
@@ -63,10 +72,13 @@ HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }
   await section('No solution', async () => {
     await solveWith('qqqq');
     await settled();
-    eq('it says when the tiles can\'t all be played', [message(), state()], ['No possible solution. Wait for a pull.', 'is-error']);
+    eq('it says when the tiles can\'t all be played', [message(), state()], ['No grid uses every tile. Wait for the next peel, or dump a hard letter.', 'is-error']);
     eq('the unplayed tiles stay in the tray', $('#tray').textContent, 'qqqq');
     await solveWith('cat', 'Cat, ACT!');
     eq('the blacklist is cleaned up too', $('#blacklist').value, 'cat,act');
+    await settled();
+    await solveWith('cat', 'cat act');
+    eq('spaces split words as commas do', $('#blacklist').value, 'cat,act');
     await settled();
     check('blacklisted words aren\'t used', state() === 'is-error' || !board().some((r) => /cat|act/.test(r)), board().join('|'));
     await solveWith('cat', 'cat,act,ta,at');
@@ -78,14 +90,24 @@ HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }
     // A hand with a Q that takes millions of steps.
     await solveWith('rtoqwoxreaednnaea');
     await tick(300);
-    check('it searches for a while', state() === 'is-busy' && message() === 'Solving...');
+    check('it searches for a while', state() === 'is-busy' && message() === 'Solving…');
     check('showing its current attempt', board().length > 0);
     doc.defaultView.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await tick(50);
-    eq('Escape stops it', state(), 'is-quiet');
+    eq('Escape stops it', [state(), message()], ['is-quiet', 'Stopped.']);
     const before = board().join('|');
     await tick(300);
-    eq('and it stays stopped', board().join('|'), before);
+    eq('and it stays stopped', [board().join('|'), message()], [before, 'Stopped.']);
+    await solveWith('rtoqwoxreaednnaea');
+    await tick(100);
+    const help = doc.querySelector('dialog.hl-help');
+    help.showModal();
+    doc.defaultView.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    help.close();
+    await tick(50);
+    eq('Escape that closes How to play leaves the search running', state(), 'is-busy');
+    doc.defaultView.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await tick(50);
     await solveWith('bananagrams');
     await settled();
     eq('a new solve starts fresh', [message(), problems('bananagrams')], ['Solved!', '']);
@@ -96,8 +118,9 @@ HLSmoke.run({ note: "The solver has its own suite: node tests/solver.test.js." }
     await settled();
     await t.wide(1440, async () => {
       const b = $('#board').getBoundingClientRect(), s = $('#solve').getBoundingClientRect();
-      check('the board sits under the boxes', b.top > s.bottom);
-      check('in the middle', Math.abs((b.left + b.right) / 2 - 720) < 40, `${b.left} ${b.right}`);
+      check('the board sits beside the boxes', b.left > s.right && b.top < s.bottom, `${s.right} ${b.left}`);
+      const panes = $$('.hl-pane').map((p) => p.getBoundingClientRect());
+      check('the pair is centered', Math.abs((panes[0].left + panes[1].right) / 2 - 720) < 40, `${panes[0].left} ${panes[1].right}`);
     });
   });
 });

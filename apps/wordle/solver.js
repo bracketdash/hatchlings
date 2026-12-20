@@ -1,5 +1,21 @@
-// The answer list, shared from words/ (loaded before this file).
+// Every five-letter word Wordle accepts as a guess, and how common each one is (its place in
+// the list of most used words), both shared from words/ (loaded before this file). Wordle's
+// answers are everyday words, so a common word is a likelier answer than a rare one.
 const words = HLWords.list("wordle");
+const commonness = (() => {
+  const accepted = new Set(words);
+  const rank = new Map();
+  HLWords.list("ranked").forEach((word, i) => {
+    if (word.length === 5 && accepted.has(word) && !rank.has(word)) rank.set(word, i);
+  });
+  return rank;
+})();
+
+// How likely a word is to be the answer: common words most, words that aren't in the list of
+// most used words hardly at all.
+function likelihood(word) {
+  return commonness.has(word) ? 1 / Math.log2(commonness.get(word) + 2) : 0.02;
+}
 
 // The colors Wordle shows for `guess` when the answer is `answer`. Greens are
 // marked first; each other letter turns yellow only while the answer still has
@@ -31,85 +47,41 @@ function fitsHistory(word, history) {
   );
 }
 
-function getEmptySlots(green) {
-  let emptySlots = [];
-  let index;
-  let start = 0;
-  while ((index = green.indexOf(".", start)) > -1) {
-    emptySlots.push(index);
-    start = index + 1;
-  }
-  return emptySlots;
-}
+// Words this far down the list of most used words count as everyday ones.
+const EVERYDAY = 10000;
 
-function getFrequencyDist(wordset) {
-  const alpha = "abcdefghijklmnopqrstuvwxyz".split("");
-  const freqs = {};
-  Array.from(Array(5).keys()).forEach((osition) => {
-    freqs[`p${osition}`] = alpha.reduce((o, l) => {
-      o[l] = 0;
-      return o;
-    }, {});
-  });
-  wordset.forEach((word) => {
-    Array.from(Array(5).keys()).forEach((osition) => {
-      freqs[`p${osition}`][word[osition]]++;
-    });
-  });
-  Array.from(Array(5).keys()).forEach((osition) => {
-    freqs[`p${osition}`] = Object.keys(freqs[`p${osition}`]).map((letter) => [
-      letter,
-      freqs[`p${osition}`][letter],
-    ]);
-    freqs[`p${osition}`].sort((a, b) =>
-      a[1] > b[1] ? -1 : a[1] < b[1] ? 1 : 0
-    );
-  });
-  return freqs;
-}
-
-function filteredByCommonLetter(wordset, posFreqs, pos) {
-  if (wordset.length === 1) {
-    return wordset;
-  }
-  const letter = posFreqs.shift()[0];
-  const attempt = wordset.filter((w) => w[pos] === letter);
-  return attempt.length
-    ? attempt
-    : filteredByCommonLetter(wordset, posFreqs, pos);
-}
-
-// The letters already pinned in place, with "." for each open spot.
-function greensFromHistory(history) {
-  const green = ".....".split("");
-  history.forEach(([guess, colors]) => {
-    colors.forEach((color, i) => {
-      if (color === "green") {
-        green[i] = guess[i];
-      }
-    });
-  });
-  return green.join("");
-}
-
+// The best next guess: of the words that could still be the answer (the everyday ones when
+// there are any, then any in the list of most used words), the one whose letters, and letters in their places, are shared by the most
+// of them, weighted by how likely each is. Its colors then tell the most about the rest.
 function nextBestGuess(history) {
-  let results = words.filter((word) => fitsHistory(word, history));
-  if (!results.length) {
+  const fits = words.filter((word) => fitsHistory(word, history));
+  if (!fits.length) {
     return false;
   }
-  const freqs = getFrequencyDist(results);
-  const emptySlots = getEmptySlots(greensFromHistory(history));
-  emptySlots.sort((a, b) => {
-    const aa = freqs[`p${a}`][0][1];
-    const bb = freqs[`p${b}`][0][1];
-    return aa > bb ? -1 : aa < bb ? 1 : 0;
-  });
-  emptySlots.forEach((osition) => {
-    results = filteredByCommonLetter(results, freqs[`p${osition}`], osition);
-  });
-  return results[0];
+  const everyday = fits.filter((word) => commonness.get(word) < EVERYDAY);
+  const known = fits.filter((word) => commonness.has(word));
+  const pool = everyday.length ? everyday : known.length ? known : fits;
+  const inPlace = Array.from({ length: 5 }, () => ({}));
+  const anywhere = {};
+  for (const word of pool) {
+    const weight = likelihood(word);
+    new Set(word).forEach((letter) => (anywhere[letter] = (anywhere[letter] || 0) + weight));
+    for (let i = 0; i < 5; i++) inPlace[i][word[i]] = (inPlace[i][word[i]] || 0) + weight;
+  }
+  let best = pool[0];
+  let bestScore = -1;
+  for (const word of pool) {
+    let score = 0;
+    new Set(word).forEach((letter) => (score += anywhere[letter]));
+    for (let i = 0; i < 5; i++) score += inPlace[i][word[i]];
+    if (score > bestScore) {
+      bestScore = score;
+      best = word;
+    }
+  }
+  return best;
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { feedback, fitsHistory, nextBestGuess, words };
+  module.exports = { feedback, fitsHistory, nextBestGuess, words, commonness };
 }

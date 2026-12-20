@@ -86,7 +86,8 @@ HLSmoke.run({ note: 'Every stored solution has its own check: node tests/solutio
     await t.click($('.next'));
     await tap('26');
     check('a new date starts at its first solution', /^Dec 26: solution 1 of/.test(showing()), showing());
-    check('both arrows are real buttons with names', ['.prev', '.next'].every((s) => $(s).tagName === 'BUTTON' && $(s).getAttribute('aria-label')));
+    t.buttons('both arrows are real buttons with names', [$('.prev'), $('.next')]);
+    check('their arrows are drawn, not typed, so they sit centered', ['.prev', '.next'].every((s) => $(s).querySelector('svg') && $(s).textContent.trim() === ''));
   });
 
   await section('Keyboard', async () => {

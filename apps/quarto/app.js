@@ -151,13 +151,17 @@ new MinnieMax({
   isGameOver: ({ state }) =>
     hasQuarto(state.board) || state.board.every((row) => row.every((cell) => cell !== "e")),
   onChange: ({ minnie }) => {
-    const { state } = minnie.getState();
+    const { state, player } = minnie.getState();
     const usedPieces = [];
+    const over = minnie.isGameOver({ state });
     const containerClassList = document.querySelector(".container").classList;
     containerClassList.remove("mode-selecting", "mode-placing");
     containerClassList.add(
       `mode-${state.selectedPiece ? "placing" : "selecting"}`
     );
+    containerClassList.toggle("mode-over", over);
+    // The player who placed the last piece is still the one to move: they made the Quarto.
+    document.querySelector(".step-over").textContent = !over ? "" : hasQuarto(state.board) ? `Player ${player} wins!` : "It's a draw.";
     state.board.forEach((row, r) => {
       const boardCells = Array.from(board[r].children);
       row.forEach((cell, c) => {
@@ -204,7 +208,8 @@ new MinnieMax({
         );
         const pieceCode = allPieces[r][c];
         // A piece on the board leaves an empty spot that can't be picked; the keyboard skips it.
-        cell.disabled = usedPieces.includes(pieceCode);
+        // Once the game is over, no piece can be picked.
+        cell.disabled = usedPieces.includes(pieceCode) || over;
         cell.setAttribute("aria-label", pieceName(pieceCode));
         cell.setAttribute("aria-pressed", String(!!state.selectedPiece && state.selectedPiece[0] === r && state.selectedPiece[1] === c));
         if (usedPieces.includes(pieceCode)) {

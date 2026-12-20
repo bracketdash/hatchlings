@@ -105,7 +105,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('three in a row wins', status(), 'Blue wins!');
     check('the line is marked', squares().filter((s) => s.querySelector('.piece.is-won')).length === 3);
     check('and nothing more can be played', squares().every((s) => s.disabled) && slots('o').every((s) => s.disabled));
-    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game.');
     // Blue's medium at 2 hides orange's third piece: lifting it off the line shows orange's line.
     await load(saved(['o1', 'o2', 'o1b2', '', 'b3', '', '', '', ''], 2));
     check('blue isn\'t told to lift the piece that hides orange\'s line', !squares()[2].querySelector('.piece.is-suggested'));

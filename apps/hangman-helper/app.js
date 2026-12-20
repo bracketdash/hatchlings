@@ -37,7 +37,7 @@ function checkBoard() {
     if (letterbox.classList.contains(CROSSED)) crossed.push(alphabet[index]);
   });
   advice = null;
-  if (!dict || !boardTextarea.value.includes("?")) return;
+  if (!dict || !boardTextarea.value.includes("?")) return labelLetters();
   advice = H.analyze(dict, boardTextarea.value, crossed);
   alphabet.forEach((letter, index) => {
     const odds = advice.letters[letter];
@@ -45,6 +45,21 @@ function checkBoard() {
     letterBoxes[index].querySelector(".probability").innerHTML = (odds.p * 100).toFixed(1) + "%";
   });
   if (advice.best) letterBoxes[alphabet.indexOf(advice.best)].classList.add(SUGGESTED);
+  labelLetters();
+}
+
+/** Say what each letter key shows: crossed off (pressed), on the board, its chance, the pick. */
+function labelLetters() {
+  Array.from(lettersBox.children).forEach((letterbox, index) => {
+    const letter = alphabet[index].toUpperCase();
+    const crossed = letterbox.classList.contains(CROSSED);
+    const onBoard = letterbox.classList.contains(ONBOARD);
+    const odds = letterbox.querySelector(".probability").textContent;
+    letterbox.setAttribute("aria-pressed", crossed);
+    letterbox.setAttribute("aria-label", onBoard ? `${letter}, on the board`
+      : crossed ? `${letter}, crossed off`
+      : `${letter}${odds !== "-" ? `, ${odds}` : ""}${letterbox.classList.contains(SUGGESTED) ? ", best guess" : ""}`);
+  });
 }
 
 function handleClickLetter({ target }) {
@@ -82,6 +97,7 @@ function renderLetters() {
   Array.from(lettersBox.children).forEach((letterbox) => {
     letterbox.addEventListener("click", handleClickLetter);
   });
+  labelLetters();
 }
 
 let lastPuzzle = null;

@@ -114,6 +114,7 @@
     });
     $("undo").disabled = !history.canUndo();
     $("clear").disabled = state.cells.every((v) => !v);
+    $("solve").disabled = state.cells.every((v) => !v);
   }
 
   function update() {
@@ -149,7 +150,8 @@
         state.solved = !!answer && !found.gaveUp;
         if (!answer && found.gaveUp) show("is-error", "This one was taking too long, so it stopped. Check the numbers.");
         else if (!answer) show("is-error", "No shading fits this board. Check the numbers.");
-        else if (found.length > 1 || found.gaveUp) show("is-done", "This board has more than one answer. Here's one.");
+        else if (found.length > 1) show("is-done", "This puzzle has more than one answer. Here's one.");
+        else if (found.gaveUp) show("is-done", "Here's one answer. It ran out of time to check for a second.");
         else show("is-done");
       }
       update();

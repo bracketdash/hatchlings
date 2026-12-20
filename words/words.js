@@ -9,11 +9,12 @@
      const HLWords = require("../../../words/words.js");
 
    Lists (made from words/lists/*.txt by words/tools/build.js):
-     all         every word, packed as a trie            (Hangman, Cryptogram, Word Finder)
+     all         every word, packed as a trie            (Cryptogram, Hangman, Word Finder)
      bananagrams words allowed in Bananagrams, as a trie (Bananagrams)
-     enable      the ENABLE word-game list, as a trie     (Boggle)
+     enable      the ENABLE word-game list, as a trie     (Boggle, Spelling Bee, Word Ladder)
      wordle      five-letter words, packed by column     (Wordle)
-     ranked      the most used words, most used first    (Hangman, Cryptogram) */
+     ranked      the most used words, most used first    (Cryptogram, Hangman, Spelling Bee, Word Ladder, Wordle)
+   words/README.md keeps the full table; tests/shared.test.js checks it. */
 (function (root) {
   "use strict";
 

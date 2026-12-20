@@ -18,29 +18,29 @@
       </div>
       <div class="container hl-panes">
         <div class="hl-pane hl-pane--sticky">
-          <h2>Word clues</h2>
-          <small>Leave blank if no clues; "?" for unknowns</small>
-          <input type="text" name="template" />
-          <h2>Word length</h2>
-          <small>Leave blank if no length constraints</small>
-          <input type="number" name="length" />
+          <h2 id="clues-title">Word clues</h2>
+          <small id="clues-hint">Letters you know, in order, with ? for each gap: W?RD finds WARD and SWORDS.</small>
+          <input type="text" name="template" aria-labelledby="clues-title" aria-describedby="clues-hint" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" />
+          <h2 id="length-title">Word length</h2>
+          <small id="length-hint">Leave blank for any length.</small>
+          <input type="number" name="length" min="1" inputmode="numeric" aria-labelledby="length-title" aria-describedby="length-hint" />
           <fieldset id="lengthfieldset" class="closed">
             <label>
               <input type="radio" name="lengthtype" value="exact" checked />
-              <span>Above is <strong>exact</strong> length</span>
+              <span><strong>Exactly</strong> this long</span>
             </label>
             <label>
               <input type="radio" name="lengthtype" value="min" />
-              <span>Above is <strong>minimum</strong> length</span>
+              <span><strong>At least</strong> this long</span>
             </label>
             <label>
               <input type="radio" name="lengthtype" value="max" />
-              <span>Above is <strong>maximum</strong> length</span>
+              <span><strong>At most</strong> this long</span>
             </label>
           </fieldset>
-          <h2>Letters</h2>
-          <small>Leave blank for no letter constraints</small>
-          <input type="text" name="tray" />
+          <h2 id="letters-title">Letters</h2>
+          <small id="letters-hint">Your tiles, or letters to rule out. Leave blank for any letters.</small>
+          <input type="text" name="tray" aria-labelledby="letters-title" aria-describedby="letters-hint" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" />
           <fieldset id="trayfieldset" class="closed">
             <label>
               <input type="radio" name="traytype" value="somere" checked />
@@ -60,13 +60,14 @@
             </label>
             <label>
               <input type="radio" name="traytype" value="none" />
-              <span>Must use <strong>none</strong></span>
+              <span>Can't use <strong>any</strong></span>
             </label>
           </fieldset>
         </div>
         <div class="hl-pane">
           <h2>Results</h2>
-          <div class="results"></div>
+          <div class="results" aria-live="polite"><p class="note">Type a clue, a length or some letters to see the words that fit.</p></div>
+          <button type="button" class="hl-btn--block more" id="more" hidden>Show 100 more</button>
         </div>
       </div>
     </main>
@@ -80,6 +81,7 @@
         <li><b>Wheel of Fortune</b> style puzzles, when some letters are showing.</li>
         <li>Card games built on letters, such as <b>Quiddler</b>.</li>
       </ul>
+      <p>Tell it what you know, in any mix: a few letters in order with gaps between them, how long the word is, and the letters it may, must or can't use. It lists every word in a big dictionary of about 349,000 words that fits, A to Z, so expect some unusual ones alongside the everyday words.</p>
       <p>Wordle, Spelling Bee, Boggle, Bananagrams, Hangman, Word Ladder and cryptograms each have their own app here, which knows that game's rules.</p>
     </dialog>
     <script src="../../words/data/all.js"></script>

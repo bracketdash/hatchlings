@@ -11,6 +11,7 @@
   const padEl = $("pad");
   const bar = $("bar");
   const said = $("said");
+  const note = $("note");
   const sizesEl = $("sizes");
 
   /** A saved puzzle, or a fresh 7 × 7 one: whatever comes in, a good state comes out. */
@@ -125,10 +126,12 @@
     save();
   }
 
-  /** The bar: "" (waiting), "is-busy", "is-done" or "is-error", with words for screen readers. */
-  function show(how) {
+  /** The bar: "" (waiting), "is-busy", "is-done" or "is-error", and any words to go with it. */
+  function show(how, words) {
     bar.className = "hl-status-bar" + (how ? " " + how : "");
-    said.textContent = how === "is-done" ? "Solved." : how === "is-error" ? "No answer fits these islands." : "";
+    note.hidden = !words;
+    note.textContent = words || "";
+    said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No answer fits these islands." : "";
   }
 
   function solve() {
@@ -137,9 +140,12 @@
     show("is-busy");
     setTimeout(() => {
       if (mine !== pending) return;
-      answer = S.solve(state.size, state.cells);
+      const found = S.solveAll(state.size, state.cells, 2).answers;
+      answer = found[0] || null;
       state.solved = !!answer;
-      show(answer ? "is-done" : "is-error");
+      if (!answer) show("is-error", "No answer fits these islands.");
+      else if (found.length > 1) show("is-done", "This puzzle has more than one answer. Here's one.");
+      else show("is-done");
       update();
     }, 30);
   }

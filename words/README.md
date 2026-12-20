@@ -18,7 +18,7 @@ The word lists the word apps share, and the code that packs and unpacks them.
 | `bananagrams` | Words allowed in Bananagrams | trie | Bananagrams |
 | `enable` | The ENABLE word-game list (about 173,000 words, no names; public domain, from [dolph/dictionary](https://github.com/dolph/dictionary)) | trie | Boggle, Spelling Bee, Word Ladder |
 | `wordle` | Five-letter words | columns | Wordle Helper |
-| `ranked` | The 46,000 most used words, most used first ([FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0) | spaces | Cryptogram, Hangman Helper, Spelling Bee (which answers are common), Word Ladder (which ladders read best) |
+| `ranked` | The 46,000 most used words, most used first ([FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0) | spaced | Cryptogram, Hangman Helper, Spelling Bee (which answers are common), Word Ladder (which ladders read best), Wordle Helper (likelier answers first) |
 
 ## Using a list
 
@@ -58,5 +58,6 @@ In Node, `require("../../words/words.js")` from an app's folder; `list()` loads 
 
 ## Formats
 
-- **Trie:** a lowercase letter steps into a child, an uppercase letter steps into a child that ends a word, and a number climbs back up that many levels. For example, `{ANT3bEE3zoO4` is a, an, ant, be, bee, zoo.
+- **Trie:** a lowercase letter steps into a child, an uppercase letter steps into a child that ends a word, and a number climbs back up that many levels. The packed text starts with `{`, the top of the trie. For example, `{ANT3bEE3zoO4` is a, an, ant, be, bee, zoo.
 - **Columns:** for lists where every word is the same length. Each word is reversed and the list is sorted; each column of letters is then written as runs (`a3b` is a, a, a, b), separated by semicolons.
+- **Spaced:** the words in order with a space between them, for the ranked list, where the order is the point.

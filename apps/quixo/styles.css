@@ -1,35 +1,12 @@
 /* Quixo Helper: only what's particular to this app.
    The frame and colors come from hatchlings.css. */
 
-[hidden] {
-  display: none !important;
-}
-
 /* ---------- whose turn ---------- */
 
-.status {
-  align-items: center;
-  color: var(--hl-ink);
-  display: flex;
-  font-size: 20px;
-  font-weight: var(--hl-weight-medium);
-  gap: 8px;
-  justify-content: center;
-  margin: 0 0 var(--hl-space-4);
-  min-height: 28px;
-  text-align: center;
-}
-
-.status.done {
-  color: var(--hl-success);
-  font-size: 18px;
-  font-weight: var(--hl-weight-bold);
-}
-
-.status .mark {
-  height: 22px;
+.hl-turn .mark {
+  height: 18px;
   position: relative;
-  width: 22px;
+  width: 18px;
 }
 
 /* ---------- board ---------- */
@@ -130,8 +107,8 @@
 }
 
 /* The small marks beside "X to move" sit on the page, so they follow the theme. */
-.status .mark.x::before,
-.status .mark.x::after {
+.hl-turn .mark.x::before,
+.hl-turn .mark.x::after {
   background: var(--hl-accent);
   height: 14%;
   left: 4%;
@@ -139,7 +116,7 @@
   width: 92%;
 }
 
-.status .mark.o::before {
+.hl-turn .mark.o::before {
   border-color: var(--hl-piece-orange);
   border-width: 3px;
   inset: 8%;
@@ -192,13 +169,3 @@
   margin-top: var(--hl-space-2);
 }
 
-/* "Done" while editing the board. */
-.tools button.primary {
-  background: var(--hl-accent);
-  border-color: var(--hl-accent);
-  color: var(--hl-accent-text);
-}
-
-.tools button.primary:hover {
-  background: var(--hl-accent-hover);
-}

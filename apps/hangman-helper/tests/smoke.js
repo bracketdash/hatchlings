@@ -53,6 +53,8 @@ HLSmoke.run({ fresh: ["../index.html", "../app.js", "../solver.js", "../puzzles.
     click(box(first));
     check("a tried letter is crossed off", box(first).classList.contains("crossed-off"));
     eq("it gets no odds", odds(first), "-");
+    eq("and a screen reader hears it's crossed off", [box(first).getAttribute("aria-pressed"), box(first).getAttribute("aria-label")], ["true", `${first.toUpperCase()}, crossed off`]);
+    check("the others say their odds", /^[A-Z], \d+\.\d%/.test(box(suggested()[0]).getAttribute("aria-label")) && box("a").getAttribute("aria-label") === "A, on the board", box(suggested()[0]).getAttribute("aria-label"));
     check("a different letter is suggested", suggested().length === 1 && suggested()[0] !== first, suggested().join());
     click(box(first));
     check("click again to bring it back", !box(first).classList.contains("crossed-off") && suggested()[0] === first);

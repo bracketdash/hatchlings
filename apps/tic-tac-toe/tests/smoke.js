@@ -76,7 +76,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('three in a row wins', status(), 'X wins!');
     check('the line is marked', cells().filter((c) => c.classList.contains('won')).length === 3 && cells()[1].classList.contains('won'));
     check('and nothing more can be played', cells().every((c) => c.disabled) && $('#board').classList.contains('over'));
-    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game below.');
+    eq('the hint says what\'s next', hint(), 'Undo a move, edit the board or start a new game.');
     await load(saved('xoxxoooxx', 1));
     eq('a full board with no line is a draw', status(), 'It\'s a draw.');
     await load(saved('xx.oo.o.x', 1));
@@ -179,7 +179,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     eq('playing it, nothing is ringed, and the hint just says so', [ringed(), hint()], [-1, 'Your move.']);
     await t.click(cells()[0]);
     eq('after your move, MinnieMax says it\'s choosing', hint(), 'MinnieMax is choosing O\'s move…');
-    check('the board and Edit board wait for it', cells().every((c) => c.disabled) && $('#edit').disabled);
+    check('the board, Edit board and the turn button wait for it', cells().every((c) => c.disabled) && $('#edit').disabled && $('#switch-turn').disabled);
     check('MinnieMax plays O by itself', await until(() => board().replace(/\./g, '') === 'xo' && yourTurn()), board());
     eq('then it\'s your move again, still with no advice', [status(), hint(), ringed(), $('#edit').disabled], ['X to move', 'Your move.', -1, false]);
     await t.click(shadow('.undo'));

@@ -18,6 +18,7 @@
       </div>
       <div class="container hl-panes">
         <div class="hl-pane">
+          <p class="hl-lead lead">Type each guess, then tap the colors the game gave it.</p>
           <div class="row">
             <div class="word">
               <input type="text" placeholder="?" />
@@ -65,8 +66,8 @@
         </div>
         <div class="hl-pane">
           <div class="ai-suggestion">
-            <h2>AI Suggestion</h2>
-            <button id="btn-copy" class="button copy" type="button">Copy to above</button>
+            <h2>Best next guess</h2>
+            <button id="btn-copy" class="button copy" type="button">Add to guesses</button>
           </div>
           <div class="row ai">
             <div class="word">
@@ -77,15 +78,13 @@
               <input type="text" placeholder="?" value="E" disabled />
             </div>
             <div id="msg-incomplete" class="message hidden">
-              Please finish filling in the guesses so far, then the AI will make a
-              suggestion.
+              Fill in every letter of your guesses to see the next one.
             </div>
             <div id="msg-unavailable" class="message hidden">
-              No suggestion available! Double-check the letters and colors above;
-              if those are all correct, the wordlist may be outdated.
+              No word fits these colors. Check the letters and colors above.
             </div>
             <div id="msg-success" class="message hidden">
-              Puzzle solved! Come back soon!
+              Solved! Nice work.
             </div>
           </div>
         </div>
@@ -112,6 +111,7 @@
       </ul>
     </dialog>
     <script src="../../words/data/wordle.js"></script>
+    <script src="../../words/data/ranked.js"></script>
     <script src="../../words/words.js"></script>
     <script src="solver.js"></script>
     <script src="navigation.js"></script>

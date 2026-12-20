@@ -24,7 +24,7 @@
   /* A hollow in the wood. */
   background: color-mix(in srgb, var(--hl-wood-edge) 55%, var(--hl-wood));
   box-shadow: inset 0 2px 3px rgb(74 58 34 / 0.25);
-  color: #4a3a22;
+  color: var(--hl-wood-ink);
   display: flex;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
@@ -76,7 +76,7 @@
 .cell.suggested {
   background: var(--hl-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl-accent) 30%, transparent);
-  color: #fff;
+  color: var(--hl-accent-text);
 }
 
 .one .row:nth-child(2) .cell.suggested:hover,

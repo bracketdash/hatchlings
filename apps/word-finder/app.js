@@ -11,12 +11,21 @@ const trayType = Array.from(
 );
 
 const results = document.querySelector(".results");
+const moreButton = document.getElementById("more");
 
-let trie = null; // the word list as a flat trie (HLWords.compileTrie), once it has loaded
+let trie = null; // the word list as a flat trie (HLWords.compileTrie)
 
-const MAX_WORDS = 100;
+const PAGE = 100; // words shown at a time; more on request
+let shown = PAGE;
 
 function displayWords() {
+  moreButton.hidden = true;
+  if (!template.value && !length.value && !tray.value) {
+    results.innerHTML = '<p class="note">Type a clue, a length or some letters to see the words that fit.</p>';
+    return;
+  }
+  // Read the word list the first time it's needed (it's usually read already, just after the page loads).
+  if (!trie) trie = HLWords.compileTrie(HLWords.packed("all"));
   let len = parseInt(length.value, 10);
   if (isNaN(len)) len = 0;
   // The search itself is in finder.js.
@@ -26,7 +35,7 @@ function displayWords() {
     lengthType: lengthType.find(({ checked }) => checked).value,
     letters: tray.value,
     lettersType: trayType.find(({ checked }) => checked).value,
-    max: MAX_WORDS,
+    max: shown,
   });
   let markup = "";
   words.forEach((word) => {
@@ -34,18 +43,28 @@ function displayWords() {
   });
   if (!words.length) {
     markup = '<p class="note">No words match.</p>';
-  } else if (more) {
-    markup += `<p class="note">Showing the first ${MAX_WORDS}. Add clues to narrow the list.</p>`;
   }
   results.innerHTML = markup;
+  moreButton.hidden = !more;
 }
+
+/** Something changed: start the list again from the top. */
+function displayFirstWords() {
+  shown = PAGE;
+  displayWords();
+}
+
+moreButton.addEventListener("click", () => {
+  shown += PAGE;
+  displayWords();
+});
 
 function handleChangeTemplate() {
   const cleanValue = template.value.toLowerCase().replace(/[^a-z]/g, "?");
   if (template.value !== cleanValue) {
     template.value = cleanValue;
   }
-  displayWords();
+  displayFirstWords();
 }
 
 function handleChangeLength() {
@@ -58,7 +77,7 @@ function handleChangeLength() {
   } else {
     lengthfieldset.className = "closed";
   }
-  displayWords();
+  displayFirstWords();
 }
 
 function handleChangeTray() {
@@ -71,7 +90,7 @@ function handleChangeTray() {
   } else {
     trayfieldset.className = "closed";
   }
-  displayWords();
+  displayFirstWords();
 }
 
 // "input" covers typing on any keyboard, pasting and autofill alike.
@@ -80,15 +99,17 @@ template.addEventListener("input", handleChangeTemplate);
 length.addEventListener("input", handleChangeLength);
 
 lengthType.forEach((input) => {
-  input.addEventListener("change", displayWords);
+  input.addEventListener("change", displayFirstWords);
 });
 
 tray.addEventListener("input", handleChangeTray);
 
 trayType.forEach((input) => {
-  input.addEventListener("change", displayWords);
+  input.addEventListener("change", displayFirstWords);
 });
 
+// Read the word list once the page has shown, and list words for anything typed before it was ready.
 setTimeout(() => {
-  trie = HLWords.compileTrie(HLWords.packed("all"));
+  if (!trie) trie = HLWords.compileTrie(HLWords.packed("all"));
+  if (template.value || length.value || tray.value) displayWords();
 });

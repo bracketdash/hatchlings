@@ -3,7 +3,7 @@
 /* End-to-end feature tests: drive the app in an iframe through its real controls.
  * The saved game in this browser is put back when the run ends. */
 const KEY = 'tm-tracker/v1';
-HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../tracker.js", "../../../design/hatchlings.css", "../style.css"], note: "The rules engine has its own suite: node tests/tracker.test.js." }, async (t) => {
+HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../tracker.js", "../../../design/hatchlings.css", "../styles.css"], note: "The rules engine has its own suite: node tests/tracker.test.js." }, async (t) => {
   const { check, eq, section, tick, until, $, $$ } = t;
   const frame = t.frame;
   let win, doc;
@@ -51,6 +51,7 @@ HLSmoke.run({ key: KEY, fresh: ["../index.html", "../app.js", "../tracker.js", "
     check('undo has nothing to undo', disabled('#undo'));
     eq('production preview', $('#income').textContent, '+14 MC, then generation 2');
     check('six resources', $$('#resources .name').length === 6);
+    check('the steppers\' − and + are drawn, not typed, so they sit centered', $$('.step').length === 26 && $$('.step').every(b => b.querySelector('svg') && b.textContent.trim() === ''));
   });
 
   await section('Steppers and typing', async () => {

@@ -1,6 +1,19 @@
 const container = document.querySelector(".grid");
 const button = document.querySelector(".button");
 const statusBar = document.querySelector(".hl-status-bar");
+const said = document.querySelector("#said");
+const clearButton = document.querySelector("#clear");
+
+/** The bar: "" (waiting), "is-busy", "is-done" or "is-error", with words for screen readers. */
+function show(how) {
+  statusBar.className = "hl-status-bar" + (how ? " " + how : "");
+  said.textContent = how === "is-done" ? "Solved." : how === "is-error" ? "No path fits these numbers." : "";
+}
+
+/** Clear is only on while there's something to clear. */
+function updateClear() {
+  clearButton.disabled = [...document.querySelectorAll(".grid input")].every((input) => input.value === "");
+}
 
 function areAdjacent(index1, index2) {
   const row1 = Math.floor(index1 / 6);
@@ -206,14 +219,14 @@ function handleClick() {
   // Numbers the solver filled in last time aren't clues: the person may have changed one.
   const clues = inputs.map((input) => (input.classList.contains("solved") ? NaN : parseInt(input.value, 10)));
   if (clues.every((clue) => isNaN(clue))) {
-    statusBar.className = "hl-status-bar";
+    show("");
     return;
   }
-  statusBar.className = "hl-status-bar is-busy";
+  show("is-busy");
   setTimeout(() => {
     const solution = solve(clues);
     if (!solution) {
-      statusBar.className = "hl-status-bar is-error";
+      show("is-error");
       return;
     }
     inputs.forEach((input, index) => {
@@ -221,12 +234,17 @@ function handleClick() {
       input.classList.toggle("solved", isNaN(clues[index]));
       input.value = solution[index];
     });
-    statusBar.className = "hl-status-bar is-done";
+    show("is-done");
+    updateClear();
   }, 50);
 }
 
-container.innerHTML = '<input type="number" inputmode="numeric" aria-label="Square" />'.repeat(36);
-container.addEventListener("input", (event) => event.target.classList.remove("solved"));
+container.innerHTML = Array.from({ length: 36 }, (_, i) =>
+  `<input type="number" inputmode="numeric" aria-label="Row ${Math.floor(i / 6) + 1}, column ${(i % 6) + 1}" />`).join("");
+container.addEventListener("input", (event) => {
+  event.target.classList.remove("solved");
+  updateClear();
+});
 
 button.addEventListener("click", handleClick);
 
@@ -241,10 +259,22 @@ function fillRandom() {
     input.value = puzzle[i] || "";
     input.classList.remove("solved");
   });
-  statusBar.className = "hl-status-bar";
+  show("");
+  updateClear();
 }
 
 document.querySelector("#random").addEventListener("click", fillRandom);
+
+clearButton.addEventListener("click", () => {
+  document.querySelectorAll(".grid input").forEach((input) => {
+    input.value = "";
+    input.classList.remove("solved");
+  });
+  show("");
+  updateClear();
+  container.querySelector("input").focus();
+});
+updateClear();
 
 if (typeof module !== "undefined") {
   module.exports = { solve, areAdjacent };

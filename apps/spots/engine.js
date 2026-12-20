@@ -112,7 +112,8 @@
     return s;
   }
   const clone = s => ({ ...s, dogs: s.dogs.map(d => ({ o: d.o.slice(), f: d.f.slice() })) });
-  const keyOf = s => s.dogs.map(d => d.o.join('') + '.' + d.f.join('')).join('/') + `|${s.y},${s.n},${s.t},${s.sc},${s.nd},${s.p},${s.kept || 0},${s.topTaken ? 1 : 0}`;
+  // r counts the extra rolls taken this turn; it's only ever set when a big position is cut short (see analyze).
+  const keyOf = s => s.dogs.map(d => d.o.join('') + '.' + d.f.join('')).join('/') + `|${s.y},${s.n},${s.t},${s.sc},${s.nd},${s.p},${s.kept || 0},${s.topTaken ? 1 : 0},${s.r || 0}`;
   const dogCount = (s, ctx) => ctx.scoredBefore + s.sc + s.dogs.length + s.nd;
 
   function value(s, ctx) {
@@ -153,8 +154,25 @@
   function buryDie(s, v) { s.y += v; s.n++; }
 
   // ---------- the search ----------
+  /** Thrown when a search runs past its budget, so analyze can try a shorter one. */
+  const TOO_BIG = { tooBig: true };
+
+  /** ctx.cap, when set, cuts a big position short: at most that many extra rolls
+      (Run, Sprint, Chase, Dogpile again, a longer Bolt) and treat rerolls in a turn.
+      Stopping early is always allowed, so a cut-short answer is a safe one. */
   function makeSolver(ctx) {
     const memo = new Map();
+    const cap = Number.isInteger(ctx.cap) ? ctx.cap : Infinity;
+    let work = 0, limit = Infinity;
+    const count = () => { if (++work > limit) throw TOO_BIG; };
+    /** Roll again (and keep choosing), unless the turn has had its extra rolls. */
+    function more(trick, step, s) {
+      if (cap < Infinity) { s.r = (s.r || 0) + 1; if (s.r > cap) return stop(s); }
+      return node(trick, step, s);
+    }
+    /** May this position still spend a treat on a reroll? */
+    const canReroll = s => s.t > 0 && (cap === Infinity || ctx.t0 - s.t < cap);
+    const longestBolt = Math.min(12, 3 + 3 * cap);
 
     /** Place every die that fits and bury the rest. Busting ends the turn. */
     function placeOrBury(s, dice) {
@@ -188,7 +206,7 @@
       if (s.bust || ctx.scoredBefore + s.sc >= TO_WIN) return leaf(s, ctx);
       const key = trick + ':' + step + ':' + keyOf(s);
       let r = memo.get(key);
-      if (!r) { r = STEPS[trick](step, s); memo.set(key, r); }
+      if (!r) { count(); r = STEPS[trick](step, s); memo.set(key, r); }
       return r;
     }
     const stop = s => leaf(s, ctx);
@@ -200,12 +218,14 @@
       const rkey = 'roll:' + tag + ':' + k + ':' + keyOf(s);
       const hit = memo.get(rkey);
       if (hit) return hit;
-      const rerollAll = s.t > 0 ? roll(tag, k, { ...clone(s), t: s.t - 1 }, choose, opts) : null;
+      count();
+      const rerollAll = canReroll(s) ? roll(tag, k, { ...clone(s), t: s.t - 1 }, choose, opts) : null;
       const acc = ZERO();
       for (const o of outcomes(k)) {
+        count();
         let r = best(choose(s, o.counts));
         if (rerollAll) r = better(r, rerollAll);
-        if (opts.partial && s.t > 0) r = better(r, partialReroll(k, s, o.counts, choose));
+        if (opts.partial && canReroll(s)) r = better(r, partialReroll(k, s, o.counts, choose));
         addScaled(acc, r, o.p);
       }
       memo.set(rkey, acc);
@@ -362,17 +382,17 @@
         return better(stop(s), roll('walk:' + step, 1, s, placeAll(stop)));
       },
       run(step, s) {
-        if (step === 'start') return roll('run:' + step, 3, s, placeAll(x => node('run', 'more', x)));
-        return better(stop(s), roll('run:' + step, 1, s, placeAll(x => node('run', 'more', x))));
+        if (step === 'start') return roll('run:' + step, 3, s, placeAll(x => more('run', 'more', x)));
+        return better(stop(s), roll('run:' + step, 1, s, placeAll(x => more('run', 'more', x))));
       },
       sprint(step, s) {
         const k = s.dogs.filter(d => d.o.length).length;
-        const go = k ? roll('sprint:' + step, k, s, placeAll(x => node('sprint', 'more', x)), { tag: 'sp' }) : stop(s);
+        const go = k ? roll('sprint:' + step, k, s, placeAll(x => more('sprint', 'more', x)), { tag: 'sp' }) : stop(s);
         return step === 'start' ? go : better(stop(s), go);
       },
       chase(step, s) {
         const k = step === 'start' ? 1 : +step.slice(1);
-        const go = roll('chase:' + step, k, s, placeAll(x => node('chase', 'k' + (k + 1), x)), { tag: 'c' });
+        const go = roll('chase:' + step, k, s, placeAll(x => more('chase', 'k' + (k + 1), x)), { tag: 'c' });
         return step === 'start' ? go : better(stop(s), go);
       },
       dogpile(step, s) {
@@ -387,14 +407,14 @@
           const s2 = clone(s); s2.dogs[di].f.splice(fi, 1); s2.dogs[di].o.push(fv); starts.push(norm(s2));
         }));
         const go = starts.length
-          ? best(starts.map(s2 => roll('dogpile:' + step, 3, s2, placeAll(x => node('dogpile', 'more', x)), { tag: 'dp' })))
-          : roll('dogpile:' + step, 2, s, placeAll(x => node('dogpile', 'more', x)), { tag: 'dp' });
+          ? best(starts.map(s2 => roll('dogpile:' + step, 3, s2, placeAll(x => more('dogpile', 'more', x)), { tag: 'dp' })))
+          : roll('dogpile:' + step, 2, s, placeAll(x => more('dogpile', 'more', x)), { tag: 'dp' });
         return step === 'start' ? go : better(stop(s), go);
       },
       bolt(step, s) {
         if (step === 'start') {
           let b = null;
-          for (let k = 3; k <= 12; k++) b = better(b || node('bolt', 'r' + k, s), node('bolt', 'r' + k, s));
+          for (let k = 3; k <= longestBolt; k++) b = better(b || node('bolt', 'r' + k, s), node('bolt', 'r' + k, s));
           return b;
         }
         const left = +step.slice(1);
@@ -412,8 +432,15 @@
       },
     };
 
-    return { node, value: s => value(s, ctx) };
+    /** Stop with TOO_BIG after about n more positions (Infinity: never). */
+    const budget = n => { work = 0; limit = n; };
+    return { node, value: s => value(s, ctx), budget, longestBolt };
   }
+
+  // How much one trick may search before it's cut short: about a quarter of a
+  // second on a laptop. Real positions with a few dogs finish well inside it.
+  const BUDGET = 100000;
+  const CAPS = [Infinity, 1, 0];
 
   // ---------- the public part ----------
   /**
@@ -446,15 +473,28 @@
     const solver = makeSolver(ctx);
     const base = solver.value(start);
     const treatOn = input.treatOn || {};
+    /** The full search if it fits the budget; if not, shorter ones (the last always finishes). */
+    function solve(id, from) {
+      for (const cap of CAPS) {
+        const sv = cap === Infinity ? solver : makeSolver({ ...ctx, cap, t0: from.t });
+        sv.budget(cap === 0 ? Infinity : BUDGET);
+        try {
+          const r = sv.node(id, 'start', from);
+          const t = tips(id, from, ctx, sv);
+          if (cap < Infinity) t.push("With this much in play, it looks only a roll or two ahead, so take it as a rough guide.");
+          return { ...r, tips: t, rough: cap < Infinity };
+        } catch (e) { if (e !== TOO_BIG) throw e; }
+      }
+    }
     const moves = tricks.map(id => {
       const from = treatOn[id] ? { ...start, t: start.t + treatOn[id] } : start;
-      return { id, name: TRICK[id].name, color: TRICK[id].color, bonus: treatOn[id] || 0, ...solver.node(id, 'start', from) };
+      return { id, name: TRICK[id].name, color: TRICK[id].color, bonus: treatOn[id] || 0, ...solve(id, from) };
     });
-    if (dogs.some(d => !d.o.length)) moves.push({ id: 'score', name: 'Score your dogs', color: 'score', ...solver.node('score', 'start', start) });
+    solver.budget(Infinity);
+    if (dogs.some(d => !d.o.length)) moves.push({ id: 'score', name: 'Score your dogs', color: 'score', ...solver.node('score', 'start', start), tips: tips('score', start, ctx, solver) });
     for (const m of moves) m.gain = m.v - base;
     moves.sort((a, b) => b.v - a.v);
     for (const m of moves) {
-      m.tips = tips(m.id, m.bonus ? { ...start, t: start.t + m.bonus } : start, ctx, solver);
       if (m.bonus) m.tips.unshift(`Take the treat${m.bonus > 1 ? 's' : ''} on it first.`);
     }
     return { base, moves };
@@ -523,7 +563,7 @@
       case 'sprint': out.push('Roll a die for each incomplete dog.'); again('sprint', 'more', 'another round'); break;
       case 'chase': out.push('Roll 1 die, then 2, then 3…'); again('chase', 'k2', 'the next, bigger roll'); break;
       case 'dogpile': out.push(s.n ? 'Take your biggest buried die as one of the 3 dice.' : 'Take one die off a dog as one of the 3 dice.'); again('dogpile', 'more', 'another pile'); break;
-      case 'bolt': out.push(`Set aside ${bestStep(id, 'r', 3, 12, s, solver)} dice and roll them one at a time.`); break;
+      case 'bolt': out.push(`Set aside ${bestStep(id, 'r', 3, solver.longestBolt, s, solver)} dice and roll them one at a time.`); break;
     }
     if (needs && !['beg', 'chew', 'gobble', 'stay', 'score'].includes(id)) out.push(needs);
     if (s.t > 0 && !['beg', 'chew', 'gobble', 'stay', 'score'].includes(id)) out.push('Spend a treat to reroll if a roll would make you bust.');

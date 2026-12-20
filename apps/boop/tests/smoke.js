@@ -99,7 +99,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     await tick(300);
     eq('three cats in a row', board(), rows([3, 'OOOeee']));
     check('ends the game: nothing is suggested', $$('.board .suggested').length === 0);
-    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move or start a new game below.']);
+    eq('it says who won', [status(), $('#status').classList.contains('is-over'), hint()], ['Lime wins!', true, 'Undo a move or start a new game.']);
     await t.click(hand(1)[0]);
     await t.click(cell(0, 0));
     eq('and nothing more can be played', board()[0], E);
@@ -139,7 +139,7 @@ HLSmoke.run({ key: [KEY, KEY + '-p1', KEY + '-p2', KEY + '-highlight', KEY + '-a
     check('so on your turn you still get the best move', await t.until(() => /ringed|highlighted|best move/i.test(t.$('#hint').textContent)));
     await t.highlight(false);
     check('playing it, no suggestions show', !$$('.suggested').length);
-    eq('the hint says how to move instead', hint(), 'Your move: tap a kitten or cat from your pile, then a square.');
+    eq('the hint says how to move instead', hint(), 'Your move: tap a kitten or cat in your hand, then a square.');
     await place(0, 'little', 2, 2, false);
     await t.click(hand(1).find((e) => e.classList.contains('little')));
     check('on its turn, its pieces can\'t be picked up', !$$('.selected').length && $('.container').classList.contains('ai-turn'));

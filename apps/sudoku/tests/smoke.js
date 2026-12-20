@@ -214,6 +214,11 @@ HLSmoke.run({ key: KEY, note: "The solver has its own suite: node tests/engine.t
     await tick(100);
     const board = $('#board').getBoundingClientRect(), advice = $('#advice').getBoundingClientRect();
     check('the advice sits beside the board', advice.left > board.right && Math.abs(advice.top - board.top) < 120, `${advice.left} ${board.right}`);
+    frame.style.height = '820px';
+    await tick(100);
+    const tall = doc.documentElement.scrollHeight;
+    check('on a 1440 × 820 laptop, the board and pad fit without scrolling', tall <= 820, tall);
+    frame.style.height = '';
     frame.style.width = '';
   });
 
