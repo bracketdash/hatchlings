@@ -1,6 +1,6 @@
 /*
  * Hatchlings directory: only what's particular to this page.
- * Everything else comes from design/hatchlings.css.
+ * Everything else comes from Playset (playset.css, loaded from jsDelivr).
  */
 
 /* ---------- search ---------- */
@@ -12,8 +12,8 @@
 .search input {
   /* A magnifier drawn in CSS: a ring and a handle. */
   background-image:
-    radial-gradient(circle at 50% 50%, transparent 4.5px, var(--hl-muted) 5px, var(--hl-muted) 6.5px, transparent 7px),
-    linear-gradient(45deg, transparent 45%, var(--hl-muted) 45%, var(--hl-muted) 60%, transparent 60%);
+    radial-gradient(circle at 50% 50%, transparent 4.5px, var(--ps-muted) 5px, var(--ps-muted) 6.5px, transparent 7px),
+    linear-gradient(45deg, transparent 45%, var(--ps-muted) 45%, var(--ps-muted) 60%, transparent 60%);
   background-position: 12px 10px, 22px 20px;
   background-repeat: no-repeat;
   background-size: 16px 16px, 7px 7px;
@@ -26,7 +26,7 @@
   cursor: pointer;
 }
 
-.search .hl-kbd {
+.search .ps-kbd {
   pointer-events: none;
   position: absolute;
   right: 12px;
@@ -34,14 +34,14 @@
   transform: translateY(-50%);
 }
 
-.search:focus-within .hl-kbd,
-.search.has-query .hl-kbd {
+.search:focus-within .ps-kbd,
+.search.has-query .ps-kbd {
   display: none;
 }
 
 /* The / shortcut needs a keyboard: a touch screen doesn't show it. */
 @media (hover: none) and (pointer: coarse) {
-  .search .hl-kbd {
+  .search .ps-kbd {
     display: none;
   }
 }
@@ -51,7 +51,7 @@
 /* Chips are made by search.js from its TAGS list: All, then one per tag,
    each with how many apps it would show for the current search. */
 .filters {
-  margin: var(--hl-space-3) 0 0;
+  margin: var(--ps-space-3) 0 0;
 }
 
 /* Phones: one row of chips that scrolls sideways, out to the screen's edges,
@@ -60,11 +60,11 @@
 @media (max-width: 719px) and (hover: none) and (pointer: coarse) {
   .filters {
     flex-wrap: nowrap;
-    margin: var(--hl-space-3) calc(-1 * var(--hl-space-3)) 0;
+    margin: var(--ps-space-3) calc(-1 * var(--ps-space-3)) 0;
     mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
     overflow-x: auto;
-    padding: 3px var(--hl-space-7) 3px var(--hl-space-3);
-    scroll-padding: 0 var(--hl-space-3);
+    padding: 3px var(--ps-space-7) 3px var(--ps-space-3);
+    scroll-padding: 0 var(--ps-space-3);
     scrollbar-width: none;
   }
 
@@ -72,37 +72,92 @@
     display: none;
   }
 
-  .filters .hl-chip {
+  .filters .ps-chip {
     flex: none;
   }
 }
 
 .filters .count {
-  color: var(--hl-muted);
-  font-size: var(--hl-text-xs);
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
   font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
 
-.filters .hl-chip[aria-pressed="true"] .count {
+.filters .ps-chip[aria-pressed="true"] .count {
   color: inherit;
   opacity: 0.75;
 }
 
 /* No app with this tag matches the search: the chip steps back, but still works. */
-.filters .hl-chip.is-empty:not([aria-pressed="true"]) {
-  border-color: var(--hl-line);
-  color: var(--hl-faint);
+.filters .ps-chip.is-empty:not([aria-pressed="true"]) {
+  border-color: var(--ps-line);
+  color: var(--ps-faint);
 }
 
-.filters .hl-chip.is-empty .count {
-  color: var(--hl-faint);
+.filters .ps-chip.is-empty .count {
+  color: var(--ps-faint);
 }
 
 /* ---------- the grid ---------- */
 
+/* One tile per app: its thumbnail and its name. Two columns on phones. */
+.apps {
+  display: grid;
+  gap: var(--ps-space-5) var(--ps-space-4);
+  grid-template-columns: repeat(2, 1fr);
+  user-select: none;
+}
+
+.tile {
+  border-radius: var(--ps-radius);
+  color: var(--ps-ink);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--ps-text-md);
+  font-weight: var(--ps-weight-medium);
+  gap: 8px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tile > img {
+  aspect-ratio: 444 / 550;
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius);
+  box-shadow: var(--ps-shadow-sm);
+  display: block;
+  height: auto;
+  object-fit: cover;
+  transition: border-color var(--ps-ease);
+  width: 100%;
+}
+
+/* Pointing at an app just darkens its frame and tints its name: no movement. */
+.tile:hover {
+  color: var(--ps-accent);
+}
+
+.tile:hover > img {
+  border-color: var(--ps-line-strong);
+}
+
+.tile:active > img {
+  border-color: var(--ps-accent-line);
+}
+
+.tile:focus-visible {
+  outline: none;
+}
+
+.tile:focus-visible > img {
+  outline: 2px solid var(--ps-accent);
+  outline-offset: 3px;
+}
+
 #apps {
-  margin-top: var(--hl-space-5);
+  margin-top: var(--ps-space-5);
 }
 
 /* ---------- nothing found ---------- */
@@ -111,14 +166,14 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: var(--hl-space-3);
+  gap: var(--ps-space-3);
 }
 
 .empty:not(:empty) {
-  margin-top: var(--hl-space-5);
+  margin-top: var(--ps-space-5);
 }
 
-.empty > .hl-status {
+.empty > .ps-status {
   margin: 0;
 }
 
@@ -126,44 +181,122 @@
 
 /* Each app has a light and a dark thumbnail; show the one that matches the theme.
    The hidden one is lazy-loaded, so it isn't fetched until the theme changes. */
-.hl-app > .thumb-dark {
+.tile > .thumb-dark {
   display: none;
 }
 
-:root[data-hl-theme="dark"] .hl-app > .thumb-light {
+:root[data-ps-theme="dark"] .tile > .thumb-light {
   display: none;
 }
 
-:root[data-hl-theme="dark"] .hl-app > .thumb-dark {
+:root[data-ps-theme="dark"] .tile > .thumb-dark {
   display: block;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-hl-theme="auto"] .hl-app > .thumb-light {
+  :root[data-ps-theme="auto"] .tile > .thumb-light {
     display: none;
   }
 
-  :root[data-hl-theme="auto"] .hl-app > .thumb-dark {
+  :root[data-ps-theme="auto"] .tile > .thumb-dark {
     display: block;
   }
+}
+
+/* ---------- built with ---------- */
+
+/* Two small plugs under the grid, for the libraries the apps are built on.
+   Kept quiet: a small logo and a line each, so the apps stay the show. */
+.built-with {
+  border-top: 1px solid var(--ps-line);
+  margin-top: var(--ps-space-7);
+  padding-top: var(--ps-space-4);
+}
+
+.built-with > h2 {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
+  font-weight: var(--ps-weight-medium);
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--ps-space-3);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.plugs {
+  display: grid;
+  gap: var(--ps-space-3);
+}
+
+.plug {
+  align-items: center;
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius);
+  color: var(--ps-muted);
+  display: flex;
+  font-size: var(--ps-text-sm);
+  gap: var(--ps-space-3);
+  line-height: 1.4;
+  padding: var(--ps-space-2) var(--ps-space-3);
+  text-decoration: none;
+  transition: border-color var(--ps-ease);
+}
+
+.plug:hover {
+  border-color: var(--ps-line-strong);
+}
+
+.plug:focus-visible {
+  outline: 2px solid var(--ps-accent);
+  outline-offset: 2px;
+}
+
+.plug > img {
+  border-radius: 10px;
+  flex: none;
+  height: 44px;
+  object-fit: cover;
+  width: 44px;
+}
+
+.plug b {
+  color: var(--ps-ink);
+  display: block;
+  font-weight: var(--ps-weight-medium);
+}
+
+.plug:hover b {
+  color: var(--ps-accent);
+}
+
+/* The footer sits right under the plugs, without a second line. */
+.built-with + .ps-footer {
+  border-top: 0;
+  margin-top: var(--ps-space-4);
+  padding-top: 0;
 }
 
 /* ---------- larger screens ---------- */
 
 /* The directory doesn't scale up like an app: it spreads out instead.
-   Fixed column counts keep every row even: 2 on phones (from hatchlings.css),
+   Fixed column counts keep every row even: 2 on phones (below),
    then 4, 6 and 8. Each step comes in where the thumbnails would otherwise
    grow past the size they had before, so they never get smaller than that. */
 @media (min-width: 720px) {
-  .app-container > .container {
+  .ps-app > .ps-container {
     max-width: none;
     width: min(100% - 48px, 1200px);
     zoom: 1;
   }
 
-  .hl-apps {
-    gap: var(--hl-space-6) var(--hl-space-5);
+  .apps {
+    gap: var(--ps-space-6) var(--ps-space-5);
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  .plugs {
+    grid-template-columns: repeat(2, minmax(0, 360px));
+    justify-content: center;
   }
 }
 
@@ -172,20 +305,20 @@
 @media (min-width: 960px) {
   .top {
     align-items: center;
-    background: var(--hl-surface);
+    background: var(--ps-surface);
     border-bottom: 1px solid transparent;
     display: flex;
-    gap: var(--hl-space-3) var(--hl-space-5);
-    margin: 0 calc(-1 * var(--hl-space-3));
-    padding: var(--hl-space-3);
+    gap: var(--ps-space-3) var(--ps-space-5);
+    margin: 0 calc(-1 * var(--ps-space-3));
+    padding: var(--ps-space-3);
     position: sticky;
     top: 0;
-    transition: border-color var(--hl-ease);
+    transition: border-color var(--ps-ease);
     z-index: 5;
   }
 
   .top.is-stuck {
-    border-bottom-color: var(--hl-line);
+    border-bottom-color: var(--ps-line);
   }
 
   .top > .search {
@@ -197,12 +330,12 @@
   }
 
   #apps {
-    margin-top: var(--hl-space-4);
+    margin-top: var(--ps-space-4);
   }
 }
 
 @media (min-width: 1140px) {
-  .hl-apps {
+  .apps {
     grid-template-columns: repeat(6, 1fr);
   }
 }
@@ -217,11 +350,11 @@
 }
 
 @media (min-width: 1600px) {
-  .app-container > .container {
+  .ps-app > .ps-container {
     width: min(100% - 64px, 1560px);
   }
 
-  .hl-apps {
+  .apps {
     grid-template-columns: repeat(8, 1fr);
   }
 }

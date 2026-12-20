@@ -4,294 +4,305 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hatchlings - Apps from Michael Hatch</title>
-    <meta name="description" content="Little helper apps for word puzzles, logic puzzles, strategy games and tabletop games, plus original games, a game engine and a design system." />
-    <link rel="stylesheet" href="design/hatchlings.css" />
+    <meta name="description" content="Little helper apps for word puzzles, logic puzzles, strategy games and tabletop games, plus a few original games." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
     <link rel="stylesheet" href="styles.css" />
-    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
-    <script src="design/hatchlings.js" defer></script>
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
     <meta name="theme-color" content="#28343f" />
   </head>
   <body>
-    <main class="app-container">
-      <div class="header hl-header--stacked">
+    <main class="ps-app">
+      <header class="ps-header ps-header--stacked">
         <h1>Hatchlings</h1>
-        <p class="hl-subtitle">Apps from Michael Hatch</p>
-      </div>
-      <div class="container">
+        <p class="ps-subtitle">Apps from Michael Hatch</p>
+        <div class="ps-header__tools">
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container">
         <div class="top" id="top">
           <div class="search" role="search">
-            <label class="hl-sr-only" for="search">Search the apps</label>
+            <label class="ps-sr-only" for="search">Search the apps</label>
             <input id="search" type="search" placeholder="Search the apps" autocomplete="off" spellcheck="false" />
-            <kbd class="hl-kbd" aria-hidden="true">/</kbd>
+            <kbd class="ps-kbd" aria-hidden="true">/</kbd>
           </div>
-          <div class="filters hl-chips" id="filters" role="group" aria-label="Show apps by kind"></div>
+          <div class="filters ps-chips" id="filters" role="group" aria-label="Show apps by kind"></div>
         </div>
         <div class="empty" id="no-results" aria-live="polite"></div>
 
-        <div class="hl-apps" id="apps">
-          <a class="hl-app" href="apps/bananagrams/index.html" data-tags="words" data-keywords="anagram letter tiles crossword grid split peel">
+        <div class="apps" id="apps">
+          <a class="tile" href="https://bracketdash.github.io/bananagrams/" data-tags="words" data-keywords="anagram letter tiles crossword grid split peel">
             <img class="thumb-light" src="images/bananagrams.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/bananagrams-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Bananagrams Solver</span>
           </a>
-          <a class="hl-app" href="apps/battleship/index.html" data-tags="board-games deduction" data-keywords="sea battle battleships naval grid hit miss sunk odds probability">
+          <a class="tile" href="https://bracketdash.github.io/battleship/" data-tags="board-games deduction" data-keywords="sea battle battleships naval grid hit miss sunk odds probability">
             <img class="thumb-light" src="images/battleship.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/battleship-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Battleship Helper</span>
           </a>
-          <a class="hl-app" href="apps/boggle/index.html" data-tags="words" data-keywords="letter cubes dice grid words find every word paths big boggle">
+          <a class="tile" href="https://bracketdash.github.io/boggle/" data-tags="words" data-keywords="letter cubes dice grid words find every word paths big boggle">
             <img class="thumb-light" src="images/boggle.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/boggle-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Boggle Solver</span>
           </a>
-          <a class="hl-app" href="apps/boop/index.html" data-tags="minniemax board-games" data-keywords="minniemax cats kittens bed three in a row ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/boop/" data-tags="minniemax board-games" data-keywords="minniemax cats kittens bed three in a row ai minimax moves">
             <img class="thumb-light" src="images/boop.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/boop-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Boop Helper</span>
           </a>
-          <a class="hl-app" href="apps/box-off/index.html" data-tags="puzzles" data-keywords="box off boxoff solitaire pegs colors pairs clear the board">
+          <a class="tile" href="https://bracketdash.github.io/box-off/" data-tags="puzzles" data-keywords="box off boxoff solitaire pegs colors pairs clear the board">
             <img class="thumb-light" src="images/boxoff.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/boxoff-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>BoxOff Automator</span>
           </a>
-          <a class="hl-app" href="apps/checkers/index.html" data-tags="minniemax board-games" data-keywords="minniemax draughts english american jump capture king crown red black ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/checkers/" data-tags="minniemax board-games" data-keywords="minniemax draughts english american jump capture king crown red black ai minimax moves">
             <img class="thumb-light" src="images/checkers.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/checkers-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Checkers Helper</span>
           </a>
-          <a class="hl-app" href="apps/code-breaker/index.html" data-tags="deduction" data-keywords="mastermind bulls and cows pegs pins digits secret code guesses bagels pico fermi">
+          <a class="tile" href="https://bracketdash.github.io/code-breaker/" data-tags="deduction" data-keywords="mastermind bulls and cows pegs pins digits secret code guesses bagels pico fermi">
             <img class="thumb-light" src="images/codebreaker.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/codebreaker-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Code Breaker</span>
           </a>
-          <a class="hl-app" href="apps/connect-four/index.html" data-tags="minniemax board-games" data-keywords="minniemax four in a row connect 4 drop discs gravity columns red yellow ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/connect-four/" data-tags="minniemax board-games" data-keywords="minniemax four in a row connect 4 drop discs gravity columns red yellow ai minimax moves">
             <img class="thumb-light" src="images/connectfour.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/connectfour-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Connect Four Helper</span>
           </a>
-          <a class="hl-app" href="apps/cornered/index.html" data-tags="games board-games" data-keywords="strategy game two player grid war territory computer supply lines sieges glory 9x9 azure ember keep crown">
+          <a class="tile" href="https://bracketdash.github.io/cornered/" data-tags="games board-games" data-keywords="strategy game two player grid war territory computer supply lines sieges glory 9x9 azure ember keep crown">
             <img class="thumb-light" src="images/cornered.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/cornered-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Cornered</span>
           </a>
-          <a class="hl-app" href="apps/criss-cross/index.html" data-tags="puzzles numbers grids" data-keywords="crisscross math arithmetic equations operators sums numbers grids">
+          <a class="tile" href="https://bracketdash.github.io/criss-cross/" data-tags="puzzles numbers grids" data-keywords="crisscross math arithmetic equations operators sums numbers grids">
             <img class="thumb-light" src="images/crisscross.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/crisscross-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Criss-Cross Solver</span>
           </a>
-          <a class="hl-app" href="apps/cryptogram/index.html" data-tags="puzzles words deduction" data-keywords="cryptoquote cryptoquip cipher quote substitution code letters">
+          <a class="tile" href="https://bracketdash.github.io/cryptogram/" data-tags="puzzles words deduction" data-keywords="cryptoquote cryptoquip cipher quote substitution code letters">
             <img class="thumb-light" src="images/cryptogram.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/cryptogram-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Cryptogram Solver</span>
           </a>
-          <a class="hl-app" href="apps/dice-sandbox/index.html" data-tags="board-games" data-keywords="dice roller roll colored dice reroll one deck dungeon">
+          <a class="tile" href="https://bracketdash.github.io/dice-sandbox/" data-tags="board-games" data-keywords="dice roller roll colored dice reroll one deck dungeon">
             <img class="thumb-light" src="images/dice.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/dice-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Dice Sandbox</span>
           </a>
-          <a class="hl-app" href="apps/dots-and-boxes/index.html" data-tags="minniemax board-games" data-keywords="minniemax dots boxes lines squares pigs in a pen dot game paddocks boxes chains ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/dots-and-boxes/" data-tags="minniemax board-games" data-keywords="minniemax dots boxes lines squares pigs in a pen dot game paddocks boxes chains ai minimax moves">
             <img class="thumb-light" src="images/dotsandboxes.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/dotsandboxes-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Dots and Boxes Helper</span>
           </a>
-          <a class="hl-app" href="apps/futoshiki/index.html" data-tags="puzzles numbers grids" data-keywords="futoshiki unequal inequality greater less than signs latin square numbers grids">
+          <a class="tile" href="https://bracketdash.github.io/futoshiki/" data-tags="puzzles numbers grids" data-keywords="futoshiki unequal inequality greater less than signs latin square numbers grids">
             <img class="thumb-light" src="images/futoshiki.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/futoshiki-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Futoshiki Solver</span>
           </a>
-          <a class="hl-app" href="apps/gobblet/index.html" data-tags="minniemax board-games" data-keywords="minniemax gobblet gobblers tic tac toe stack cover nesting pieces sizes hide gobble ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/gobblet/" data-tags="minniemax board-games" data-keywords="minniemax gobblet gobblers tic tac toe stack cover nesting pieces sizes hide gobble ai minimax moves">
             <img class="thumb-light" src="images/gobblet.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/gobblet-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Gobblet Gobblers Helper</span>
           </a>
-          <a class="hl-app" href="apps/gomoku/index.html" data-tags="minniemax board-games" data-keywords="minniemax five in a row gobang renju connect 5 stones black white go board ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/gomoku/" data-tags="minniemax board-games" data-keywords="minniemax five in a row gobang renju connect 5 stones black white go board ai minimax moves">
             <img class="thumb-light" src="images/gomoku.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/gomoku-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Gomoku Helper</span>
           </a>
-          <a class="hl-app" href="apps/hangman-helper/index.html" data-tags="words deduction" data-keywords="guess letters word phrase blanks wheel of fortune">
+          <a class="tile" href="https://bracketdash.github.io/hangman-helper/" data-tags="words deduction" data-keywords="guess letters word phrase blanks wheel of fortune">
             <img class="thumb-light" src="images/hangman.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hangman-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hangman Helper</span>
           </a>
-          <a class="hl-app" href="apps/hardest-mastermind/index.html" data-tags="games deduction" data-keywords="mastermind code maker pegs pins colors secret code guesses cheating evil adversarial original game">
+          <a class="tile" href="https://bracketdash.github.io/hardest-mastermind/" data-tags="games deduction" data-keywords="mastermind code maker pegs pins colors secret code guesses cheating evil adversarial original game">
             <img class="thumb-light" src="images/hardestmastermind.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hardestmastermind-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hardest Mastermind</span>
           </a>
-          <a class="hl-app" href="apps/hardest-wordle/index.html" data-tags="games words deduction" data-keywords="wordle absurdle evil adversarial cheating five letter word guess green yellow gray original game">
+          <a class="tile" href="https://bracketdash.github.io/hardest-wordle/" data-tags="games words deduction" data-keywords="wordle absurdle evil adversarial cheating five letter word guess green yellow gray original game">
             <img class="thumb-light" src="images/hardestwordle.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hardestwordle-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hardest Wordle</span>
           </a>
-          <a class="hl-app" href="apps/hashi/index.html" data-tags="puzzles grids" data-keywords="hashiwokakero bridges islands connect numbers grids">
+          <a class="tile" href="https://bracketdash.github.io/hashi/" data-tags="puzzles grids" data-keywords="hashiwokakero bridges islands connect numbers grids">
             <img class="thumb-light" src="images/hashi.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hashi-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hashi Solver</span>
           </a>
-          <a class="hl-app" href="apps/hex/index.html" data-tags="minniemax board-games" data-keywords="minniemax hexagons connect edges join sides chain stones red blue swap pie rule nash hein ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/hex/" data-tags="minniemax board-games" data-keywords="minniemax hexagons connect edges join sides chain stones red blue swap pie rule nash hein ai minimax moves">
             <img class="thumb-light" src="images/hex.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hex-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hex Helper</span>
           </a>
-          <a class="hl-app" href="apps/hitori/index.html" data-tags="puzzles grids" data-keywords="hitori shade shading numbers repeats nikoli grids">
+          <a class="tile" href="https://bracketdash.github.io/hitori/" data-tags="puzzles grids" data-keywords="hitori shade shading numbers repeats nikoli grids">
             <img class="thumb-light" src="images/hitori.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hitori-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hitori Solver</span>
           </a>
-          <a class="hl-app" href="apps/kakuro/index.html" data-tags="puzzles numbers grids" data-keywords="kakuro cross sums kakkuro sums runs digits numbers grids">
+          <a class="tile" href="https://bracketdash.github.io/kakuro/" data-tags="puzzles numbers grids" data-keywords="kakuro cross sums kakkuro sums runs digits numbers grids">
             <img class="thumb-light" src="images/kakuro.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/kakuro-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Kakuro Solver</span>
           </a>
-          <a class="hl-app" href="apps/katamino/index.html" data-tags="puzzles" data-keywords="pentominoes pentomino pieces packing tiling shapes board">
+          <a class="tile" href="https://bracketdash.github.io/katamino/" data-tags="puzzles" data-keywords="pentominoes pentomino pieces packing tiling shapes board">
             <img class="thumb-light" src="images/katamino.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/katamino-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Katamino Solver</span>
           </a>
-          <a class="hl-app" href="apps/kenken/index.html" data-tags="puzzles numbers grids" data-keywords="kenken calcudoku mathdoku cages arithmetic sums products latin square numbers grids">
+          <a class="tile" href="https://bracketdash.github.io/kenken/" data-tags="puzzles numbers grids" data-keywords="kenken calcudoku mathdoku cages arithmetic sums products latin square numbers grids">
             <img class="thumb-light" src="images/kenken.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/kenken-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>KenKen Solver</span>
           </a>
-          <a class="hl-app" href="apps/lights-out/index.html" data-tags="puzzles grids" data-keywords="lights out lightsout lights off merlin flip toggle presses switches grids">
+          <a class="tile" href="https://bracketdash.github.io/lights-out/" data-tags="puzzles grids" data-keywords="lights out lightsout lights off merlin flip toggle presses switches grids">
             <img class="thumb-light" src="images/lights-out.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/lights-out-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Lights Out Solver</span>
           </a>
-          <a class="hl-app" href="apps/mancala-helper/index.html" data-tags="minniemax board-games" data-keywords="minniemax kalah stones pits seeds ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/mancala-helper/" data-tags="minniemax board-games" data-keywords="minniemax kalah stones pits seeds ai minimax moves">
             <img class="thumb-light" src="images/mancala.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/mancala-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Mancala Helper</span>
           </a>
-          <a class="hl-app" href="apps/minesweeper/index.html" data-tags="puzzles grids deduction" data-keywords="mines minesweeper safe squares odds probability flags beginner intermediate expert">
+          <a class="tile" href="https://bracketdash.github.io/minesweeper/" data-tags="puzzles grids deduction" data-keywords="mines minesweeper safe squares odds probability flags beginner intermediate expert">
             <img class="thumb-light" src="images/minesweeper.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/minesweeper-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Minesweeper Helper</span>
           </a>
-          <a class="hl-app" href="https://bracketdash.github.io/minnie-max/" data-tags="minniemax" data-keywords="minimax engine library javascript ai look ahead best move coach control bar developers">
-            <img class="thumb-light" src="images/minniemax-site.png" alt="" width="444" height="550" loading="lazy" />
-            <img class="thumb-dark" src="images/minniemax-site-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>MinnieMax</span>
-          </a>
-          <a class="hl-app" href="apps/nonogram/index.html" data-tags="puzzles grids" data-keywords="nonogram picross griddlers hanjie paint by numbers pic-a-pix picture logic grids clues">
+          <a class="tile" href="https://bracketdash.github.io/nonogram/" data-tags="puzzles grids" data-keywords="nonogram picross griddlers hanjie paint by numbers pic-a-pix picture logic grids clues">
             <img class="thumb-light" src="images/nonogram.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/nonogram-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Nonogram Solver</span>
           </a>
-          <a class="hl-app" href="apps/pathfinder/index.html" data-tags="puzzles numbers grids" data-keywords="numbrix number path count steps grid numbers grids">
+          <a class="tile" href="https://bracketdash.github.io/pathfinder/" data-tags="puzzles numbers grids" data-keywords="numbrix number path count steps grid numbers grids">
             <img class="thumb-light" src="images/pathfinder.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/pathfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Pathfinder Solver</span>
           </a>
-          <a class="hl-app" href="apps/pentago/index.html" data-tags="minniemax board-games" data-keywords="minniemax pentago five in a row twist rotate quadrant blocks marbles black white ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/pentago/" data-tags="minniemax board-games" data-keywords="minniemax pentago five in a row twist rotate quadrant blocks marbles black white ai minimax moves">
             <img class="thumb-light" src="images/pentago.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/pentago-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Pentago Helper</span>
           </a>
-          <a class="hl-app" href="apps/puzzle-calendar/index.html" data-tags="puzzles" data-keywords="a puzzle a day daily calendar date month pentomino pieces packing">
+          <a class="tile" href="https://bracketdash.github.io/puzzle-calendar/" data-tags="puzzles" data-keywords="a puzzle a day daily calendar date month pentomino pieces packing">
             <img class="thumb-light" src="images/calendar.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/calendar-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Puzzle Calendar Solver</span>
           </a>
-          <a class="hl-app" href="apps/quarto/index.html" data-tags="minniemax board-games" data-keywords="minniemax give place pieces four in a row ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/quarto/" data-tags="minniemax board-games" data-keywords="minniemax give place pieces four in a row ai minimax moves">
             <img class="thumb-light" src="images/quarto.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/quarto-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Quarto Helper</span>
           </a>
-          <a class="hl-app" href="apps/quixo/index.html" data-tags="minniemax board-games" data-keywords="minniemax cubes push slide five in a row tic tac toe x o ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/quixo/" data-tags="minniemax board-games" data-keywords="minniemax cubes push slide five in a row tic tac toe x o ai minimax moves">
             <img class="thumb-light" src="images/quixo.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/quixo-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Quixo Helper</span>
           </a>
-          <a class="hl-app" href="apps/reversi/index.html" data-tags="minniemax board-games" data-keywords="minniemax reversi othello flip discs black white corners ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/reversi/" data-tags="minniemax board-games" data-keywords="minniemax reversi othello flip discs black white corners ai minimax moves">
             <img class="thumb-light" src="images/reversi.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/reversi-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Reversi Helper</span>
           </a>
-          <a class="hl-app" href="apps/rpg-battle-card-game/index.html" data-tags="games" data-keywords="cards deck champions party fantasy hot seat computer ai draft battle 100 card heroes dodge counter">
+          <a class="tile" href="https://bracketdash.github.io/rpg-battle-card-game/" data-tags="games" data-keywords="cards deck champions party fantasy hot seat computer ai draft battle 100 card heroes dodge counter">
             <img class="thumb-light" src="images/rpgbattle.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/rpgbattle-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>RPG Battle Card Game</span>
           </a>
-          <a class="hl-app" href="apps/shardkeepers/index.html" data-tags="games" data-keywords="splendor dominion deck building engine building cards gems shards recruit heroes hall realms hot seat computer ai">
+          <a class="tile" href="https://bracketdash.github.io/shardkeepers/" data-tags="games" data-keywords="splendor dominion deck building engine building cards gems shards recruit heroes hall realms hot seat computer ai">
             <img class="thumb-light" src="images/shardkeepers.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/shardkeepers-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Shardkeepers</span>
           </a>
-          <a class="hl-app" href="apps/skyscrapers/index.html" data-tags="puzzles numbers grids" data-keywords="towers skyscraper latin square edge clues numbers grids">
+          <a class="tile" href="https://bracketdash.github.io/skyscrapers/" data-tags="puzzles numbers grids" data-keywords="towers skyscraper latin square edge clues numbers grids">
             <img class="thumb-light" src="images/skyscrapers.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/skyscrapers-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Skyscrapers Solver</span>
           </a>
-          <a class="hl-app" href="apps/slitherlink/index.html" data-tags="puzzles grids" data-keywords="loop the loop fences dots lines numbers grids">
+          <a class="tile" href="https://bracketdash.github.io/slitherlink/" data-tags="puzzles grids" data-keywords="loop the loop fences dots lines numbers grids">
             <img class="thumb-light" src="images/slitherlink.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/slitherlink-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Slitherlink Solver</span>
           </a>
-          <a class="hl-app" href="apps/spelling-bee/index.html" data-tags="puzzles words" data-keywords="nyt new york times hive honeycomb pangram seven letters center hints grid">
+          <a class="tile" href="https://bracketdash.github.io/spelling-bee/" data-tags="puzzles words" data-keywords="nyt new york times hive honeycomb pangram seven letters center hints grid">
             <img class="thumb-light" src="images/spellingbee.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/spellingbee-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Spelling Bee Solver</span>
           </a>
-          <a class="hl-app" href="apps/spots/index.html" data-tags="board-games" data-keywords="dogs dice tricks treats bury push your luck board game">
+          <a class="tile" href="https://bracketdash.github.io/spots/" data-tags="board-games" data-keywords="dogs dice tricks treats bury push your luck board game">
             <img class="thumb-light" src="images/spots.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/spots-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Spots Helper</span>
           </a>
-          <a class="hl-app" href="apps/squadro/index.html" data-tags="minniemax board-games" data-keywords="minniemax race across and back pieces ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/squadro/" data-tags="minniemax board-games" data-keywords="minniemax race across and back pieces ai minimax moves">
             <img class="thumb-light" src="images/squadro.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/squadro-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Squadro Helper</span>
           </a>
-          <a class="hl-app" href="apps/sudoku/index.html" data-tags="puzzles numbers grids" data-keywords="number place grid 9x9 6x6 4x4 mini diagonal x-sudoku windoku hyper hint next step candidates pencil marks">
+          <a class="tile" href="https://bracketdash.github.io/sudoku/" data-tags="puzzles numbers grids" data-keywords="number place grid 9x9 6x6 4x4 mini diagonal x-sudoku windoku hyper hint next step candidates pencil marks">
             <img class="thumb-light" src="images/sudoku.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/sudoku-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Sudoku Solver</span>
           </a>
-          <a class="hl-app" href="apps/terraforming-mars/index.html" data-tags="board-games" data-keywords="tfm megacredits resources production generation score board game">
+          <a class="tile" href="https://bracketdash.github.io/terraforming-mars/" data-tags="board-games" data-keywords="tfm megacredits resources production generation score board game">
             <img class="thumb-light" src="images/terraformingmars.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/terraformingmars-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Terraforming Mars Tracker</span>
           </a>
-          <a class="hl-app" href="apps/tic-tac-toe/index.html" data-tags="minniemax board-games" data-keywords="minniemax noughts and crosses tic tac toe x o misere 4x4 ai minimax moves">
+          <a class="tile" href="https://bracketdash.github.io/tic-tac-toe/" data-tags="minniemax board-games" data-keywords="minniemax noughts and crosses tic tac toe x o misere 4x4 ai minimax moves">
             <img class="thumb-light" src="images/tictactoe.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/tictactoe-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Tic-Tac-Toe Helper</span>
           </a>
-          <a class="hl-app" href="apps/tiwanaku/index.html" data-tags="board-games grids deduction" data-keywords="terrain crops fields deduction logic board game">
+          <a class="tile" href="https://bracketdash.github.io/tiwanaku/" data-tags="board-games grids deduction" data-keywords="terrain crops fields deduction logic board game">
             <img class="thumb-light" src="images/tiwanaku.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/tiwanaku-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Tiwanaku Solver</span>
           </a>
-          <a class="hl-app" href="apps/word-finder/index.html" data-tags="words" data-keywords="crossword clue pattern anagram missing letters words that fit scrabble">
+          <a class="tile" href="https://bracketdash.github.io/word-finder/" data-tags="words" data-keywords="crossword clue pattern anagram missing letters words that fit scrabble">
             <img class="thumb-light" src="images/wordfinder.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/wordfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Word Finder</span>
           </a>
-          <a class="hl-app" href="apps/word-ladder/index.html" data-tags="puzzles words" data-keywords="doublets word golf weaver change one letter at a time steps chain">
+          <a class="tile" href="https://bracketdash.github.io/word-ladder/" data-tags="puzzles words" data-keywords="doublets word golf weaver change one letter at a time steps chain">
             <img class="thumb-light" src="images/wordladder.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/wordladder-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Word Ladder Solver</span>
           </a>
-          <a class="hl-app" href="apps/wordle/index.html" data-tags="puzzles words deduction" data-keywords="five letter word guess green yellow gray hints nyt">
+          <a class="tile" href="https://bracketdash.github.io/wordle/" data-tags="puzzles words deduction" data-keywords="five letter word guess green yellow gray hints nyt">
             <img class="thumb-light" src="images/wordle.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/wordle-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Wordle Helper</span>
           </a>
-          <a class="hl-app" href="apps/yhatzee/index.html" data-tags="board-games" data-keywords="yahtzee yatzy dice score card odds reroll combos">
+          <a class="tile" href="https://bracketdash.github.io/yhatzee/" data-tags="board-games" data-keywords="yahtzee yatzy dice score card odds reroll combos">
             <img class="thumb-light" src="images/yhatzee.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/yhatzee-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Yhatzee Companion</span>
           </a>
         </div>
 
-        <footer class="hl-footer">
-          <p>Hatchlings use a shared design system. <a href="design/index.html">See it here</a></p>
-          <p>All of these are open source. <a href="https://github.com/bracketdash">See them on GitHub</a></p>
+        <section class="built-with" aria-labelledby="built-with">
+          <h2 id="built-with">Built with</h2>
+          <div class="plugs">
+            <a class="plug" href="https://bracketdash.github.io/playset/">
+              <img src="images/playset.svg" alt="" width="56" height="56" />
+              <span><b>Playset</b> The UI kit every app here wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
+            </a>
+            <a class="plug" href="https://bracketdash.github.io/minnie-max/">
+              <img src="images/minniemax.webp" alt="" width="56" height="56" />
+              <span><b>MinnieMax</b> The look-ahead engine behind the two-player helpers: it suggests the best move, or plays either side.</span>
+            </a>
+          </div>
+        </section>
+
+        <footer class="ps-footer">
+          <p>Each app is open source, in its own repository. <a href="https://github.com/bracketdash">See them on GitHub</a></p>
         </footer>
       </div>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
     <script src="search.js"></script>
   </body>
 </html>

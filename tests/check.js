@@ -1,14 +1,10 @@
-/* Hatchlings check: the small test helpers every test file used to write for itself.
+/* Hatchlings check: the small test helpers the directory test uses.
 
-   In Node (each app's tests/*.test.js, run by `npm test`):
-     const assert = require("assert");
-     const { check, eq, section, done } = require("../../../tests/check.js").suite();
-     eq("a corner has 3 neighbors", B.neighbors(4)[0].length, 3);
-     check("solves the easy puzzle", solve(EASY) !== null);
-     check("throws on nonsense", () => assert.throws(() => parse("?")));
+   const { check, eq, section, done } = require("./check.js").suite();
+     check("solves the easy puzzle", ok);
+     eq("a corner has 3 neighbors", n, 3);
      done();   // prints "12 passed, 0 failed" and fails the run if anything failed
-
-   In a page, load this file first; tests/smoke.js builds on it. */
+   */
 (function (root) {
   "use strict";
 

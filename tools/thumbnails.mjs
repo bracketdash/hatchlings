@@ -1,24 +1,23 @@
-// Take a light and a dark 444x550 thumbnail of each Hatchlings app in apps/,
-// with the app set up in a typical state first (see APPS below), and of the other
-// tile: MinnieMax (see PAGES).
+// Take a light and a dark 444x550 thumbnail of each Hatchlings app, from its own site
+// (https://bracketdash.github.io/<repo>/), with the app set up in a typical state first
+// (see APPS below).
 //   node tools/thumbnails.mjs images            every app
 //   node tools/thumbnails.mjs images wordle     just one (by image name)
 // Needs Node 22+ (for WebSocket) and Chrome. Saves <name>.png and <name>-dark.png.
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
 
 const OUT = process.argv[2];
 const ONLY = process.argv.slice(3);
-// The apps are read straight from this folder; set HL_BASE to use a server instead,
-// such as https://bracketdash.github.io/hatchlings.
-const BASE = process.env.HL_BASE || pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..")).href;
+// The apps are read from their live sites; set HL_BASE to read them from elsewhere, such
+// as file:///M:/Code for the clones next to this repo (each at <base>/<repo>/index.html).
+const BASE = process.env.HL_BASE || "https://bracketdash.github.io";
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PORT = 9333;
 
-// Each app: folder in apps/, image name, and a setup script run in the page (may be async).
+// Each app: its repository, image name, and a setup script run in the page (may be async).
 const APPS = [
   ["box-off", "boxoff", ``],
   ["checkers", "checkers", `
@@ -93,7 +92,7 @@ const APPS = [
     // A Beginner game from a fixed seed, a few squares opened, typed in through the pad.
     let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     const mine = new Set(); while (mine.size < 10) mine.add(Math.floor(r() * 81));
-    const near = HLGrid.neighbors(9, 9).around, cells = new Array(81).fill(-1);
+    const near = Playset.grid.neighbors(9, 9).around, cells = new Array(81).fill(-1);
     const open = (i) => { const t = [i]; while (t.length) { const j = t.pop(); if (cells[j] !== -1 || mine.has(j)) continue; cells[j] = near[j].filter((k) => mine.has(k)).length; if (!cells[j]) t.push(...near[j]); } };
     for (let k = 0; k < 3; k++) { let i; do i = Math.floor(r() * 81); while (mine.has(i)); open(i); }
     const sq = document.querySelectorAll('.sq');
@@ -106,7 +105,7 @@ const APPS = [
   ["puzzle-calendar", "calendar", `await wait(800);`],
   ["skyscrapers", "skyscrapers", `
     localStorage.removeItem("skyscrapers");
-    document.querySelector(".hl-btn--link").click(); await wait(3000);`],
+    document.querySelector(".ps-btn--link").click(); await wait(3000);`],
   ["slitherlink", "slitherlink", `
     localStorage.removeItem('slitherlink');
     document.querySelector('#sizes [data-size="7"]').click();
@@ -131,9 +130,9 @@ const APPS = [
     // A few rounds of the computer against itself, then your turn with a tile picked beside the enemy.
     localStorage.removeItem('cornered');
     const g = CorneredApp.game; g.options.speed = 2; g.setup.map = 'classic';
-    document.querySelector('.hl-seat:nth-child(1) [data-id="medium"]').click(); CorneredApp.newGame();
+    document.querySelector('.ps-seat:nth-child(1) [data-id="medium"]').click(); CorneredApp.newGame();
     for (let k = 0; k < 300 && g.state.round < 7; k++) await wait(50);
-    document.querySelector('.hl-seat:nth-child(1) [data-id="manual"]').click();
+    document.querySelector('.ps-seat:nth-child(1) [data-id="manual"]').click();
     for (let k = 0; k < 300 && (g.busy || g.state.current !== 0); k++) await wait(50);
     if (g.state.phase === 'muster') document.getElementById('auto').click();
     await wait(200);
@@ -145,9 +144,9 @@ const APPS = [
     // Random teams, a few turns of the AI against itself, then your turn with an attack picked.
     localStorage.removeItem('rpg-battle');
     const g = RPGApp.game; g.options.speed = 2; g.setup.teams = 'random';
-    document.querySelector('.hl-seat:nth-child(1) [data-id="medium"]').click(); RPGApp.newGame();
+    document.querySelector('.ps-seat:nth-child(1) [data-id="medium"]').click(); RPGApp.newGame();
     for (let k = 0; k < 300 && g.state.turn < 3 && g.state.phase !== 'over'; k++) await wait(50);
-    document.querySelector('.hl-seat:nth-child(1) [data-id="manual"]').click();
+    document.querySelector('.ps-seat:nth-child(1) [data-id="manual"]').click();
     for (let k = 0; k < 300 && (g.busy || g.state.current !== 0 || g.state.pending); k++) {
       if (document.getElementById('take') && !document.getElementById('take').hidden) document.getElementById('take').click();
       await wait(50);
@@ -159,9 +158,9 @@ const APPS = [
     // A few rounds of the AI against itself, then your turn with an affordable hero picked.
     localStorage.removeItem('shardkeepers');
     const g = SKApp.game; g.options.speed = 2;
-    document.querySelector('.hl-seat:nth-child(1) [data-id="medium"]').click(); SKApp.newGame();
+    document.querySelector('.ps-seat:nth-child(1) [data-id="medium"]').click(); SKApp.newGame();
     for (let k = 0; k < 300 && g.state.turn < 9; k++) await wait(50);
-    document.querySelector('.hl-seat:nth-child(1) [data-id="manual"]').click();
+    document.querySelector('.ps-seat:nth-child(1) [data-id="manual"]').click();
     for (let k = 0; k < 300 && (g.busy || g.state.current !== 0); k++) await wait(50);
     const pick = document.querySelector('#market .hero[data-key]:not(.is-dim)');
     if (pick) pick.click();
@@ -232,7 +231,7 @@ const APPS = [
       d[i].dispatchEvent(new Event('input', {bubbles:true})); d[i].dispatchEvent(new KeyboardEvent('keyup', {key: String(v), bubbles:true})); });
     d[4].blur(); await wait(800);`],
   ["bananagrams", "bananagrams", `
-    const t = document.getElementById('tiles'); t.value = 'HATCHLINGSAREFUN'; t.dispatchEvent(new Event('input', {bubbles:true}));
+    const t = document.getElementById('tiles'); t.value = 'THESEWORDSAREFUN'; t.dispatchEvent(new Event('input', {bubbles:true}));
     document.getElementById('solve').click();
     for (let i = 0; i < 60 && !document.querySelector('.message.is-done, .message.is-error'); i++) await wait(250);`],
   ["boggle", "boggle", `
@@ -298,47 +297,19 @@ await send("Network.enable");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Emulation.setDeviceMetricsOverride", { width: 444, height: 550, deviceScaleFactor: 1, mobile: false });
 
-// Tiles that aren't Hatchlings apps: MinnieMax. Each is a page
-// (from the repo root; the others are checked out next door, as in M:\Code), its image name,
-// how to set it to light or dark (null: it only has one look, so it gets one image), and
-// a setup script that puts the interesting part at the top.
-const PAGES = [
-  ["../minnie-max/index.html", "minniemax-site", (t) => `document.documentElement.dataset.theme = '${t}'`,
-    `document.querySelector('.theme-toggle')?.remove();`],
-];
-
-for (const [page, name, theme, setup] of PAGES) {
-  if (ONLY.length && !ONLY.includes(name)) continue;
-  const loaded = once("Page.loadEventFired");
-  await send("Page.navigate", { url: `${BASE}/${page}?t=${Date.now()}` });
-  await loaded;
-  await sleep(1000);
-  for (const look of theme ? ["light", "dark"] : ["light"]) {
-    try {
-      await evaluate(`(async () => { ${theme ? theme(look) : ""}; window.scrollTo(0, 0); ${setup} })()`);
-    } catch (err) { console.log(`  ! ${name}: ${err.message}`); }
-    await sleep(1200);
-    // The clip is in page coordinates, so it starts where the page is scrolled to.
-    const y = await evaluate("window.scrollY");
-    const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y, width: 444, height: 550, scale: 1 } });
-    writeFileSync(join(OUT, look === "light" ? `${name}.png` : `${name}-dark.png`), Buffer.from(shot.data, "base64"));
-  }
-  console.log("shot", name);
-}
-
 for (const [repo, name, setup] of APPS) {
   if (ONLY.length && !ONLY.includes(name)) continue;
   const loaded = once("Page.loadEventFired");
-  await send("Page.navigate", { url: `${BASE}/apps/${repo}/index.html?t=${Date.now()}` });
+  await send("Page.navigate", { url: `${BASE}/${repo}/index.html?t=${Date.now()}` });
   await loaded;
   await sleep(1000);
   try {
-    await evaluate(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); document.documentElement.dataset.hlTheme = 'light'; ${setup}
+    await evaluate(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); document.documentElement.dataset.psTheme = 'light'; ${setup}
       // The tile shows the app's name, so the thumbnail leaves out the header.
-      const st = document.createElement('style'); st.textContent = '.header{display:none}'; document.head.appendChild(st); })()`);
+      const st = document.createElement('style'); st.textContent = '.ps-header{display:none}'; document.head.appendChild(st); })()`);
   } catch (err) { console.log(`  ! ${name}: ${err.message}`); }
   for (const theme of ["light", "dark"]) {
-    await evaluate(`document.documentElement.dataset.hlTheme = '${theme}'; window.scrollTo(0, 0); document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1`);
+    await evaluate(`document.documentElement.dataset.psTheme = '${theme}'; window.scrollTo(0, 0); document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1`);
     await sleep(1200); // let color transitions finish
     const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 444, height: 550, scale: 1 } });
     writeFileSync(join(OUT, theme === "light" ? `${name}.png` : `${name}-dark.png`), Buffer.from(shot.data, "base64"));

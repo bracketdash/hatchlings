@@ -1,10 +1,9 @@
 {
   "name": "hatchlings",
   "private": true,
-  "description": "Little apps by Michael Hatch, with their shared design, word lists and logic.",
+  "description": "The directory of Michael Hatch's little puzzle and game apps, each in its own repository.",
   "scripts": {
-    "test": "node tests/run.js",
-    "words": "node words/tools/build.js",
+    "test": "node tests/directory.test.js",
     "thumbnails": "node tools/thumbnails.mjs images"
   }
 }

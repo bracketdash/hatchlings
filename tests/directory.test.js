@@ -1,17 +1,16 @@
-// Keeps the directory page (index.html) in step with the apps. Run with: node tests/directory.test.js (or npm test).
+// Keeps the directory page (index.html) in step with the apps. Run with: npm test (or node tests/directory.test.js).
 //
-// Everything is a tile in one grid: every Hatchlings app (my games among them) and
-// MinnieMax. Checks, without a browser:
-//   - every folder in apps/ has exactly one tile; every other tile links to its site;
-//   - the footer links to the design system's page;
+// Every app lives in its own repository and GitHub Pages site; this page is one grid of
+// tiles linking to them. Checks, without a browser:
+//   - every tile links to an app's own site, https://bracketdash.github.io/<repo>/, and
+//     no two tiles link to the same one;
 //   - every tile has at least one tag, and every tag is in TAGS in search.js (so it has a chip);
 //   - every tag in TAGS has at least one app and a label;
 //   - the tiles are in alphabetical order by name;
-//   - every thumbnail exists: a light and a dark one, or one image for a tile that
-//     only has one look;
-//   - the old category sections, MinnieMax card and Originalish Games section are gone.
-// Set HL_INDEX to check another copy of the page (this is how the test was checked
-// against broken pages).
+//   - every tile has a light and a dark thumbnail, and both exist;
+//   - the Built with plugs link to Playset and MinnieMax, and their logos exist;
+//   - nothing links into the old shared folders (apps/, design/, logic/, words/).
+// Set HL_INDEX to check another copy of the page.
 const fs = require("fs");
 const path = require("path");
 const { check, eq, section, done } = require("./check.js").suite();
@@ -21,14 +20,14 @@ const html = fs.readFileSync(process.env.HL_INDEX || path.join(ROOT, "index.html
 const { TAGS } = require("../search.js");
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
-// The grid: from <div class="hl-apps" id="apps"> to its closing tag (tiles hold no divs).
-const OPEN = '<div class="hl-apps" id="apps">';
+// The grid: from <div class="apps" id="apps"> to its closing tag (tiles hold no divs).
+const OPEN = '<div class="apps" id="apps">';
 const start = html.indexOf(OPEN);
 const end = html.indexOf("</div>", start);
 check("the page has one grid with id apps", start > -1 && html.indexOf('id="apps"', start + OPEN.length) === -1);
 
 const attr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1];
-const tilesIn = (part) => [...part.matchAll(/(<a class="hl-app"[^>]*>)([\s\S]*?)<\/a>/g)].map(([, open, body]) => ({
+const tilesIn = (part) => [...part.matchAll(/(<a class="tile"[^>]*>)([\s\S]*?)<\/a>/g)].map(([, open, body]) => ({
   href: attr(open, "href") || "",
   tags: attr(open, "data-tags"),
   keywords: attr(open, "data-keywords"),
@@ -38,24 +37,23 @@ const tilesIn = (part) => [...part.matchAll(/(<a class="hl-app"[^>]*>)([\s\S]*?)
   images: [...body.matchAll(/<img[^>]* src="([^"]+)"/g)].map((m) => m[1]),
 }));
 const tiles = tilesIn(html.slice(start, end));
-const folderOf = (t) => (t.href.match(/^apps\/([^/]+)\/index\.html$/) || [])[1];
 
-section("Tiles and folders", () => {
-  const folders = fs.readdirSync(path.join(ROOT, "apps")).filter((d) => exists(`apps/${d}/index.html`)).sort();
-  for (const dir of folders) {
-    const n = tiles.filter((t) => folderOf(t) === dir).length;
-    check(`apps/${dir} has exactly one tile`, n === 1, `${n} tiles`);
+section("Links", () => {
+  for (const t of tiles) {
+    check(`${t.name} links to its own site`, /^https:\/\/bracketdash\.github\.io\/[a-z0-9-]+\/$/.test(t.href), t.href);
   }
-  for (const t of tiles.filter((t) => t.href.startsWith("apps/"))) {
-    check(`${t.name} links to a folder in apps/`, !!folderOf(t) && folders.includes(folderOf(t)), t.href);
-  }
-  for (const t of tiles.filter((t) => !t.href.startsWith("apps/"))) {
-    check(`${t.name} links to its site or a page here`, /^https:\/\/[^"\s]+$/.test(t.href) || exists(t.href), t.href);
-  }
+  const hrefs = tiles.map((t) => t.href);
+  eq("no two tiles link to the same app", hrefs.length, new Set(hrefs).size);
+  check("no MinnieMax tile", !hrefs.some((h) => h.includes("/minnie-max/")));
+  check("nothing links into the old shared folders", !/(href|src)="(\.\.\/)*(apps|design|logic|words)\//.test(html));
 });
 
-section("Footer", () => {
-  check("the footer links to the design system", /<footer[\s\S]*href="design\/index\.html"[\s\S]*<\/footer>/.test(html));
+section("Built with", () => {
+  const plugs = [...html.matchAll(/<a class="plug" href="([^"]+)">\s*<img src="([^"]+)"/g)];
+  eq("there are two plugs", plugs.length, 2);
+  check("one plug links to Playset", plugs.some(([, href]) => href === "https://bracketdash.github.io/playset/"));
+  check("one plug links to MinnieMax", plugs.some(([, href]) => href === "https://bracketdash.github.io/minnie-max/"));
+  for (const [, href, src] of plugs) check(`the logo for ${href} exists`, exists(src), src);
 });
 
 section("Tags", () => {
@@ -88,22 +86,11 @@ section("Tile contents", () => {
   for (const t of tiles) {
     check(`${t.href} has a name`, !!t.name);
     check(`${t.name} has search words in data-keywords`, !!t.keywords);
-    if (t.images.length === 1 && !t.light && !t.dark) {
-      // One look: a single plain <img>, shown in both themes.
-      check(`${t.name}'s thumbnail exists`, exists(t.images[0]), t.images[0]);
-      continue;
-    }
     check(`${t.name} has a light and a dark thumbnail, and nothing else`, t.images.length === 2, t.images);
     check(`${t.name} has a light thumbnail that exists`, !!t.light && exists(t.light), t.light);
     check(`${t.name} has a dark thumbnail that exists`, !!t.dark && exists(t.dark), t.dark);
     check(`${t.name}'s dark thumbnail is its light one plus -dark`, !!t.light && t.dark === t.light.replace(/\.png$/, "-dark.png"), t.dark);
   }
-});
-
-section("Everything is a tile", () => {
-  check("no category sections or their toggles", !/class="category|category-toggle/.test(html));
-  check("no MinnieMax card", !html.includes("minniemax-ad"));
-  check("no Originalish Games section", !html.includes('id="elsewhere"'));
   eq("every tile is in the one grid", tilesIn(html).length, tiles.length);
 });
 

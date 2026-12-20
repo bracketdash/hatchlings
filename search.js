@@ -1,7 +1,7 @@
 "use strict";
 
-/* The directory page: search and tag filters over one grid of tiles: every Hatchlings
-   app (my own games among them), plus MinnieMax.
+/* The directory page: search and tag filters over one grid of tiles, one for every
+   Hatchlings app (my own games among them). Each tile links to the app's own site.
 
    TAGS is the one list of tags. Each tile names its tags in data-tags, the main one
    first ("puzzles words"). The chips and their counts come from here, so adding a tag
@@ -17,7 +17,7 @@ const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
   { id: "board-games", label: "Board Games", words: "board game tabletop dice companions trackers" },
   { id: "puzzles", label: "Puzzles", words: "logic puzzle solvers solo one answer" },
-  { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move engine library" },
+  { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move engine" },
   { id: "grids", label: "Grids", words: "logic puzzle solvers squares" },
   { id: "words", label: "Word Games", words: "word puzzle solvers letters" },
   { id: "deduction", label: "Deduction", words: "logic puzzle solvers secret codes hidden clues guess" },
@@ -38,9 +38,6 @@ if (typeof document !== "undefined") (() => {
 
   const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+ ]+/g, " ");
 
-  // The old open / closed sections are gone; forget them.
-  try { localStorage.removeItem("hl-closed-categories"); } catch (e) { /* private mode */ }
-
   /* ---------- the tiles ---------- */
 
   const toTile = (tile) => {
@@ -53,14 +50,14 @@ if (typeof document !== "undefined") (() => {
       text: fold([name, tile.dataset.keywords || "", ...tags.map((id) => byId.get(id).label + " " + (byId.get(id).words || ""))].join(" ")),
     };
   };
-  const apps = [...grid.querySelectorAll(".hl-app")].map(toTile);
+  const apps = [...grid.querySelectorAll(".tile")].map(toTile);
 
   /* ---------- the chips ---------- */
 
   const makeChip = (id, label) => {
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.className = "hl-chip";
+    chip.className = "ps-chip";
     chip.dataset.tag = id;
     chip.innerHTML = `<span>${label}</span><span class="count"></span>`;
     chipBox.append(chip);
@@ -95,7 +92,7 @@ if (typeof document !== "undefined") (() => {
   }
 
   chipBox.addEventListener("click", (e) => {
-    const chip = e.target.closest(".hl-chip");
+    const chip = e.target.closest(".ps-chip");
     if (!chip) return;
     const id = chip.dataset.tag;
     if (!id) setChosen([]);
@@ -145,7 +142,7 @@ if (typeof document !== "undefined") (() => {
     if (shown === 0) {
       const tags = chosen.map((id) => byId.get(id).label);
       const tagText = tags.length ? ` in ${tags.length > 1 ? tags.slice(0, -1).join(", ") + " or " + tags[tags.length - 1] : tags[0]}` : "";
-      empty.innerHTML = `<p class="hl-status is-quiet"></p><button type="button" class="hl-btn">Show all apps</button>`;
+      empty.innerHTML = `<p class="ps-status is-quiet"></p><button type="button" class="ps-btn">Show all apps</button>`;
       empty.firstChild.textContent = query ? `No apps match “${query}”${tagText}.` : `No apps${tagText}.`;
       empty.lastChild.addEventListener("click", () => {
         input.value = "";
