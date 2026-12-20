@@ -1,0 +1,312 @@
+/* Shardkeepers: the shards, realms, market and purse. The frame, buttons, players
+   and options come from the Hatchlings design system and its games plugin. */
+
+/* ---------- shards: five colors from the piece tokens, and the wild Prism ---------- */
+
+.shard {
+  --shard: var(--hl-piece-blue);
+  background: var(--shard);
+  border-radius: 50%;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.18);
+  display: inline-block;
+  flex: none;
+  height: 10px;
+  vertical-align: -1px;
+  width: 10px;
+}
+
+.shard--tide { --shard: var(--hl-piece-blue); }
+.shard--ember { --shard: var(--hl-piece-orange); }
+.shard--shadow { --shard: var(--hl-piece-purple); }
+.shard--heart { --shard: var(--hl-piece-red); }
+.shard--light { --shard: var(--hl-piece-yellow); }
+.shard--prism {
+  --shard: var(--hl-piece-light);
+  background: conic-gradient(var(--hl-piece-blue), var(--hl-piece-orange), var(--hl-piece-purple), var(--hl-piece-red), var(--hl-piece-yellow), var(--hl-piece-blue));
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.85);
+}
+
+.pip {
+  align-items: center;
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-bold);
+  gap: 2px;
+}
+
+/* ---------- the realms: four goals in a row ---------- */
+
+.realms {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: var(--hl-space-2);
+}
+
+.realm {
+  background: var(--hl-surface-2);
+  border-radius: var(--hl-radius-sm);
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 6px 5px;
+}
+
+.realm__top {
+  align-items: flex-start;
+  display: flex;
+  gap: 2px;
+  justify-content: space-between;
+}
+
+.realm__top b {
+  font-size: 11px;
+  line-height: 1.1;
+  min-height: 2.2em;
+}
+
+.realm__renown,
+.hero__renown,
+.hall__renown {
+  background: var(--hl-ink);
+  border-radius: 8px;
+  color: var(--hl-surface);
+  flex: none;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hl-weight-bold);
+  line-height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  text-align: center;
+}
+
+.realm__need {
+  align-items: center;
+  color: var(--hl-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+  min-height: 14px;
+}
+
+.realm__need .pip { color: var(--hl-ink); }
+
+.realm__bar {
+  background: var(--hl-surface-3);
+  border-radius: 2px;
+  height: 4px;
+  overflow: hidden;
+}
+
+.realm__bar > span { background: var(--hl-accent); display: block; height: 100%; }
+
+.realm__owner {
+  align-items: center;
+  display: flex;
+  font-weight: var(--hl-weight-bold);
+  gap: 4px;
+  height: 4px;
+  overflow: visible;
+}
+
+.realm__owner .hl-dot { --hl-dot-size: 9px; }
+.realm.is-won { background: color-mix(in srgb, var(--hl-dot) 16%, var(--hl-surface-2)); }
+.realm.is-won .realm__need { opacity: 0.6; }
+
+/* ---------- the market: three tiers of three heroes ---------- */
+
+.market {
+  background: var(--hl-surface-3);
+  border-radius: var(--hl-radius);
+  display: grid;
+  gap: 5px;
+  padding: 5px;
+}
+
+.market__row {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: 14px repeat(3, 1fr);
+}
+
+.market__tier {
+  align-self: center;
+  color: var(--hl-muted);
+  display: flex;
+  flex-direction: column;
+  font-size: 10px;
+  font-weight: var(--hl-weight-bold);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.market__tier small { color: var(--hl-faint); font-size: 9px; font-weight: normal; }
+
+.hero {
+  --hero: var(--hl-piece-blue);
+  background: var(--hl-surface);
+  border-radius: var(--hl-radius-sm);
+  box-shadow: inset 0 3px 0 var(--hero), var(--hl-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 92px;
+  min-width: 0;
+  padding: 6px 6px 5px;
+  text-align: left;
+  transition: transform var(--hl-ease), box-shadow var(--hl-ease), opacity var(--hl-ease);
+}
+
+.hero--tide { --hero: var(--hl-piece-blue); }
+.hero--ember { --hero: var(--hl-piece-orange); }
+.hero--shadow { --hero: var(--hl-piece-purple); }
+.hero--heart { --hero: var(--hl-piece-red); }
+.hero--light { --hero: var(--hl-piece-yellow); }
+.hero--empty { background: none; box-shadow: inset 0 0 0 1px var(--hl-line); }
+
+.hero__top {
+  align-items: center;
+  display: flex;
+  font-size: 12px;
+  gap: 4px;
+  justify-content: space-between;
+}
+
+.hero__makes { display: flex; flex-wrap: wrap; gap: 1px 5px; }
+.hero__makes .pip::before { content: "+"; font-weight: normal; margin-right: -1px; }
+
+.hero__name {
+  font-size: 12px;
+  font-weight: var(--hl-weight-bold);
+  line-height: 1.2;
+}
+
+.hero__power {
+  color: var(--hl-muted);
+  flex: 1;
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.hero__cost {
+  border-top: 1px solid var(--hl-line);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+  gap: 1px 6px;
+  padding-top: 3px;
+}
+
+.hero.is-dim { opacity: 0.5; }
+
+.hero.is-selected,
+.hero.is-taking {
+  box-shadow: inset 0 3px 0 var(--hero), 0 0 0 2px var(--hl-surface), 0 0 0 4px var(--hl-accent);
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.hero.is-taking { animation: hero-take 0.6s ease-in-out infinite alternate; }
+
+@keyframes hero-take {
+  to { box-shadow: inset 0 3px 0 var(--hero), 0 0 0 2px var(--hl-surface), 0 0 0 4px color-mix(in srgb, var(--hl-accent) 40%, transparent); }
+}
+
+/* ---------- the purse: this turn's shards and recruits ---------- */
+
+.purse {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: var(--hl-space-2);
+}
+
+.purse__shard {
+  align-items: center;
+  background: var(--hl-surface-2);
+  border-radius: 12px;
+  display: inline-flex;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  gap: 4px;
+  height: 26px;
+  justify-content: center;
+  min-width: 38px;
+  padding: 0 7px;
+}
+
+.purse__shard .shard { height: 12px; width: 12px; }
+.purse__shard.is-none { opacity: 0.4; }
+
+.purse__recruits {
+  color: var(--hl-muted);
+  font-size: 12px;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.purse__recruits b { color: var(--hl-ink); font-size: 14px; }
+
+#hint {
+  margin-block: var(--hl-space-2) 0;
+  min-height: 36px;
+  text-align: center;
+}
+
+#hint.is-error { color: var(--hl-danger); }
+
+.actions { flex-wrap: wrap; margin-top: var(--hl-space-2); }
+
+/* ---------- the second pane ---------- */
+
+.score__more {
+  color: var(--hl-muted);
+  font-size: 12px;
+  grid-column: 1 / -1;
+}
+
+#halls-body h3 {
+  align-items: center;
+  display: flex;
+  font-size: 13px;
+  gap: 6px;
+  margin: var(--hl-space-3) 0 var(--hl-space-1);
+}
+
+#halls-body h3 .hl-dot { --hl-dot-size: 10px; }
+
+.hall {
+  display: grid;
+  font-size: 13px;
+  gap: 2px 10px;
+  grid-template-columns: 1fr 1fr;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hall li { align-items: center; display: flex; gap: 5px; min-width: 0; }
+.hall__none { color: var(--hl-muted); }
+.hall__count { color: var(--hl-muted); font-weight: normal; }
+.hall__renown { margin-left: auto; }
+
+.results .hl-dot { --hl-dot-size: 10px; }
+
+@media (hover: hover) {
+  .hero[data-key]:not(.is-dim):hover { filter: brightness(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero { transition: none; }
+  .hero.is-taking { animation: none; }
+}
+
+/* Side by side, the scores sit beside the market, so the facts line would only repeat them. */
+@media (min-width: 960px) {
+  #facts { display: none; }
+}

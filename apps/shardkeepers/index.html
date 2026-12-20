@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shardkeepers</title>
+    <link rel="stylesheet" href="../../design/hatchlings.css" />
+    <link rel="stylesheet" href="../../design/hatchlings-games.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.hlTheme = localStorage.getItem("hl-theme") || "auto"; } catch (e) { document.documentElement.dataset.hlTheme = "auto"; }</script>
+    <script src="../../design/hatchlings.js" defer></script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="app-container">
+      <div class="header">
+        <a class="hl-home" href="../../index.html" aria-label="All Hatchlings"></a>
+        <h1>Shardkeepers</h1>
+      </div>
+      <div class="container hl-panes">
+        <div class="hl-pane hl-pane--sticky">
+          <p class="hl-turn" id="status" aria-live="polite"></p>
+          <dl class="hl-facts" id="facts"></dl>
+          <div class="realms" id="realms" aria-label="Realms"></div>
+          <div class="market" id="market" aria-label="Heroes to recruit"></div>
+          <div class="purse" id="purse" aria-label="Your shards"></div>
+          <p class="hl-hint" id="hint" aria-live="polite"></p>
+          <div class="hl-row actions">
+            <button type="button" id="to-deck">To deck</button>
+            <button type="button" id="to-hall">To Hall</button>
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="end" class="hl-btn--primary">End turn</button>
+            <button type="button" id="again" class="hl-btn--primary">Play again</button>
+          </div>
+        </div>
+        <div class="hl-pane">
+          <div id="seats"></div>
+          <div class="hl-scores" id="scores"></div>
+          <table class="hl-table results" id="results" hidden></table>
+          <details class="hl-details" id="halls">
+            <summary>Halls and decks</summary>
+            <div id="halls-body"></div>
+          </details>
+          <details class="hl-details" id="setup">
+            <summary>New game</summary>
+            <div class="hl-field">
+              <span class="hl-field__label">Race to</span>
+              <div id="target" class="hl-segmented--block"></div>
+              <p class="hl-hint" id="target-hint"></p>
+            </div>
+            <div><button type="button" id="new" class="hl-btn--block">Start a new game</button></div>
+          </details>
+          <details class="hl-details" id="options">
+            <summary>Options</summary>
+            <div class="hl-field">
+              <span class="hl-field__label">Speed</span>
+              <div id="speed" class="hl-segmented--block"></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </main>
+    <dialog class="hl-help">
+      <h2>How to play Shardkeepers</h2>
+      <p>Two keepers race to 20 renown by recruiting heroes. It's a deck-building game: what you recruit decides what your turns can do.</p>
+      <h3>Your deck</h3>
+      <p>You start with 8 cards: an Initiate of each of the five colors (1 shard of that color) and three Wayfarers (1 Prism, which counts as any color). At the start of your turn your hand of 5 plays itself, making shards. Shards you don't spend are lost, except for 2 kept in your vault for next turn.</p>
+      <h3>Recruiting</h3>
+      <p>Spend shards on up to 2 heroes a turn from the market, paying the colors shown. Each hero goes one of two ways:</p>
+      <ul>
+        <li><b>To your deck</b>, on top, so you draw it next turn. Every time you draw it, it makes its shards and uses its power.</li>
+        <li><b>To your Hall</b>, for 1 shard more. It never plays again, but you score its renown, and its Hall power works every turn.</li>
+      </ul>
+      <p>Build your deck early and fill your Hall later, but don't wait too long.</p>
+      <h3>Powers</h3>
+      <ul>
+        <li><b>Ally</b>: works when another hero of the same color plays in the same turn.</li>
+        <li><b>Draw</b>: draw and play more cards at once. <b>Pilfer</b>: take shards from your rival's vault, or a Prism if it's empty. <b>Purge</b>: one of your starting cards leaves the game, so your hands get better.</li>
+        <li>Tide draws cards, Ember makes the most shards, Shadow pilfers and keeps a bigger vault, Heart earns renown, and Light makes Prisms and purges.</li>
+      </ul>
+      <h3>Realms</h3>
+      <p>Four realms are dealt each game. The first keeper to meet a realm's need wins it over, and its renown.</p>
+      <h3>The end</h3>
+      <p>When a keeper reaches 20 renown, the round is finished, so both have had as many turns. Most renown wins; then most realms; then the smaller Hall. P1 goes first, so P2 starts with a Prism in the vault.</p>
+    </dialog>
+    <script src="../../logic/random.js"></script>
+    <script src="../../logic/store.js"></script>
+    <script src="../../design/hatchlings-games.js"></script>
+    <script src="engine.js"></script>
+    <script src="ai.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

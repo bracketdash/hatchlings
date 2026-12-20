@@ -161,6 +161,17 @@ const APPS = [
     const attack = [...document.querySelectorAll('#hand .card.g-attack:not(.is-dim)')][0];
     if (attack) attack.click();
     await wait(300); localStorage.removeItem('rpg-battle');`],
+  ["shardkeepers", "shardkeepers", `
+    // A few rounds of the AI against itself, then your turn with an affordable hero picked.
+    localStorage.removeItem('shardkeepers');
+    const g = SKApp.game; g.options.speed = 2;
+    document.querySelector('.hl-seat:nth-child(1) [data-id="medium"]').click(); SKApp.newGame();
+    for (let k = 0; k < 300 && g.state.turn < 9; k++) await wait(50);
+    document.querySelector('.hl-seat:nth-child(1) [data-id="manual"]').click();
+    for (let k = 0; k < 300 && (g.busy || g.state.current !== 0); k++) await wait(50);
+    const pick = document.querySelector('#market .hero[data-key]:not(.is-dim)');
+    if (pick) pick.click();
+    await wait(300); localStorage.removeItem('shardkeepers');`],
   ["dots-and-boxes", "dotsandboxes", `
     localStorage.clear(); await wait(300);
     for (const l of [0, 12, 3, 13, 1, 16, 7, 20, 9, 22, 5]) { DotsBoxesApp.play(DotsBoxesApp.minnie, l); await wait(150); }
