@@ -219,6 +219,12 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const m of [{from:-1,size:3,to:4},{from:-1,size:2,to:0},{from:-1,size:3,to:0},{from:-1,size:1,to:8}]) { GobbletApp.play(GobbletApp.minnie, m); await wait(300); }
     await wait(2500); localStorage.clear();`],
+  ["hive", "hive", `
+    // A middle game with every extra piece, played by picking near the best moves.
+    let s = Hive.initialState('mlp'), p = 1;
+    for (let k = 0; k < 17; k++) { const m = Hive.getMoves(s, p), y = Hive.getNextState(s, p, m[(k * 5) % Math.min(6, m.length)]); s = y.state; p = y.player; }
+    HiveApp.minnie.pushState(s, p);
+    await wait(2500); localStorage.removeItem('hive');`],
   ["hex", "hex", `
     localStorage.clear(); await wait(300);
     for (const m of [24, 17, 25, 30, 18, 11, 31]) { HexApp.play(HexApp.minnie, m); await wait(200); }
