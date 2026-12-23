@@ -19,6 +19,12 @@ const PORT = 9333;
 
 // Each app: its repository, image name, and a setup script run in the page (may be async).
 const APPS = [
+  ["azul", "azul", `
+    // Partway through the third round.
+    const b = (w, l, n, x, s) => ({ w, l, n, x, s });
+    AzulApp.minnie.pushState({ t: [0,0,0,0,0, 2,1,0,1,0, 0,0,0,0,0, 0,2,1,0,1, 1,0,2,0,1, 1,0,1,2,0], m: 2, r: 3, ph: 'draft', bag: [8, 8, 8, 8, 8],
+      p: [b(0b00000001000011000110, [3, -1, 4, 0, 1], [1, 0, 2, 2, 4], '', 17), b(0b00010001100010000011, [-1, 2, 0, -1, 3], [0, 2, 1, 0, 3], 'm', 14)] }, 1);
+    await wait(2500); localStorage.removeItem('azul');`],
   ["box-off", "boxoff", ``],
   ["checkers", "checkers", `
     localStorage.clear(); await wait(300);
