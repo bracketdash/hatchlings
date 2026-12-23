@@ -263,6 +263,18 @@ const APPS = [
     for (let k = 0; k < 24 && !s.w; k++) { const m = Tak.getMoves(s, p), y = Tak.getNextState(s, p, m[(k < 2 ? k * 18 : (k * 3) % 4) % m.length]); if (y.state.w) break; s = y.state; p = y.player; }
     TakApp.minnie.pushState(s, p);
     await wait(2500); localStorage.removeItem('tak');`],
+  ["lines-of-action", "lines-of-action", `
+    // The middle of a game, played by the best few moves in turn.
+    let s = LinesOfAction.initialState(), p = 1;
+    for (let k = 0; k < 13; k++) { const m = LinesOfAction.getMoves(s, p), y = LinesOfAction.getNextState(s, p, m[(k * 5) % 7 % m.length]); if (y.state.w) break; s = y.state; p = y.player; }
+    LoaApp.minnie.pushState(s, p);
+    await wait(2500); localStorage.removeItem('lines-of-action');`],
+  ["shobu", "shobu", `
+    // The middle of a game, played by the best few moves in turn.
+    let s = Shobu.initialState(), p = 1;
+    for (let k = 0; k < 9; k++) { const m = Shobu.getMoves(s, p), y = Shobu.getNextState(s, p, m[(k * 5) % 7 % m.length]); if (y.state.w) break; s = y.state; p = y.player; }
+    ShobuApp.minnie.pushState(s, p);
+    await wait(2500); localStorage.removeItem('shobu');`],
   ["spots", "spots", `
     const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
     document.querySelector('.space').click(); await wait(1500);`],
