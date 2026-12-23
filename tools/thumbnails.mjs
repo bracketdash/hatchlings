@@ -287,6 +287,12 @@ const APPS = [
     for (let k = 0; k < 40 && (k < 12 || Zertz.canJump(s.b)); k++) { const m = Zertz.getMoves(s, p), y = Zertz.getNextState(s, p, m[(k * 5) % 4 % m.length]); if (y.state.w) break; s = y.state; p = y.player; }
     ZertzApp.minnie.pushState(s, p);
     await wait(2500); localStorage.removeItem('zertz');`],
+  ["blokus", "blokus", `
+    // The middle of a game, played by the best few moves in turn.
+    let s = Blokus.initialState(), p = 1;
+    for (let k = 0; k < 15; k++) { const m = Blokus.getMoves(s, p), y = Blokus.getNextState(s, p, m[(k * 5) % 3 % m.length]); if (y.state.w) break; s = y.state; p = y.player; }
+    BlokusApp.minnie.pushState(s, p);
+    await wait(2500); localStorage.removeItem('blokus');`],
   ["spots", "spots", `
     const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
     document.querySelector('.space').click(); await wait(1500);`],
