@@ -24,6 +24,12 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const m of [[42,33],[19,26],[33,19],[10,28],[44,35],[28,37]]) { CheckersApp.play(CheckersApp.minnie, m); await wait(250); }
     await wait(2500); localStorage.clear();`],
+  ["clue", "clue", `
+    ClueApp.set({ names: ["", "Ann", "Ben", "Cara"], sizes: [5, 5, 4, 4], mine: [0, 5, 10, 14, 20], log: [
+      { by: 0, cards: [3, 7, 16], shower: 2, shown: 7 }, { by: 1, cards: [2, 9, 12], shower: 3, shown: -1 } ] });
+    document.getElementById('setup').open = false;
+    for (const [box, name] of [['cards', 'Plum'], ['cards', 'Revolver'], ['cards', 'Kitchen']]) [...document.querySelectorAll('#' + box + ' .ps-chip')].find((b) => b.textContent === name).click();
+    await wait(400); document.activeElement.blur(); localStorage.removeItem('clue');`],
   ["code-breaker", "codebreaker", `
     localStorage.removeItem('codebreaker'); document.getElementById('new-game').click();
     document.getElementById('start').click(); await wait(500);
@@ -99,6 +105,9 @@ const APPS = [
     cells.forEach((v, i) => { if (v >= 0) { sq[i].click(); document.querySelector('#pad [data-v="' + v + '"]').click(); } });
     sq[80].click(); await wait(300);
     localStorage.removeItem('minesweeper');`],
+  ["onitama", "onitama", `
+    OnitamaApp.minnie.pushState({ b: 'r.Rrr' + '.r...' + '..b..' + '.....' + 'bbB.b', c: [13, 15, 3, 7, 12], w: '' }, 1);
+    await wait(2500); localStorage.removeItem('onitama');`],
   ["pathfinder", "pathfinder", `
     const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => i[k].value = v);
     document.querySelector('.button').click(); await wait(5000);`],
