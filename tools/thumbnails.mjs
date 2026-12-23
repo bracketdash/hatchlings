@@ -194,7 +194,7 @@ const APPS = [
     localStorage.removeItem('hardest-wordle'); HardestWordleApp.newGame();
     const press = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
     for (const w of ['crate', 'sloth', 'pinky', 'dumbo']) { for (const c of w) press(c); press('Enter'); await wait(100); }
-    for (const c of 'fu') press(c);
+    for (const c of 'fuz') press(c);
     await wait(1500); localStorage.removeItem('hardest-wordle');`],
   ["dots-and-boxes", "dotsandboxes", `
     localStorage.clear(); await wait(300);
@@ -268,7 +268,7 @@ const APPS = [
     for (const m of [112, 113, 97, 127, 98, 82, 96]) { GomokuApp.play(GomokuApp.minnie, m); await wait(250); }
     await wait(2500); localStorage.clear();`],
   ["hangman-helper", "hangman", `
-    const ta = document.querySelector('textarea'); ta.value = "?NE FLE? ?VER THE CUCK??'S NEST"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
+    const ta = document.querySelector('textarea'); ta.value = "?IRDS OF ? FE?THER FLOC? TO?ETHER"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
   ["word-finder", "wordfinder", `
     const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new Event('input', {bubbles:true})); await wait(2500);`],
   ["spelling-bee", "spellingbee", `

@@ -1,0 +1,117 @@
+/* What the directory page and every app share: the plugs for the libraries they're
+   built on, and the egg that leads from an app back here. The apps load this file
+   from https://bracketdash.github.io/hatchlings/plugs.css, so a change here shows
+   up in all of them. */
+
+/* ---------- built with ---------- */
+
+/* Small plugs at the bottom of the page. Kept quiet: a small logo and a line
+   each, so the apps stay the show. */
+.built-with {
+  border-top: 1px solid var(--ps-line);
+  margin-top: var(--ps-space-7);
+  padding-top: var(--ps-space-4);
+}
+
+.built-with > h2 {
+  color: var(--ps-muted);
+  font-size: var(--ps-text-xs);
+  font-weight: var(--ps-weight-medium);
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--ps-space-3);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.plugs {
+  display: grid;
+  gap: var(--ps-space-3);
+}
+
+.plug {
+  align-items: center;
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius);
+  color: var(--ps-muted);
+  display: flex;
+  font-size: var(--ps-text-sm);
+  gap: var(--ps-space-3);
+  line-height: 1.4;
+  padding: var(--ps-space-2) var(--ps-space-3);
+  text-decoration: none;
+  transition: border-color var(--ps-ease);
+}
+
+.plug:hover {
+  border-color: var(--ps-line-strong);
+}
+
+.plug:focus-visible {
+  outline: 2px solid var(--ps-accent);
+  outline-offset: 2px;
+}
+
+.plug > img {
+  border-radius: 10px;
+  flex: none;
+  height: 44px;
+  object-fit: cover;
+  width: 44px;
+}
+
+.plug b {
+  color: var(--ps-ink);
+  display: block;
+  font-weight: var(--ps-weight-medium);
+}
+
+.plug:hover b {
+  color: var(--ps-accent);
+}
+
+/* The footer sits right under the plugs, without a second line. */
+.built-with + .ps-footer {
+  border-top: 0;
+  margin-top: var(--ps-space-4);
+  padding-top: 0;
+}
+
+/* ---------- in the apps ---------- */
+
+/* The plugs sit in a container of their own, after the app's. It isn't held to
+   the app's column, so two plugs go side by side where there's room. */
+.ps-app > .ps-container.app-foot {
+  max-width: none;
+  padding-top: 0;
+  width: auto;
+}
+
+/* The app's container already leaves room at its end. */
+.app-foot .built-with {
+  margin-top: 0;
+}
+
+/* Said again here, so an app's own rules for headings and text don't reach in. */
+.app-foot .built-with > h2 {
+  margin: 0 0 var(--ps-space-3);
+}
+
+.app-foot .plug {
+  text-align: left;
+}
+
+.app-foot .plugs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 360px));
+  justify-content: center;
+}
+
+/* The way back to Hatchlings: Playset's .ps-home, with an egg in place of its arrow. */
+.ps-header > .ps-home.egg::before {
+  content: none;
+}
+
+.ps-home.egg > svg {
+  display: block;
+  height: 24px;
+  width: 24px;
+}
