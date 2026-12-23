@@ -4,7 +4,7 @@
    Hatchlings app (my own games among them). Each tile links to the app's own site.
 
    TAGS is the one list of tags. Each tile names its tags in data-tags, the main one
-   first ("puzzles words"). The chips and their counts come from here, so adding a tag
+   first ("words daily"). The chips and their counts come from here, so adding a tag
    is one line below. The chips are shown in order of how many tiles each has, most
    first (ties keep the order below), so the list stays in order as apps come and go.
 
@@ -15,14 +15,15 @@
 
 const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
-  { id: "board-games", label: "Board Games", words: "board game tabletop dice companions trackers" },
-  { id: "puzzles", label: "Puzzles", words: "logic puzzle solvers solo one answer" },
-  { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move engine" },
-  { id: "grids", label: "Grids", words: "logic puzzle solvers squares" },
-  { id: "words", label: "Word Games", words: "word puzzle solvers letters" },
-  { id: "deduction", label: "Deduction", words: "logic puzzle solvers secret codes hidden clues guess" },
-  { id: "numbers", label: "Numbers", words: "logic puzzle solvers digits" },
-  { id: "games", label: "Original Games", words: "original originalish games play hatch" },
+  { id: "board-games", label: "Board Games", words: "board game tabletop companions" },
+  { id: "logic", label: "Logic Puzzles", words: "puzzles solvers solo grids squares pieces brain teasers" },
+  { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move engine computer" },
+  { id: "words", label: "Word Games", words: "word puzzle solvers letters vocabulary" },
+  { id: "cards-dice", label: "Cards, Dice & Tiles", words: "card game tabletop companions trackers" },
+  { id: "daily", label: "Daily Puzzles", words: "puzzles solvers newspaper today every day" },
+  { id: "deduction", label: "Secrets & Clues", words: "deduction codes hidden guess guessing mystery" },
+  { id: "numbers", label: "Number Puzzles", words: "puzzles solvers digits math" },
+  { id: "games", label: "Original Games", words: "original games play hatch" },
 ];
 
 if (typeof module !== "undefined") module.exports = { TAGS };
@@ -59,7 +60,7 @@ if (typeof document !== "undefined") (() => {
     chip.type = "button";
     chip.className = "ps-chip";
     chip.dataset.tag = id;
-    chip.innerHTML = `<span>${label}</span><span class="count"></span>`;
+    chip.innerHTML = `<span>${label.replace("&", "&amp;")}</span><span class="count"></span>`;
     chipBox.append(chip);
     return chip;
   };
@@ -71,7 +72,10 @@ if (typeof document !== "undefined") (() => {
 
   const STORAGE_KEY = "hl-filters";
   // Tags that were renamed, so old links and saved choices still work.
-  const RENAMED = { codes: "deduction", "two-player": "minniemax", pieces: "puzzles", tabletop: "board-games", libraries: "minniemax" };
+  const RENAMED = {
+    codes: "deduction", "two-player": "minniemax", tabletop: "board-games", libraries: "minniemax",
+    pieces: "logic", puzzles: "logic", grids: "logic",
+  };
   const clean = (list) => [...new Set(list.map((id) => RENAMED[id] || id))].filter((id) => byId.has(id));
   let chosen = [];
   const params = new URLSearchParams(location.search);

@@ -166,6 +166,11 @@ const APPS = [
   ["santorini", "santorini", `
     SantoriniApp.minnie.pushState(Santorini.stateFor('01200' + '00321' + '40100' + '00200' + '00000', [6, 18, 1, 16], 1), 1);
     await wait(2500); localStorage.removeItem('santorini');`],
+  ["scrabble", "scrabble", `
+    let b = Scrabble.EMPTY;
+    const put = (at, step, word) => { b = Scrabble.place(b, [...word].map((c, k) => [at + k * step, c])); };
+    put(109, 1, 'planter'); put(112, 15, 'narrow'); put(172, 1, 'oWned');
+    ScrabbleApp.set({ board: b, rack: 'aeinrst', added: [] }); await wait(500); localStorage.removeItem('scrabble');`],
   ["shardkeepers", "shardkeepers", `
     // A few rounds of the AI against itself, then your turn with an affordable hero picked.
     localStorage.removeItem('shardkeepers');
