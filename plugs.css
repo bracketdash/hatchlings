@@ -115,3 +115,13 @@
   height: 24px;
   width: 24px;
 }
+
+/* With the animation speed switch (speed.js) there are three buttons at the right of the
+   header. On a phone the title then sits between them and the egg, a little smaller, rather
+   than in the middle of the screen, where a long one would run under the buttons. */
+@media (max-width: 480px) {
+  .ps-header:has(#animation-speed) > h1 {
+    font-size: min(var(--ps-text-2xl), 5.4vw);
+    margin-inline: -32px 32px; /* the header keeps 84px clear at each side: this makes it 52px and 116px */
+  }
+}
