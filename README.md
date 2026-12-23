@@ -14,7 +14,7 @@ Plain HTML, CSS and JavaScript with no build step. The page loads Playset from j
 | --- | --- |
 | `index.html`, `styles.css`, `search.js` | The directory page: one grid of tiles (every app, my own games among them), search and tag filters, and three small plugs for Playset, MinnieMax and AnnaGram at the bottom |
 | `plugs.css` | The look of the plugs, and of the egg in each app that leads back here. The apps load this file from the live site, so a change to it shows up in all of them. |
-| `images/` | Tile thumbnails, a light and a dark one for each app, and the three libraries' logos |
+| `images/` | Tile thumbnails, a light and a dark one for each app, and the three libraries' logos, and the egg the tabs show |
 | `tests/` | `directory.test.js`, which keeps the page in step: every tile links to an app's site and has known tags and both thumbnails, the tiles are in order, and the plugs are there. `check.js` is its tiny test kit. |
 | `tools/thumbnails.mjs` | Makes the thumbnails from the apps' live sites |
 
@@ -29,7 +29,7 @@ No packages to install. Each app's own tests are in its repository.
 ## Adding an app
 
 1. Build the app in its own repository, `bracketdash/<name>`, with GitHub Pages on (from `main`, the root folder). Copy a close one to start from: Boggle or Wordle for a word app, Connect Four for a MinnieMax game, Skyscrapers for a solver.
-   Keep the egg in the header (the link back here) and the footer: a plug for each library the app uses, and a link to its repository. The footer goes in a `ps-container app-foot` after the app's own container, and both take their look from `https://bracketdash.github.io/hatchlings/plugs.css`.
+   Keep the tab icon (`images/egg.svg` here), the egg in the header (the link back here) and the footer: a plug for each library the app uses, and a link to its repository. The footer goes in a `ps-container app-foot` after the app's own container, and both take their look from `https://bracketdash.github.io/hatchlings/plugs.css`.
 2. Add it to `APPS` in `tools/thumbnails.mjs` (its repository name, an image name, and a few lines that put it in a good state), then run `node tools/thumbnails.mjs images <imagename>`. That saves a light `images/<imagename>.png` and a dark `images/<imagename>-dark.png`. Look at both. Set `HL_BASE=file:///M:/Code` to shoot a clone on disk before it's live.
 3. In `index.html`, copy an existing `<a class="tile">` block into the one grid (`#apps`), in alphabetical order by name:
    ```html

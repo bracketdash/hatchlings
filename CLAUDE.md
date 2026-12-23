@@ -8,7 +8,7 @@ The apps themselves are not here. Each lives in its own repository and Pages sit
 
 ## Ground rules
 
-- Plain HTML, CSS and JS, no build step. The page loads Playset (`playset@1`) from jsDelivr and uses its `ps-` classes and tokens; `styles.css` holds only what's particular to this page (the tile grid, search bar, chips row, plugs).
+- Plain HTML, CSS and JS, no build step. The page loads Playset (`playset@1`) from jsDelivr and uses its `ps-` classes and tokens; `styles.css` holds only what's particular to this page (the tile grid, search bar, chips row, where the plugs go).
 - Tiles: `<a class="tile">` in the one grid (`#apps`), in alphabetical order by name, linking to `https://bracketdash.github.io/<repo>/`, with tags in `data-tags` (ids from `TAGS` in `search.js`, the main one first), a light and a dark thumbnail (`thumb-light`, `thumb-dark`), the name and `data-keywords`.
 - Thumbnails come from `node tools/thumbnails.mjs images <imagename>`, which shoots the live site (or `HL_BASE=file:///M:/Code` for the clones on disk). Look at both before committing.
 - Before finishing, run `npm test` (`tests/directory.test.js`) and look at the page in light and dark at 375px, 1440×820 and 1920×970.
