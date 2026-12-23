@@ -257,6 +257,12 @@ const APPS = [
     for (let k = 0; k < 22; k++) { const y = T.getNextState(s, p, T.getMoves(s, p).filter((m) => m.k !== 'hold' || k % 7 === 3)[0]); s = T.waiting(T.deal(y.state, rng)); p = y.player; }
     SplendorApp.minnie.pushState(s, p);
     await wait(2500); localStorage.removeItem('splendor');`],
+  ["tak", "tak", `
+    // A middle game with a few stacks, played by picking near the best moves.
+    let s = Tak.initialState(5), p = 1;
+    for (let k = 0; k < 24 && !s.w; k++) { const m = Tak.getMoves(s, p), y = Tak.getNextState(s, p, m[(k < 2 ? k * 18 : (k * 3) % 4) % m.length]); if (y.state.w) break; s = y.state; p = y.player; }
+    TakApp.minnie.pushState(s, p);
+    await wait(2500); localStorage.removeItem('tak');`],
   ["spots", "spots", `
     const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
     document.querySelector('.space').click(); await wait(1500);`],
