@@ -163,6 +163,9 @@ const APPS = [
     const attack = [...document.querySelectorAll('#hand .card.g-attack:not(.is-dim)')][0];
     if (attack) attack.click();
     await wait(300); localStorage.removeItem('rpg-battle');`],
+  ["santorini", "santorini", `
+    SantoriniApp.minnie.pushState(Santorini.stateFor('01200' + '00321' + '40100' + '00200' + '00000', [6, 18, 1, 16], 1), 1);
+    await wait(2500); localStorage.removeItem('santorini');`],
   ["shardkeepers", "shardkeepers", `
     // A few rounds of the AI against itself, then your turn with an affordable hero picked.
     localStorage.removeItem('shardkeepers');
@@ -200,6 +203,10 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const m of [24, 17, 25, 30, 18, 11, 31]) { HexApp.play(HexApp.minnie, m); await wait(200); }
     await wait(2500); localStorage.clear();`],
+  ["love-letter", "loveletter", `
+    document.getElementById('example').click();
+    LoveLetterApp.log({ draw: 1 }); await wait(900);
+    document.activeElement.blur(); localStorage.removeItem('love-letter');`],
   ["mancala-helper", "mancala", `await wait(1500); document.querySelectorAll('.row')[1].children[2].click(); await wait(3000);`],
   ["pentago", "pentago", `
     localStorage.clear(); await wait(300);
