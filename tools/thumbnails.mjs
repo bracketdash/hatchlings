@@ -255,6 +255,16 @@ const APPS = [
     const c = document.querySelector('#hive .cell'); c.focus(); const dt = new DataTransfer(); dt.setData('text', 'TAILNOR');
     c.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await wait(300);
     document.activeElement.blur(); localStorage.removeItem('spellingbee');`],
+  ["letter-boxed", "letterboxed", `
+    localStorage.removeItem('letterboxed');
+    const c = document.querySelector('#box .cell'); c.focus(); const dt = new DataTransfer(); dt.setData('text', 'RTLNASOKCEIU');
+    c.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await wait(500);
+    document.activeElement.blur(); localStorage.removeItem('letterboxed');`],
+  ["rummikub", "rummikub", `
+    localStorage.removeItem('rummikub');
+    const t = RummikubSolver.parse;
+    RummikubApp.set({ rack: t('r6 b6 o9 k1 r12 b3 o11'), table: [t('k3 k4 k5 k6'), t('r9 b9 k9'), t('o1 o2 o3')], first: false }); await wait(500);
+    document.activeElement.blur(); localStorage.removeItem('rummikub');`],
   ["word-ladder", "wordladder", `
     localStorage.removeItem('wordladder');
     const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', {bubbles:true})); };

@@ -48,11 +48,11 @@ The tags are:
 
 | Tag | Chip | What goes there | Apps |
 | --- | --- | --- | --- |
-| `board-games` | Board Games | Board and dice games: the MinnieMax games, my Cornered, and helpers to keep beside a game on the table | Battleship, Boop, Checkers, Connect Four, Cornered, Dice Sandbox, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Spots, Squadro, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, Yhatzee |
-| `puzzles` | Puzzles | Solo puzzles with one right answer: grids, pieces and word puzzles | BoxOff, Criss-Cross, Cryptogram, Futoshiki, Hashi, Hitori, Kakuro, Katamino, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Puzzle Calendar, Skyscrapers, Slitherlink, Spelling Bee, Sudoku, Word Ladder, Wordle |
+| `board-games` | Board Games | Board and dice games: the MinnieMax games, my Cornered, and helpers to keep beside a game on the table | Battleship, Boop, Checkers, Connect Four, Cornered, Dice Sandbox, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Rummikub, Spots, Squadro, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, Yhatzee |
+| `puzzles` | Puzzles | Solo puzzles with one right answer: grids, pieces and word puzzles | BoxOff, Criss-Cross, Cryptogram, Futoshiki, Hashi, Hitori, Kakuro, Katamino, KenKen, Letter Boxed, Lights Out, Minesweeper, Nonogram, Pathfinder, Puzzle Calendar, Skyscrapers, Slitherlink, Spelling Bee, Sudoku, Word Ladder, Wordle |
 | `minniemax` | MinnieMax | Games for two that use [MinnieMax](https://bracketdash.github.io/minnie-max/), my look-ahead engine, to suggest the best move or play against you | Boop, Checkers, Connect Four, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Mancala, Pentago, Quarto, Quixo, Reversi, Squadro, Tic-Tac-Toe |
 | `grids` | Grids | Puzzles on a grid, where you fill, shade, link or switch squares | Criss-Cross, Futoshiki, Hashi, Hitori, Kakuro, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Skyscrapers, Slitherlink, Sudoku, Tiwanaku |
-| `words` | Word Games | Games and puzzles played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Hardest Wordle, Spelling Bee, Word Finder, Word Ladder, Wordle |
+| `words` | Word Games | Games and puzzles played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Hardest Wordle, Letter Boxed, Spelling Bee, Word Finder, Word Ladder, Wordle |
 | `deduction` | Deduction | Working out what's hidden from the clues you're given: a secret code or word, a mine, a fleet, a crop | Battleship, Code Breaker, Cryptogram, Hangman, Hardest Mastermind, Hardest Wordle, Minesweeper, Tiwanaku, Wordle |
 | `numbers` | Numbers | Grids filled with digits | Criss-Cross, Futoshiki, Kakuro, KenKen, Pathfinder, Skyscrapers, Sudoku |
 | `games` | Original Games | My own games | Cornered, Hardest Mastermind, Hardest Wordle, RPG Battle Card Game, Shardkeepers |
