@@ -275,6 +275,12 @@ const APPS = [
     for (let k = 0; k < 9; k++) { const m = Shobu.getMoves(s, p), y = Shobu.getNextState(s, p, m[(k * 5) % 7 % m.length]); if (y.state.w) break; s = y.state; p = y.player; }
     ShobuApp.minnie.pushState(s, p);
     await wait(2500); localStorage.removeItem('shobu');`],
+  ["yinsh", "yinsh", `
+    // The middle of a game, played by the best few moves in turn.
+    let s = Yinsh.initialState(), p = 1;
+    for (let k = 0; k < 26; k++) { const m = Yinsh.getMoves(s, p), y = Yinsh.getNextState(s, p, m[(k * 5) % 4 % m.length]); if (y.state.w || y.state.ph === 'row') break; s = y.state; p = y.player; }
+    YinshApp.minnie.pushState(s, p);
+    await wait(2500); localStorage.removeItem('yinsh');`],
   ["spots", "spots", `
     const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
     document.querySelector('.space').click(); await wait(1500);`],
