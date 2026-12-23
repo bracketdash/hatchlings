@@ -2,7 +2,7 @@
 
 Michael Hatch's directory of little puzzle and game helper apps: one page of tiles with search and tag filters. Live at https://bracketdash.github.io/hatchlings/ (GitHub Pages, served straight from `main` of bracketdash/hatchlings), so a push to `main` publishes.
 
-The apps themselves are not here. Each lives in its own repository and Pages site (`bracketdash/<name>`, https://bracketdash.github.io/<name>/, cloned at `M:\Code\<name>`), built on Playset and, for the two-player games, MinnieMax, loaded from jsDelivr. Work on an app happens in its own folder; read its README there. The tiles link to those sites. The page has two small plugs for Playset and MinnieMax at the bottom; keep them small, so the apps stay the show.
+The apps themselves are not here. Each lives in its own repository and Pages site (`bracketdash/<name>`, https://bracketdash.github.io/<name>/, cloned at `M:\Code\<name>`), built on Playset, with MinnieMax for the two-player games and AnnaGram for the word apps, all loaded from jsDelivr. Work on an app happens in its own folder; read its README there. The tiles link to those sites. The page has three small plugs for Playset, MinnieMax and AnnaGram at the bottom; keep them small, so the apps stay the show.
 
 `README.md` has the layout, how to add an app and the tag table.
 

@@ -4,7 +4,7 @@ A little home for my little puzzle and game apps: one page of tiles, with search
 
 See it live: https://bracketdash.github.io/hatchlings/
 
-Each app lives in its own repository and GitHub Pages site, `bracketdash/<name>` at `https://bracketdash.github.io/<name>/`, built on [Playset](https://bracketdash.github.io/playset/), my UI kit for games and puzzles, and the two-player ones on [MinnieMax](https://bracketdash.github.io/minnie-max/), my look-ahead engine. Each repository is a small, complete example of using them. This repository holds only the directory page.
+Each app lives in its own repository and GitHub Pages site, `bracketdash/<name>` at `https://bracketdash.github.io/<name>/`, built on [Playset](https://bracketdash.github.io/playset/), my UI kit for games and puzzles, and the two-player ones on [MinnieMax](https://bracketdash.github.io/minnie-max/), my look-ahead engine, and the word ones on [AnnaGram](https://bracketdash.github.io/anna-gram/), my word library. Each repository is a small, complete example of using them. This repository holds only the directory page.
 
 Plain HTML, CSS and JavaScript with no build step. The page loads Playset from jsDelivr, like the apps.
 
@@ -12,8 +12,8 @@ Plain HTML, CSS and JavaScript with no build step. The page loads Playset from j
 
 | Path | What it holds |
 | --- | --- |
-| `index.html`, `styles.css`, `search.js` | The directory page: one grid of tiles (every app, my own games among them), search and tag filters, and two small plugs for Playset and MinnieMax at the bottom |
-| `images/` | Tile thumbnails, a light and a dark one for each app, and the two libraries' logos |
+| `index.html`, `styles.css`, `search.js` | The directory page: one grid of tiles (every app, my own games among them), search and tag filters, and three small plugs for Playset, MinnieMax and AnnaGram at the bottom |
+| `images/` | Tile thumbnails, a light and a dark one for each app, and the three libraries' logos |
 | `tests/` | `directory.test.js`, which keeps the page in step: every tile links to an app's site and has known tags and both thumbnails, the tiles are in order, and the plugs are there. `check.js` is its tiny test kit. |
 | `tools/thumbnails.mjs` | Makes the thumbnails from the apps' live sites |
 

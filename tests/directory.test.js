@@ -8,7 +8,7 @@
 //   - every tag in TAGS has at least one app and a label;
 //   - the tiles are in alphabetical order by name;
 //   - every tile has a light and a dark thumbnail, and both exist;
-//   - the Built with plugs link to Playset and MinnieMax, and their logos exist;
+//   - the Built with plugs link to Playset, MinnieMax and AnnaGram, and their logos exist;
 //   - nothing links into the old shared folders (apps/, design/, logic/, words/).
 // Set HL_INDEX to check another copy of the page.
 const fs = require("fs");
@@ -50,9 +50,10 @@ section("Links", () => {
 
 section("Built with", () => {
   const plugs = [...html.matchAll(/<a class="plug" href="([^"]+)">\s*<img src="([^"]+)"/g)];
-  eq("there are two plugs", plugs.length, 2);
+  eq("there are three plugs", plugs.length, 3);
   check("one plug links to Playset", plugs.some(([, href]) => href === "https://bracketdash.github.io/playset/"));
   check("one plug links to MinnieMax", plugs.some(([, href]) => href === "https://bracketdash.github.io/minnie-max/"));
+  check("one plug links to AnnaGram", plugs.some(([, href]) => href === "https://bracketdash.github.io/anna-gram/"));
   for (const [, href, src] of plugs) check(`the logo for ${href} exists`, exists(src), src);
 });
 
