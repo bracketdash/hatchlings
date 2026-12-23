@@ -14,6 +14,7 @@ Plain HTML, CSS and JavaScript with no build step. The page loads Playset from j
 | --- | --- |
 | `index.html`, `styles.css`, `search.js` | The directory page: one grid of tiles (every app, my own games among them), search and tag filters, and three small plugs for Playset, MinnieMax and AnnaGram at the bottom |
 | `plugs.css` | The look of the plugs, and of the egg in each app that leads back here. The apps load this file from the live site, so a change to it shows up in all of them. |
+| `speed.js` | The normal / fast switch in the header of each app that animates its moves. Those apps load it from the live site too, and it remembers one choice for all of them. |
 | `images/` | Tile thumbnails, a light and a dark one for each app, and the three libraries' logos, and the egg the tabs show |
 | `tests/` | `directory.test.js`, which keeps the page in step: every tile links to an app's site and has known tags and both thumbnails, the tiles are in order, and the plugs are there. `check.js` is its tiny test kit. |
 | `tools/thumbnails.mjs` | Makes the thumbnails from the apps' live sites |
