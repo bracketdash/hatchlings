@@ -284,6 +284,11 @@ const APPS = [
     await wait(2500); localStorage.clear();`],
   ["hangman-helper", "hangman", `
     const ta = document.querySelector('textarea'); ta.value = "?IRDS OF ? FE?THER FLOC? TO?ETHER"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
+  ["twixt", "twixt", `
+    // A middle game on the small board, so the links can be seen.
+    const at = (list) => list.map(([r, c, p]) => (r * 12 + c) * 2 + p);
+    TwixTApp.minnie.pushState(TwixT.stateFor(at([[5,5,0],[4,7,1],[7,6,0],[5,9,1],[3,4,0],[6,7,1],[8,8,0],[8,4,1],[1,5,0],[7,2,1]]), 12, true), 1);
+    await wait(2500); localStorage.removeItem('twixt');`],
   ["word-finder", "wordfinder", `
     const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new Event('input', {bubbles:true})); await wait(2500);`],
   ["spelling-bee", "spellingbee", `
