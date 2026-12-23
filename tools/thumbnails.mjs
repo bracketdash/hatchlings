@@ -163,6 +163,12 @@ const APPS = [
     const attack = [...document.querySelectorAll('#hand .card.g-attack:not(.is-dim)')][0];
     if (attack) attack.click();
     await wait(300); localStorage.removeItem('rpg-battle');`],
+  ["quoridor", "quoridor", `
+    // A few walls down, and the pawns close together.
+    const names = [[35, 1], [20, 1], [37, 1], [18, 1], [33, 2], [52, 2]];
+    const walls = names.reduce((w, [at, dir]) => Quoridor.withWall(w, at, dir), Quoridor.NONE);
+    QuoridorApp.minnie.pushState({ p: [48, 40], walls, left: [6, 7], w: '' }, 1);
+    await wait(2500); localStorage.removeItem('quoridor');`],
   ["santorini", "santorini", `
     SantoriniApp.minnie.pushState(Santorini.stateFor('01200' + '00321' + '40100' + '00200' + '00000', [6, 18, 1, 16], 1), 1);
     await wait(2500); localStorage.removeItem('santorini');`],
