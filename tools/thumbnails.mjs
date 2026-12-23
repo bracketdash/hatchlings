@@ -109,7 +109,7 @@ const APPS = [
     OnitamaApp.minnie.pushState({ b: 'r.Rrr' + '.r...' + '..b..' + '.....' + 'bbB.b', c: [13, 15, 3, 7, 12], w: '' }, 1);
     await wait(2500); localStorage.removeItem('onitama');`],
   ["pathfinder", "pathfinder", `
-    const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => i[k].value = v);
+    const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => { i[k].value = v; i[k].dispatchEvent(new Event('input', { bubbles: true })); });
     document.querySelector('.button').click(); await wait(5000);`],
   ["puzzle-calendar", "calendar", `await wait(800);`],
   ["skyscrapers", "skyscrapers", `
@@ -300,7 +300,12 @@ const APPS = [
     const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', {bubbles:true})); };
     set('from', 'cold'); set('to', 'warm'); await wait(1200);
     document.activeElement.blur(); localStorage.removeItem('wordladder');`],
-  ["wordle", "wordle", ``],
+  ["wordle", "wordle", `
+    // The first guess, colored in: A is in the right place, R and E are somewhere else.
+    document.getElementById('btn-copy').click(); await wait(300);
+    const l = document.querySelectorAll('.ps-container input');
+    const tap = (k, n) => { for (let j = 0; j < n; j++) { l[k].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); l[k].click(); } };
+    tap(1, 1); tap(2, 2); tap(4, 1); await wait(1500); localStorage.removeItem('wordle');`],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
