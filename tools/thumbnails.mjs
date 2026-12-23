@@ -163,6 +163,9 @@ const APPS = [
     const attack = [...document.querySelectorAll('#hand .card.g-attack:not(.is-dim)')][0];
     if (attack) attack.click();
     await wait(300); localStorage.removeItem('rpg-battle');`],
+  ["cribbage", "cribbage", `
+    CribbageApp.set('5h 5c Jd Qs 2h 3h', { mode: 'throw', players: 2, mine: true });
+    await wait(500); localStorage.removeItem('cribbage');`],
   ["quoridor", "quoridor", `
     // A few walls down, and the pawns close together.
     const names = [[35, 1], [20, 1], [37, 1], [18, 1], [33, 2], [52, 2]];
