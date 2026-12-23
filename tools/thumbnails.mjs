@@ -186,17 +186,6 @@ const APPS = [
     const put = (at, step, word) => { b = Scrabble.place(b, [...word].map((c, k) => [at + k * step, c])); };
     put(109, 1, 'planter'); put(112, 15, 'narrow'); put(172, 1, 'oWned');
     ScrabbleApp.set({ board: b, rack: 'aeinrst', added: [] }); await wait(500); localStorage.removeItem('scrabble');`],
-  ["shardkeepers", "shardkeepers", `
-    // A few rounds of the AI against itself, then your turn with an affordable hero picked.
-    localStorage.removeItem('shardkeepers');
-    const g = SKApp.game; g.options.speed = 2;
-    document.querySelector('.ps-seat:nth-child(1) [data-id="medium"]').click(); SKApp.newGame();
-    for (let k = 0; k < 300 && g.state.turn < 9; k++) await wait(50);
-    document.querySelector('.ps-seat:nth-child(1) [data-id="manual"]').click();
-    for (let k = 0; k < 300 && (g.busy || g.state.current !== 0); k++) await wait(50);
-    const pick = document.querySelector('#market .hero[data-key]:not(.is-dim)');
-    if (pick) pick.click();
-    await wait(300); localStorage.removeItem('shardkeepers');`],
   ["hardest-mastermind", "hardestmastermind", `
     // A game a few guesses in, the next code half picked.
     localStorage.removeItem('hardest-mastermind'); HardestMastermindApp.newGame();
@@ -261,6 +250,13 @@ const APPS = [
     await wait(800); localStorage.removeItem('battleshiphelper');`],
   ["dice-sandbox", "dice", `
     const b = document.querySelectorAll('.add-button'); [0,0,0,1,1,2,3,3,3].forEach(i => b[i].click()); await wait(600);`],
+  ["splendor", "splendor", `
+    // A middle game, played by picking near the best moves with cards that are always the same.
+    const T = Splendor; let n = 5; const rng = () => ((n = (n * 7919 + 17) % 10007) / 10007);
+    let s = T.waiting(T.deal(T.initialState(), rng)), p = 1;
+    for (let k = 0; k < 22; k++) { const y = T.getNextState(s, p, T.getMoves(s, p).filter((m) => m.k !== 'hold' || k % 7 === 3)[0]); s = T.waiting(T.deal(y.state, rng)); p = y.player; }
+    SplendorApp.minnie.pushState(s, p);
+    await wait(2500); localStorage.removeItem('splendor');`],
   ["spots", "spots", `
     const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
     document.querySelector('.space').click(); await wait(1500);`],
