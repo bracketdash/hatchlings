@@ -92,11 +92,8 @@
 /* No app with this tag matches the search: the chip steps back, but still works. */
 .filters .ps-chip.is-empty:not([aria-pressed="true"]) {
   border-color: var(--ps-line);
-  color: var(--ps-faint);
-}
-
-.filters .ps-chip.is-empty .count {
-  color: var(--ps-faint);
+  border-style: dashed;
+  color: var(--ps-muted);
 }
 
 /* ---------- the grid ---------- */
