@@ -165,7 +165,7 @@ const APPS = [
     await wait(400); document.activeElement.blur(); localStorage.removeItem('muster');`],
   ["rack-and-ruin", "rackandruin", `
     // A few years in: making money, and deep under water.
-    const A = RackApp, R = Rack; document.getElementById('name').value = 'Hot Aisle'; document.getElementById('found').requestSubmit(); A.setSpeed(0);
+    const A = RackApp, R = Rack; A.setSpeed(0);
     const s = A.app.s; let seed = 0;
     Object.assign(s, R.found(4)); s.up.demo = s.up.software = true;
     for (let k = 1; k < 20 * 30; k++) {
@@ -174,7 +174,7 @@ const APPS = [
       for (const p of R.PART_IDS) { const id = R.pick(s, p); R.order(s, id, Math.min(R.short(s, p), R.wise(s, id))); }
     }
     A.app.told = s.rescues; document.querySelectorAll('#tabs button')[2].click(); A.setSpeed(1);
-    await wait(400); document.activeElement.blur(); scrollTo(0, 0); A.app.s = null; localStorage.removeItem('rack-and-ruin');`],
+    await wait(400); document.activeElement.blur(); scrollTo(0, 0); localStorage.removeItem('rack-and-ruin');`],
   ["rpg-battle-card-game", "rpgbattle", `
     // Thorne against Mystra, a few cards in, with a big swing picked and both sides busy.
     const { app } = RPGApp;
