@@ -155,6 +155,14 @@ const APPS = [
     const from = s.tiles.findIndex((t, i) => t.owner === 0 && t.troops >= 3 && E.targetsFrom(s, i).some((j) => s.tiles[j].owner === 1));
     if (from >= 0) CorneredApp.tap(from);
     await wait(300); localStorage.removeItem('cornered');`],
+  ["muster", "muster", `
+    // Three armies in the middle of a game, with a medium picked that can attack.
+    const A = MusterApp, M = Muster; A.app.seats = Array(6).fill('manual');
+    const pic = '.a..B..aba..C...b.Bcy..A...yz...y...'; // blue abc, red ABC, yellow xyz
+    A.begin({ cols: 6, rows: 6, land: Array(36).fill(true), players: 3, rounds: 0 });
+    Object.assign(A.now(), { left: [0, 0, 0], turn: 0, first: 0, round: 9, board: [...pic].map((c) => '.abc-ABC-xyz'.indexOf(c)) });
+    A.show('game'); A.tap(16);
+    await wait(400); document.activeElement.blur(); localStorage.removeItem('muster');`],
   ["rpg-battle-card-game", "rpgbattle", `
     // Thorne against Mystra, a few cards in, with a big swing picked and both sides busy.
     const { app } = RPGApp;

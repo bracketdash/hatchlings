@@ -51,7 +51,7 @@ The tags answer "what kind of thing am I looking for?": what it's played with, h
 
 | Tag | Chip | What goes there | Apps |
 | --- | --- | --- | --- |
-| `board-games` | Board Games | Games played on a board, the MinnieMax ones included | Azul, Battleship, Blokus, Boop, Checkers, Clue, Connect Four, Cornered, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Hive, Lines of Action, Mancala, Onitama, Pentago, Quarto, Quixo, Quoridor, Reversi, Santorini, Scrabble, SHOBU, Squadro, Tak, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, TwixT, YINSH, ZÈRTZ |
+| `board-games` | Board Games | Games played on a board, the MinnieMax ones included | Azul, Battleship, Blokus, Boop, Checkers, Clue, Connect Four, Cornered, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Hive, Lines of Action, Mancala, Muster, Onitama, Pentago, Quarto, Quixo, Quoridor, Reversi, Santorini, Scrabble, SHOBU, Squadro, Tak, Terraforming Mars, Tic-Tac-Toe, Tiwanaku, TwixT, YINSH, ZÈRTZ |
 | `logic` | Logic Puzzles | Solo puzzles you reason out: grids to fill, shade or link, and pieces to fit | BoxOff, Criss-Cross, Futoshiki, Hashi, Hitori, Kakuro, Katamino, KenKen, Lights Out, Minesweeper, Nonogram, Pathfinder, Puzzle Calendar, Skyscrapers, Slitherlink, Sudoku, Tiwanaku |
 | `minniemax` | MinnieMax | Games for two that use [MinnieMax](https://bracketdash.github.io/minnie-max/), my look-ahead engine, to suggest the best move or play against you | Azul, Blokus, Boop, Checkers, Connect Four, Dots and Boxes, Gobblet Gobblers, Gomoku, Hex, Hive, Lines of Action, Mancala, Onitama, Pentago, Quarto, Quixo, Quoridor, Reversi, Santorini, SHOBU, Splendor, Squadro, Tak, Tic-Tac-Toe, TwixT, YINSH, ZÈRTZ |
 | `words` | Word Games | Games and puzzles played with letters | Bananagrams, Boggle, Cryptogram, Hangman, Hardest Wordle, Letter Boxed, Scrabble, Spelling Bee, Word Finder, Word Ladder, Wordle |
@@ -59,7 +59,7 @@ The tags answer "what kind of thing am I looking for?": what it's played with, h
 | `daily` | Daily Puzzles | Puzzles that newspapers, apps or a calendar set anew each day | Cryptogram, KenKen, Letter Boxed, Pathfinder, Puzzle Calendar, Spelling Bee, Sudoku, Wordle |
 | `deduction` | Secrets & Clues | Finding out something hidden from the answers you get: a code, a word, a fleet, someone's cards | Battleship, Clue, Code Breaker, Hangman, Hardest Mastermind, Hardest Wordle, Love Letter, Wordle |
 | `numbers` | Number Puzzles | The logic puzzles that are filled with digits, for people who like Sudoku | Criss-Cross, Futoshiki, Kakuro, KenKen, Pathfinder, Skyscrapers, Sudoku |
-| `games` | Original Games | My own games, played right on the page | Cornered, Hardest Mastermind, Hardest Wordle, RPG Battle Card Game |
+| `games` | Original Games | My own games, played right on the page | Cornered, Hardest Mastermind, Hardest Wordle, Muster, RPG Battle Card Game |
 
 The chips are shown in order of how many tiles each has, most first. Each tag's chip label and a few extra search words live in the `TAGS` list at the top of `search.js`. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (about nine at most), so the chips can be taken in at a glance.
 
