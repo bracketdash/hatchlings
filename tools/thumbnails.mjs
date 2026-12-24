@@ -57,6 +57,13 @@ const APPS = [
     const ins = [...document.querySelectorAll('.grid input')];
     ins.forEach((el, i) => { el.value = vals[i]; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new KeyboardEvent('keyup', {key: vals[i], bubbles:true})); });
     await wait(4000);`],
+  ["falling-blocks", "falling-blocks", `
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    FallingBlocks.makeMess(); await wait(900); for (let i = 0; i < 3; i++) { FallingBlocks.best(); await wait(900); }
+    Math.random = R; localStorage.removeItem('falling-blocks');`],
+  ["freecell", "freecell", `
+    FreeCellApp.start(FreeCellApp.newGame(617)); await wait(1800);
+    for (let i = 0; i < 24; i++) { FreeCellApp.best(); await wait(420); } localStorage.removeItem('freecell');`],
   ["futoshiki", "futoshiki", `
     localStorage.removeItem('futoshiki');
     document.querySelector('#sizes [data-size="6"]').click();
@@ -350,8 +357,16 @@ const APPS = [
     const at = (list) => list.map(([r, c, p]) => (r * 12 + c) * 2 + p);
     TwixTApp.minnie.pushState(TwixT.stateFor(at([[5,5,0],[4,7,1],[7,6,0],[5,9,1],[3,4,0],[6,7,1],[8,8,0],[8,4,1],[1,5,0],[7,2,1]]), 12, true), 1);
     await wait(2500); localStorage.removeItem('twixt');`],
+  ["water-sort", "water-sort", `
+    let s = 11; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    document.querySelector('#colors [data-colors="8"]').click(); await wait(500); for (let i = 0; i < 9; i++) { WaterSort.best(); await wait(950); }
+    Math.random = R; WaterSort.best(); await wait(400); localStorage.removeItem('water-sort');`],
   ["word-finder", "wordfinder", `
     const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new Event('input', {bubbles:true})); await wait(2500);`],
+  ["snake", "snake", `
+    SnakeApp.fresh(8); document.getElementById('track').click();
+    while (SnakeApp.state.body.length < 26) SnakeApp.step(SnakeApp.move.to, 1);
+    await wait(400); localStorage.removeItem('snake');`],
   ["spelling-bee", "spellingbee", `
     localStorage.removeItem('spellingbee');
     const c = document.querySelector('#hive .cell'); c.focus(); const dt = new DataTransfer(); dt.setData('text', 'TAILNOR');
