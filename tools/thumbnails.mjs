@@ -173,7 +173,7 @@ const APPS = [
       for (const o of s.desk.slice(0, k > 540 ? 0 : 4)) if (R.PART_IDS.every((p) => R.short(s, p) < 2)) R.sign(s, o.id);
       for (const p of R.PART_IDS) { const id = R.pick(s, p); R.order(s, id, Math.min(R.short(s, p), R.wise(s, id))); }
     }
-    A.app.told = s.rescues; document.querySelectorAll('#tabs button')[2].click(); A.setSpeed(1);
+    A.app.set.tips = false; A.app.told = s.rescues; A.render(); document.querySelectorAll('#tabs button')[2].click(); A.setSpeed(1);
     await wait(400); document.activeElement.blur(); scrollTo(0, 0); localStorage.removeItem('rack-and-ruin');`],
   ["rpg-battle-card-game", "rpgbattle", `
     // Thorne against Mystra, a few cards in, with a big swing picked and both sides busy.
