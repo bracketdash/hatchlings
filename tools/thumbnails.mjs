@@ -169,7 +169,8 @@ const APPS = [
     const s = A.app.s; let seed = 0;
     Object.assign(s, R.found(4)); s.up.demo = s.up.software = true;
     for (let k = 1; k < 20 * 30; k++) {
-      R.step(s, 0.05); R.click(s); s.event = null; if (k % 5) continue;
+      R.step(s, 0.05); s.event = null; if (k % 5) continue;
+      if (s.todo.length < 2 && s.desk.length < 3) R.plan(s, 'pitch', ['chat', 'agents', 'training'][k % 3]);
       for (const o of s.desk.slice(0, k > 540 ? 0 : 4)) if (R.PART_IDS.every((p) => R.short(s, p) < 2)) R.sign(s, o.id);
       for (const p of R.PART_IDS) { const id = R.pick(s, p); R.order(s, id, Math.min(R.short(s, p), R.wise(s, id))); }
     }
