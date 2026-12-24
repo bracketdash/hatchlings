@@ -156,19 +156,14 @@ const APPS = [
     if (from >= 0) CorneredApp.tap(from);
     await wait(300); localStorage.removeItem('cornered');`],
   ["rpg-battle-card-game", "rpgbattle", `
-    // Random teams, a few turns of the AI against itself, then your turn with an attack picked.
-    localStorage.removeItem('rpg-battle');
-    const g = RPGApp.game; g.options.speed = 2; g.setup.teams = 'random';
-    document.querySelector('.ps-seat:nth-child(1) [data-id="medium"]').click(); RPGApp.newGame();
-    for (let k = 0; k < 300 && g.state.turn < 3 && g.state.phase !== 'over'; k++) await wait(50);
-    document.querySelector('.ps-seat:nth-child(1) [data-id="manual"]').click();
-    for (let k = 0; k < 300 && (g.busy || g.state.current !== 0 || g.state.pending); k++) {
-      if (document.getElementById('take') && !document.getElementById('take').hidden) document.getElementById('take').click();
-      await wait(50);
-    }
-    const attack = [...document.querySelectorAll('#hand .card.g-attack:not(.is-dim)')][0];
-    if (attack) attack.click();
-    await wait(300); localStorage.removeItem('rpg-battle');`],
+    // Thorne against Mystra, a few cards in, with a big swing picked and both sides busy.
+    const { app } = RPGApp;
+    app.mode = 'duel'; app.run = null; app.seats = ['manual', 'manual'];
+    app.duel = { a: { hero: 'thorne', cards: ['shield', 'cleave', 'jab', 'trip'] }, b: { hero: 'mystra', cards: ['slash', 'parry', 'twin', 'potion'] }, first: 0, moves: [] };
+    RPGApp.show('duel');
+    for (const m of ['roar', 'ember', 'slash', 'cleave', 'fireball', 'shield', 'potion']) if (RBC.getMoves(RPGApp.state()).includes(m)) { RPGApp.act(m); RPGApp.settle(); }
+    await wait(200); document.querySelector('#hand [data-id="greataxe"]')?.click();
+    await wait(300); document.activeElement.blur(); localStorage.removeItem('rpg-battle-2');`],
   ["cribbage", "cribbage", `
     CribbageApp.set('5h 5c Jd Qs 2h 3h', { mode: 'throw', players: 2, mine: true });
     await wait(500); localStorage.removeItem('cribbage');`],
