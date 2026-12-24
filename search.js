@@ -4,7 +4,7 @@
    Hatchlings app (my own games among them). Each tile links to the app's own site.
 
    TAGS is the one list of tags. Each tile names all of its tags in data-tags ("solvers
-   steps"): what the app does, or the library it uses. The chips and their counts come
+   autoplay"): what the app does, or the library it uses. The chips and their counts come
    from here, so adding a tag is one line below. The chips are shown in order of how
    many tiles each has, most first (ties keep the order below), so the list stays in
    order as apps come and go.
@@ -21,8 +21,7 @@ const TAGS = [
   { id: "solvers", label: "Solvers", words: "puzzle solve answers solutions solo" },
   { id: "play", label: "Play Here", words: "playable games play" },
   { id: "annagram", label: "AnnaGram", words: "anna gram word list dictionary letters" },
-  { id: "steps", label: "Step by Step", words: "hints show one why" },
-  { id: "autoplay", label: "Autoplay", words: "auto play watch fun plays itself automator" },
+  { id: "autoplay", label: "Autoplay", words: "auto play watch fun plays itself automator step by step hints show one why" },
   { id: "table", label: "Table Tools", words: "tracker score keeper counter tabletop companions" },
   { id: "originals", label: "Original Games", words: "original games play hatch" },
 ];
@@ -75,7 +74,7 @@ if (typeof document !== "undefined") (() => {
   // Retired tags and the nearest one now, so old links and saved choices still work.
   const RENAMED = {
     "two-player": "minniemax", libraries: "minniemax", "board-games": "helpers", tabletop: "helpers",
-    deduction: "helpers", codes: "helpers", words: "annagram", games: "originals",
+    deduction: "helpers", codes: "helpers", words: "annagram", games: "originals", steps: "autoplay",
     logic: "solvers", numbers: "solvers", daily: "solvers", pieces: "solvers", puzzles: "solvers", grids: "solvers",
   };
   const clean = (list) => [...new Set(list.map((id) => RENAMED[id] || id))].filter((id) => byId.has(id));

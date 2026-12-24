@@ -34,7 +34,7 @@ No packages to install. Each app's own tests are in its repository.
 2. Add it to `APPS` in `tools/thumbnails.mjs` (its repository name, an image name, and a few lines that put it in a good state), then run `node tools/thumbnails.mjs images <imagename>`. That saves a light `images/<imagename>.png` and a dark `images/<imagename>-dark.png`. Look at both. Set `HL_BASE=file:///M:/Code` to shoot a clone on disk before it's live.
 3. In `index.html`, copy an existing `<a class="tile">` block into the one grid (`#apps`), in alphabetical order by name:
    ```html
-   <a class="tile" href="https://bracketdash.github.io/kakuro/" data-tags="solvers steps" data-keywords="cross sums kakkuro runs digits logic number puzzle">
+   <a class="tile" href="https://bracketdash.github.io/kakuro/" data-tags="solvers autoplay" data-keywords="cross sums kakkuro runs digits logic number puzzle">
      <img class="thumb-light" src="images/kakuro.png" alt="" width="444" height="550" loading="lazy" />
      <img class="thumb-dark" src="images/kakuro-dark.png" alt="" width="444" height="550" loading="lazy" />
      <span>Kakuro Solver</span>
@@ -56,9 +56,8 @@ The tags say what an app does, or which library it's built on, not what kind of 
 | `solvers` | Solvers | Takes a whole puzzle and gives the whole answer | Bananagrams, Boggle, Criss-Cross, Cryptogram, FreeCell, Futoshiki, Hashi, Hitori, Kakuro, Katamino, KenKen, Letter Boxed, Lights Out, Nonogram, Pathfinder, Puzzle Calendar, Skyscrapers, Slitherlink, Spelling Bee, Sudoku, Tiwanaku, Water Sort, Word Ladder |
 | `play` | Play Here | A game you can play right on the page. Leaves out the MinnieMax apps that always show the best move (`forceHighlight`) | Backgammon, Checkers, Cornered, Dots and Boxes, Falling Blocks, FreeCell, Gomoku, Hardest Mastermind, Hardest Wordle, Hex, Lights Out, Lines of Action, Mancala, Minesweeper, Muster, Rack and Ruin, Reversi, RPG Battle Card Game, Snake, Tic-Tac-Toe, Water Sort |
 | `annagram` | AnnaGram | Uses [AnnaGram](https://bracketdash.github.io/anna-gram/), my word library | Bananagrams, Boggle, Cryptogram, Hangman, Hardest Wordle, Letter Boxed, Scrabble, Spelling Bee, Word Finder, Word Ladder, Wordle |
-| `steps` | Step by Step | Solvers that can also give one step at a time, so the rest isn't spoiled | Futoshiki, Hashi, Hitori, Kakuro, KenKen, Nonogram, Pathfinder, Skyscrapers, Slitherlink, Sudoku |
-| `autoplay` | Autoplay | Plays by itself while you watch | 2048, Bananagrams, BoxOff, Falling Blocks, FreeCell, Minesweeper, Nonogram, Snake, Sudoku, Water Sort |
-| `table` | Table Tools | Keeps count at the table: cards seen, scores, resources, dice | Clue, Cribbage, Dice Sandbox, Love Letter, Scrabble, Terraforming Mars, Yhatzee |
+| `autoplay` | Autoplay | Plays or solves by itself while you watch, a step at a time. Nearly all can also show just the next step | 2048, Bananagrams, BoxOff, Falling Blocks, FreeCell, Futoshiki, Hashi, Hitori, Kakuro, KenKen, Minesweeper, Nonogram, Pathfinder, Skyscrapers, Slitherlink, Snake, Sudoku, Water Sort |
+| `table` | Table Tools | Helps at the table: keeps count of cards, scores, resources or dice, or says what to roll for | Clue, Cribbage, Dice Sandbox, Love Letter, Scrabble, Spots, Terraforming Mars, Yhatzee |
 | `originals` | Original Games | My own games | Cornered, Hardest Mastermind, Hardest Wordle, Muster, Rack and Ruin, RPG Battle Card Game |
 
 The chips are shown in order of how many tiles each has, most first. Each tag's chip label and a few extra search words live in the `TAGS` list at the top of `search.js`. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (about nine at most), so the chips can be taken in at a glance.
