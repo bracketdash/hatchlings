@@ -19,6 +19,9 @@ const PORT = 9333;
 
 // Each app: its repository, image name, and a setup script run in the page (may be async).
 const APPS = [
+  ["2048-helper", "2048", `
+    App2048.set([2, 8, 4, 0, 16, 64, 32, 2, 128, 256, 512, 1024, 0, 4, 2, 2048]);
+    await wait(2500); localStorage.removeItem('2048-helper');`],
   ["azul", "azul", `
     // Partway through the third round.
     const b = (w, l, n, x, s) => ({ w, l, n, x, s });
