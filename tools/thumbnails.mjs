@@ -28,6 +28,10 @@ const APPS = [
     AzulApp.minnie.pushState({ t: [0,0,0,0,0, 2,1,0,1,0, 0,0,0,0,0, 0,2,1,0,1, 1,0,2,0,1, 1,0,1,2,0], m: 2, r: 3, ph: 'draft', bag: [8, 8, 8, 8, 8],
       p: [b(0b00000001000011000110, [3, -1, 4, 0, 1], [1, 0, 2, 2, 4], '', 17), b(0b00010001100010000011, [-1, 2, 0, -1, 3], [0, 2, 1, 0, 3], 'm', 14)] }, 1);
     await wait(2500); localStorage.removeItem('azul');`],
+  ["backgammon", "backgammon", `
+    // Early on, with a roll of 3-1 to play.
+    BackgammonApp.minnie.pushState({ b: [0, -2, 0, 0, 0, 0, 5, 0, 4, 0, 0, 0, -5, 4, 0, 0, 0, -2, -1, -5, 0, 0, 0, 0, 2, 0], d: [3, 1], n: 4, v: 1, o: 0, ask: false, won: null }, 1);
+    await wait(2500); localStorage.removeItem('backgammon');`],
   ["box-off", "boxoff", ``],
   ["checkers", "checkers", `
     localStorage.clear(); await wait(300);
