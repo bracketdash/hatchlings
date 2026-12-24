@@ -59,7 +59,7 @@ The tags answer "what kind of thing am I looking for?": what it's played with, h
 | `daily` | Daily Puzzles | Puzzles that newspapers, apps or a calendar set anew each day | Cryptogram, KenKen, Letter Boxed, Pathfinder, Puzzle Calendar, Spelling Bee, Sudoku, Wordle |
 | `deduction` | Secrets & Clues | Finding out something hidden from the answers you get: a code, a word, a fleet, someone's cards | Battleship, Clue, Code Breaker, Hangman, Hardest Mastermind, Hardest Wordle, Love Letter, Wordle |
 | `numbers` | Number Puzzles | The logic puzzles that are filled with digits, for people who like Sudoku | Criss-Cross, Futoshiki, Kakuro, KenKen, Pathfinder, Skyscrapers, Sudoku |
-| `games` | Original Games | My own games, played right on the page | Cornered, Hardest Mastermind, Hardest Wordle, Muster, RPG Battle Card Game |
+| `games` | Original Games | My own games, played right on the page | Cornered, Hardest Mastermind, Hardest Wordle, Muster, Rack and Ruin, RPG Battle Card Game |
 
 The chips are shown in order of how many tiles each has, most first. Each tag's chip label and a few extra search words live in the `TAGS` list at the top of `search.js`. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (about nine at most), so the chips can be taken in at a glance.
 
