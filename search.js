@@ -3,27 +3,28 @@
 /* The directory page: search and tag filters over one grid of tiles, one for every
    Hatchlings app (my own games among them). Each tile links to the app's own site.
 
-   TAGS is the one list of tags. Each tile names its tags in data-tags, the main one
-   first ("words daily"). The chips and their counts come from here, so adding a tag
-   is one line below. The chips are shown in order of how many tiles each has, most
-   first (ties keep the order below), so the list stays in order as apps come and go.
+   TAGS is the one list of tags. Each tile names all of its tags in data-tags ("solvers
+   steps"): what the app does, or the library it uses. The chips and their counts come
+   from here, so adding a tag is one line below. The chips are shown in order of how
+   many tiles each has, most first (ties keep the order below), so the list stays in
+   order as apps come and go.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
    only app left. Chips narrow the grid to apps with any chosen tag. The query and the
-   chosen tags are kept in the address (?q=...&tags=words,deduction) so a view can be
+   chosen tags are kept in the address (?q=...&tags=solvers,autoplay) so a view can be
    shared, and the tags are remembered (hl-filters) for the next visit. */
 
 const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
-  { id: "board-games", label: "Board Games", words: "board game tabletop companions" },
-  { id: "logic", label: "Logic Puzzles", words: "puzzles solvers solo grids squares pieces brain teasers" },
+  { id: "helpers", label: "Helpers", words: "best move next what to do advice companion" },
   { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move engine computer" },
-  { id: "words", label: "Word Games", words: "word puzzle solvers letters vocabulary" },
-  { id: "cards-dice", label: "Cards, Dice & Tiles", words: "card game tabletop companions trackers" },
-  { id: "daily", label: "Daily Puzzles", words: "puzzles solvers newspaper today every day" },
-  { id: "deduction", label: "Secrets & Clues", words: "deduction codes hidden guess guessing mystery" },
-  { id: "numbers", label: "Number Puzzles", words: "puzzles solvers digits math" },
-  { id: "games", label: "Original Games", words: "original games play hatch" },
+  { id: "solvers", label: "Solvers", words: "puzzle solve answers solutions solo" },
+  { id: "play", label: "Play Here", words: "playable games play" },
+  { id: "annagram", label: "AnnaGram", words: "anna gram word list dictionary letters" },
+  { id: "steps", label: "Step by Step", words: "hints show one why" },
+  { id: "autoplay", label: "Autoplay", words: "auto play watch fun plays itself automator" },
+  { id: "table", label: "Table Tools", words: "tracker score keeper counter tabletop companions" },
+  { id: "originals", label: "Original Games", words: "original games play hatch" },
 ];
 
 if (typeof module !== "undefined") module.exports = { TAGS };
@@ -71,10 +72,11 @@ if (typeof document !== "undefined") (() => {
   const chips = order.map((t) => makeChip(t.id, t.label));
 
   const STORAGE_KEY = "hl-filters";
-  // Tags that were renamed, so old links and saved choices still work.
+  // Retired tags and the nearest one now, so old links and saved choices still work.
   const RENAMED = {
-    codes: "deduction", "two-player": "minniemax", tabletop: "board-games", libraries: "minniemax",
-    pieces: "logic", puzzles: "logic", grids: "logic",
+    "two-player": "minniemax", libraries: "minniemax", "board-games": "helpers", tabletop: "helpers",
+    deduction: "helpers", codes: "helpers", words: "annagram", games: "originals",
+    logic: "solvers", numbers: "solvers", daily: "solvers", pieces: "solvers", puzzles: "solvers", grids: "solvers",
   };
   const clean = (list) => [...new Set(list.map((id) => RENAMED[id] || id))].filter((id) => byId.has(id));
   let chosen = [];

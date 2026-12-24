@@ -78,6 +78,17 @@ section("Tags", () => {
   }
 });
 
+// Library tags can be checked against the apps, when their folders are here beside this one.
+section("Library tags", () => {
+  for (const [id, needle] of [["minniemax", "npm/minnie-max"], ["annagram", "npm/anna-gram"]]) {
+    for (const t of tiles) {
+      const page = path.join(ROOT, "..", t.href.split("/").at(-2), "index.html");
+      if (!fs.existsSync(page)) continue;
+      eq(`${t.name} is tagged ${id} only if it loads it`, t.tags.split(" ").includes(id), fs.readFileSync(page, "utf8").includes(needle));
+    }
+  }
+});
+
 section("Order", () => {
   const names = tiles.map((t) => t.name);
   const order = [...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
