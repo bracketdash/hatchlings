@@ -19,7 +19,7 @@ const PORT = 9333;
 
 // Each app: its repository, image name, and a setup script run in the page (may be async).
 const APPS = [
-  ["2048-helper", "2048", `
+  ["2048", "2048", `
     App2048.set([2, 8, 4, 0, 16, 64, 32, 2, 128, 256, 512, 1024, 0, 4, 2, 2048]);
     await wait(2500); localStorage.removeItem('2048-helper');`],
   ["azul", "azul", `
@@ -353,7 +353,7 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const m of [112, 113, 97, 127, 98, 82, 96]) { GomokuApp.play(GomokuApp.minnie, m); await wait(250); }
     await wait(2500); localStorage.clear();`],
-  ["hangman-helper", "hangman", `
+  ["hangman", "hangman", `
     const ta = document.querySelector('textarea'); ta.value = "?IRDS OF ? FE?THER FLOC? TO?ETHER"; ta.dispatchEvent(new Event('input', {bubbles:true})); await wait(1500);`],
   ["twixt", "twixt", `
     // A middle game on the small board, so the links can be seen.
