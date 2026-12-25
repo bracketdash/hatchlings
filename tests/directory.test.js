@@ -99,7 +99,7 @@ section("Trainers", () => {
   for (const t of tiles) {
     const tags = t.tags.split(" "), trainer = tags.includes("trainers");
     eq(`${t.name} is named Trainer only if it's tagged so`, / Trainer$/.test(t.name), trainer);
-    if (trainer) check(`${t.name} isn't tagged playable or helpers too`, !tags.includes("playable") && !tags.includes("helpers"), t.tags);
+    if (trainer) check(`${t.name} isn't tagged as a full game or a Helper too`, !tags.includes("full") && !tags.includes("helpers"), t.tags);
     const app = path.join(ROOT, "..", t.href.split("/").at(-2), "app.js");
     if (fs.existsSync(app)) eq(`${t.name} is a Trainer only if its best move always shows`, trainer, fs.readFileSync(app, "utf8").includes("forceHighlight:"));
   }
@@ -111,7 +111,9 @@ section("Names and tags", () => {
   for (const t of tiles) {
     const kind = KINDS[t.name.split(" ").at(-1)];
     eq(`${t.name}'s tags go with its name`, t.tags.split(" ").filter((id) => Object.values(KINDS).includes(id)), kind ? [kind] : []);
-    eq(`${t.name} has just the game's name only if it can be played`, !kind, t.tags.split(" ").includes("playable"));
+    const tags = t.tags.split(" "), full = tags.includes("full");
+    eq(`${t.name} has just the game's name only if it's a full game`, !kind, full);
+    check(`${t.name} is playable if it's a full game or a Trainer`, !(full || kind === "trainers") || tags.includes("playable"), t.tags);
   }
 });
 

@@ -100,8 +100,7 @@ const APPS = [
     localStorage.removeItem('nonogram');`],
   ["lights-out", "lights-out", `
     localStorage.removeItem('lightsout');
-    document.getElementById('random').click();
-    document.getElementById('show').click(); await wait(300);
+    document.getElementById('random').click(); await wait(300);
     localStorage.removeItem('lightsout');`],
   ["kenken", "kenken", `
     localStorage.removeItem('kenken');

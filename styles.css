@@ -328,24 +328,13 @@
   }
 }
 
-/* Wide enough for every chip on one line once the search gives up a little
-   width (down to 210px) and the chips sit closer, so a laptop doesn't leave one chip alone on a second line. */
-@media (min-width: 1240px) {
+/* Wide enough for every chip on one line. Below this they take two, with the search beside them. */
+@media (min-width: 1600px) {
   .top > .search {
-    flex: 1 0 210px;
+    flex: 1 0 240px;
     max-width: 340px;
   }
 
-  .top > .filters {
-    gap: 6px;
-  }
-
-  .top .ps-chip {
-    padding-inline: 10px;
-  }
-}
-
-@media (min-width: 1600px) {
   .ps-app > .ps-container {
     width: min(100% - 64px, 1560px);
   }
