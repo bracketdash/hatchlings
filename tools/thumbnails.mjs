@@ -21,7 +21,7 @@ const PORT = 9333;
 const APPS = [
   ["2048", "2048", `
     App2048.set([2, 8, 4, 0, 16, 64, 32, 2, 128, 256, 512, 1024, 0, 4, 2, 2048]);
-    await wait(2500); localStorage.removeItem('2048-helper');`],
+    await wait(2500); localStorage.removeItem('2048');`],
   ["azul", "azul", `
     // Partway through the third round.
     const b = (w, l, n, x, s) => ({ w, l, n, x, s });
@@ -147,7 +147,7 @@ const APPS = [
     const data = new DataTransfer(); data.setData('text/plain', '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79');
     document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); await wait(200);
     for (let i = 0; i < 6; i++) { document.getElementById('fill').click(); await wait(150); }
-    await wait(400); localStorage.removeItem('sudokusolver');`],
+    await wait(400); localStorage.removeItem('sudoku');`],
   ["boop", "boop", `
     await wait(1500);
     document.querySelector('.pieces > div:nth-child(1) .little').click(); document.querySelectorAll('.row')[2].children[2].click(); await wait(3000);
@@ -280,7 +280,7 @@ const APPS = [
       document.querySelector('#results [data-result="' + result + '"]').click(); await wait(250); };
     for (const [cell, result] of [[44,'miss'],[22,'miss'],[66,'miss'],[27,'hit'],[37,'hit'],[47,'miss'],[81,'hit'],[82,'sunk'],[13,'miss']]) await fire(cell, result);
     if (!document.getElementById('show-odds').checked) document.getElementById('show-odds').click();
-    await wait(800); localStorage.removeItem('battleshiphelper');`],
+    await wait(800); localStorage.removeItem('battleship');`],
   ["dice-sandbox", "dice", `
     const b = document.querySelectorAll('.add-button'); [0,0,0,1,1,2,3,3,3].forEach(i => b[i].click()); await wait(600);`],
   ["splendor", "splendor", `

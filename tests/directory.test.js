@@ -7,6 +7,7 @@
 //   - every tile has at least one tag, and every tag is in TAGS in search.js (so it has a chip);
 //   - every tag in TAGS has at least one app and a label, and tiles name theirs in that order;
 //   - every MinnieMax game is tagged watchable, since MinnieMax can play both sides;
+//   - the Trainers are the games whose best move always shows, by name and by tag;
 //   - the tiles are in alphabetical order by name;
 //   - every tile has a light and a dark thumbnail, and both exist;
 //   - the Built with plugs link to Playset, MinnieMax and AnnaGram, their logos exist, and
@@ -89,6 +90,17 @@ section("Library tags", () => {
       if (!fs.existsSync(page)) continue;
       eq(`${t.name} is tagged ${id} only if it loads it`, t.tags.split(" ").includes(id), fs.readFileSync(page, "utf8").includes(needle));
     }
+  }
+});
+
+// A Trainer always shows the best move, so it's never tagged as a game to play without help.
+section("Trainers", () => {
+  for (const t of tiles) {
+    const tags = t.tags.split(" "), trainer = tags.includes("trainers");
+    eq(`${t.name} is named Trainer only if it's tagged so`, / Trainer$/.test(t.name), trainer);
+    if (trainer) check(`${t.name} isn't tagged playable or helpers too`, !tags.includes("playable") && !tags.includes("helpers"), t.tags);
+    const app = path.join(ROOT, "..", t.href.split("/").at(-2), "app.js");
+    if (fs.existsSync(app)) eq(`${t.name} is a Trainer only if its best move always shows`, trainer, fs.readFileSync(app, "utf8").includes("forceHighlight:"));
   }
 });
 

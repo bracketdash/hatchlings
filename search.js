@@ -22,6 +22,7 @@ const TAGS = [
   { id: "watchable", label: "Watchable", words: "auto autoplay watch fun plays itself automator step by step hints show one why" },
   { id: "solvers", label: "Solvers", words: "puzzle solve answers solutions solo" },
   { id: "helpers", label: "Helpers", words: "best move next what to do advice companion table tools tracker score keeper counter tabletop" },
+  { id: "trainers", label: "Trainers", words: "helper best move next advice always shown practice learn two player board game tabletop" },
   { id: "originals", label: "Originals", words: "original games play hatch" },
 ];
 
