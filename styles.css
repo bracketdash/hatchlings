@@ -96,6 +96,27 @@
   color: var(--ps-muted);
 }
 
+/* ---------- what the filters show ---------- */
+
+/* "Showing 6 of 80 apps that fit: Solvers, AnnaGram. Clear filters", only while a tag
+   is chosen. The empty bar stays on the page so screen readers hear it fill in. */
+.fit.is-on {
+  align-items: baseline;
+  background: var(--ps-surface-2);
+  border-radius: var(--ps-radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  font-size: var(--ps-text-md);
+  margin-top: var(--ps-space-3);
+  padding: var(--ps-space-2) var(--ps-space-3);
+}
+
+.fit > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- the grid ---------- */
 
 /* One tile per app: its thumbnail and its name. Two columns on phones. */

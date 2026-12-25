@@ -61,6 +61,6 @@ The tags say what an app does, or which library it's built on, not what kind of 
 
 The chips are shown in the order of the `TAGS` list at the top of `search.js`. Each tag's chip label and a few extra search words live there too. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (about nine at most), so the chips can be taken in at a glance.
 
-People pick any number of chips; the grid shows apps with any of them, and **All** clears them. The page remembers the chosen tags (`hl-filters` in `localStorage`) and puts them in the address beside the search (`?q=word&tags=solvers,watchable`), so a filtered view can be shared. Old links and saved choices with retired tags are read as their new ones (`RENAMED` in `search.js`).
+People pick any number of chips; the grid shows only the apps with all of them, and **All** clears them. Each chip's count is how many apps would be left if you added it. While any tag is on, a bar above the grid says how many apps fit and has a "Clear filters" button, which clears the search too. The page remembers the chosen tags (`hl-filters` in `localStorage`) and puts them in the address beside the search (`?q=word&tags=solvers,watchable`), so a filtered view can be shared. Old links and saved choices with retired tags are read as their new ones (`RENAMED` in `search.js`).
 
 Search reads everything in each tile, plus its keywords and its tags' names and search words, so a new app is searchable without any further changes.

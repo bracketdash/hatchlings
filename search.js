@@ -8,8 +8,8 @@
    from here, in this order, so adding a tag is one line below.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
-   only app left. Chips narrow the grid to apps with any chosen tag. The query and the
-   chosen tags are kept in the address (?q=...&tags=solvers,watchable) so a view can be
+   only app left. Chips narrow the grid to apps with every chosen tag, and a bar above the
+   grid says how many fit and clears the filters. The query and the chosen tags are kept in the address (?q=...&tags=solvers,watchable) so a view can be
    shared, and the tags are remembered (hl-filters) for the next visit. */
 
 const TAGS = [
@@ -31,6 +31,13 @@ if (typeof document !== "undefined") (() => {
   const top = document.getElementById("top");
   const chipBox = document.getElementById("filters");
   const empty = document.getElementById("no-results");
+  // Made here, like the chips, so a page the browser saved before this bar existed still works.
+  const fit = document.createElement("div");
+  fit.className = "fit";
+  fit.innerHTML = `<p aria-live="polite"></p><button type="button" class="ps-btn ps-btn--link" hidden>Clear filters</button>`;
+  empty.before(fit);
+  const fitText = fit.querySelector("p");
+  const clearButton = fit.querySelector("button");
   const grid = document.getElementById("apps");
   const byId = new Map(TAGS.map((t) => [t.id, t]));
 
@@ -100,6 +107,13 @@ if (typeof document !== "undefined") (() => {
     else setChosen([...chosen, id]);
   });
 
+  // The bar names the search too, so its button clears both.
+  clearButton.addEventListener("click", () => {
+    input.value = "";
+    setChosen([]);
+    allChip.focus({ preventScroll: true }); // the button is gone now
+  });
+
   /* ---------- showing what matches ---------- */
 
   const wordsOf = () => fold(input.value).split(" ").filter(Boolean);
@@ -117,13 +131,13 @@ if (typeof document !== "undefined") (() => {
     let total = 0;
     for (const app of apps) {
       const hit = matches(app, words);
-      if (hit) {
-        total++;
-        for (const id of app.tags) counts.set(id, counts.get(id) + 1);
-      }
-      const show = hit && (!chosen.length || app.tags.some((id) => chosen.includes(id)));
+      if (hit) total++;
+      const show = hit && chosen.every((id) => app.tags.includes(id));
       app.tile.hidden = !show;
-      if (show) shown++;
+      if (!show) continue;
+      shown++;
+      // A chip's count is how many apps would be left with its tag chosen too.
+      for (const id of app.tags) counts.set(id, counts.get(id) + 1);
     }
 
     allChip.setAttribute("aria-pressed", String(!chosen.length));
@@ -139,18 +153,25 @@ if (typeof document !== "undefined") (() => {
 
     grid.hidden = shown === 0;
 
-    if (shown === 0) {
-      const tags = chosen.map((id) => byId.get(id).label);
-      const tagText = tags.length ? ` in ${tags.length > 1 ? tags.slice(0, -1).join(", ") + " or " + tags[tags.length - 1] : tags[0]}` : "";
+    // With tags chosen, a bar says what the grid is showing.
+    const fits = [...chosen.map((id) => byId.get(id).label), ...(query ? [`“${query}”`] : [])];
+    fit.classList.toggle("is-on", chosen.length > 0);
+    fitText.textContent = chosen.length ? `Showing ${shown} of ${apps.length} apps that fit: ${fits.join(", ")}.` : "";
+    clearButton.hidden = !chosen.length;
+
+    if (shown > 0) {
+      empty.textContent = "";
+    } else if (chosen.length) {
+      // The bar says the rest, and has the button.
+      empty.innerHTML = `<p class="ps-status is-quiet">${fits.length > 1 ? "Nothing fits all of these. Try taking one off." : "Nothing fits."}</p>`;
+    } else {
       empty.innerHTML = `<p class="ps-status is-quiet"></p><button type="button" class="ps-btn">Show all apps</button>`;
-      empty.firstChild.textContent = query ? `No apps match “${query}”${tagText}.` : `No apps${tagText}.`;
+      empty.firstChild.textContent = `No apps match “${query}”.`;
       empty.lastChild.addEventListener("click", () => {
         input.value = "";
-        setChosen([]);
+        update();
         input.focus();
       });
-    } else if (empty.firstChild) {
-      empty.textContent = "";
     }
 
     // Remember the tags (from a chip or a shared link) for coming back from an app.
