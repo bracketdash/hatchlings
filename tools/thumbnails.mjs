@@ -115,6 +115,7 @@ const APPS = [
     localStorage.removeItem('katamino');`],
   ["minesweeper", "minesweeper", `
     localStorage.removeItem('minesweeper');
+    document.querySelector('[data-mode=copy]').click(); await wait(100);
     // A Beginner game from a fixed seed, a few squares opened, typed in through the pad.
     let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     const mine = new Set(); while (mine.size < 10) mine.add(Math.floor(r() * 81));
