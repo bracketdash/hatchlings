@@ -180,13 +180,15 @@ const APPS = [
   ["rack-and-ruin", "rackandruin", `
     // A few years in: making money, and deep under water.
     const A = RackApp, R = Rack; A.setSpeed(0);
-    const s = A.app.s; let seed = 0;
-    Object.assign(s, R.found(4)); s.up.demo = s.up.software = true;
-    for (let k = 1; k < 20 * 30; k++) {
+    const s = A.app.s;
+    Object.assign(s, R.found(2));
+    for (let k = 1; k < 20 * 34; k++) {
       R.step(s, 0.05); s.event = null; if (k % 5) continue;
       if (s.todo.length < 2 && s.desk.length < 3) R.plan(s, 'pitch', ['chat', 'agents', 'training'][k % 3]);
-      for (const o of s.desk.slice(0, k > 540 ? 0 : 4)) if (R.PART_IDS.every((p) => R.short(s, p) < 2)) R.sign(s, o.id);
+      for (const o of s.desk.slice(0, k > 620 ? 0 : 4)) if (R.PART_IDS.every((p) => R.short(s, p) < 2)) R.sign(s, o.id);
       for (const p of R.PART_IDS) { const id = R.pick(s, p); R.order(s, id, Math.min(R.short(s, p), R.wise(s, id))); }
+      for (const id of ['colo', 'gpuLease', 'cpuLease']) R.handBack(s, id, R.spareLease(s, id));
+      for (const id in RackCatalog.UPGRADES) { const u = RackCatalog.UPGRADES[id]; if (!u.auto && u.cost < R.budget(s) * 0.3) R.upgrade(s, id); }
     }
     A.app.set.tips = false; A.app.told = s.rescues; A.render(); document.querySelectorAll('#tabs button')[2].click(); A.setSpeed(1);
     await wait(400); document.activeElement.blur(); scrollTo(0, 0); localStorage.removeItem('rack-and-ruin');`],
