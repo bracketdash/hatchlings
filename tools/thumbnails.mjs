@@ -255,7 +255,7 @@ const APPS = [
     document.getElementById('example').click();
     LoveLetterApp.log({ draw: 1 }); await wait(900);
     document.activeElement.blur(); localStorage.removeItem('love-letter');`],
-  ["mancala-helper", "mancala", `await wait(1500); document.querySelectorAll('.row')[1].children[2].click(); await wait(3000);`],
+  ["mancala", "mancala", `await wait(1500); document.querySelectorAll('.row')[1].children[2].click(); await wait(3000);`],
   ["pentago", "pentago", `
     localStorage.clear(); await wait(300);
     for (const m of [{i:7,q:1,d:1},{i:10,q:0,d:1},{i:8,q:3,d:-1},{i:28,q:2,d:1},{i:13,q:3,d:1},{i:22,q:2,d:-1}]) { PentagoApp.play(PentagoApp.minnie, m); await wait(300); }
