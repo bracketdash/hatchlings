@@ -329,11 +329,19 @@
 }
 
 /* Wide enough for every chip on one line once the search gives up a little
-   width (down to 240px), so a laptop doesn't leave one chip alone on a second line. */
+   width (down to 210px) and the chips sit closer, so a laptop doesn't leave one chip alone on a second line. */
 @media (min-width: 1240px) {
   .top > .search {
-    flex: 1 0 240px;
+    flex: 1 0 210px;
     max-width: 340px;
+  }
+
+  .top > .filters {
+    gap: 6px;
+  }
+
+  .top .ps-chip {
+    padding-inline: 10px;
   }
 }
 

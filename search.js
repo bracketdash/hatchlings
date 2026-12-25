@@ -4,7 +4,8 @@
    Hatchlings app (my own games among them). Each tile links to the app's own site.
 
    TAGS is the one list of tags. Each tile names all of its tags in data-tags ("watchable
-   solvers"): what the app does, or the library it uses. The chips and their counts come
+   solvers"): what the app does, or the library it uses. Solvers, Helpers and Trainers are the
+   apps with that word at the end of their names, and Other has the ones with another such word. The chips and their counts come
    from here, in this order, so adding a tag is one line below.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
@@ -16,14 +17,15 @@
 
 const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
-  { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move engine computer" },
+  { id: "minniemax", label: "MinnieMax", words: "two player board game ai best move engine computer" },
   { id: "annagram", label: "AnnaGram", words: "anna gram word list dictionary letters" },
   { id: "playable", label: "Playable", words: "play here games" },
-  { id: "watchable", label: "Watchable", words: "auto autoplay watch fun plays itself automator step by step hints show one why" },
+  { id: "watchable", label: "Watchable", words: "auto autoplay watch fun plays itself step by step hints show one why" },
   { id: "solvers", label: "Solvers", words: "puzzle solve answers solutions solo" },
-  { id: "helpers", label: "Helpers", words: "best move next what to do advice companion table tools tracker score keeper counter tabletop" },
-  { id: "trainers", label: "Trainers", words: "helper best move next advice always shown practice learn two player board game tabletop" },
+  { id: "helpers", label: "Helpers", words: "best move next what to do advice companion table tools tabletop" },
+  { id: "trainers", label: "Trainers", words: "best move next advice always shown practice learn two player board game tabletop" },
   { id: "originals", label: "Originals", words: "original games play hatch" },
+  { id: "other", label: "Other", words: "tools" },
 ];
 
 if (typeof module !== "undefined") module.exports = { TAGS };
