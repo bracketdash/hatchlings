@@ -8,9 +8,11 @@
    from here, in this order, so adding a tag is one line below.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
-   only app left. Chips narrow the grid to apps with every chosen tag, and a bar above the
-   grid says how many fit and clears the filters. The query and the chosen tags are kept in the address (?q=...&tags=solvers,watchable) so a view can be
-   shared, and the tags are remembered (hl-filters) for the next visit. */
+   only app left. A chip has three states, one tap apart: only apps with
+   its tag, only apps without it, and off. A bar above the grid says how many fit and clears
+   the filters. The query and the tags are kept in the address (?q=...&tags=playable,-minniemax,
+   a minus for a tag that's left out) so a view can be shared, and the tags are remembered
+   (hl-filters) for the next visit. */
 
 const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
@@ -34,9 +36,10 @@ if (typeof document !== "undefined") (() => {
   // Made here, like the chips, so a page the browser saved before this bar existed still works.
   const fit = document.createElement("div");
   fit.className = "fit";
-  fit.innerHTML = `<p aria-live="polite"></p><button type="button" class="ps-btn ps-btn--link" hidden>Clear filters</button>`;
+  fit.innerHTML = `<p aria-live="polite"></p><p class="tip" hidden>Tap a tag again to leave it out.</p><button type="button" class="ps-btn ps-btn--link" hidden>Clear filters</button>`;
   empty.before(fit);
   const fitText = fit.querySelector("p");
+  const tip = fit.querySelector(".tip");
   const clearButton = fit.querySelector("button");
   const grid = document.getElementById("apps");
   const byId = new Map(TAGS.map((t) => [t.id, t]));
@@ -79,7 +82,17 @@ if (typeof document !== "undefined") (() => {
     autoplay: "watchable", play: "playable", table: "helpers",
     logic: "solvers", numbers: "solvers", daily: "solvers", pieces: "solvers", puzzles: "solvers", grids: "solvers",
   };
-  const clean = (list) => [...new Set(list.map((id) => RENAMED[id] || id))].filter((id) => byId.has(id));
+  // A chosen tag is its id, with a minus in front if apps with it are left out.
+  const isOut = (tag) => tag.startsWith("-");
+  const idOf = (tag) => tag.replace(/^-/, "");
+  const clean = (list) => {
+    const kept = new Map(); // each tag once; the last word on it counts
+    for (const tag of list.map(String)) {
+      const id = RENAMED[idOf(tag)] || idOf(tag);
+      if (byId.has(id)) kept.set(id, (isOut(tag) ? "-" : "") + id);
+    }
+    return [...kept.values()];
+  };
   let chosen = [];
   const params = new URLSearchParams(location.search);
   if (params.has("tags")) {
@@ -103,7 +116,8 @@ if (typeof document !== "undefined") (() => {
     if (!chip) return;
     const id = chip.dataset.tag;
     if (!id) setChosen([]);
-    else if (chosen.includes(id)) setChosen(chosen.filter((t) => t !== id));
+    else if (chosen.includes(id)) setChosen(chosen.map((t) => (t === id ? "-" + id : t)));
+    else if (chosen.includes("-" + id)) setChosen(chosen.filter((t) => t !== "-" + id));
     else setChosen([...chosen, id]);
   });
 
@@ -132,32 +146,38 @@ if (typeof document !== "undefined") (() => {
     for (const app of apps) {
       const hit = matches(app, words);
       if (hit) total++;
-      const show = hit && chosen.every((id) => app.tags.includes(id));
+      const against = chosen.filter((tag) => app.tags.includes(idOf(tag)) === isOut(tag));
+      const show = hit && !against.length;
       app.tile.hidden = !show;
-      if (!show) continue;
-      shown++;
-      // A chip's count is how many apps would be left with its tag chosen too.
-      for (const id of app.tags) counts.set(id, counts.get(id) + 1);
+      if (show) shown++;
+      // A chip's count is how many apps would be left with its tag chosen too,
+      // or, on a tag that's left out, how many apps that takes away.
+      if (show) for (const id of app.tags) counts.set(id, counts.get(id) + 1);
+      else if (hit && against.length === 1 && isOut(against[0])) counts.set(idOf(against[0]), counts.get(idOf(against[0])) + 1);
     }
 
     allChip.setAttribute("aria-pressed", String(!chosen.length));
     allChip.querySelector(".count").textContent = total;
     allChip.setAttribute("aria-label", `All, ${total}`);
     chips.forEach((chip, i) => {
-      const n = counts.get(TAGS[i].id);
+      const n = counts.get(TAGS[i].id), out = chosen.includes("-" + TAGS[i].id);
       chip.setAttribute("aria-pressed", String(chosen.includes(TAGS[i].id)));
+      chip.classList.toggle("is-out", out);
       chip.querySelector(".count").textContent = n;
-      chip.setAttribute("aria-label", `${TAGS[i].label}, ${n}`);
+      chip.setAttribute("aria-label", `${TAGS[i].label}, ${out ? `left out, ${n} hidden` : n}`);
       chip.classList.toggle("is-empty", n === 0);
     });
 
     grid.hidden = shown === 0;
 
     // With tags chosen, a bar says what the grid is showing.
-    const fits = [...chosen.map((id) => byId.get(id).label), ...(query ? [`“${query}”`] : [])];
+    const label = (tag) => (isOut(tag) ? "not " : "") + byId.get(idOf(tag)).label;
+    const fits = [...chosen.filter((tag) => !isOut(tag)), ...chosen.filter(isOut)].map(label);
+    if (query) fits.push(`“${query}”`);
     fit.classList.toggle("is-on", chosen.length > 0);
     fitText.textContent = chosen.length ? `Showing ${shown} of ${apps.length} apps that fit: ${fits.join(", ")}.` : "";
     clearButton.hidden = !chosen.length;
+    tip.hidden = !chosen.length || chosen.some(isOut); // once it's been done, it's known
 
     if (shown > 0) {
       empty.textContent = "";
@@ -229,7 +249,7 @@ if (typeof document !== "undefined") (() => {
 
   // On a phone the chips are one row that scrolls sideways: arriving with tags already
   // chosen (remembered, or from a shared link), bring the first one into view.
-  const firstChosen = chips.find((chip) => chip.getAttribute("aria-pressed") === "true");
+  const firstChosen = chips.find((chip) => chip.matches('[aria-pressed="true"], .is-out'));
   if (firstChosen && chipBox.scrollWidth > chipBox.clientWidth) {
     chipBox.scrollLeft += firstChosen.getBoundingClientRect().left - chipBox.getBoundingClientRect().left - 12;
   }

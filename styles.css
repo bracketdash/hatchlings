@@ -90,16 +90,39 @@
 }
 
 /* No app with this tag matches the search: the chip steps back, but still works. */
-.filters .ps-chip.is-empty:not([aria-pressed="true"]) {
+.filters .ps-chip.is-empty:not([aria-pressed="true"], .is-out) {
   border-color: var(--ps-line);
   border-style: dashed;
   color: var(--ps-muted);
 }
 
+/* Left out: red, a minus where a chosen chip has its tick, and the name struck through. */
+.filters .ps-chip.is-out {
+  background: var(--ps-danger-soft);
+  border-color: color-mix(in srgb, var(--ps-danger) 45%, transparent);
+  color: var(--ps-danger);
+}
+
+.filters .ps-chip.is-out::before {
+  background: currentColor;
+  content: "";
+  height: 2px;
+  margin-left: -2px;
+  width: 9px;
+}
+
+.filters .ps-chip.is-out > span:first-child {
+  text-decoration: line-through;
+}
+
+.filters .ps-chip.is-out .count {
+  color: inherit;
+}
+
 /* ---------- what the filters show ---------- */
 
-/* "Showing 6 of 80 apps that fit: Solvers, AnnaGram. Clear filters", only while a tag
-   is chosen. The empty bar stays on the page so screen readers hear it fill in. */
+/* "Showing 14 of 80 apps that fit: Playable, not MinnieMax. Clear filters", only while a
+   tag is chosen. The empty bar stays on the page so screen readers hear it fill in. */
 .fit.is-on {
   align-items: baseline;
   background: var(--ps-surface-2);
@@ -115,6 +138,10 @@
 .fit > p {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.fit > .tip {
+  color: var(--ps-muted);
 }
 
 /* ---------- the grid ---------- */
