@@ -3,27 +3,24 @@
 /* The directory page: search and tag filters over one grid of tiles, one for every
    Hatchlings app (my own games among them). Each tile links to the app's own site.
 
-   TAGS is the one list of tags. Each tile names all of its tags in data-tags ("solvers
-   autoplay"): what the app does, or the library it uses. The chips and their counts come
-   from here, so adding a tag is one line below. The chips are shown in order of how
-   many tiles each has, most first (ties keep the order below), so the list stays in
-   order as apps come and go.
+   TAGS is the one list of tags. Each tile names all of its tags in data-tags ("watchable
+   solvers"): what the app does, or the library it uses. The chips and their counts come
+   from here, in this order, so adding a tag is one line below.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
    only app left. Chips narrow the grid to apps with any chosen tag. The query and the
-   chosen tags are kept in the address (?q=...&tags=solvers,autoplay) so a view can be
+   chosen tags are kept in the address (?q=...&tags=solvers,watchable) so a view can be
    shared, and the tags are remembered (hl-filters) for the next visit. */
 
 const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
-  { id: "helpers", label: "Helpers", words: "best move next what to do advice companion" },
   { id: "minniemax", label: "MinnieMax", words: "two player board game trainers ai best move engine computer" },
-  { id: "solvers", label: "Solvers", words: "puzzle solve answers solutions solo" },
-  { id: "play", label: "Play Here", words: "playable games play" },
   { id: "annagram", label: "AnnaGram", words: "anna gram word list dictionary letters" },
-  { id: "autoplay", label: "Autoplay", words: "auto play watch fun plays itself automator step by step hints show one why" },
-  { id: "table", label: "Table Tools", words: "tracker score keeper counter tabletop companions" },
-  { id: "originals", label: "Original Games", words: "original games play hatch" },
+  { id: "playable", label: "Playable", words: "play here games" },
+  { id: "watchable", label: "Watchable", words: "auto autoplay watch fun plays itself automator step by step hints show one why" },
+  { id: "solvers", label: "Solvers", words: "puzzle solve answers solutions solo" },
+  { id: "helpers", label: "Helpers", words: "best move next what to do advice companion table tools tracker score keeper counter tabletop" },
+  { id: "originals", label: "Originals", words: "original games play hatch" },
 ];
 
 if (typeof module !== "undefined") module.exports = { TAGS };
@@ -65,16 +62,14 @@ if (typeof document !== "undefined") (() => {
     return chip;
   };
   const allChip = makeChip("", "All");
-  // Most tiles first; sort() is stable, so ties keep their order in TAGS.
-  const sizeOf = (id) => apps.filter((app) => app.tags.includes(id)).length;
-  const order = TAGS.map((t) => ({ t, n: sizeOf(t.id) })).sort((x, y) => y.n - x.n).map((x) => x.t);
-  const chips = order.map((t) => makeChip(t.id, t.label));
+  const chips = TAGS.map((t) => makeChip(t.id, t.label));
 
   const STORAGE_KEY = "hl-filters";
   // Retired tags and the nearest one now, so old links and saved choices still work.
   const RENAMED = {
     "two-player": "minniemax", libraries: "minniemax", "board-games": "helpers", tabletop: "helpers",
-    deduction: "helpers", codes: "helpers", words: "annagram", games: "originals", steps: "autoplay",
+    deduction: "helpers", codes: "helpers", words: "annagram", games: "originals", steps: "watchable",
+    autoplay: "watchable", play: "playable", table: "helpers",
     logic: "solvers", numbers: "solvers", daily: "solvers", pieces: "solvers", puzzles: "solvers", grids: "solvers",
   };
   const clean = (list) => [...new Set(list.map((id) => RENAMED[id] || id))].filter((id) => byId.has(id));
@@ -135,10 +130,10 @@ if (typeof document !== "undefined") (() => {
     allChip.querySelector(".count").textContent = total;
     allChip.setAttribute("aria-label", `All, ${total}`);
     chips.forEach((chip, i) => {
-      const n = counts.get(order[i].id);
-      chip.setAttribute("aria-pressed", String(chosen.includes(order[i].id)));
+      const n = counts.get(TAGS[i].id);
+      chip.setAttribute("aria-pressed", String(chosen.includes(TAGS[i].id)));
       chip.querySelector(".count").textContent = n;
-      chip.setAttribute("aria-label", `${order[i].label}, ${n}`);
+      chip.setAttribute("aria-label", `${TAGS[i].label}, ${n}`);
       chip.classList.toggle("is-empty", n === 0);
     });
 

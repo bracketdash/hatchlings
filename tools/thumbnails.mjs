@@ -363,6 +363,15 @@ const APPS = [
     let s = 11; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
     document.querySelector('#colors [data-colors="8"]').click(); await wait(500); for (let i = 0; i < 9; i++) { WaterSort.best(); await wait(950); }
     Math.random = R; WaterSort.best(); await wait(400); localStorage.removeItem('water-sort');`],
+  ["pips", "pips", `
+    PipsApp.set(PipsPuzzles.medium[2]); await wait(300); PipsApp.solve(); await wait(1200); localStorage.removeItem('pips');`],
+  ["klondike", "klondike", `
+    KlondikeApp.start(KlondikeApp.newGame(481564, 1)); await wait(1800);
+    for (let i = 0; i < 46; i++) { while (!KlondikeApp.plan) await wait(30); KlondikeApp.best(); await wait(60); } await wait(900); localStorage.removeItem('klondike');`],
+  ["gin-rummy", "gin-rummy", `
+    GinApp.set('5H 6H 7H 9C 9D 9S QH KC 2D 3C', { up: '8H' }); document.querySelector('[data-act="take"]').click(); await wait(500); localStorage.removeItem('gin-rummy');`],
+  ["cube-solver", "cube-solver", `
+    CubeApp.run("R U2 F' L D2 B U' R2"); await wait(1500); localStorage.removeItem('cube-solver');`],
   ["word-finder", "wordfinder", `
     const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new Event('input', {bubbles:true})); await wait(2500);`],
   ["snake", "snake", `

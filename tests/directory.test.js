@@ -5,7 +5,7 @@
 //   - every tile links to an app's own site, https://bracketdash.github.io/<repo>/, and
 //     no two tiles link to the same one;
 //   - every tile has at least one tag, and every tag is in TAGS in search.js (so it has a chip);
-//   - every tag in TAGS has at least one app and a label;
+//   - every tag in TAGS has at least one app and a label, and tiles name theirs in that order;
 //   - the tiles are in alphabetical order by name;
 //   - every tile has a light and a dark thumbnail, and both exist;
 //   - the Built with plugs link to Playset, MinnieMax and AnnaGram, their logos exist, and
@@ -70,6 +70,7 @@ section("Tags", () => {
     const tags = (t.tags || "").split(" ").filter(Boolean);
     check(`${t.name} has at least one tag`, tags.length > 0);
     check(`${t.name}'s tags are all in TAGS (search.js)`, tags.every((id) => ids.includes(id)), t.tags);
+    eq(`${t.name} names its tags in the order of TAGS`, tags, ids.filter((id) => tags.includes(id)));
     check(`${t.name} names each tag once`, tags.length === new Set(tags).size, t.tags);
   }
   for (const id of ids) {
