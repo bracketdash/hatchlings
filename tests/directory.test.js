@@ -111,7 +111,7 @@ section("Names and tags", () => {
   for (const t of tiles) {
     const kind = KINDS[t.name.split(" ").at(-1)];
     eq(`${t.name}'s tags go with its name`, t.tags.split(" ").filter((id) => Object.values(KINDS).includes(id)), kind ? [kind] : []);
-    check(`${t.name} is a Helper or Solver, or is a game to play, not both`, !kind || !t.tags.split(" ").includes("playable"), t.tags);
+    eq(`${t.name} has just the game's name only if it can be played`, !kind, t.tags.split(" ").includes("playable"));
   }
 });
 
