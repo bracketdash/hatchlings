@@ -40,7 +40,7 @@ const APPS = [
   ["clue", "clue", `
     ClueApp.set({ names: ["", "Ann", "Ben", "Cara"], sizes: [5, 5, 4, 4], mine: [0, 5, 10, 14, 20], log: [
       { by: 0, cards: [3, 7, 16], shower: 2, shown: 7 }, { by: 1, cards: [2, 9, 12], shower: 3, shown: -1 } ] });
-    document.getElementById('setup').open = false;
+    document.getElementById('start').click();
     for (const [box, name] of [['cards', 'Plum'], ['cards', 'Revolver'], ['cards', 'Kitchen']]) [...document.querySelectorAll('#' + box + ' .ps-chip')].find((b) => b.textContent === name).click();
     await wait(400); document.activeElement.blur(); localStorage.removeItem('clue');`],
   ["code-breaker", "codebreaker", `
@@ -200,7 +200,7 @@ const APPS = [
     RPGApp.show('duel');
     for (const m of ['roar', 'ember', 'slash', 'cleave', 'fireball', 'shield', 'potion']) if (RBC.getMoves(RPGApp.state()).includes(m)) { RPGApp.act(m); RPGApp.settle(); }
     await wait(200); document.querySelector('#hand [data-id="greataxe"]')?.click();
-    await wait(300); document.activeElement.blur(); localStorage.removeItem('rpg-battle-2');`],
+    document.querySelector("#duel .actions").style.position = "static"; await wait(300); document.activeElement.blur(); localStorage.removeItem('rpg-battle-2');`],
   ["cribbage", "cribbage", `
     CribbageApp.set('5h 5c Jd Qs 2h 3h', { mode: 'throw', players: 2, mine: true });
     await wait(500); localStorage.removeItem('cribbage');`],
@@ -392,7 +392,7 @@ const APPS = [
     localStorage.removeItem('rummikub');
     const t = RummikubSolver.parse;
     RummikubApp.set({ rack: t('r6 b6 o9 k1 r12 b3 o11'), table: [t('k3 k4 k5 k6'), t('r9 b9 k9'), t('o1 o2 o3')], first: false }); await wait(500);
-    document.activeElement.blur(); localStorage.removeItem('rummikub');`],
+    document.getElementById("done").click(); document.activeElement.blur(); localStorage.removeItem('rummikub');`],
   ["word-ladder", "wordladder", `
     localStorage.removeItem('wordladder');
     const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', {bubbles:true})); };
