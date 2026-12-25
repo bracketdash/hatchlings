@@ -30,6 +30,7 @@
 
 .plug {
   align-items: center;
+  background: var(--ps-surface);
   border: 1px solid var(--ps-line);
   border-radius: var(--ps-radius);
   color: var(--ps-muted);

@@ -245,7 +245,7 @@
 
   .top {
     align-items: center;
-    background: var(--ps-surface);
+    background: var(--ps-page, var(--ps-surface));
     border-bottom: 1px solid transparent;
     display: flex;
     gap: var(--ps-space-3) var(--ps-space-5);
