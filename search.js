@@ -26,8 +26,8 @@ const TAGS = [
   { id: "watchable", label: "Watchable", words: "auto autoplay watch fun plays itself step by step hints show one why" },
   { id: "full", label: "Full Games", words: "play without hints" },
   { id: "solvers", label: "Solvers", words: "puzzle solve answers solutions solo" },
-  { id: "helpers", label: "Helpers", words: "best move next what to do advice companion table tools tabletop" },
   { id: "trainers", label: "Trainers", words: "best move next advice always shown practice learn two player board game tabletop" },
+  { id: "helpers", label: "Helpers", words: "best move next what to do advice companion table tools tabletop" },
   { id: "originals", label: "Originals", words: "original games play hatch" },
 ];
 
