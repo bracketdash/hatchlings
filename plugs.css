@@ -1,7 +1,15 @@
 /* What the directory page and every app share: the plugs for the libraries they're
-   built on, and the egg that leads from an app back here. The apps load this file
-   from https://bracketdash.github.io/hatchlings/plugs.css, so a change here shows
-   up in all of them. */
+   built on, the egg that leads from an app back here, and one rule about the scrollbar.
+   The apps load this file from https://bracketdash.github.io/hatchlings/plugs.css, so a
+   change here shows up in all of them. */
+
+/* On a computer the scrollbar takes up room. Always leaving it there keeps a page from
+   shifting sideways when it grows past the window, or shrinks back. */
+@media (min-width: 960px) {
+  html {
+    overflow-y: scroll;
+  }
+}
 
 /* ---------- built with ---------- */
 
