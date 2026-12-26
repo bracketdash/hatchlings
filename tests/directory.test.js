@@ -8,7 +8,7 @@
 //   - every tag in TAGS has at least one app and a label, and tiles name theirs in that order;
 //   - every MinnieMax game is tagged watchable, since MinnieMax can play both sides;
 //   - the Trainers are the games whose best move always shows, by name and by tag;
-//   - Helpers, Trainers and Other go by the last word of the name, and so do Solvers, except
+//   - Helpers and Trainers go by the last word of the name, and so do Solvers, except
 //     that a game to play can be one too;
 //   - the page has the And / Or switch;
 //   - the tiles are in alphabetical order by name;
@@ -107,9 +107,9 @@ section("Trainers", () => {
   }
 });
 
-// The last word of a name and these tags always go together. Other is for the words with no tag of their own.
+// The last word of a name and these tags always go together.
 // A plain game name can have Solvers too: Sudoku is a game to play, and solves one you put in.
-const KINDS = { Solver: "solvers", Helper: "helpers", Trainer: "trainers", Automator: "other", Finder: "other", Sandbox: "other", Tracker: "other" };
+const KINDS = { Solver: "solvers", Helper: "helpers", Trainer: "trainers" };
 section("Names and tags", () => {
   for (const t of tiles) {
     const kind = KINDS[t.name.split(" ").at(-1)];

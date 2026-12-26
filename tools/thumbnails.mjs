@@ -278,8 +278,8 @@ const APPS = [
     for (const [cell, result] of [[44,'miss'],[22,'miss'],[66,'miss'],[27,'hit'],[37,'hit'],[47,'miss'],[81,'hit'],[82,'sunk'],[13,'miss']]) await fire(cell, result);
     if (!document.getElementById('show-odds').checked) document.getElementById('show-odds').click();
     await wait(800); localStorage.removeItem('battleship');`],
-  ["dice-sandbox", "dice", `
-    const b = document.querySelectorAll('.add-button'); [0,0,0,1,1,2,3,3,3].forEach(i => b[i].click()); await wait(600);`],
+  ["one-deck-dungeon", "onedeckdungeon", `
+    document.getElementById('example').click(); await wait(600); localStorage.removeItem('one-deck-dungeon');`],
   ["splendor", "splendor", `
     // A middle game, played by picking near the best moves with cards that are always the same.
     const T = Splendor; let n = 5; const rng = () => ((n = (n * 7919 + 17) % 10007) / 10007);
@@ -379,8 +379,6 @@ const APPS = [
     GinApp.set('5H 6H 7H 9C 9D 9S QH KC 2D 3C', { up: '8H' }); document.querySelector('[data-act="take"]').click(); await wait(500); localStorage.removeItem('gin-rummy');`],
   ["puzzle-cube", "puzzle-cube", `
     CubeApp.run("R U2 F' L D2 B U' R2"); await wait(1500); localStorage.removeItem('puzzle-cube');`],
-  ["word-finder", "wordfinder", `
-    const t = document.querySelector('[name=template]'); t.value = 'w?rd'; t.dispatchEvent(new Event('input', {bubbles:true})); await wait(2500);`],
   ["snake", "snake", `
     SnakeApp.fresh(8); document.getElementById('track').click();
     while (SnakeApp.state.body.length < 26) SnakeApp.step(SnakeApp.move.to, 1);

@@ -7,7 +7,7 @@
    solvers"): what the app does, or the library it uses. Playable is every game that can
    be played here, and Full Games the ones that can be played without hints. Solvers take a
    puzzle you put in and solve it, whether or not they're games too. Helpers and Trainers are
-   the apps with that word at the end of their names, and Other has the ones with another such word. The chips and their counts come
+   the apps with that word at the end of their names. The chips and their counts come
    from here, in this order, so adding a tag is one line below.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
@@ -29,7 +29,6 @@ const TAGS = [
   { id: "helpers", label: "Helpers", words: "best move next what to do advice companion table tools tabletop" },
   { id: "trainers", label: "Trainers", words: "best move next advice always shown practice learn two player board game tabletop" },
   { id: "originals", label: "Originals", words: "original games play hatch" },
-  { id: "other", label: "Other", words: "tools" },
 ];
 
 if (typeof module !== "undefined") module.exports = { TAGS };
