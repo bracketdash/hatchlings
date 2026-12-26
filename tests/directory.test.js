@@ -110,12 +110,14 @@ section("Trainers", () => {
 // The last word of a name and these tags always go together.
 // A plain game name can have Solvers too: Sudoku is a game to play, and solves one you put in.
 const KINDS = { Solver: "solvers", Helper: "helpers", Trainer: "trainers" };
+// These have a plain name but aren't games, so they can't be full games.
+const NOT_GAMES = ["Under Pressure"];
 section("Names and tags", () => {
   for (const t of tiles) {
     const kind = KINDS[t.name.split(" ").at(-1)];
     eq(`${t.name}'s tags go with its name`, t.tags.split(" ").filter((id) => Object.values(KINDS).includes(id)), kind ? [kind] : t.tags.includes("solvers") ? ["solvers"] : []);
     const tags = t.tags.split(" "), full = tags.includes("full");
-    eq(`${t.name} has just the game's name only if it's a full game`, !kind, full);
+    eq(`${t.name} has just the game's name only if it's a full game`, !kind && !NOT_GAMES.includes(t.name), full);
     check(`${t.name} is playable if it's a full game or a Trainer`, !(full || kind === "trainers") || tags.includes("playable"), t.tags);
   }
 });

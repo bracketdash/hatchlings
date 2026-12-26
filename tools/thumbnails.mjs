@@ -398,6 +398,11 @@ const APPS = [
     const t = RummikubSolver.parse;
     RummikubApp.set({ rack: t('r6 b6 o9 k1 r12 b3 o11'), table: [t('k3 k4 k5 k6'), t('r9 b9 k9'), t('o1 o2 o3')], first: false }); await wait(500);
     document.getElementById("done").click(); document.activeElement.blur(); localStorage.removeItem('rummikub');`],
+  ["under-pressure", "under-pressure", `
+    // The star in layers, late in oxygen fusion, without the controls. It's dark in both themes.
+    const only = document.createElement('style');
+    only.textContent = 'body{display:block}.scene{height:100vh}.panel,.controls,.scene>:not(canvas){display:none!important}';
+    document.head.appendChild(only); location.hash = 't=118'; await wait(1500);`],
   ["word-ladder", "wordladder", `
     localStorage.removeItem('wordladder');
     const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', {bubbles:true})); };
