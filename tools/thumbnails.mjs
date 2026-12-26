@@ -32,7 +32,9 @@ const APPS = [
     // Early on, with a roll of 3-1 to play.
     BackgammonApp.minnie.pushState({ b: [0, -2, 0, 0, 0, 0, 5, 0, 4, 0, 0, 0, -5, 4, 0, 0, 0, -2, -1, -5, 0, 0, 0, 0, 2, 0], d: [3, 1], n: 4, v: 1, o: 0, ask: false, won: null }, 1);
     await wait(2500); localStorage.removeItem('backgammon');`],
-  ["box-off", "boxoff", ``],
+  ["box-off", "boxoff", `
+    let s = 7; BoxOffApp.start(BoxOff.make(8, 8, 4, () => (s = (s * 16807) % 2147483647) / 2147483647).board); await wait(400);
+    for (let i = 0; i < 12; i++) { while (!BoxOffApp.path) await wait(30); BoxOffApp.best(); await wait(60); } await wait(900); localStorage.removeItem('box-off');`],
   ["checkers", "checkers", `
     localStorage.clear(); await wait(300);
     for (const m of [[42,33],[19,26],[33,19],[10,28],[44,35],[28,37]]) { CheckersApp.play(CheckersApp.minnie, m); await wait(250); }
