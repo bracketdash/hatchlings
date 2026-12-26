@@ -62,7 +62,7 @@ The tags say what an app does, or which library it's built on, not what kind of 
 | `helpers` | Helpers | Named Helper: sits beside a game you're playing somewhere else and says what to do next | Battleship, BoxOff, Clue, Code Breaker, Cribbage, Gin Rummy, Hangman, Love Letter, Rummikub, Scrabble, Spots, Wordle, Yhatzee |
 | `trainers` | Trainers | Named Trainer: a MinnieMax game that always shows the best move (`forceHighlight`), with no way to turn it off | Azul, Blokus, Boop, Connect Four, Gobblet Gobblers, Hive, Onitama, Pentago, Quarto, Quixo, Quoridor, Santorini, SHOBU, Splendor, Squadro, Tak, TwixT, YINSH, ZÈRTZ |
 | `originals` | Originals | My own games | Cornered, Hardest Mastermind, Hardest Wordle, Muster, Rack and Ruin, RPG Battle Card Game |
-| `other` | Other | Named for what it does with a word that has no tag of its own | Dice Sandbox, Terraforming Mars Tracker, Word Finder |
+| `other` | Other | Named for what it does with a word that has no tag of its own | Dice Sandbox, Word Finder |
 
 The chips are shown in the order of the `TAGS` list at the top of `search.js`. Each tag's chip label and a few extra search words live there too. To add a tag, add one line there and use its id in `data-tags`; the chip, its count and the filter follow. Keep the set small (ten is plenty), so the chips can be taken in at a glance.
 

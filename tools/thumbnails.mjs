@@ -326,7 +326,12 @@ const APPS = [
   ["spots", "spots", `
     const s = document.querySelector('.dog-name'); s.selectedIndex = 2; s.dispatchEvent(new Event('change', {bubbles:true})); await wait(300);
     document.querySelector('.space').click(); await wait(1500);`],
-  ["terraforming-mars", "terraformingmars", `await wait(500);`],
+  ["terraforming-mars", "terraformingmars", `
+    // Generation 4 of a game that's going well enough to have something to say.
+    const put = (key, v) => { const el = document.querySelector('[data-key="' + key + '"]:is(input, select)'); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
+    Object.entries({ gen: 4, temp: -24, oxygen: 2, oceans: 2, tr: 22, 'res.mc': 31, 'res.plants': 5, 'res.heat': 6,
+      'prod.mc': 4, 'prod.steel': 1, 'prod.plants': 3, 'prod.energy': 1, 'prod.heat': 2 }).forEach(([k, v]) => put(k, v));
+    await wait(500); localStorage.removeItem('terraforming-mars');`],
   ["tiwanaku", "tiwanaku", `document.getElementById('example-btn').click(); await wait(800);`],
   ["yhatzee", "yhatzee", `
     document.querySelectorAll('.used label')[1].click();
