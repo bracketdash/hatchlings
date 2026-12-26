@@ -8,7 +8,9 @@
 //   - every tag in TAGS has at least one app and a label, and tiles name theirs in that order;
 //   - every MinnieMax game is tagged watchable, since MinnieMax can play both sides;
 //   - the Trainers are the games whose best move always shows, by name and by tag;
-//   - Solvers, Helpers, Trainers and Other go by the last word of the name;
+//   - Helpers, Trainers and Other go by the last word of the name, and so do Solvers, except
+//     that a game to play can be one too;
+//   - the page has the And / Or switch;
 //   - the tiles are in alphabetical order by name;
 //   - every tile has a light and a dark thumbnail, and both exist;
 //   - the Built with plugs link to Playset, MinnieMax and AnnaGram, their logos exist, and
@@ -106,15 +108,20 @@ section("Trainers", () => {
 });
 
 // The last word of a name and these tags always go together. Other is for the words with no tag of their own.
+// A plain game name can have Solvers too: Sudoku is a game to play, and solves one you put in.
 const KINDS = { Solver: "solvers", Helper: "helpers", Trainer: "trainers", Automator: "other", Finder: "other", Sandbox: "other", Tracker: "other" };
 section("Names and tags", () => {
   for (const t of tiles) {
     const kind = KINDS[t.name.split(" ").at(-1)];
-    eq(`${t.name}'s tags go with its name`, t.tags.split(" ").filter((id) => Object.values(KINDS).includes(id)), kind ? [kind] : []);
+    eq(`${t.name}'s tags go with its name`, t.tags.split(" ").filter((id) => Object.values(KINDS).includes(id)), kind ? [kind] : t.tags.includes("solvers") ? ["solvers"] : []);
     const tags = t.tags.split(" "), full = tags.includes("full");
     eq(`${t.name} has just the game's name only if it's a full game`, !kind, full);
     check(`${t.name} is playable if it's a full game or a Trainer`, !(full || kind === "trainers") || tags.includes("playable"), t.tags);
   }
+});
+
+section("And / Or", () => {
+  eq("the switch has both", [...html.matchAll(/role="radio" data-match="(\w+)"/g)].map((m) => m[1]), ["and", "or"]);
 });
 
 section("Order", () => {

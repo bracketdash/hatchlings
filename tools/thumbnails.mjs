@@ -52,11 +52,10 @@ const APPS = [
     document.getElementById('use').click(); await wait(800); document.activeElement.blur();
     localStorage.removeItem('codebreaker');`],
   ["criss-cross", "crisscross", `
-    // 8 1 6 / 3 5 7 / 4 9 2 with only + and -, so the order of operations can't matter.
-    const vals = ['+','-','3', '-','+','+', '+','+','15', '+','+','-', '+','-','11', '9','15','11'];
-    const ins = [...document.querySelectorAll('.grid input')];
-    ins.forEach((el, i) => { el.value = vals[i]; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new KeyboardEvent('keyup', {key: vals[i], bubbles:true})); });
-    await wait(4000);`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('crisscross'); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 5; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('crisscross');`],
   ["falling-blocks", "falling-blocks", `
     let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
     FallingBlocks.makeMess(); await wait(900); for (let i = 0; i < 3; i++) { FallingBlocks.best(); await wait(900); }
@@ -65,39 +64,30 @@ const APPS = [
     FreeCellApp.start(FreeCellApp.newGame(617)); await wait(1800);
     for (let i = 0; i < 24; i++) { FreeCellApp.best(); await wait(420); } localStorage.removeItem('freecell');`],
   ["futoshiki", "futoshiki", `
-    localStorage.removeItem('futoshiki');
-    document.querySelector('#sizes [data-size="6"]').click();
-    const p = FutoshikiSolver.parse(FutoshikiPuzzles[6][1]);
-    const sq = document.querySelectorAll('.sq'), ac = document.querySelectorAll('.gap.across'), dn = document.querySelectorAll('.gap.down');
-    p.cells.forEach((v, i) => { if (v) { sq[i].click(); document.querySelector('#pad [data-n="' + v + '"]').click(); } });
-    p.across.forEach((v, k) => { for (let j = 0; j < v; j++) document.querySelectorAll('.gap.across')[k].click(); });
-    p.down.forEach((v, k) => { for (let j = 0; j < v; j++) document.querySelectorAll('.gap.down')[k].click(); });
-    document.getElementById('solve').click(); await wait(500);
-    document.querySelectorAll('.sq')[0].click(); await wait(100);
-    localStorage.removeItem('futoshiki');`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('futoshiki'); document.querySelector('#sizes [data-size="6"]').click(); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 12; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('futoshiki');`],
   ["hashi", "hashi", `
-    localStorage.removeItem('hashi');
-    const sq = document.querySelectorAll('.sq');
-    [...HashiPuzzles[7][2]].forEach((d, i) => { if (+d) { sq[i].click(); document.querySelector('#pad [data-n="' + d + '"]').click(); } });
-    document.getElementById('solve').click(); await wait(800);
-    localStorage.removeItem('hashi');`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('hashi'); document.querySelector('#sizes [data-size="7"]').click(); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 9; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('hashi');`],
   ["hitori", "hitori", `
-    localStorage.removeItem('hitori');
-    document.getElementById('random').click();
-    document.getElementById('solve').click(); await wait(600);
-    localStorage.removeItem('hitori');`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('hitori'); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 22; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('hitori');`],
   ["kakuro", "kakuro", `
-    localStorage.removeItem('kakuro');
-    document.querySelector('#sizes [data-size="8"]').click();
-    document.getElementById('random').click();
-    document.getElementById('solve').click(); await wait(800);
-    localStorage.removeItem('kakuro');`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('kakuro'); document.querySelector('#sizes [data-size="8"]').click(); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 14; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('kakuro');`],
   ["nonogram", "nonogram", `
-    localStorage.removeItem('nonogram');
-    document.querySelector('#sizes [data-size="15"]').click();
-    document.getElementById('random').click();
-    document.getElementById('solve').click(); await wait(600);
-    localStorage.removeItem('nonogram');`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('nonogram'); document.querySelector('#sizes [data-size="15"]').click(); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 14; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('nonogram');`],
   ["lights-out", "lights-out", `
     localStorage.removeItem('lightsout');
     document.getElementById('random').click(); await wait(300);
@@ -129,24 +119,26 @@ const APPS = [
     OnitamaApp.minnie.pushState({ b: 'r.Rrr' + '.r...' + '..b..' + '.....' + 'bbB.b', c: [13, 15, 3, 7, 12], w: '' }, 1);
     await wait(2500); localStorage.removeItem('onitama');`],
   ["pathfinder", "pathfinder", `
-    const i = document.querySelectorAll('.grid input'); [[0,1],[11,7],[17,18],[30,36],[22,20]].forEach(([k,v]) => { i[k].value = v; i[k].dispatchEvent(new Event('input', { bubbles: true })); });
-    document.querySelector('.button').click(); await wait(5000);`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('pathfinder'); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 16; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('pathfinder');`],
   ["puzzle-calendar", "calendar", `await wait(800);`],
   ["skyscrapers", "skyscrapers", `
-    localStorage.removeItem("skyscrapers");
-    document.querySelector(".ps-btn--link").click(); await wait(3000);`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('skyscrapers'); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 9; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('skyscrapers');`],
   ["slitherlink", "slitherlink", `
-    localStorage.removeItem('slitherlink');
-    document.querySelector('#sizes [data-size="7"]').click();
-    const sq = document.querySelectorAll('.sq');
-    [...SlitherlinkPuzzles[7][0]].forEach((d, i) => { if (d !== '.') { sq[i].click(); document.querySelector('#pad [data-v="' + d + '"]').click(); } });
-    document.getElementById('solve').click(); await wait(800);
-    localStorage.removeItem('slitherlink');`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('slitherlink'); document.querySelector('#sizes [data-size="7"]').click(); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 30; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('slitherlink');`],
   ["sudoku", "sudoku", `
-    const data = new DataTransfer(); data.setData('text/plain', '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79');
-    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); await wait(200);
-    for (let i = 0; i < 6; i++) { document.getElementById('fill').click(); await wait(150); }
-    await wait(400); localStorage.removeItem('sudoku');`],
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('sudoku'); document.getElementById('example').click(); await wait(600);
+    for (let k = 0; k < 14; k++) { document.getElementById('fill').click(); await wait(80); }
+    await wait(500); Math.random = R; localStorage.removeItem('sudoku');`],
   ["boop", "boop", `
     await wait(1500);
     document.querySelector('.pieces > div:nth-child(1) .little').click(); document.querySelectorAll('.row')[2].children[2].click(); await wait(3000);
@@ -236,6 +228,10 @@ const APPS = [
     localStorage.clear(); await wait(300);
     for (const l of [0, 12, 3, 13, 1, 16, 7, 20, 9, 22, 5]) { DotsBoxesApp.play(DotsBoxesApp.minnie, l); await wait(150); }
     await wait(3000); localStorage.clear();`],
+  ["ghost", "ghost", `
+    localStorage.clear(); await wait(300);
+    for (const c of 'myst') { GhostApp.play(c); await wait(500); }
+    await wait(900); localStorage.clear();`],
   ["gobblet", "gobblet", `
     localStorage.clear(); await wait(300);
     for (const m of [{from:-1,size:3,to:4},{from:-1,size:2,to:0},{from:-1,size:3,to:0},{from:-1,size:1,to:8}]) { GobbletApp.play(GobbletApp.minnie, m); await wait(300); }
@@ -347,7 +343,11 @@ const APPS = [
     document.activeElement.blur(); window.scrollTo(0, 0);
     document.querySelectorAll('#words li')[0].dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); await wait(200);
     localStorage.removeItem('boggle');`],
-  ["cryptogram", "cryptogram", `document.getElementById('example').click(); await wait(500); document.getElementById('solve').click(); await wait(2500);`],
+  ["cryptogram", "cryptogram", `
+    let s = 7; const R = Math.random; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    localStorage.removeItem('cryptogram'); document.getElementById('random').click(); await wait(500);
+    for (let k = 0; k < 9; k++) { document.getElementById('step').click(); await wait(60); }
+    await wait(600); Math.random = R; localStorage.removeItem('cryptogram');`],
   ["gomoku", "gomoku", `
     localStorage.clear(); await wait(300);
     for (const m of [112, 113, 97, 127, 98, 82, 96]) { GomokuApp.play(GomokuApp.minnie, m); await wait(250); }
@@ -397,6 +397,7 @@ const APPS = [
     localStorage.removeItem('wordladder');
     const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', {bubbles:true})); };
     set('from', 'cold'); set('to', 'warm'); await wait(1200);
+    for (let k = 0; k < 2; k++) { document.getElementById('step').click(); await wait(400); }
     document.activeElement.blur(); localStorage.removeItem('wordladder');`],
   ["wordle", "wordle", `
     // The first guess, colored in: A is in the right place, R and E are somewhere else.

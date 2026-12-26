@@ -28,6 +28,10 @@
             <input id="search" type="search" placeholder="Search the apps" autocomplete="off" spellcheck="false" />
             <kbd class="ps-kbd" aria-hidden="true">/</kbd>
           </div>
+          <div class="match ps-segmented" id="match" role="radiogroup" aria-label="With more than one tag, show apps that have">
+            <button type="button" role="radio" data-match="and" aria-checked="true" aria-label="And: all of the tags">And</button>
+            <button type="button" role="radio" data-match="or" aria-checked="false" aria-label="Or: any of the tags">Or</button>
+          </div>
           <div class="filters ps-chips" id="filters" role="group" aria-label="Show apps by kind"></div>
         </div>
         <div class="empty" id="no-results" aria-live="polite"></div>
@@ -108,15 +112,15 @@
             <img class="thumb-dark" src="images/cribbage-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Cribbage Helper</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/criss-cross/" data-tags="solvers" data-keywords="crisscross math arithmetic equations operators sums numbers grids number puzzle digits logic brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/criss-cross/" data-tags="playable watchable full solvers" data-keywords="solver crisscross math arithmetic equations operators sums numbers grids number puzzle digits logic brain teaser">
             <img class="thumb-light" src="images/crisscross.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/crisscross-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Criss-Cross Solver</span>
+            <span>Criss-Cross</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/cryptogram/" data-tags="annagram solvers" data-keywords="cryptoquote cryptoquip cipher quote substitution code letters word game vocabulary daily newspaper today">
+          <a class="tile" href="https://bracketdash.github.io/cryptogram/" data-tags="annagram playable watchable full solvers" data-keywords="cryptoquote cryptoquip cipher quote substitution code letters word game vocabulary daily newspaper today">
             <img class="thumb-light" src="images/cryptogram.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/cryptogram-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Cryptogram Solver</span>
+            <span>Cryptogram</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/dice-sandbox/" data-tags="other" data-keywords="dice roller roll colored dice reroll one deck dungeon card tile tabletop">
             <img class="thumb-light" src="images/dice.png" alt="" width="444" height="550" loading="lazy" />
@@ -133,15 +137,20 @@
             <img class="thumb-dark" src="images/falling-blocks-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Falling Blocks</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/freecell/" data-tags="playable watchable full" data-keywords="freecell solitaire patience cards solver windows deal number auto autoplay watch play itself card dice tile tabletop hints">
+          <a class="tile" href="https://bracketdash.github.io/freecell/" data-tags="playable watchable full solvers" data-keywords="freecell solitaire patience cards solver windows deal number auto autoplay watch play itself card dice tile tabletop hints">
             <img class="thumb-light" src="images/freecell.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/freecell-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>FreeCell</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/futoshiki/" data-tags="watchable solvers" data-keywords="futoshiki unequal inequality greater less than signs latin square numbers grids number puzzle digits math logic brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/futoshiki/" data-tags="playable watchable full solvers" data-keywords="futoshiki unequal inequality greater less than signs latin square numbers grids number puzzle digits math logic brain teaser">
             <img class="thumb-light" src="images/futoshiki.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/futoshiki-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Futoshiki Solver</span>
+            <span>Futoshiki</span>
+          </a>
+          <a class="tile" href="https://bracketdash.github.io/ghost/" data-tags="minniemax annagram playable watchable full" data-keywords="minniemax word game letters spelling add a letter never finish a word superghost two player ai party car travel vocabulary">
+            <img class="thumb-light" src="images/ghost.png" alt="" width="444" height="550" loading="lazy" />
+            <img class="thumb-dark" src="images/ghost-dark.png" alt="" width="444" height="550" loading="lazy" />
+            <span>Ghost</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/gin-rummy/" data-tags="helpers" data-keywords="gin rummy melds sets runs deadwood knock undercut discard draw score keeper card cards">
             <img class="thumb-light" src="images/gin-rummy.png" alt="" width="444" height="550" loading="lazy" />
@@ -173,30 +182,30 @@
             <img class="thumb-dark" src="images/hardestwordle-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hardest Wordle</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/hashi/" data-tags="watchable solvers" data-keywords="hashiwokakero bridges islands connect numbers grids logic puzzle brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/hashi/" data-tags="playable watchable full solvers" data-keywords="hashiwokakero bridges islands connect numbers grids logic puzzle brain teaser">
             <img class="thumb-light" src="images/hashi.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hashi-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Hashi Solver</span>
+            <span>Hashi</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/hex/" data-tags="minniemax playable watchable full" data-keywords="minniemax hexagons connect edges join sides chain stones red blue swap pie rule nash hein ai minimax moves  board game tabletop">
             <img class="thumb-light" src="images/hex.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hex-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hex</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/hitori/" data-tags="watchable solvers" data-keywords="hitori shade shading numbers repeats nikoli grids logic puzzle brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/hitori/" data-tags="playable watchable full solvers" data-keywords="hitori shade shading numbers repeats nikoli grids logic puzzle brain teaser">
             <img class="thumb-light" src="images/hitori.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hitori-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Hitori Solver</span>
+            <span>Hitori</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/hive/" data-tags="minniemax playable watchable trainers" data-keywords="minniemax hive bugs insects queen bee ant beetle spider grasshopper mosquito ladybug pillbug hexagons ai minimax moves  board game tabletop">
             <img class="thumb-light" src="images/hive.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/hive-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Hive Trainer</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/kakuro/" data-tags="watchable solvers" data-keywords="kakuro cross sums kakkuro sums runs digits numbers grids number puzzle math logic brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/kakuro/" data-tags="playable watchable full solvers" data-keywords="kakuro cross sums kakkuro sums runs digits numbers grids number puzzle math logic brain teaser">
             <img class="thumb-light" src="images/kakuro.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/kakuro-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Kakuro Solver</span>
+            <span>Kakuro</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/katamino/" data-tags="solvers" data-keywords="pentominoes pentomino pieces packing tiling shapes board logic puzzle brain teaser">
             <img class="thumb-light" src="images/katamino.png" alt="" width="444" height="550" loading="lazy" />
@@ -218,7 +227,7 @@
             <img class="thumb-dark" src="images/letterboxed-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Letter Boxed Solver</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/lights-out/" data-tags="playable full" data-keywords="solver solve lights out lightsout lights off merlin flip toggle presses switches grids logic puzzle brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/lights-out/" data-tags="playable full solvers" data-keywords="solver solve lights out lightsout lights off merlin flip toggle presses switches grids logic puzzle brain teaser">
             <img class="thumb-light" src="images/lights-out.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/lights-out-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Lights Out</span>
@@ -238,7 +247,7 @@
             <img class="thumb-dark" src="images/mancala-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Mancala</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/minesweeper/" data-tags="playable watchable full" data-keywords="mines minesweeper safe squares odds probability flags beginner intermediate expert logic puzzle brain teaser hints">
+          <a class="tile" href="https://bracketdash.github.io/minesweeper/" data-tags="playable watchable full solvers" data-keywords="mines minesweeper safe squares odds probability flags beginner intermediate expert logic puzzle brain teaser hints">
             <img class="thumb-light" src="images/minesweeper.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/minesweeper-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Minesweeper</span>
@@ -248,20 +257,20 @@
             <img class="thumb-dark" src="images/muster-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Muster</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/nonogram/" data-tags="watchable solvers" data-keywords="nonogram picross griddlers hanjie paint by numbers pic-a-pix picture logic grids clues puzzle brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/nonogram/" data-tags="playable watchable full solvers" data-keywords="nonogram picross griddlers hanjie paint by numbers pic-a-pix picture logic grids clues puzzle brain teaser">
             <img class="thumb-light" src="images/nonogram.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/nonogram-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Nonogram Solver</span>
+            <span>Nonogram</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/onitama/" data-tags="minniemax playable watchable trainers" data-keywords="minniemax onitama martial arts master student temple move cards 5x5 chess ai minimax moves  board game tabletop">
             <img class="thumb-light" src="images/onitama.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/onitama-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Onitama Trainer</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/pathfinder/" data-tags="watchable solvers" data-keywords="numbrix number path count steps grid numbers grids puzzle digits math logic brain teaser daily newspaper today">
+          <a class="tile" href="https://bracketdash.github.io/pathfinder/" data-tags="playable watchable full solvers" data-keywords="numbrix number path count steps grid numbers grids puzzle digits math logic brain teaser daily newspaper today">
             <img class="thumb-light" src="images/pathfinder.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/pathfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Pathfinder Solver</span>
+            <span>Pathfinder</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/pentago/" data-tags="minniemax playable watchable trainers" data-keywords="minniemax pentago five in a row twist rotate quadrant blocks marbles black white ai minimax moves  board game tabletop">
             <img class="thumb-light" src="images/pentago.png" alt="" width="444" height="550" loading="lazy" />
@@ -278,7 +287,7 @@
             <img class="thumb-dark" src="images/calendar-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Puzzle Calendar Solver</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/puzzle-cube/" data-tags="playable watchable full" data-keywords="solver rubik rubiks cube 3x3 speedcube twisty puzzle scramble algorithm colors kociemba beginner layer by layer learn 3d logic hints">
+          <a class="tile" href="https://bracketdash.github.io/puzzle-cube/" data-tags="playable watchable full solvers" data-keywords="solver rubik rubiks cube 3x3 speedcube twisty puzzle scramble algorithm colors kociemba beginner layer by layer learn 3d logic hints">
             <img class="thumb-light" src="images/puzzle-cube.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/puzzle-cube-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Puzzle Cube</span>
@@ -333,15 +342,15 @@
             <img class="thumb-dark" src="images/shobu-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>SHOBU Trainer</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/skyscrapers/" data-tags="watchable solvers" data-keywords="towers skyscraper latin square edge clues numbers grids number puzzle digits math logic brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/skyscrapers/" data-tags="playable watchable full solvers" data-keywords="towers skyscraper latin square edge clues numbers grids number puzzle digits math logic brain teaser">
             <img class="thumb-light" src="images/skyscrapers.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/skyscrapers-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Skyscrapers Solver</span>
+            <span>Skyscrapers</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/slitherlink/" data-tags="watchable solvers" data-keywords="loop the loop fences dots lines numbers grids logic puzzle brain teaser">
+          <a class="tile" href="https://bracketdash.github.io/slitherlink/" data-tags="playable watchable full solvers" data-keywords="loop the loop fences dots lines numbers grids logic puzzle brain teaser">
             <img class="thumb-light" src="images/slitherlink.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/slitherlink-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Slitherlink Solver</span>
+            <span>Slitherlink</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/snake/" data-tags="playable watchable full" data-keywords="snake apple nokia board fill hamiltonian loop best move auto autoplay watch play itself logic puzzle brain teaser">
             <img class="thumb-light" src="images/snake.png" alt="" width="444" height="550" loading="lazy" />
@@ -368,10 +377,10 @@
             <img class="thumb-dark" src="images/squadro-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Squadro Trainer</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/sudoku/" data-tags="watchable solvers" data-keywords="number place grid 9x9 6x6 4x4 mini diagonal x-sudoku windoku hyper hint next step candidates pencil marks puzzle digits math logic brain teaser daily newspaper today">
+          <a class="tile" href="https://bracketdash.github.io/sudoku/" data-tags="playable watchable full solvers" data-keywords="number place grid 9x9 6x6 4x4 mini diagonal x-sudoku windoku hyper hint next step candidates pencil marks puzzle digits math logic brain teaser daily newspaper today">
             <img class="thumb-light" src="images/sudoku.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/sudoku-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Sudoku Solver</span>
+            <span>Sudoku</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/tak/" data-tags="minniemax playable watchable trainers" data-keywords="minniemax tak road roads stones flats walls capstone stacks beautiful game ai minimax moves  board tabletop">
             <img class="thumb-light" src="images/tak.png" alt="" width="444" height="550" loading="lazy" />
@@ -398,7 +407,7 @@
             <img class="thumb-dark" src="images/twixt-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>TwixT Trainer</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/water-sort/" data-tags="playable watchable full" data-keywords="water sort color pour tubes liquid test tube ball sort puzzle solver auto autoplay watch logic brain teaser hints">
+          <a class="tile" href="https://bracketdash.github.io/water-sort/" data-tags="playable watchable full solvers" data-keywords="water sort color pour tubes liquid test tube ball sort puzzle solver auto autoplay watch logic brain teaser hints">
             <img class="thumb-light" src="images/water-sort.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/water-sort-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Water Sort</span>
@@ -408,10 +417,10 @@
             <img class="thumb-dark" src="images/wordfinder-dark.png" alt="" width="444" height="550" loading="lazy" />
             <span>Word Finder</span>
           </a>
-          <a class="tile" href="https://bracketdash.github.io/word-ladder/" data-tags="annagram solvers" data-keywords="doublets word golf weaver change one letter at a time steps chain game letters vocabulary">
+          <a class="tile" href="https://bracketdash.github.io/word-ladder/" data-tags="minniemax annagram playable watchable full solvers" data-keywords="minniemax duel two player doublets word golf weaver change one letter at a time steps chain game letters vocabulary">
             <img class="thumb-light" src="images/wordladder.png" alt="" width="444" height="550" loading="lazy" />
             <img class="thumb-dark" src="images/wordladder-dark.png" alt="" width="444" height="550" loading="lazy" />
-            <span>Word Ladder Solver</span>
+            <span>Word Ladder</span>
           </a>
           <a class="tile" href="https://bracketdash.github.io/wordle/" data-tags="annagram helpers" data-keywords="five letter word guess green yellow gray hints nyt game letters vocabulary secrets clues deduction mystery daily newspaper today">
             <img class="thumb-light" src="images/wordle.png" alt="" width="444" height="550" loading="lazy" />

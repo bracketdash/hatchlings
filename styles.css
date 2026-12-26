@@ -46,6 +46,25 @@
   }
 }
 
+/* ---------- and / or ---------- */
+
+/* Whether an app needs all the chosen tags or any of them. On a phone it sits beside the search. */
+.top {
+  display: grid;
+  gap: 0 var(--ps-space-2);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.top > .filters {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.match {
+  align-self: center;
+  flex: none;
+}
+
 /* ---------- tag filters ---------- */
 
 /* Chips are made by search.js from its TAGS list: All, then one per tag,

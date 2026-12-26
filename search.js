@@ -5,16 +5,18 @@
 
    TAGS is the one list of tags. Each tile names all of its tags in data-tags ("watchable
    solvers"): what the app does, or the library it uses. Playable is every game that can
-   be played here, and Full Games the ones that can be played without hints. Solvers, Helpers
-   and Trainers are the apps with that word at the end of their names, and Other has the ones with another such word. The chips and their counts come
+   be played here, and Full Games the ones that can be played without hints. Solvers take a
+   puzzle you put in and solve it, whether or not they're games too. Helpers and Trainers are
+   the apps with that word at the end of their names, and Other has the ones with another such word. The chips and their counts come
    from here, in this order, so adding a tag is one line below.
 
    Type to search; press / to jump to the box, Escape to clear it, Enter to open the
    only app left. A chip has three states, one tap apart: only apps with
-   its tag, only apps without it, and off. A bar above the grid says how many fit and clears
+   its tag, only apps without it, and off. The And / Or switch says whether an app needs all
+   the chosen tags or any of them; a tag that's left out hides its apps either way. A bar above the grid says how many fit and clears
    the filters. The query and the tags are kept in the address (?q=...&tags=playable,-minniemax,
-   a minus for a tag that's left out) so a view can be shared, and the tags are remembered
-   (hl-filters) for the next visit. */
+   a minus for a tag that's left out, and &match=or) so a view can be shared, and the tags and
+   the switch are remembered (hl-filters, hl-match) for the next visit. */
 
 const TAGS = [
   // id: used in data-tags and the address · label: the chip · words: extra search words for its apps
@@ -37,6 +39,7 @@ if (typeof document !== "undefined") (() => {
   const box = input.closest(".search");
   const top = document.getElementById("top");
   const chipBox = document.getElementById("filters");
+  const matchBox = document.getElementById("match"); // And / Or
   const empty = document.getElementById("no-results");
   // Made here, like the chips, so a page the browser saved before this bar existed still works.
   const fit = document.createElement("div");
@@ -99,18 +102,31 @@ if (typeof document !== "undefined") (() => {
     return [...kept.values()];
   };
   let chosen = [];
+  let any = false; // Or: any of the chosen tags will do
+  const MATCH_KEY = "hl-match";
   const params = new URLSearchParams(location.search);
   if (params.has("tags")) {
     chosen = clean(params.get("tags").split(","));
+    any = params.get("match") === "or"; // a shared link says how its tags go together
   } else {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (Array.isArray(saved)) chosen = clean(saved);
+      any = localStorage.getItem(MATCH_KEY) === "or";
     } catch (e) { /* nothing saved, broken, or private mode */ }
   }
 
   function setChosen(list) {
     chosen = clean(list);
+    refresh();
+  }
+
+  function setAny(on) {
+    any = on;
+    refresh();
+  }
+
+  function refresh() {
     update();
     // If the bar is stuck to the top, bring the start of the grid back up under it.
     if (top.classList.contains("is-stuck")) window.scrollTo(0, sentinel.offsetTop);
@@ -124,6 +140,18 @@ if (typeof document !== "undefined") (() => {
     else if (chosen.includes(id)) setChosen(chosen.map((t) => (t === id ? "-" + id : t)));
     else if (chosen.includes("-" + id)) setChosen(chosen.filter((t) => t !== "-" + id));
     else setChosen([...chosen, id]);
+  });
+
+  matchBox?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-match]");
+    if (b) setAny(b.dataset.match === "or");
+  });
+  // Two choices, so any arrow key goes to the other one.
+  matchBox?.addEventListener("keydown", (e) => {
+    if (!e.key.startsWith("Arrow")) return;
+    e.preventDefault();
+    setAny(!any);
+    matchBox.querySelector('[aria-checked="true"]').focus();
   });
 
   // The bar names the search too, so its button clears both.
@@ -148,19 +176,28 @@ if (typeof document !== "undefined") (() => {
     let shown = 0;
     const counts = new Map(TAGS.map((t) => [t.id, 0]));
     let total = 0;
+    const wanted = chosen.filter((tag) => !isOut(tag)), left = chosen.filter(isOut);
     for (const app of apps) {
       const hit = matches(app, words);
       if (hit) total++;
-      const against = chosen.filter((tag) => app.tags.includes(idOf(tag)) === isOut(tag));
-      const show = hit && !against.length;
+      const hiding = left.filter((tag) => app.tags.includes(idOf(tag)));
+      const lacks = wanted.filter((tag) => !app.tags.includes(tag));
+      const fitting = hit && (any && wanted.length ? lacks.length < wanted.length : !lacks.length);
+      const show = fitting && !hiding.length;
       app.tile.hidden = !show;
       if (show) shown++;
-      // A chip's count is how many apps would be left with its tag chosen too,
-      // or, on a tag that's left out, how many apps that takes away.
-      if (show) for (const id of app.tags) counts.set(id, counts.get(id) + 1);
-      else if (hit && against.length === 1 && isOut(against[0])) counts.set(idOf(against[0]), counts.get(idOf(against[0])) + 1);
+      // With And, a chip's count is how many apps would be left with its tag chosen too. With Or,
+      // that would only ever grow, so it's how many apps have the tag. On a tag that's left out,
+      // it's how many apps that takes away.
+      if (show || (any && hit && !hiding.length)) for (const id of app.tags) counts.set(id, counts.get(id) + 1);
+      else if (fitting && hiding.length === 1) counts.set(idOf(hiding[0]), counts.get(idOf(hiding[0])) + 1);
     }
 
+    matchBox?.querySelectorAll("[data-match]").forEach((b) => {
+      const on = (b.dataset.match === "or") === any;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
     allChip.setAttribute("aria-pressed", String(!chosen.length));
     allChip.querySelector(".count").textContent = total;
     allChip.setAttribute("aria-label", `All, ${total}`);
@@ -177,7 +214,7 @@ if (typeof document !== "undefined") (() => {
 
     // With tags chosen, a bar says what the grid is showing.
     const label = (tag) => (isOut(tag) ? "not " : "") + byId.get(idOf(tag)).label;
-    const fits = [...chosen.filter((tag) => !isOut(tag)), ...chosen.filter(isOut)].map(label);
+    const fits = [...(any && wanted.length ? [wanted.map(label).join(" or ")] : wanted.map(label)), ...left.map(label)];
     if (query) fits.push(`“${query}”`);
     fit.classList.toggle("is-on", chosen.length > 0);
     fitText.textContent = chosen.length ? `Showing ${shown} of ${apps.length} apps that fit: ${fits.join(", ")}.` : "";
@@ -188,7 +225,7 @@ if (typeof document !== "undefined") (() => {
       empty.textContent = "";
     } else if (chosen.length) {
       // The bar says the rest, and has the button.
-      empty.innerHTML = `<p class="ps-status is-quiet">${fits.length > 1 ? "Nothing fits all of these. Try taking one off." : "Nothing fits."}</p>`;
+      empty.innerHTML = `<p class="ps-status is-quiet">${fits.length > 1 ? `Nothing fits all of these. Try taking one off${wanted.length > 1 && !any ? ", or switch to Or" : ""}.` : "Nothing fits."}</p>`;
     } else {
       empty.innerHTML = `<p class="ps-status is-quiet"></p><button type="button" class="ps-btn">Show all apps</button>`;
       empty.firstChild.textContent = `No apps match “${query}”.`;
@@ -203,6 +240,8 @@ if (typeof document !== "undefined") (() => {
     try {
       if (chosen.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(chosen));
       else localStorage.removeItem(STORAGE_KEY);
+      if (any) localStorage.setItem(MATCH_KEY, "or");
+      else localStorage.removeItem(MATCH_KEY);
     } catch (e) { /* private mode */ }
 
     const url = new URL(location.href);
@@ -210,6 +249,8 @@ if (typeof document !== "undefined") (() => {
     else url.searchParams.delete("q");
     if (chosen.length) url.searchParams.set("tags", chosen.join(","));
     else url.searchParams.delete("tags");
+    if (any && chosen.length) url.searchParams.set("match", "or");
+    else url.searchParams.delete("match");
     history.replaceState(null, "", url);
   }
 
@@ -259,5 +300,5 @@ if (typeof document !== "undefined") (() => {
     chipBox.scrollLeft += firstChosen.getBoundingClientRect().left - chipBox.getBoundingClientRect().left - 12;
   }
 
-  window.HatchlingsSearch = { update, apps, get chosen() { return [...chosen]; }, setChosen };
+  window.HatchlingsSearch = { update, apps, get chosen() { return [...chosen]; }, setChosen, get any() { return any; }, setAny };
 })();
