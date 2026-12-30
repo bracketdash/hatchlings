@@ -299,6 +299,21 @@ const APPS = [
     for (let k = 0; k < 13; k++) { const m = LinesOfAction.getMoves(s, p), y = LinesOfAction.getNextState(s, p, m[(k * 5) % 7 % m.length]); if (y.state.w) break; s = y.state; p = y.player; }
     LoaApp.minnie.pushState(s, p);
     await wait(2500); localStorage.removeItem('lines-of-action');`],
+  ["shadow-doors", "shadowdoors", `
+    // Rowan in the old ring with shades round him: by day in the light one, by night in the dark one.
+    while (!window.G || !G.menu || document.getElementById('loading')) await wait(300);
+    G.settings.quality = 2; G.applyQuality(); G.story.save = () => {}; document.getElementById('title').style.display = 'none';
+    G.story.fresh(); for (const d of G.DOORS) d.state = 'sealed'; G.mode = 'play'; G.world.refresh(); G.world.settle(); G.foes.roam = () => {};
+    const P = G.player, c = G.RUINS[0], step = (n) => { for (let i = 0; i < n; i++) G.frame(1 / 60); };
+    P.put(c.x, c.y + 0.3, c.z, 0); step(40);
+    const near = [['shade', 0, -2], ['imp', 1.6, -1.6], ['caster', -0.6, -3.2]].map(([k, x, z]) => G.foes.spawn(k, G.v3(P.pos.x + x, P.pos.y, P.pos.z + z), { aware: true, wait: 99 }));
+    step(20); G.input.tap('x'); step(9); G.mode = 'still'; G.hud.update(0); document.getElementById('card').style.display = 'none';
+    // Seen from in front of him, with the shades closing in from behind.
+    const q = P.pos, dx = -Math.sin(P.yaw), dz = -Math.cos(P.yaw), at = (ahead, right) => [q.x + dx * ahead - dz * right, q.z + dz * ahead + dx * right];
+    [[-2.2, 0.95], [-1.5, -1.75], [-4.2, -0.35]].forEach(([a, r], i) => { const [x, z] = at(a, r), o = near[i].rig.root; o.position.set(x, q.y, z); o.rotation.y = Math.atan2(x - q.x, z - q.z); near[i].rig.flash(0, 0xffffff); });
+    const look = () => { G.world.time = document.documentElement.dataset.psTheme === 'dark' ? 0.86 : 0.2; for (let i = 0; i < 60; i++) G.world.update(0.05, G.camera, q);
+      const [x, z] = at(4.3, 1.5), [tx, tz] = at(-0.4, 0); G.camera.fov = 40; G.camera.position.set(x, q.y + 1.15, z); G.camera.lookAt(tx, q.y + 1.1, tz); G.camera.updateProjectionMatrix(); };
+    look(); new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ps-theme'] }); await wait(1500);`],
   ["shobu", "shobu", `
     // The middle of a game, played by the best few moves in turn.
     let s = Shobu.initialState(), p = 1;
