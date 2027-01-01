@@ -306,8 +306,9 @@ const APPS = [
     G.story.fresh(); for (const d of G.DOORS) d.state = 'sealed'; G.mode = 'play'; G.world.refresh(); G.world.settle(); G.foes.roam = () => {};
     const P = G.player, c = G.RUINS[0], step = (n) => { for (let i = 0; i < n; i++) G.frame(1 / 60); };
     P.put(c.x, c.y + 0.3, c.z, 0); step(40);
-    const near = [['shade', 0, -2], ['imp', 1.6, -1.6], ['caster', -0.6, -3.2]].map(([k, x, z]) => G.foes.spawn(k, G.v3(P.pos.x + x, P.pos.y, P.pos.z + z), { aware: true, wait: 99 }));
-    step(20); G.input.tap('x'); step(9); G.mode = 'still'; G.hud.update(0); document.getElementById('card').style.display = 'none';
+    const near = [['shade', 0, -12], ['imp', 2, -12], ['caster', -2, -12]].map(([k, x, z]) => G.foes.spawn(k, G.v3(P.pos.x + x, P.pos.y, P.pos.z + z), { aware: true, wait: 99 }));
+    // Partway into a swing that leaves his face clear. The shades start out of reach, so no flash of a hit covers them.
+    step(20); { const swing = G.moves.light[1]; P.start('attack', swing, { fade: 0.02 }); step(Math.round(swing.dur * 0.3 * 60)); } G.mode = 'still'; G.hud.update(0); document.getElementById('card').style.display = 'none';
     // Seen from in front of him, with the shades closing in from behind.
     const q = P.pos, dx = -Math.sin(P.yaw), dz = -Math.cos(P.yaw), at = (ahead, right) => [q.x + dx * ahead - dz * right, q.z + dz * ahead + dx * right];
     [[-2.2, 0.95], [-1.5, -1.75], [-4.2, -0.35]].forEach(([a, r], i) => { const [x, z] = at(a, r), o = near[i].rig.root; o.position.set(x, q.y, z); o.rotation.y = Math.atan2(x - q.x, z - q.z); near[i].rig.flash(0, 0xffffff); });
